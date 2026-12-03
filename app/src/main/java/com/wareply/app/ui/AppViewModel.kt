@@ -61,6 +61,8 @@ enum class Notice {
     RESTORED,
     RESTORE_INVALID,
     RESTORE_TOO_MANY,
+    STATS_SAVED,
+    STATS_FAILED,
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
@@ -290,6 +292,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) { statsStore.clear() }
             state.update { if (it.stats != null) it.copy(stats = Stats()) else it }
+        }
+    }
+
+    /** Writes the statistics as CSV to a file the user picked, with rule names instead of ids. */
+    fun exportStats(uri: Uri) {
+        val names = state.value.settings.rules.associate { it.id to (it.name.ifBlank { RuleEngine.keywords(it.trigger).firstOrNull() }) }
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) { statsStore.read().toCsv { names[it] } }
+            val written = writeText(uri, text)
+            state.update { it.copy(notice = if (written) Notice.STATS_SAVED else Notice.STATS_FAILED) }
+        }
+    }
+
+    private suspend fun writeText(uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            // "wt" truncates, so a shorter file never leaves old bytes behind.
+            resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
         }
     }
 

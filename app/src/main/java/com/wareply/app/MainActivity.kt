@@ -116,6 +116,8 @@ class MainActivity : ComponentActivity() {
         val restored = stringResource(R.string.restore_done)
         val invalid = stringResource(R.string.restore_invalid)
         val tooMany = pluralStringResource(R.plurals.restore_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
+        val statsSaved = stringResource(R.string.stats_export_saved)
+        val statsFailed = stringResource(R.string.stats_export_failed)
         // Collected once, not keyed on the notice: clearing the notice would otherwise restart
         // the effect and cancel the snackbar it just started.
         LaunchedEffect(vm) {
@@ -136,6 +138,8 @@ class MainActivity : ComponentActivity() {
                         }
                     Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
                     Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
+                    Notice.STATS_SAVED -> snackbar.showSnackbar(statsSaved)
+                    Notice.STATS_FAILED -> snackbar.showSnackbar(statsFailed, duration = SnackbarDuration.Long)
                 }
             }
         }
@@ -153,7 +157,7 @@ class MainActivity : ComponentActivity() {
         ) { (page, _) ->
             val draft = state.draft
             when {
-                page == Page.STATS -> StatsScreen(state, vm)
+                page == Page.STATS -> StatsScreen(state, vm, snackbar)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
                 page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)

@@ -47,4 +47,17 @@ class StatsTest {
         assertEquals(emptyMap<String, Int>(), clamped.rules)
         assertEquals(0, clamped.totalReplies)
     }
+
+    @Test fun csvListsDaysThenRulesAndDefusesFormulas() {
+        val day = LocalDate.of(2026, 12, 3)
+        val stats = Stats().replied(day.minusDays(1), "gone").received(day).replied(day, "a").replied(day, "a")
+        val csv = stats.toCsv { id -> if (id == "a") "=HYPERLINK(\"x\")" else null }
+        assertEquals(
+            "date,received,replied\r\n2026-12-02,0,1\r\n2026-12-03,1,2\r\n\r\nrule,replies\r\n" +
+                "\"'=HYPERLINK(\"\"x\"\")\",2\r\ngone,1\r\n",
+            csv,
+        )
+        assertEquals("\"a,b\"", Stats.cell("a,b"))
+        assertEquals("plain", Stats.cell("plain"))
+    }
 }

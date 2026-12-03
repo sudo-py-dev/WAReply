@@ -24,7 +24,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,11 +90,16 @@ private const val CHART_DAYS = 7
 private const val TOP_RULES = 5
 
 @Composable
-fun StatsScreen(state: UiState, vm: AppViewModel) {
+fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     val stats = state.stats ?: Stats()
     val today = LocalDate.now()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    // The system picker chooses where the file goes, so an existing file is never overwritten silently.
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        uri?.let(vm::exportStats)
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -99,6 +109,9 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
                 },
                 title = { Text(stringResource(R.string.statistics)) },
                 actions = {
+                    IconButton(onClick = { export.launch("wareply-stats-$today.csv") }, enabled = stats.since != null) {
+                        Icon(Icons.Outlined.FileDownload, contentDescription = stringResource(R.string.stats_export))
+                    }
                     TextButton(onClick = { confirmReset = true }, enabled = stats.since != null,
                         modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.stats_reset)) }
                 },

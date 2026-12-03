@@ -225,6 +225,9 @@
     <string name="restore_into_empty">The rules in the backup will be added to WAReply.</string>
     <string name="backup_saved">Rules backed up</string>
     <string name="backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="stats_export">Save as spreadsheet (CSV)</string>
+    <string name="stats_export_saved">Statistics saved</string>
+    <string name="stats_export_failed">Couldn\'t save the file. Try another folder.</string>
     <string name="restore_done">Rules restored</string>
     <string name="restore_invalid">This file isn\'t a WAReply backup, or it has no rules.</string>
     <plurals name="restore_too_many">

@@ -253,6 +253,9 @@
     <string name="restore_into_empty">ستُضاف القواعد الموجودة في النسخة الاحتياطية إلى WAReply.</string>
     <string name="backup_saved">تم نسخ القواعد احتياطيًا</string>
     <string name="backup_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مجلدًا آخر.</string>
+    <string name="stats_export">حفظ كجدول بيانات (CSV)</string>
+    <string name="stats_export_saved">تم حفظ الإحصاءات</string>
+    <string name="stats_export_failed">تعذّر حفظ الملف. جرّب مجلدًا آخر.</string>
     <string name="restore_done">تمت استعادة القواعد</string>
     <string name="restore_invalid">هذا الملف ليس نسخة احتياطية من WAReply، أو لا يحتوي على قواعد.</string>
     <plurals name="restore_too_many">

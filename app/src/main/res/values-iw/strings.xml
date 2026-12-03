@@ -232,6 +232,9 @@
     <string name="restore_into_empty">הכללים שבגיבוי יתווספו ל-WAReply.</string>
     <string name="backup_saved">הכללים גובו</string>
     <string name="backup_failed">לא ניתן לשמור את הגיבוי. אפשר לנסות תיקייה אחרת.</string>
+    <string name="stats_export">שמירה כגיליון (CSV)</string>
+    <string name="stats_export_saved">הסטטיסטיקה נשמרה</string>
+    <string name="stats_export_failed">לא ניתן לשמור את הקובץ. אפשר לנסות תיקייה אחרת.</string>
     <string name="restore_done">הכללים שוחזרו</string>
     <string name="restore_invalid">הקובץ הזה אינו גיבוי של WAReply, או שאין בו כללים.</string>
     <plurals name="restore_too_many">

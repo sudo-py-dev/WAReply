@@ -33,6 +33,17 @@ data class Stats(
             .copy(rules = rules, totalReplies = totalReplies.plusOne())
     }
 
+    /**
+     * A spreadsheet-friendly copy: one row per kept day, then replies per rule. [ruleName] turns a
+     * rule id into the name the user knows; deleted rules keep their id.
+     */
+    fun toCsv(ruleName: (String) -> String?): String = buildString {
+        append("date,received,replied\r\n")
+        days.toSortedMap().forEach { (date, count) -> append("${cell(date)},${count.received},${count.replied}\r\n") }
+        append("\r\nrule,replies\r\n")
+        topRules().forEach { (id, count) -> append("${cell(ruleName(id) ?: id)},$count\r\n") }
+    }
+
     /** Rule ids with the most replies first. */
     fun topRules(): List<Pair<String, Int>> = rules.entries.sortedByDescending { it.value }.map { it.toPair() }
 
@@ -47,6 +58,15 @@ data class Stats(
     companion object {
         const val KEEP_DAYS = 30
         const val MAX_RULE_COUNTS = 200
+
+        /**
+         * One CSV cell. Quotes are doubled, and text a spreadsheet would run as a formula
+         * (=, +, -, @, tab) gets a leading apostrophe, since rule names are user text.
+         */
+        internal fun cell(text: String): String {
+            val safe = if (text.firstOrNull()?.let { it in "=+-@\t\r" } == true) "'$text" else text
+            return if (safe.any { it in ",\"\r\n" } || safe != text) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
+        }
 
         /** Increments without overflow, for counts that run for years. */
         private fun Int.plusOne(): Int = if (this == Int.MAX_VALUE) this else this + 1
