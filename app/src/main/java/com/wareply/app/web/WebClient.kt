@@ -33,10 +33,42 @@ internal object WebClient {
         }
     }
 
-    private fun readBounded(input: java.io.InputStream): ByteArray {
+    /** Blocking GET of a published sheet. Follows up to 3 redirects, only to Google hosts. Empty on any failure. */
+    fun download(url: String): String {
+        var current = url.trim()
+        repeat(4) {
+            if (!SheetReply.validUrl(current) && it == 0) return ""
+            if (it > 0 && !(WebReply.validUrl(current) && SheetReply.allowedRedirect(URL(current).host))) return ""
+            try {
+                val connection = URL(current).openConnection() as HttpURLConnection
+                try {
+                    connection.connectTimeout = TIMEOUT_MS
+                    connection.readTimeout = TIMEOUT_MS
+                    connection.instanceFollowRedirects = false
+                    val code = connection.responseCode
+                    if (code in 301..308 && code != 304) {
+                        current = connection.getHeaderField("Location") ?: return ""
+                        return@repeat
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) return ""
+                    val bytes = connection.inputStream.use { readBounded(it, SheetReply.MAX_BYTES) }
+                    return if (bytes.size > SheetReply.MAX_BYTES) "" else String(bytes, Charsets.UTF_8)
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (_: java.io.IOException) {
+                return ""
+            } catch (_: SecurityException) {
+                return ""
+            }
+        }
+        return ""
+    }
+
+    private fun readBounded(input: java.io.InputStream, limit: Int = WebReply.MAX_RESPONSE_BYTES): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         val buffer = ByteArray(2048)
-        while (out.size() <= WebReply.MAX_RESPONSE_BYTES) {
+        while (out.size() <= limit) {
             val count = input.read(buffer)
             if (count < 0) break
             out.write(buffer, 0, count)

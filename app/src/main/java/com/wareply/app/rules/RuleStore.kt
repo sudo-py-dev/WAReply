@@ -65,6 +65,7 @@ class RuleStore(context: Context) {
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),
                 followUpMinutes = rule.followUpMinutes.coerceIn(1, Rule.MAX_PAUSE),
                 webUrl = rule.webUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
+                sheetUrl = rule.sheetUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
                 parentId = rule.parentId?.takeIf { it != rule.id },
                 schedule = rule.schedule?.let {
                     it.copy(

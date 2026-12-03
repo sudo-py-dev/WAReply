@@ -85,6 +85,8 @@ data class Rule(
     val followUpMinutes: Int = 10,
     /** Optional https address that picks the reply (github build only). The replies above are the fallback. */
     val webUrl: String = "",
+    /** Optional published Google Sheet (CSV): keyword and reply rows that pick the reply (github build only). */
+    val sheetUrl: String = "",
 ) {
     val isFollowUp: Boolean get() = parentId != null
 

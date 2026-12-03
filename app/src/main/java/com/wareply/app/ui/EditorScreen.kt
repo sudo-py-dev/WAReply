@@ -40,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.wareply.app.BuildConfig
+import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebReply
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -305,6 +306,17 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                 singleLine = true,
                 isError = badUrl,
                 supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
+            )
+            val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+            OutlinedTextField(
+                value = rule.sheetUrl,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.sheet_reply_label)) },
+                placeholder = { Text("https://docs.google.com/spreadsheets/") },
+                singleLine = true,
+                isError = badSheet,
+                supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
