@@ -79,9 +79,11 @@ class ExplainTest {
         )
         for (chat in listOf(direct, team)) for (body in listOf("hours", "price", "hello", "")) {
             val history = FakeHistory()
-            val picked = RuleEngine.select(rules, chat, body, monday, now, history)
-            val firstMatch = RuleEngine.explain(rules, chat, body, monday, now, history).firstOrNull { it.second == Verdict.MATCH }?.first
+            val (picked, closest) = RuleEngine.decide(rules, chat, body, monday, now, history)
+            val explained = RuleEngine.explain(rules, chat, body, monday, now, history)
+            val firstMatch = explained.firstOrNull { it.second == Verdict.MATCH }?.first
             assertEquals("chat=${chat.key} body=$body", picked?.id, firstMatch?.id)
+            assertEquals(RuleEngine.closest(explained.map { it.second }), closest)
         }
     }
 

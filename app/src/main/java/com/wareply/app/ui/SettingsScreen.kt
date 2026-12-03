@@ -28,16 +28,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.AlertDialog
@@ -48,6 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,9 +71,7 @@ import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
-import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.debug.DeveloperSection
-import com.wareply.app.update.GitHubUpdates
 import com.wareply.app.update.Updates
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
@@ -157,7 +152,10 @@ private fun RowLayout(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(Space.s),
+                tint = MaterialTheme.colorScheme.primary)
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
@@ -211,21 +209,21 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
                         onClick = { openBatterySettings(context) },
                     )
                 },
+                {
+                    SettingRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
+                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
+                        onClick = { vm.openScreen(Page.BATTERY) })
+                },
+                {
+                    SettingRow(Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
+                        onClick = { vm.openScreen(Page.CHECK) })
+                },
             ),
         )
 
         SectionHeader(stringResource(R.string.help_section))
         RowGroup(
             listOf(
-                {
-                    SettingRow(Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
-                        onClick = { vm.openScreen(Page.CHECK) })
-                },
-                {
-                    SettingRow(Icons.Outlined.BatteryChargingFull, stringResource(R.string.battery_guide_title),
-                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
-                        onClick = { vm.openScreen(Page.BATTERY) })
-                },
                 {
                     SettingRow(Icons.Outlined.Link, stringResource(R.string.automation_title),
                         stringResource(R.string.automation_row),
@@ -243,28 +241,12 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
             UpdateRows()
         }
 
-        SectionHeader(stringResource(R.string.about))
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(Icons.Outlined.Info, stringResource(R.string.version),
-                        stringResource(R.string.version_value, ltr(BuildConfig.VERSION_NAME), stringResource(flavorName())))
-                },
-                { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
-                { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
-                {
-                    SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                        onClick = { context.startActivity(CrashReportActivity.intent(context)) })
-                },
-                {
-                    SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code), stringResource(R.string.source_code_info),
-                        onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") }) {
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-            ),
-        )
+        Box(Modifier.padding(top = Space.s)) {
+            RowGroup(listOf({
+                SettingRow(Icons.Outlined.Info, stringResource(R.string.about),
+                    stringResource(R.string.app_name), onClick = { vm.openScreen(Page.ABOUT) })
+            }))
+        }
 
         if (BuildConfig.FAKE_CHAT) DeveloperSection()
     }
@@ -362,7 +344,7 @@ fun UpdateDialog() {
     )
 }
 
-private fun flavorName(): Int = when (BuildConfig.FLAVOR) {
+internal fun flavorName(): Int = when (BuildConfig.FLAVOR) {
     "fdroid" -> R.string.flavor_fdroid
     "play" -> R.string.flavor_play
     else -> R.string.flavor_github

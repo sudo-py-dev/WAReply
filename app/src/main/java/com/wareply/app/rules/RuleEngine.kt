@@ -197,10 +197,27 @@ object RuleEngine {
         now: LocalDateTime,
         nowMillis: Long,
         history: ReplyHistory,
-    ): Rule? {
+    ): Rule? = decide(rules, chat, body, now, nowMillis, history).first
+
+    /** Selects a rule and, when nothing matches, keeps the furthest check reached in one pass. */
+    internal fun decide(
+        rules: List<Rule>,
+        chat: Conversation,
+        body: String,
+        now: LocalDateTime,
+        nowMillis: Long,
+        history: ReplyHistory,
+    ): Pair<Rule?, Verdict?> {
         val newChat = history.isNewChat(chat.key)
-        val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
-        return candidates.firstOrNull { verdict(it, chat, body, now, nowMillis, history, newChat) == Verdict.MATCH }
+        val candidates = activeFollowUps(rules, chat.key, nowMillis, history).asSequence() +
+            rules.asSequence().filter { !it.isFollowUp }
+        var closest: Verdict? = null
+        for (rule in candidates) {
+            val result = verdict(rule, chat, body, now, nowMillis, history, newChat)
+            if (result == Verdict.MATCH) return rule to null
+            if (closest == null || result.ordinal > closest.ordinal) closest = result
+        }
+        return null to closest
     }
 
     /** What happened to one rule for a message: the first check it failed, or [Verdict.MATCH]. */
@@ -263,17 +280,20 @@ object RuleEngine {
         // One pass, so text inserted by a placeholder is never expanded again.
         val out = StringBuilder()
         var index = 0
-        while (index < template.length) {
+        while (index < template.length && out.length < MAX_FILLED) {
             val key = values.keys.firstOrNull { template.startsWith(it, index) }
             if (key != null) {
-                out.append(values.getValue(key))
+                val value = values.getValue(key)
+                out.append(value, 0, minOf(value.length, MAX_FILLED - out.length))
                 index += key.length
             } else {
                 out.append(template[index])
                 index++
             }
         }
-        return out.toString().take(MAX_FILLED)
+        // Avoid cutting an emoji in the middle of its surrogate pair.
+        if (out.lastOrNull()?.isHighSurrogate() == true) out.setLength(out.length - 1)
+        return out.toString()
     }
 
     private const val MAX_FILLED = Rule.MAX_REPLY + Rule.MAX_MESSAGE

@@ -257,11 +257,11 @@
     <string name="settings">הגדרות</string>
     <string name="phone_setup">הגדרת הטלפון</string>
     <string name="notification_access">גישה להתראות</string>
-    <string name="access_on">מותרת. WAReply יכולה לקרוא הודעות WhatsApp ולענות עליהן.</string>
-    <string name="access_off">לא מותרת. יש להקיש כדי לאשר, אחרת לא יישלחו תשובות.</string>
-    <string name="battery">סוללה</string>
-    <string name="battery_on">ללא הגבלה. Android לא יעצור את WAReply ברקע.</string>
-    <string name="battery_off">עם אופטימיזציה. Android עלול לעצור תשובות ברקע. יש להקיש ולבחור \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="access_on">מותרת</string>
+    <string name="access_off">כבויה. יש להפעיל כדי לשלוח תשובות.</string>
+    <string name="battery">מיטוב סוללה</string>
+    <string name="battery_on">ללא הגבלה</string>
+    <string name="battery_off">עם אופטימיזציה. תשובות ברקע עלולות להתעכב.</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
     <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
@@ -281,7 +281,6 @@
     <string name="update_ready_info">העדכון הורד ונבדק. Android יבקש ממך לאשר את ההתקנה.</string>
     <string name="later">אחר כך</string>
     <string name="about">אודות</string>
-    <string name="version">גרסה</string>
     <string name="version_value">%1$s (%2$s)</string>
     <string name="flavor_github">GitHub</string>
     <string name="flavor_fdroid">F-Droid</string>
@@ -290,20 +289,18 @@
     <string name="licenses">רישיונות קוד פתוח</string>
     <string name="licenses_info">WAReply בנויה בעזרת פרויקטי הקוד הפתוח האלה. יש להקיש על פרויקט כדי לקרוא את הרישיון שלו.</string>
     <string name="source_code">קוד מקור</string>
-    <string name="source_code_info">פתיחת הפרויקט ב-GitHub</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary_title">בקצרה</string>
     <string name="privacy_summary">WAReply פועלת רק בטלפון הזה. אין חשבון, אין שרת, אין פרסומות ואין מעקב. אף אחד, כולל המפתח, לא רואה את ההודעות, אנשי הקשר או הכללים שלך.</string>
     <string name="privacy_read_title">מה WAReply קוראת</string>
     <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
     <string name="privacy_stored_title">מה נשמר</string>
-    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android. יומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
+    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.\n\nיומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
     <string name="privacy_network_title">אינטרנט</string>
     <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
     <string name="privacy_control_title">השליטה בידיים שלך</string>
-    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
+    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את נתוני האפליקציה מהמכשיר. גיבויים שייצאת נשארים במיקום שבחרת.</string>
     <string name="crash_reports">דוחות קריסה</string>
     <string name="crash_instructions">עיינו בדוח שלמטה והעתיקו אותו. פתחו את GitHub, התחברו ותנו לדיווח כותרת קצרה. הדביקו את הדוח והוסיפו את השלבים שהובילו לקריסה ומה ציפיתם שיקרה. דיווחים ב־GitHub עשויים להיות פומביים, לכן השמיטו פרטים אישיים. שלחו כשתהיו מוכנים.</string>
     <string name="crash_copy">העתקת הדוח</string>
@@ -331,7 +328,7 @@
     <string name="match_elsewhere">ההתאמה נמצאת בשדה שלא מוצג כאן.</string>
 
     <!-- Help: reply log and checkup -->
-    <string name="help_section">עזרה</string>
+    <string name="help_section">פעילות ואוטומציה</string>
     <string name="check_title">לא עובד?</string>
     <string name="check_subtitle">בדיקה למה תשובות לא נשלחות.</string>
     <string name="log_title">יומן תשובות</string>

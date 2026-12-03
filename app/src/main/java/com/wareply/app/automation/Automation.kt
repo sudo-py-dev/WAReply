@@ -16,7 +16,7 @@ object Automation {
      * no token is set, the token is missing or wrong, or the action is unknown.
      */
     fun parse(action: String?, token: String?, expected: String, allowed: Boolean): Command? {
-        if (!allowed || expected.isBlank() || token == null) return null
+        if (!allowed || token == null || token.length != expected.length || expected.isBlank()) return null
         val same = MessageDigest.isEqual(token.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))
         if (!same) return null
         return when (action) {

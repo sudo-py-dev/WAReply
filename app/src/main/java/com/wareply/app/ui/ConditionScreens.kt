@@ -354,6 +354,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                 OutlinedTextField(
                     value = hours,
                     onValueChange = { text ->
+                        if (text.length > maxHours.toString().length + 1) return@OutlinedTextField
                         val digits = text.filter(Char::isDigit)
                         val value = if (digits.isEmpty()) 0 else (digits.toIntOrNull() ?: maxHours).coerceAtMost(maxHours)
                         hours = if (digits.isEmpty()) "" else value.toString()

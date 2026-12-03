@@ -4,15 +4,24 @@
 package com.wareply.app.ui
 
 import androidx.annotation.RawRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -26,23 +35,60 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.R
+import com.wareply.app.BuildConfig
+import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.update.GitHubUpdates
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
+fun AboutScreen(vm: AppViewModel) {
+    val context = LocalContext.current
+    SubPage(stringResource(R.string.about), vm::back) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.fillMaxWidth().padding(Space.l), horizontalArrangement = Arrangement.spacedBy(Space.l),
+                verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+                Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    Hint(stringResource(R.string.version_value, ltr(BuildConfig.VERSION_NAME), stringResource(flavorName())))
+                }
+            }
+        }
+        RowGroup(listOf(
+            { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
+            { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
+            {
+                SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
+                    onClick = { context.startActivity(CrashReportActivity.intent(context)) })
+            },
+            {
+                SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code),
+                    onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") }) {
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                }
+            },
+        ))
+    }
+}
+
+@Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     val sections = listOf(
-        R.string.privacy_summary_title to R.string.privacy_summary,
         R.string.privacy_read_title to R.string.privacy_read,
         R.string.privacy_stored_title to R.string.privacy_stored,
         // Only the github flavor has internet access, and only to check for updates.
@@ -53,16 +99,23 @@ fun PrivacyScreen(onBack: () -> Unit) {
     )
     val logLimit = pluralStringResource(R.plurals.stats_messages_count, ReplyLog.MAX_ENTRIES, ReplyLog.MAX_ENTRIES)
     SubPage(stringResource(R.string.privacy_policy), onBack) {
-        sections.forEach { (title, body) ->
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column(Modifier.fillMaxWidth().padding(Space.l)) {
-                    Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        if (body == R.string.privacy_stored) stringResource(body, logLimit) else stringResource(body),
-                        Modifier.padding(top = Space.s),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+            Column(Modifier.fillMaxWidth().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+                Icon(Icons.Outlined.PrivacyTip, contentDescription = null)
+                Text(stringResource(R.string.privacy_summary), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.fillMaxWidth().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.xl)) {
+                sections.forEach { (title, body) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                        Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (body == R.string.privacy_stored) stringResource(body, logLimit) else stringResource(body),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

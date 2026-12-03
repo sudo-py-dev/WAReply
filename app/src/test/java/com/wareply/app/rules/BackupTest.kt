@@ -41,6 +41,21 @@ class BackupTest {
         assertEquals(listOf(Rule(id = "a", trigger = "hi")), Backup.read(text))
     }
 
+    @Test fun boundsNestedAndWideJsonBeforeDecoding() {
+        val nested = "[".repeat(100) + "0" + "]".repeat(100)
+        assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$nested}"""))
+        assertTrue(RuleStore.decode("""[{"id":"a","unknown":$nested}]""").isEmpty())
+        val wide = List(10_000) { "0" }.joinToString(",", "[", "]")
+        assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$wide}"""))
+    }
+
+    @Test fun acceptsJsonPunctuationInTextAndRejectsOversizedRuleIds() {
+        val rule = menu.copy(replies = listOf("[[[[ \\\" ]]]] ,,,,"))
+        assertEquals(listOf(rule), Backup.read(Backup.export(listOf(rule))))
+        val oversized = menu.copy(id = "x".repeat(Rule.MAX_NAME_ENTRY + 1))
+        assertNull(Backup.read(Backup.export(listOf(oversized))))
+    }
+
     @Test fun mergeGivesNewIdsAndKeepsFollowUpsAttached() {
         var n = 0
         val merged = Backup.merge(listOf(menu, hours), listOf(menu, hours)) { "new${n++}" } ?: error("refused")

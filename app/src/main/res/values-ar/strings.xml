@@ -296,11 +296,11 @@
     <string name="settings">الإعدادات</string>
     <string name="phone_setup">إعداد الهاتف</string>
     <string name="notification_access">الوصول إلى الإشعارات</string>
-    <string name="access_on">مسموح. يمكن لـ WAReply قراءة رسائل WhatsApp والرد عليها.</string>
-    <string name="access_off">غير مسموح. انقر للسماح، وإلا فلن تُرسل أي ردود.</string>
-    <string name="battery">البطارية</string>
-    <string name="battery_on">غير مقيّد. لن يوقف Android تطبيق WAReply في الخلفية.</string>
-    <string name="battery_off">محسّن. قد يوقف Android الردود في الخلفية. انقر واختر \"عدم التحسين\" لتطبيق WAReply.</string>
+    <string name="access_on">مسموح</string>
+    <string name="access_off">متوقف. فعّله لإرسال الردود.</string>
+    <string name="battery">تحسين البطارية</string>
+    <string name="battery_on">غير مقيّد</string>
+    <string name="battery_off">محسّن. قد تتأخر الردود في الخلفية.</string>
     <string name="updates">التحديثات</string>
     <string name="auto_update">التحقق من التحديثات تلقائيًا</string>
     <string name="auto_update_info">مرة واحدة يوميًا يسأل WAReply موقع GitHub عن وجود إصدار أحدث. لا يُرسل أي شيء آخر.</string>
@@ -320,7 +320,6 @@
     <string name="update_ready_info">تم تنزيل التحديث والتحقق منه. سيطلب Android منك تأكيد التثبيت.</string>
     <string name="later">لاحقًا</string>
     <string name="about">حول</string>
-    <string name="version">الإصدار</string>
     <string name="version_value">%1$s (%2$s)</string>
     <string name="flavor_github">GitHub</string>
     <string name="flavor_fdroid">F-Droid</string>
@@ -329,20 +328,18 @@
     <string name="licenses">تراخيص المصادر المفتوحة</string>
     <string name="licenses_info">بُني WAReply بهذه المشاريع مفتوحة المصدر. انقر على أحدها لقراءة ترخيصه.</string>
     <string name="source_code">الشيفرة المصدرية</string>
-    <string name="source_code_info">فتح المشروع على GitHub</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary_title">باختصار</string>
     <string name="privacy_summary">يعمل WAReply على هذا الهاتف فقط. لا حساب ولا خادم ولا إعلانات ولا تتبّع. لا أحد، بما في ذلك المطوّر، يرى رسائلك أو جهات اتصالك أو قواعدك.</string>
     <string name="privacy_read_title">ما يقرؤه WAReply</string>
     <string name="privacy_read">مع الوصول إلى الإشعارات، يقرأ WAReply إشعارات WhatsApp وWhatsApp Business الجديدة: اسم المرسل أو رقمه، واسم المجموعة، ونص الرسالة. يستخدمها فقط لاختيار قاعدة والرد عبر زر الرد في الإشعار. يتجاهل إشعارات التطبيقات الأخرى.</string>
     <string name="privacy_stored_title">ما يُحفظ</string>
-    <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية. يحتفظ سجل الردود بما يصل إلى %s على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
+    <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية.\n\nيحتفظ سجل الردود بما يصل إلى %s على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
     <string name="privacy_network_title">الإنترنت</string>
     <string name="privacy_network_github">يتصل هذا الإصدار بموقع github.com فقط للتحقق من تحديثات WAReply وتنزيلها. يمكنك إيقاف التحقق التلقائي من الإعدادات. لا تُرسل رسائلك أو جهات اتصالك أو قواعدك أبدًا.</string>
     <string name="privacy_network_none">لا يملك هذا الإصدار أي وصول إلى الإنترنت. يتولى متجر التطبيقات التحديثات.</string>
     <string name="privacy_control_title">التحكم بيدك</string>
-    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. إلغاء تثبيت WAReply يحذف كل ما حفظه.</string>
+    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. تؤدي إزالة WAReply إلى حذف بيانات التطبيق المحلية. تبقى النسخ الاحتياطية المصدّرة في المكان الذي اخترته.</string>
     <string name="crash_reports">تقارير الأعطال</string>
     <string name="crash_instructions">راجع التقرير أدناه وانسخه. افتح GitHub وسجّل الدخول واكتب عنوانًا قصيرًا للبلاغ. ألصق التقرير وأضف الخطوات التي أدت إلى العطل وما توقعت حدوثه. قد تكون البلاغات على GitHub عامة، لذا تجنّب التفاصيل الخاصة. أرسل البلاغ عندما تكون جاهزًا.</string>
     <string name="crash_copy">نسخ التقرير</string>
@@ -370,7 +367,7 @@
     <string name="match_elsewhere">التطابق موجود في حقل غير ظاهر هنا.</string>
 
     <!-- Help: reply log and checkup -->
-    <string name="help_section">مساعدة</string>
+    <string name="help_section">النشاط والأتمتة</string>
     <string name="check_title">لا يعمل؟</string>
     <string name="check_subtitle">اعرف لماذا لا تُرسل الردود.</string>
     <string name="log_title">سجل الردود</string>

@@ -10,10 +10,17 @@ data class RuleSettings(val rules: List<Rule> = emptyList(), val enabled: Boolea
 
 class RuleStore(context: Context) {
     private val preferences = context.getSharedPreferences("reply_rule", Context.MODE_PRIVATE)
+    private var cachedSource: String? = null
+    private var cachedRules = emptyList<Rule>()
 
+    @Synchronized
     fun read(): RuleSettings {
-        val rules = preferences.getString(KEY_RULES, null)?.let(::decode).orEmpty()
-        return RuleSettings(rules, preferences.getBoolean(KEY_ENABLED, false) && rules.isNotEmpty())
+        val source = preferences.getString(KEY_RULES, null)
+        if (source != cachedSource) {
+            cachedRules = source?.let(::decode).orEmpty()
+            cachedSource = source
+        }
+        return RuleSettings(cachedRules, preferences.getBoolean(KEY_ENABLED, false) && cachedRules.isNotEmpty())
     }
 
     // The KTX helper discards the commit result needed to show a save failure.
@@ -39,11 +46,13 @@ class RuleStore(context: Context) {
         fun encode(rules: List<Rule>): String = json.encodeToString(rules.map(::sanitize))
 
         /** Stored data is still treated as untrusted: anything malformed is dropped or clamped. */
-        fun decode(encoded: String): List<Rule> =
-            try {
+        fun decode(encoded: String): List<Rule> {
+            if (!boundedRuleJson(encoded, MAX_STORED_CHARS)) return emptyList()
+            return try {
                 RuleTree.connected(
                     json.decodeFromString<List<Rule>>(encoded)
                         .take(Rule.MAX_RULES)
+                        .filter(::validIdentity)
                         .distinctBy { it.id }
                         .map(::sanitize)
                 )
@@ -52,6 +61,13 @@ class RuleStore(context: Context) {
             } catch (_: IllegalArgumentException) {
                 emptyList()
             }
+        }
+
+        internal fun validIdentity(rule: Rule): Boolean =
+            validId(rule.id) && (rule.parentId?.let(::validId) ?: true)
+
+        private fun validId(id: String): Boolean =
+            id.length in 1..Rule.MAX_NAME_ENTRY && id.isNotBlank() && id.none(Char::isISOControl)
 
         fun sanitize(rule: Rule): Rule =
             rule.copy(
@@ -75,5 +91,8 @@ class RuleStore(context: Context) {
             )
 
         private const val MINUTES_PER_DAY = 24 * 60
+        // JSON can expand each UTF-16 code unit to a six-character escape.
+        private const val MAX_STORED_CHARS = Rule.MAX_RULES * (Rule.MAX_REPLIES * Rule.MAX_REPLY +
+            2 * Rule.MAX_NAMES * Rule.MAX_NAME_ENTRY + Rule.MAX_TRIGGER + Rule.MAX_NAME + 1024) * 6
     }
 }

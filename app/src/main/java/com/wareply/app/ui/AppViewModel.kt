@@ -46,6 +46,7 @@ enum class Page {
     CHECK,
     BATTERY,
     AUTOMATION,
+    ABOUT,
     PRIVACY,
     LICENSES,
 }
@@ -108,6 +109,7 @@ data class UiState(
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
+    private val imports = Mutex()
     private val state = MutableStateFlow(UiState())
     private val statsStore = StatsStore(application)
     private val resolver = application.contentResolver
@@ -305,26 +307,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Reads a backup file; the rules wait in [UiState.pendingRestore] until the user decides. */
     fun readBackup(uri: Uri) {
         viewModelScope.launch {
-            val rules = withContext(Dispatchers.IO) {
-                try {
-                    resolver.openInputStream(uri)?.use { input ->
-                        // Read one byte past the limit to tell a full file from a cut-off one.
-                        val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
-                        if (bytes.size > Backup.MAX_BYTES) null else Backup.read(bytes.toString(Charsets.UTF_8))
-                    }
-                } catch (_: IOException) {
-                    null
-                } catch (_: SecurityException) {
-                    null
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
+            if (!imports.tryLock()) return@launch
+            try {
+                readBackupOnce(uri)
+            } finally {
+                imports.unlock()
             }
-            state.update {
-                when {
-                    rules.isNullOrEmpty() -> it.copy(notice = Notice.RESTORE_INVALID)
-                    else -> it.copy(pendingRestore = rules)
+        }
+    }
+
+    private suspend fun readBackupOnce(uri: Uri) {
+        val rules = withContext(Dispatchers.IO) {
+            try {
+                resolver.openInputStream(uri)?.use { input ->
+                    // Read one byte past the limit to tell a full file from a cut-off one.
+                    val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
+                    if (bytes.size > Backup.MAX_BYTES) null
+                    else Backup.read(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
                 }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        state.update {
+            when {
+                rules.isNullOrEmpty() -> it.copy(notice = Notice.RESTORE_INVALID)
+                else -> it.copy(pendingRestore = rules)
             }
         }
     }
@@ -360,6 +372,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             while (out.size() < limit) {
                 val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
                 if (read < 0) break
+                if (read == 0) throw IOException("Backup stream made no progress")
                 out.write(buffer, 0, read)
             }
             return out.toByteArray()

@@ -40,6 +40,7 @@ import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.AppViewModel
+import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
@@ -144,6 +145,7 @@ class MainActivity : ComponentActivity() {
                 page == Page.STATS -> StatsScreen(state, vm)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
+                page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
                 page == Page.LOG -> LogScreen(vm)
                 page == Page.CHECK -> CheckupScreen(state, phone, vm, ::openAccessSettings)

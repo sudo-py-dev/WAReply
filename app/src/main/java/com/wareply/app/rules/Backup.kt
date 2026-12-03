@@ -28,7 +28,7 @@ object Backup {
 
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
     fun read(text: String): List<Rule>? {
-        if (text.length > MAX_BYTES) return null
+        if (!boundedRuleJson(text, MAX_BYTES)) return null
         val file = try {
             json.decodeFromString(BackupFile.serializer(), text)
         } catch (_: SerializationException) {
@@ -36,7 +36,7 @@ object Backup {
         } catch (_: IllegalArgumentException) {
             return null
         }
-        if (file.app != APP || file.version !in 1..VERSION) return null
+        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
         return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map(RuleStore::sanitize))
     }
 
