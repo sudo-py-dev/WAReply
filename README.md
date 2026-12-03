@@ -8,7 +8,7 @@ WAReply is an Android app for sending automatic replies through WhatsApp notific
 
 Save up to 50 rules. For direct chats, a matching number rule takes priority over a
 general direct-chat rule. When several rules of the same type match, the earliest
-saved rule wins. Rules from the original single-rule version carry over as direct-chat rules.
+saved rule wins.
 
 WAReply requires Android 9 or later. WhatsApp must expose message text and a reply
 action in the notification. Number rules require a phone number in the sender metadata.

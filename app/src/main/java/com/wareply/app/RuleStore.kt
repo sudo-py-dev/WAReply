@@ -17,15 +17,7 @@ internal class RuleStore(context: Context) {
 
     fun read(): RuleSettings {
         val snapshot = preferences.all
-        val encoded = snapshot["rules"] as? String
-        val rules = if (encoded != null) {
-            decode(encoded)
-        } else {
-            val pattern = snapshot["pattern"] as? String
-            val reply = snapshot["reply"] as? String
-            if (pattern.isNullOrBlank() || reply.isNullOrBlank()) emptyList()
-            else listOf(SavedRule(pattern, reply))
-        }
+        val rules = (snapshot["rules"] as? String)?.let(::decode).orEmpty()
         return RuleSettings(rules, snapshot["enabled"] == true && rules.isNotEmpty())
     }
 
@@ -61,8 +53,6 @@ internal class RuleStore(context: Context) {
         }
         return preferences.edit()
             .putString("rules", array.toString())
-            .remove("pattern")
-            .remove("reply")
             .putBoolean("enabled", settings.enabled)
             .commit()
     }
