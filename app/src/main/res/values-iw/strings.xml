@@ -406,4 +406,11 @@
     <string name="step_background">אפשרו פעילות ברקע עבור WAReply בהגדרות הסוללה שלה.</string>
     <string name="step_saver">השאירו את חיסכון הסוללה כבוי כל עוד אתם צריכים תשובות.</string>
     <string name="battery_guide_row">שלבים עבור %1$s</string>
+    <string name="automation_title">אפליקציות אוטומציה</string>
+    <string name="automation_row">Tasker, MacroDroid ודומותיהן</string>
+    <string name="automation_switch">לאפשר לאפליקציות אחרות להפעיל ולכבות תשובות</string>
+    <string name="automation_switch_info">כבוי כברירת מחדל. רק שידורים עם הקוד הסודי שלך מתקבלים.</string>
+    <string name="automation_token">קוד סודי</string>
+    <string name="automation_new_token">ליצור קוד חדש</string>
+    <string name="automation_howto">שלחו אחת מפעולות השידור האלה עם התוספת \"token\" שערכה הקוד הסודי שלך: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE או com.wareply.app.action.TOGGLE. התשובות מופעלות רק כשיש לפחות כלל אחד. קוד חדש מבטל את הישן.</string>
 </resources>

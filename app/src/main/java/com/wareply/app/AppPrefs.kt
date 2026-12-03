@@ -24,7 +24,25 @@ class AppPrefs(context: Context) {
         get() = BuildConfig.FAKE_CHAT && preferences.getBoolean(FAKE_ONLY, true)
         @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(FAKE_ONLY, value).apply()
 
+    /** Lets Tasker, MacroDroid and similar apps switch auto-reply on or off. Off by default. */
+    var automationOn: Boolean
+        get() = preferences.getBoolean(AUTOMATION_ON, false)
+        @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(AUTOMATION_ON, value).apply()
+
+    /** The secret a broadcast must carry. Created on first use and never empty. */
+    var automationToken: String
+        get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
+        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
+
+    fun newToken(): String {
+        val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        return com.wareply.app.automation.Automation.tokenFrom(bytes).also { automationToken = it }
+    }
+
     private companion object {
+        const val AUTOMATION_ON = "automation_on"
+        const val AUTOMATION_TOKEN = "automation_token"
+
         const val AUTO_UPDATE = "auto_update"
         const val LAST_CHECK = "last_update_check"
         const val FAKE_ONLY = "fake_chat_only"

@@ -445,4 +445,11 @@
     <string name="step_background">اسمح بالنشاط في الخلفية لتطبيق WAReply من إعدادات البطارية الخاصة به.</string>
     <string name="step_saver">أبقِ موفّر البطارية متوقفًا ما دمت تحتاج إلى الردود.</string>
     <string name="battery_guide_row">خطوات لـ %1$s</string>
+    <string name="automation_title">تطبيقات الأتمتة</string>
+    <string name="automation_row">Tasker وMacroDroid وما شابههما</string>
+    <string name="automation_switch">السماح لتطبيقات أخرى بتشغيل الردود وإيقافها</string>
+    <string name="automation_switch_info">متوقف افتراضيا. تُقبل فقط البثوث التي تحمل رمزك السري.</string>
+    <string name="automation_token">الرمز السري</string>
+    <string name="automation_new_token">إنشاء رمز جديد</string>
+    <string name="automation_howto">أرسل أحد إجراءات البث هذه مع الإضافة \"token\" وقيمتها رمزك السري: com.wareply.app.action.ENABLE أو com.wareply.app.action.DISABLE أو com.wareply.app.action.TOGGLE. تعمل الردود فقط إذا كانت لديك قاعدة واحدة على الأقل. الرمز الجديد يوقف القديم.</string>
 </resources>
