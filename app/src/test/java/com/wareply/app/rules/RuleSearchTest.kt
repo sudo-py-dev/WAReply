@@ -73,4 +73,60 @@ class RuleSearchTest {
         val rules = listOf(rule("c", name = "x"), rule("a", name = "x"), rule("b", name = "x"))
         assertEquals(listOf("c", "a", "b"), RuleSearch.visible(rules, "x", RuleSearch.Filter.ALL).map { it.id })
     }
+
+    @Test fun emptyTextAndEmptyRuleListAreSafe() {
+        assertEquals(emptyList<IntRange>(), RuleSearch.highlights("", "a"))
+        assertEquals(emptyList<Rule>(), RuleSearch.visible(emptyList(), "a", RuleSearch.Filter.ALL))
+        assertFalse(RuleSearch.matches(rule("a", name = "", trigger = "", replies = arrayOf("")), "a"))
+    }
+
+    @Test fun regexCharactersInTheQueryAreLiteral() {
+        assertEquals(listOf(6..9), RuleSearch.highlights("price (.*) here", "(.*)"))
+        assertTrue(RuleSearch.matches(rule("a", trigger = "a+b"), "a+b"))
+        assertFalse(RuleSearch.matches(rule("a", trigger = "aab"), "a+b"))
+    }
+
+    @Test fun surrogatePairsAreNotSplit() {
+        val text = "hi \uD83D\uDE00 ok"
+        assertEquals(listOf(3..4), RuleSearch.highlights(text, "\uD83D\uDE00"))
+        assertEquals(listOf(6..7), RuleSearch.highlights(text, "ok"))
+    }
+
+    @Test fun hebrewAndArabicQueriesMatch() {
+        assertTrue(RuleSearch.matches(rule("a", name = "שעות פתיחה"), "פתיחה"))
+        assertTrue(RuleSearch.matches(rule("a", replies = arrayOf("مرحبا بك")), "مرحبا"))
+    }
+
+    @Test fun filterAndQueryCombine() {
+        val rules = listOf(
+            rule("a", name = "Hours"),
+            rule("b", name = "Hours late", enabled = false),
+            rule("c", name = "Price", enabled = false),
+        )
+        assertEquals(listOf("b"), RuleSearch.visible(rules, "hours", RuleSearch.Filter.OFF).map { it.id })
+        assertEquals(listOf("a"), RuleSearch.visible(rules, "hours", RuleSearch.Filter.ON).map { it.id })
+        assertEquals(emptyList<String>(), RuleSearch.visible(rules, "price", RuleSearch.Filter.ON).map { it.id })
+    }
+
+    @Test fun filterIgnoresTheSwitchOfFollowUps() {
+        val rules = listOf(
+            rule("menu", name = "Menu"),
+            rule("one", name = "Hours", enabled = false, parent = "menu"),
+        )
+        assertEquals(listOf("menu"), RuleSearch.visible(rules, "hours", RuleSearch.Filter.ON).map { it.id })
+    }
+
+    @Test fun deepFollowUpsKeepTheTopRuleVisible() {
+        val rules = listOf(
+            rule("a", name = "Top"),
+            rule("b", name = "Mid", parent = "a"),
+            rule("c", name = "Deep needle", parent = "b"),
+        )
+        assertEquals(listOf("a"), RuleSearch.visible(rules, "needle", RuleSearch.Filter.ALL).map { it.id })
+    }
+
+    @Test fun brokenParentLinkDoesNotCrash() {
+        val rules = listOf(rule("a", name = "Top"), rule("x", name = "Orphan", parent = "missing"))
+        assertEquals(listOf("a"), RuleSearch.visible(rules, "", RuleSearch.Filter.ALL).map { it.id })
+    }
 }
