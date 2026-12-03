@@ -26,6 +26,7 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
 import com.wareply.app.rules.RuleStore
@@ -112,9 +113,31 @@ class ReplyListener : NotificationListenerService() {
                 val texts = WebReply.choose(WebClient.fetch(webUrl, payload), plan.texts)
                 handler.postDelayed({ send(action, rule.id, texts, 0) }, plan.delaySeconds * 1000L)
             }.start()
+        } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
+            val sheetUrl = rule.sheetUrl.trim()
+            Thread {
+                val found = sheetRows(sheetUrl).let { SheetReply.find(it, body) }
+                val texts = if (found == null) plan.texts else listOf(RuleEngine.fill(found, chat, body, LocalDateTime.now(), Locale.getDefault()))
+                handler.postDelayed({ send(action, rule.id, texts, 0) }, plan.delaySeconds * 1000L)
+            }.start()
         } else {
             handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
         }
+    }
+
+    private val sheetCache = HashMap<String, Pair<Long, List<SheetReply.Row>>>()
+
+    /** Rows of a sheet, downloaded at most every few minutes. A failed download keeps the older rows. */
+    @Synchronized
+    private fun sheetRows(url: String): List<SheetReply.Row> {
+        val cached = sheetCache[url]
+        val now = SystemClock.elapsedRealtime()
+        if (cached != null && now - cached.first < SheetReply.CACHE_MS) return cached.second
+        val text = WebClient.download(url)
+        val rows = if (text.isEmpty()) null else SheetReply.rows(text)
+        if (rows == null) return cached?.second.orEmpty()
+        sheetCache[url] = now to rows
+        return rows
     }
 
     /**

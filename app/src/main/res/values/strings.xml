@@ -282,7 +282,7 @@
     <string name="privacy_stored_title">What is saved</string>
     <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups. The reply log keeps up to 100 recent messages as a time, the sender or group name and what happened, never the message text. You can clear it in Settings.</string>
     <string name="privacy_network_title">Internet</string>
-    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent. Only if you give a rule a web reply address, WAReply sends that rule\'s incoming message text and sender name to that address, and nowhere else.</string>
+    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent. Only if you give a rule a web reply address, WAReply sends that rule\'s incoming message text and sender name to that address, and nowhere else. If you give a rule a Google Sheet link, WAReply downloads that sheet from Google (nothing about your messages is sent).</string>
     <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
     <string name="privacy_control_title">Your control</string>
     <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling WAReply deletes everything it saved.</string>
@@ -403,4 +403,7 @@
     <string name="web_reply_label">Web reply address (optional)</string>
     <string name="web_reply_hint">Your server gets the message and answers with {\"reply\": \"text\"}. If it fails, the replies above are used. Message and sender name are sent to this address.</string>
     <string name="web_reply_bad">Use an https address.</string>
+    <string name="sheet_reply_label">Google Sheet replies (optional)</string>
+    <string name="sheet_reply_hint">In Google Sheets choose File, Share, Publish to web, pick CSV and paste the link. Column A is a keyword, column B the reply. The first matching row wins. The sheet is read at most every 10 minutes. If nothing matches, the replies above are used.</string>
+    <string name="sheet_reply_bad">Use a Google Sheets publish or export link.</string>
 </resources>
