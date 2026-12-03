@@ -112,7 +112,11 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                     }
                 },
                 actions = {
-                    Button(onClick = vm::save, enabled = !state.saving) { Text(stringResource(R.string.save)) }
+                    // Without the overflow menu after it, keep the button off the screen edge.
+                    Button(onClick = vm::save, enabled = !state.saving,
+                        modifier = Modifier.padding(end = if (state.isNew) Space.s else 0.dp)) {
+                        Text(stringResource(R.string.save))
+                    }
                     if (!state.isNew) {
                         Box {
                             IconButton(onClick = { menu = true }) {
@@ -184,11 +188,12 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
     var sample by rememberSaveable { mutableStateOf("") }
     StepCard(1, stringResource(R.string.step_trigger)) {
         Segmented(
-            listOf(
-                TriggerKind.ANY to stringResource(R.string.trigger_any),
-                TriggerKind.TEXT to stringResource(R.string.trigger_text),
-                TriggerKind.FIRST_MESSAGE to stringResource(R.string.trigger_first),
-            ),
+            buildList {
+                add(TriggerKind.ANY to stringResource(R.string.trigger_any))
+                add(TriggerKind.TEXT to stringResource(R.string.trigger_text))
+                // A follow-up always answers an ongoing chat, so "first message" never applies.
+                if (!rule.isFollowUp) add(TriggerKind.FIRST_MESSAGE to stringResource(R.string.trigger_first))
+            },
             rule.kind,
         ) { kind -> change { it.copy(kind = kind) } }
         when (rule.kind) {
