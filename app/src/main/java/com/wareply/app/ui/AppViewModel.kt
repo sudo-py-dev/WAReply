@@ -41,6 +41,9 @@ enum class Page {
     FOLLOW_UPS,
     TIME_LIMIT,
     STATS,
+    SETTINGS,
+    PRIVACY,
+    LICENSES,
 }
 
 enum class Notice {
@@ -72,9 +75,11 @@ data class UiState(
     val stats: Stats? = null,
     /** Rules read from a backup file, waiting for the user to choose Replace or Add. */
     val pendingRestore: List<Rule>? = null,
+    /** Settings and its sub-pages, opened from the rule list. */
+    val screens: List<Page> = emptyList(),
 ) {
     private val top: Draft? get() = stack.lastOrNull()
-    val page: Page get() = top?.page ?: if (stats != null) Page.STATS else Page.HOME
+    val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
     val draft: Rule? get() = top?.rule
     val problems: List<RuleProblem> get() = top?.problems.orEmpty()
     val isNew: Boolean get() = top?.original == null
@@ -203,7 +208,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Back from a condition page returns to the editor; from an editor it closes that rule. */
     fun back() = state.update { s ->
-        val top = s.stack.lastOrNull() ?: return@update s.copy(stats = null)
+        val top = s.stack.lastOrNull()
+            ?: return@update if (s.screens.isNotEmpty()) s.copy(screens = s.screens.dropLast(1)) else s.copy(stats = null)
         if (top.page != Page.EDITOR) s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
         else s.copy(stack = s.stack.dropLast(1))
     }
@@ -251,6 +257,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun noticeShown() = state.update { it.copy(notice = null) }
+
+    /** Opens Settings, Privacy policy or Licenses on top of the current screen. */
+    fun openScreen(page: Page) = state.update {
+        if (it.stack.isEmpty() && it.screens.lastOrNull() != page) it.copy(screens = it.screens + page) else it
+    }
 
     fun openStats() {
         viewModelScope.launch {

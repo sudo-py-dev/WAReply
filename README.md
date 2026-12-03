@@ -33,3 +33,14 @@ WAReply requires Android 9 or later. WhatsApp must show the message text and a r
 button in the notification. To avoid reply loops, WAReply answers a chat at most once
 every 5 seconds and sends at most 20 replies a minute. Delayed replies are lost if
 Android stops the app before they are sent.
+
+Open **Settings** from the menu at the top to check notification access and battery
+setup, read the privacy policy and open-source licenses, and see the version you run.
+
+WAReply comes in three builds. The **GitHub** build is the only one with internet access:
+it checks GitHub for a newer version once a day (you can turn this off) and installs it
+after checking the file's SHA-256 checksum. The **F-Droid** and **Google Play** builds have
+no internet access at all and leave updates to their store. No build ever sends your
+messages, contacts or rules anywhere. See [PRIVACY.md](PRIVACY.md).
+
+License: [MIT](LICENSE).

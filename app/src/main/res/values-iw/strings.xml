@@ -243,4 +243,60 @@
         <item quantity="two">%d תשובות</item>
         <item quantity="other">%d תשובות</item>
     </plurals>
+
+    <!-- Contact picker -->
+    <string name="choose_contact">בחירה מאנשי הקשר</string>
+    <string name="contact_unreadable">לא ניתן לקרוא את איש הקשר. אפשר להקליד את השם במקום.</string>
+
+    <!-- Settings -->
+    <string name="settings">הגדרות</string>
+    <string name="phone_setup">הגדרת הטלפון</string>
+    <string name="notification_access">גישה להתראות</string>
+    <string name="access_on">מותרת. WAReply יכולה לקרוא הודעות WhatsApp ולענות עליהן.</string>
+    <string name="access_off">לא מותרת. יש להקיש כדי לאשר, אחרת לא יישלחו תשובות.</string>
+    <string name="battery">סוללה</string>
+    <string name="battery_on">ללא הגבלה. Android לא יעצור את WAReply ברקע.</string>
+    <string name="battery_off">עם אופטימיזציה. Android עלול לעצור תשובות ברקע. יש להקיש ולבחור \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="updates">עדכונים</string>
+    <string name="auto_update">בדיקת עדכונים אוטומטית</string>
+    <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
+    <string name="check_updates">בדיקת עדכונים</string>
+    <string name="update_idle">יש להקיש כדי לחפש גרסה חדשה יותר ב-GitHub.</string>
+    <string name="update_checking">בודקים ב-GitHub…</string>
+    <string name="update_latest">מותקנת הגרסה העדכנית ביותר.</string>
+    <string name="update_available">גרסה %1$s זמינה.</string>
+    <string name="update_debug">גרסה %1$s זמינה. גרסאות בדיקה לא יכולות להתקין אותה.</string>
+    <string name="update_downloading">מורידים את גרסה %1$s…</string>
+    <string name="update_ready">גרסה %1$s הורדה ונבדקה.</string>
+    <string name="update_failed">אין חיבור ל-GitHub. כדאי לבדוק את החיבור ולנסות שוב.</string>
+    <string name="update_download">הורדה</string>
+    <string name="update_install">התקנה</string>
+    <string name="update_title">WAReply %1$s זמינה</string>
+    <string name="update_info">להוריד אותה עכשיו מ-GitHub? WAReply בודקת את הקובץ לפני ש-Android מתקין אותו, והכללים שלך נשמרים.</string>
+    <string name="update_ready_info">העדכון הורד ונבדק. Android יבקש ממך לאשר את ההתקנה.</string>
+    <string name="later">אחר כך</string>
+    <string name="about">אודות</string>
+    <string name="version">גרסה</string>
+    <string name="version_value">%1$s (%2$s)</string>
+    <string name="flavor_github">GitHub</string>
+    <string name="flavor_fdroid">F-Droid</string>
+    <string name="flavor_play">Google Play</string>
+    <string name="privacy_policy">מדיניות פרטיות</string>
+    <string name="licenses">רישיונות קוד פתוח</string>
+    <string name="licenses_info">WAReply בנויה בעזרת פרויקטי הקוד הפתוח האלה. יש להקיש על פרויקט כדי לקרוא את הרישיון שלו.</string>
+    <string name="source_code">קוד מקור</string>
+    <string name="source_code_info">פתיחת הפרויקט ב-GitHub</string>
+
+    <!-- Privacy policy -->
+    <string name="privacy_summary_title">בקצרה</string>
+    <string name="privacy_summary">WAReply פועלת רק בטלפון הזה. אין חשבון, אין שרת, אין פרסומות ואין מעקב. אף אחד, כולל המפתח, לא רואה את ההודעות, אנשי הקשר או הכללים שלך.</string>
+    <string name="privacy_read_title">מה WAReply קוראת</string>
+    <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
+    <string name="privacy_stored_title">מה נשמר</string>
+    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.</string>
+    <string name="privacy_network_title">אינטרנט</string>
+    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
+    <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
+    <string name="privacy_control_title">השליטה בידיים שלך</string>
+    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
 </resources>

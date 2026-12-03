@@ -1,4 +1,4 @@
-// Hosts the rule list, the rule editor and its condition pages.
+// Hosts the rule list, the rule editor and its condition pages, Settings and the update dialog.
 package com.wareply.app
 
 import android.app.NotificationManager
@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -42,8 +43,14 @@ import com.wareply.app.ui.FollowUpsScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
+import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.PauseScreen
+import com.wareply.app.ui.PhoneStatus
+import com.wareply.app.ui.PrivacyScreen
+import com.wareply.app.ui.SettingsScreen
 import com.wareply.app.ui.StatsScreen
+import com.wareply.app.ui.UpdateDialog
+import com.wareply.app.update.Updates
 import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
@@ -53,7 +60,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
-    private var accessGranted by mutableStateOf(false)
+    private var phone by mutableStateOf(PhoneStatus())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,7 +126,10 @@ class MainActivity : ComponentActivity() {
             val draft = state.draft
             when {
                 page == Page.STATS -> StatsScreen(state, vm)
-                page == Page.HOME || draft == null -> HomeScreen(state, accessGranted, snackbar, vm, ::openAccessSettings)
+                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
+                page == Page.PRIVACY -> PrivacyScreen(vm::back)
+                page == Page.LICENSES -> LicensesScreen(vm::back)
+                page == Page.HOME || draft == null -> HomeScreen(state, phone.access, snackbar, vm, ::openAccessSettings)
                 page == Page.EDITOR -> EditorScreen(state, snackbar, vm, ::leave)
                 page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
                 page == Page.WHEN -> WhenScreen(draft, state.problems, vm::change, vm::back)
@@ -129,6 +139,8 @@ class MainActivity : ComponentActivity() {
                 else -> TimeLimitScreen(draft, vm::change, vm::back)
             }
         }
+        UpdateDialog()
+        LaunchedEffect(Unit) { Updates.checkOnLaunch(AppPrefs(applicationContext)) }
         if (confirmDiscard) {
             DiscardDialog(onKeep = { confirmDiscard = false }) {
                 confirmDiscard = false
@@ -145,9 +157,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val reconnect = Runnable { ReplyListener.reconnect(applicationContext) }
+
+    override fun onPause() {
+        super.onPause()
+        window.decorView.removeCallbacks(reconnect)
+    }
+
     override fun onResume() {
         super.onResume()
-        accessGranted = getSystemService(NotificationManager::class.java)
-            .isNotificationListenerAccessGranted(ComponentName(this, ReplyListener::class.java))
+        val listener = ComponentName(this, ReplyListener::class.java)
+        val access = getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(listener)
+        phone = PhoneStatus(
+            access = access,
+            unrestrictedBattery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+        )
+        // Give Android a moment to connect the listener on its own before forcing a reconnect.
+        window.decorView.removeCallbacks(reconnect)
+        if (access) window.decorView.postDelayed(reconnect, 1_500)
     }
 }

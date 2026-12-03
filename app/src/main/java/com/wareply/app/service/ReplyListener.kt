@@ -4,7 +4,10 @@ package com.wareply.app.service
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +16,8 @@ import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import com.wareply.app.AppPrefs
+import com.wareply.app.BuildConfig
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
@@ -27,6 +32,7 @@ class ReplyListener : NotificationListenerService() {
     private val store by lazy { RuleStore(applicationContext) }
     private val history by lazy { HistoryStore(applicationContext) }
     private val stats by lazy { StatsStore(applicationContext) }
+    private val prefs by lazy { AppPrefs(applicationContext) }
     private val handler = Handler(Looper.getMainLooper())
     private val answered = LinkedHashMap<String, Long>()
     private val chatCooldown = LinkedHashMap<String, Long>()
@@ -35,16 +41,18 @@ class ReplyListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         connectedAt = System.currentTimeMillis()
+        connected = true
     }
 
     override fun onListenerDisconnected() {
         connectedAt = Long.MAX_VALUE
+        connected = false
         handler.removeCallbacksAndMessages(null)
     }
 
     override fun onNotificationPosted(event: StatusBarNotification) {
-        if (event.packageName !in WHATSAPP_PACKAGES) return
         val notification = event.notification
+        if (!fromChat(event.packageName, notification)) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
         val settings = store.read()
@@ -71,6 +79,17 @@ class ReplyListener : NotificationListenerService() {
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now)
         handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
+    }
+
+    /**
+     * WhatsApp chats, or in debug builds the built-in fake chat. While "fake chat only" is on, a
+     * debug build ignores real WhatsApp messages so testing never answers a real person.
+     */
+    private fun fromChat(packageName: String, notification: Notification): Boolean = when {
+        BuildConfig.FAKE_CHAT && packageName == this.packageName ->
+            notification.extras?.getBoolean(FAKE_CHAT_EXTRA) == true
+        packageName in WHATSAPP_PACKAGES -> !prefs.fakeChatOnly
+        else -> false
     }
 
     private fun read(notification: Notification): Pair<NotificationCompat.MessagingStyle.Message, Conversation>? =
@@ -134,16 +153,37 @@ class ReplyListener : NotificationListenerService() {
 
     private class ReplyAction(val target: PendingIntent, val input: RemoteInput)
 
-    private companion object {
-        val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
-        const val FRESH_MS = 60_000L
-        const val CHAT_COOLDOWN_MS = 5_000L
-        const val RATE_WINDOW_MS = 60_000L
-        const val RATE_LIMIT = 20
-        const val BETWEEN_REPLIES_MS = 1_500L
-        const val MAX_REMEMBERED = 256
+    companion object {
+        /** Whether Android has this listener connected in this process right now. */
+        @Volatile
+        var connected = false
+            private set
 
-        fun remember(map: LinkedHashMap<String, Long>, key: String, value: Long) {
+        /**
+         * Some phones keep notification access granted after an update or a force stop but never
+         * reconnect the listener, so no reply is ever sent. Turning the component off and on makes
+         * Android bind it again; asking politely first covers the phones that honor a rebind.
+         */
+        fun reconnect(context: Context) {
+            if (connected) return
+            val component = ComponentName(context, ReplyListener::class.java)
+            requestRebind(component)
+            val packages = context.packageManager
+            packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+        }
+
+        /** Marks a notification posted by the debug fake chat. */
+        const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
+        private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
+        private const val FRESH_MS = 60_000L
+        private const val CHAT_COOLDOWN_MS = 5_000L
+        private const val RATE_WINDOW_MS = 60_000L
+        private const val RATE_LIMIT = 20
+        private const val BETWEEN_REPLIES_MS = 1_500L
+        private const val MAX_REMEMBERED = 256
+
+        private fun remember(map: LinkedHashMap<String, Long>, key: String, value: Long) {
             map[key] = value
             if (map.size > MAX_REMEMBERED) map.remove(map.keys.first())
         }

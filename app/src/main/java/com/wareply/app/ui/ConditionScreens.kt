@@ -172,6 +172,17 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
             }
         },
     )
+    ContactPickerButton { picked ->
+        error = when {
+            picked == null -> R.string.contact_unreadable
+            names.any { it.equals(picked, ignoreCase = true) } -> R.string.already_listed
+            names.size >= Rule.MAX_NAMES -> R.string.list_full
+            else -> {
+                onChange(names + picked)
+                null
+            }
+        }
+    }
     if (names.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             names.forEach { name ->

@@ -230,4 +230,60 @@
         <item quantity="one">%d reply</item>
         <item quantity="other">%d replies</item>
     </plurals>
+
+    <!-- Contact picker -->
+    <string name="choose_contact">Choose from contacts</string>
+    <string name="contact_unreadable">Couldn\'t read that contact. Type the name instead.</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="phone_setup">Phone setup</string>
+    <string name="notification_access">Notification access</string>
+    <string name="access_on">Allowed. WAReply can read and answer WhatsApp messages.</string>
+    <string name="access_off">Not allowed. Tap to allow it, or no replies are sent.</string>
+    <string name="battery">Battery</string>
+    <string name="battery_on">Unrestricted. Android won\'t stop WAReply in the background.</string>
+    <string name="battery_off">Optimized. Android may stop replies in the background. Tap and choose \"Don\'t optimize\" for WAReply.</string>
+    <string name="updates">Updates</string>
+    <string name="auto_update">Check for updates automatically</string>
+    <string name="auto_update_info">Once a day, WAReply asks GitHub whether a newer version exists. Nothing else is sent.</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_idle">Tap to look for a newer version on GitHub.</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_latest">You have the latest version.</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_debug">Version %1$s is available. Test builds can\'t install it.</string>
+    <string name="update_downloading">Downloading version %1$s…</string>
+    <string name="update_ready">Version %1$s is downloaded and checked.</string>
+    <string name="update_failed">Couldn\'t reach GitHub. Check your connection and try again.</string>
+    <string name="update_download">Download</string>
+    <string name="update_install">Install</string>
+    <string name="update_title">WAReply %1$s is available</string>
+    <string name="update_info">Download it from GitHub now? WAReply checks the file before Android installs it, and your rules stay as they are.</string>
+    <string name="update_ready_info">The update is downloaded and checked. Android asks you to confirm the install.</string>
+    <string name="later">Later</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="version_value">%1$s (%2$s)</string>
+    <string name="flavor_github">GitHub</string>
+    <string name="flavor_fdroid">F-Droid</string>
+    <string name="flavor_play">Google Play</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="licenses_info">WAReply is built with these open-source projects. Tap one to read its license.</string>
+    <string name="source_code">Source code</string>
+    <string name="source_code_info">Open the project on GitHub</string>
+
+    <!-- Privacy policy -->
+    <string name="privacy_summary_title">In short</string>
+    <string name="privacy_summary">WAReply works only on this phone. It has no account, no server, no ads and no tracking. Nobody, including the developer, sees your messages, contacts or rules.</string>
+    <string name="privacy_read_title">What WAReply reads</string>
+    <string name="privacy_read">With notification access, WAReply reads new WhatsApp and WhatsApp Business notifications: the sender\'s name or number, the group name and the message text. It uses them only to choose a rule and answer through the notification\'s reply button. Other apps\' notifications are ignored.</string>
+    <string name="privacy_stored_title">What is saved</string>
+    <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups.</string>
+    <string name="privacy_network_title">Internet</string>
+    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent.</string>
+    <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
+    <string name="privacy_control_title">Your control</string>
+    <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling WAReply deletes everything it saved.</string>
 </resources>
