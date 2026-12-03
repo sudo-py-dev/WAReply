@@ -5,6 +5,7 @@ package com.wareply.app.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
@@ -70,6 +71,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
+import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
 import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.debug.DeveloperSection
@@ -209,6 +211,11 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
                 {
                     SettingRow(Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
                         onClick = { vm.openScreen(Page.CHECK) })
+                },
+                {
+                    SettingRow(Icons.Outlined.BatteryChargingFull, stringResource(R.string.battery_guide_title),
+                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
+                        onClick = { vm.openScreen(Page.BATTERY) })
                 },
                 {
                     SettingRow(Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),

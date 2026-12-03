@@ -366,4 +366,31 @@
     <string name="test_no_reply">No rule answers this message.</string>
     <string name="test_no_rules">You have no rules yet.</string>
     <string name="test_rules">Rule by rule</string>
+
+    <!-- Battery setup -->
+    <string name="battery_guide_title">Battery setup</string>
+    <string name="battery_guide_subtitle">Stop your phone from closing WAReply.</string>
+    <string name="battery_guide_intro">Phones close background apps to save power, and then replies stop. Do these steps for your phone, in order.</string>
+    <string name="battery_guide_note">Menu names differ between Android versions. Use the search in Settings if you cannot find one.</string>
+    <string name="battery_guide_phone">Your phone</string>
+    <string name="battery_guide_ok">Battery use is unrestricted for WAReply.</string>
+    <string name="battery_guide_bad">Battery use is still optimized for WAReply.</string>
+    <string name="battery_open_settings">Open battery settings</string>
+    <string name="app_info_open">Open app settings</string>
+    <string name="brand_samsung">Samsung</string>
+    <string name="brand_xiaomi">Xiaomi, Redmi, POCO</string>
+    <string name="brand_huawei">Huawei, Honor</string>
+    <string name="brand_oppo">Oppo</string>
+    <string name="brand_oneplus">OnePlus</string>
+    <string name="brand_vivo">Vivo, iQOO</string>
+    <string name="brand_realme">Realme</string>
+    <string name="brand_google">Google Pixel</string>
+    <string name="brand_other">Other</string>
+    <string name="step_unrestricted">Set WAReply\'s battery use to Unrestricted, or choose \"Don\'t optimize\".</string>
+    <string name="step_autostart">Turn on Autostart for WAReply. Some phones call it Auto-launch or Startup manager.</string>
+    <string name="step_lock_recents">Open the recent apps screen and lock WAReply with the lock or pin icon, so cleaning does not close it.</string>
+    <string name="step_samsung_sleep">In Settings, Battery, Background usage limits, remove WAReply from Sleeping apps and Deep sleeping apps, and turn off Put unused apps to sleep.</string>
+    <string name="step_background">Allow background activity for WAReply in its battery settings.</string>
+    <string name="step_saver">Keep Battery saver off while you need replies.</string>
+    <string name="battery_guide_row">Steps for %1$s</string>
 </resources>

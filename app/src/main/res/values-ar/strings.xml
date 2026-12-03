@@ -418,4 +418,31 @@
     <string name="test_no_reply">لا توجد قاعدة تردّ على هذه الرسالة.</string>
     <string name="test_no_rules">ليست لديك قواعد بعد.</string>
     <string name="test_rules">قاعدة بعد قاعدة</string>
+
+    <!-- Battery setup -->
+    <string name="battery_guide_title">إعداد البطارية</string>
+    <string name="battery_guide_subtitle">امنع هاتفك من إغلاق WAReply.</string>
+    <string name="battery_guide_intro">تغلق الهواتف التطبيقات في الخلفية لتوفير الطاقة، وعندها تتوقف الردود. نفّذ هذه الخطوات لهاتفك بالترتيب.</string>
+    <string name="battery_guide_note">تختلف أسماء القوائم بين إصدارات أندرويد. استخدم البحث في الإعدادات إذا لم تجد خيارًا.</string>
+    <string name="battery_guide_phone">هاتفك</string>
+    <string name="battery_guide_ok">استخدام البطارية غير مقيّد لتطبيق WAReply.</string>
+    <string name="battery_guide_bad">استخدام البطارية ما زال محسّنًا لتطبيق WAReply.</string>
+    <string name="battery_open_settings">فتح إعدادات البطارية</string>
+    <string name="app_info_open">فتح إعدادات التطبيق</string>
+    <string name="brand_samsung">سامسونج</string>
+    <string name="brand_xiaomi">شاومي، Redmi، POCO</string>
+    <string name="brand_huawei">هواوي، Honor</string>
+    <string name="brand_oppo">أوبو</string>
+    <string name="brand_oneplus">ون بلس</string>
+    <string name="brand_vivo">فيفو، iQOO</string>
+    <string name="brand_realme">ريلمي</string>
+    <string name="brand_google">Google Pixel</string>
+    <string name="brand_other">أخرى</string>
+    <string name="step_unrestricted">اضبط استخدام البطارية لتطبيق WAReply على \"غير مقيّد\"، أو اختر \"عدم التحسين\".</string>
+    <string name="step_autostart">فعّل التشغيل التلقائي لتطبيق WAReply. تسميه بعض الهواتف Auto-launch أو مدير بدء التشغيل.</string>
+    <string name="step_lock_recents">افتح شاشة التطبيقات الأخيرة وثبّت WAReply بأيقونة القفل أو الدبوس حتى لا يغلقه التنظيف.</string>
+    <string name="step_samsung_sleep">في الإعدادات ثم البطارية ثم حدود الاستخدام في الخلفية، أزل WAReply من التطبيقات النائمة والنائمة بعمق، وأوقف خيار إسكات التطبيقات غير المستخدمة.</string>
+    <string name="step_background">اسمح بالنشاط في الخلفية لتطبيق WAReply من إعدادات البطارية الخاصة به.</string>
+    <string name="step_saver">أبقِ موفّر البطارية متوقفًا ما دمت تحتاج إلى الردود.</string>
+    <string name="battery_guide_row">خطوات لـ %1$s</string>
 </resources>
