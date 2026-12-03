@@ -6,6 +6,7 @@ package com.wareply.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -43,10 +44,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
@@ -114,17 +117,37 @@ fun RowGroup(rows: List<@Composable () -> Unit>) {
 /** Equal-width segmented choice, for two to three short options. */
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    // Equal heights even when one label wraps; no check icon, so long labels keep their room.
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        options.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                icon = {},
-                modifier = Modifier.fillMaxHeight(),
-                label = { Text(label, textAlign = TextAlign.Center) },
-            )
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val padding = SegmentedButtonDefaults.ContentPadding
+    val direction = LocalLayoutDirection.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val labelWidth = with(LocalDensity.current) {
+            (maxWidth / options.size - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction)).roundToPx()
+        }
+        val needsRows = options.any { (_, label) ->
+            label.split(' ').any { word -> measurer.measure(word, style = style, maxLines = 1).size.width > labelWidth }
+        }
+        if (needsRows) {
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
+                options.forEach { (value, label) ->
+                    Choice(selected = value == selected, label = label) { onSelect(value) }
+                }
+            }
+        } else {
+            // Match segment heights when a multiword label wraps.
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                options.forEachIndexed { index, (value, label) ->
+                    SegmentedButton(
+                        selected = value == selected,
+                        onClick = { onSelect(value) },
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        icon = {},
+                        modifier = Modifier.fillMaxHeight(),
+                        label = { Text(label, style = style, textAlign = TextAlign.Center) },
+                    )
+                }
+            }
         }
     }
 }
