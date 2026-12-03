@@ -27,15 +27,18 @@ android {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "IN_APP_UPDATES", "true")
+            buildConfigField("boolean", "WEB_REPLY", "true")
         }
         // F-Droid and Play: no internet access; the store handles updates.
         create("fdroid") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
+            buildConfigField("boolean", "WEB_REPLY", "false")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
+            buildConfigField("boolean", "WEB_REPLY", "false")
         }
     }
     val keystorePassword =

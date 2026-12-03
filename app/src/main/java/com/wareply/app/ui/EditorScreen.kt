@@ -39,6 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.wareply.app.BuildConfig
+import com.wareply.app.web.WebReply
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -290,6 +292,19 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                         }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_reply, index + 1)) }
                     }
                 } else null,
+            )
+        }
+        if (BuildConfig.WEB_REPLY) {
+            val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
+            OutlinedTextField(
+                value = rule.webUrl,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.web_reply_label)) },
+                placeholder = { Text("https://") },
+                singleLine = true,
+                isError = badUrl,
+                supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

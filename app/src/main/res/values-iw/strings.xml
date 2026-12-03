@@ -295,7 +295,7 @@
     <string name="privacy_stored_title">מה נשמר</string>
     <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android. יומן התשובות שומר עד 100 הודעות אחרונות כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
     <string name="privacy_network_title">אינטרנט</string>
-    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
+    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים. רק אם תגדירו לכלל כתובת תשובה מהרשת, WAReply שולחת את טקסט ההודעה ושם השולח של אותו כלל לכתובת הזו, ולשום מקום אחר.</string>
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
     <string name="privacy_control_title">השליטה בידיים שלך</string>
     <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
@@ -413,4 +413,7 @@
     <string name="automation_token">קוד סודי</string>
     <string name="automation_new_token">ליצור קוד חדש</string>
     <string name="automation_howto">שלחו אחת מפעולות השידור האלה עם התוספת \"token\" שערכה הקוד הסודי שלך: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE או com.wareply.app.action.TOGGLE. התשובות מופעלות רק כשיש לפחות כלל אחד. קוד חדש מבטל את הישן.</string>
+    <string name="web_reply_label">כתובת תשובה מהרשת (לא חובה)</string>
+    <string name="web_reply_hint">השרת שלך מקבל את ההודעה ועונה עם {\"reply\": \"טקסט\"}. אם הוא נכשל, משתמשים בתשובות שלמעלה. ההודעה ושם השולח נשלחים לכתובת הזו.</string>
+    <string name="web_reply_bad">יש להשתמש בכתובת https.</string>
 </resources>

@@ -334,7 +334,7 @@
     <string name="privacy_stored_title">ما يُحفظ</string>
     <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية. يحتفظ سجل الردود بما يصل إلى 100 رسالة أخيرة على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
     <string name="privacy_network_title">الإنترنت</string>
-    <string name="privacy_network_github">يتصل هذا الإصدار بموقع github.com فقط للتحقق من تحديثات WAReply وتنزيلها. يمكنك إيقاف التحقق التلقائي من الإعدادات. لا تُرسل رسائلك أو جهات اتصالك أو قواعدك أبدًا.</string>
+    <string name="privacy_network_github">يتصل هذا الإصدار بموقع github.com فقط للتحقق من تحديثات WAReply وتنزيلها. يمكنك إيقاف التحقق التلقائي من الإعدادات. لا تُرسل رسائلك أو جهات اتصالك أو قواعدك أبدًا. فقط إذا أعطيت قاعدة عنوان رد من الويب، يرسل WAReply نص الرسالة الواردة واسم المرسل لتلك القاعدة إلى هذا العنوان فقط.</string>
     <string name="privacy_network_none">لا يملك هذا الإصدار أي وصول إلى الإنترنت. يتولى متجر التطبيقات التحديثات.</string>
     <string name="privacy_control_title">التحكم بيدك</string>
     <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. إلغاء تثبيت WAReply يحذف كل ما حفظه.</string>
@@ -452,4 +452,7 @@
     <string name="automation_token">الرمز السري</string>
     <string name="automation_new_token">إنشاء رمز جديد</string>
     <string name="automation_howto">أرسل أحد إجراءات البث هذه مع الإضافة \"token\" وقيمتها رمزك السري: com.wareply.app.action.ENABLE أو com.wareply.app.action.DISABLE أو com.wareply.app.action.TOGGLE. تعمل الردود فقط إذا كانت لديك قاعدة واحدة على الأقل. الرمز الجديد يوقف القديم.</string>
+    <string name="web_reply_label">عنوان الرد من الويب (اختياري)</string>
+    <string name="web_reply_hint">يستلم خادمك الرسالة ويرد بـ {\"reply\": \"نص\"}. إذا فشل، تُستخدم الردود أعلاه. تُرسل الرسالة واسم المرسل إلى هذا العنوان.</string>
+    <string name="web_reply_bad">استخدم عنوان https.</string>
 </resources>

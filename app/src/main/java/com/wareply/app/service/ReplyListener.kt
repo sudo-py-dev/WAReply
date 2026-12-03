@@ -26,6 +26,8 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.web.WebClient
+import com.wareply.app.web.WebReply
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
@@ -103,7 +105,16 @@ class ReplyListener : NotificationListenerService() {
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now)
         log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
-        handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
+        val webUrl = rule.webUrl
+        if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {
+            val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now)
+            Thread {
+                val texts = WebReply.choose(WebClient.fetch(webUrl, payload), plan.texts)
+                handler.postDelayed({ send(action, rule.id, texts, 0) }, plan.delaySeconds * 1000L)
+            }.start()
+        } else {
+            handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
+        }
     }
 
     /**
