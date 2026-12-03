@@ -79,6 +79,7 @@ import com.wareply.app.debug.DeveloperSection
 import com.wareply.app.update.GitHubUpdates
 import com.wareply.app.update.Updates
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.launch
 
 /** What Android currently allows WAReply to do; read again whenever the app comes back. */
@@ -104,7 +105,7 @@ fun SubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
                 content = content,
@@ -152,12 +153,12 @@ private fun RowLayout(
     trailing: @Composable () -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.l, vertical = Space.m),
+        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = Space.l, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,9 +175,16 @@ fun Chevron() {
 
 /** A row whose switch is the whole row, so the target is large and TalkBack reads one control. */
 @Composable
-fun SwitchRow(icon: ImageVector, title: String, supporting: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    RowLayout(icon, title, supporting, Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange)) {
-        Switch(checked = checked, onCheckedChange = null)
+fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    supporting: String?,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
+) {
+    RowLayout(icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)) {
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

@@ -6,13 +6,14 @@ package com.wareply.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -73,9 +74,10 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 
 @Composable
-fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, onBack: () -> Unit) {
+fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, scroll: ScrollState, onBack: () -> Unit) {
     val rule = state.draft ?: return
     var renaming by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
@@ -135,7 +137,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.l),
             ) {
@@ -145,7 +147,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 }
                 TriggerStep(rule, state.problems, vm::change)
                 ReplyStep(rule, state.problems, vm::change)
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s),
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s),
                     modifier = Modifier.padding(top = Space.s, start = Space.xs)) {
                     Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
@@ -205,6 +207,13 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     RuleProblem.TRIGGER_INVALID in problems -> R.string.trigger_invalid
                     else -> null
                 }
+                TextButton(onClick = { picking = true }) {
+                    Text(
+                        stringResource(R.string.match_mode, stringResource(rule.matchType.label())),
+                        Modifier.weight(1f, fill = false),
+                    )
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                }
                 OutlinedTextField(
                     value = rule.trigger,
                     onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
@@ -213,18 +222,12 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                         Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.trigger_regex_example else R.string.trigger_example))
                     },
                     label = { Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.pattern else R.string.keywords)) },
-                    trailingIcon = {
-                        TextButton(onClick = { picking = true }, modifier = Modifier.padding(end = Space.xs)) {
-                            Text(stringResource(rule.matchType.label()))
-                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                        }
-                    },
                     isError = error != null,
                     supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
                     singleLine = rule.matchType == MatchType.REGEX,
                 )
-                OutlinedTextField(
+                if (rule.trigger.isNotBlank() || sample.isNotBlank()) OutlinedTextField(
                     value = sample,
                     onValueChange = { if (it.length <= Rule.MAX_MESSAGE) sample = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -292,15 +295,15 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                 } else null,
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             TextButton(onClick = { inserting = true }) {
                 Icon(Icons.Outlined.DataObject, contentDescription = null)
-                Text(stringResource(R.string.insert_placeholder), Modifier.padding(start = Space.s))
+                Text(stringResource(R.string.insert_placeholder), Modifier.weight(1f, fill = false).padding(start = Space.s))
             }
             if (rule.replies.size < Rule.MAX_REPLIES) {
                 FilledTonalButton(onClick = { change { it.copy(replies = it.replies + "") } }) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(stringResource(R.string.add_reply), Modifier.padding(start = Space.s))
+                    Text(stringResource(R.string.add_reply), Modifier.weight(1f, fill = false).padding(start = Space.s))
                 }
             }
         }

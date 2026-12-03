@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FilledTonalButton
@@ -54,7 +55,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
             }
             if (state.isNew || state.dirty) Hint(stringResource(R.string.add_follow_up_saves), Modifier.padding(horizontal = Space.xs))
         } else {
-            Text(stringResource(R.string.rule_limit))
+            Text(stringResource(R.string.rule_limit, Rule.MAX_RULES))
         }
     }
 }
@@ -63,14 +64,14 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
 fun TimeLimitScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
     ConditionPage(stringResource(R.string.time_limit), onDone) {
         SectionCard(stringResource(R.string.time_limit_title)) {
-            Column {
-                listOf(5, 10, 30, 60, 24 * 60).forEach { minutes ->
+            Hint(stringResource(R.string.time_limit_info))
+            Column(Modifier.selectableGroup()) {
+                (listOf(5, 10, 30, 60, 24 * 60) + rule.followUpMinutes).distinct().sorted().forEach { minutes ->
                     Choice(selected = rule.followUpMinutes == minutes, label = pauseSummary(minutes)) {
                         change { it.copy(followUpMinutes = minutes) }
                     }
                 }
             }
-            Hint(stringResource(R.string.time_limit_info))
         }
     }
 }

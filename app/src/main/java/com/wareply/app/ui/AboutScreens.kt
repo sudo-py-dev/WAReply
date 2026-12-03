@@ -27,11 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.R
+import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -49,13 +51,14 @@ fun PrivacyScreen(onBack: () -> Unit) {
         R.string.crash_reports to R.string.crash_privacy,
         R.string.privacy_control_title to R.string.privacy_control,
     )
+    val logLimit = pluralStringResource(R.plurals.stats_messages_count, ReplyLog.MAX_ENTRIES, ReplyLog.MAX_ENTRIES)
     SubPage(stringResource(R.string.privacy_policy), onBack) {
         sections.forEach { (title, body) ->
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.fillMaxWidth().padding(Space.l)) {
                     Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        stringResource(body),
+                        if (body == R.string.privacy_stored) stringResource(body, logLimit) else stringResource(body),
                         Modifier.padding(top = Space.s),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

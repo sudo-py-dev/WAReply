@@ -1,14 +1,17 @@
 <resources>
+    <string name="pause_max_hours">מקסימום: %d</string>
+    <string name="match_mode">סוג התאמה: %s</string>
+    <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">תשובות אוטומטיות</string>
     <string name="status_on">עונה להודעות חדשות שמתאימות לכלל.</string>
-    <string name="status_off">התשובות האוטומטיות כבויות. אפשר להפעיל אותן במתג למעלה.</string>
+    <string name="status_off">כבוי</string>
     <string name="access_title">הגישה להתראות כבויה</string>
     <string name="access_needed">WAReply קורא התראות נכנסות של WhatsApp ועונה דרך כפתור התשובה שלהן. הכול נשאר בטלפון הזה.</string>
     <string name="access_allow">מתן גישה</string>
     <string name="rules_empty_title">עדיין אין כללים</string>
-    <string name="rules_empty">אפשר להקיש על כלל חדש כדי לבחור אילו הודעות יקבלו תשובה אוטומטית ומה יהיה כתוב בה.</string>
-    <string name="rule_limit">הגעת למגבלה של 50 כללים.</string>
+    <string name="rules_empty">כאן בוחרים לאילו הודעות לענות ומה לשלוח בתשובה.</string>
+    <string name="rule_limit">הגעת למגבלת הכללים (%d).</string>
     <string name="rule_on">פועל</string>
     <string name="rule_off">כבוי</string>
     <string name="rule_actions">פעולות נוספות עבור %1$s</string>
@@ -102,7 +105,9 @@
     <string name="unknown_numbers">לא מוכרים</string>
     <string name="senders_info">שמור פירושו ש־WhatsApp מציג שם. לא מוכר פירושו שמוצג רק מספר טלפון.</string>
     <string name="only_these">רק הצ׳אטים האלה</string>
-    <string name="only_these_info">אם הרשימה ריקה, כולם מקבלים תשובה.</string>
+    <string name="only_these_info">כשהרשימה ריקה, חלות הגדרות הצ׳אטים והשולחים שלמעלה.</string>
+    <string name="who_groups_and_saved">קבוצות ואנשי קשר שמורים</string>
+    <string name="who_groups_and_unknown">קבוצות ומספרים לא מוכרים</string>
     <string name="never_these">אף פעם לא לצ׳אטים האלה</string>
     <string name="never_these_info">הם אף פעם לא יקבלו תשובה מהכלל הזה, גם אם הם ברשימה למעלה.</string>
     <string name="name_entry">שם, קבוצה או +מספר</string>
@@ -224,7 +229,7 @@
     <string name="stats_messages_today">הודעות היום</string>
     <string name="stats_replies_today">תשובות היום</string>
     <string name="stats_replies_total">סך כל התשובות</string>
-    <string name="stats_last_days">7 הימים האחרונים</string>
+    <string name="stats_last_days">%s אחרונים</string>
     <string name="stats_empty">הספירות יופיעו כאן אחרי ש-WAReply יקרא הודעת WhatsApp כשהתשובות האוטומטיות פועלות.</string>
     <string name="stats_messages">הודעות</string>
     <string name="stats_replies">תשובות</string>
@@ -293,7 +298,7 @@
     <string name="privacy_read_title">מה WAReply קוראת</string>
     <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
     <string name="privacy_stored_title">מה נשמר</string>
-    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android. יומן התשובות שומר עד 100 הודעות אחרונות כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
+    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android. יומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
     <string name="privacy_network_title">אינטרנט</string>
     <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>

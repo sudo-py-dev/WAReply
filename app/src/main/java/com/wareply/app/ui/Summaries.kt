@@ -80,7 +80,11 @@ fun whoSummary(rule: Rule): String {
             ContactFilter.UNKNOWN -> stringResource(R.string.who_unknown)
         }
         ChatScope.GROUPS -> stringResource(R.string.who_groups)
-        ChatScope.ALL -> stringResource(R.string.who_both)
+        ChatScope.ALL -> stringResource(when (rule.contacts) {
+            ContactFilter.EVERYONE -> R.string.who_both
+            ContactFilter.SAVED -> R.string.who_groups_and_saved
+            ContactFilter.UNKNOWN -> R.string.who_groups_and_unknown
+        })
     }
     val parts = mutableListOf(base)
     if (rule.only.isNotEmpty()) parts += pluralStringResource(R.plurals.only_count, rule.only.size, rule.only.size)
@@ -91,6 +95,7 @@ fun whoSummary(rule: Rule): String {
 @Composable
 fun whenSummary(schedule: Schedule?): String {
     if (schedule == null) return stringResource(R.string.when_always)
+    if (schedule.days.isEmpty()) return stringResource(R.string.days_required)
     val locale = locale()
     val days = when (schedule.days.size) {
         7 -> stringResource(R.string.every_day)

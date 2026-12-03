@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -24,6 +25,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -89,6 +91,7 @@ class MainActivity : ComponentActivity() {
     private fun App() {
         val vm: AppViewModel = viewModel()
         val state by vm.ui.collectAsStateWithLifecycle()
+        val editorScroll = key(state.draft?.id) { rememberScrollState() }
         val snackbar = remember { SnackbarHostState() }
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
@@ -147,9 +150,9 @@ class MainActivity : ComponentActivity() {
                 page == Page.PRIVACY -> PrivacyScreen(vm::back)
                 page == Page.LICENSES -> LicensesScreen(vm::back)
                 page == Page.HOME || draft == null -> HomeScreen(state, phone.access, snackbar, vm, ::openAccessSettings)
-                page == Page.EDITOR -> EditorScreen(state, snackbar, vm, ::leave)
+                page == Page.EDITOR -> EditorScreen(state, snackbar, vm, editorScroll, ::leave)
                 page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
-                page == Page.WHEN -> WhenScreen(draft, state.problems, vm::change, vm::back)
+                page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
                 page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
                 page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
                 page == Page.FOLLOW_UPS -> FollowUpsScreen(state, snackbar, vm)

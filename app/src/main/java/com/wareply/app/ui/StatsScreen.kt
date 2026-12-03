@@ -68,6 +68,7 @@ import com.wareply.app.R
 import com.wareply.app.stats.DayCount
 import com.wareply.app.stats.Stats
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -106,13 +107,14 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.l),
             ) {
                 val day = stats.day(today)
                 StatSummary(day, stats.totalReplies)
-                SectionCard(stringResource(R.string.stats_last_days)) {
+                val chartPeriod = pluralStringResource(R.plurals.days, CHART_DAYS, CHART_DAYS)
+                SectionCard(stringResource(R.string.stats_last_days, chartPeriod)) {
                     if (stats.since == null) Hint(stringResource(R.string.stats_empty))
                     else WeekChart(stats.lastDays(today, CHART_DAYS))
                 }
@@ -307,7 +309,7 @@ private fun TopRules(stats: Stats, state: UiState) {
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l), color = MaterialTheme.colorScheme.outlineVariant)
                 val rule = state.settings.rules.firstOrNull { it.id == id }
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Space.l, vertical = Space.s),
+                    Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).padding(horizontal = Space.l, vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.l),
                 ) {

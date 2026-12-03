@@ -77,8 +77,17 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/** Shared dimensions for screen content and controls. */
+object UiSize {
+    val contentMaxWidth = 640.dp
+    val listRowMinHeight = 64.dp
+    val touchTarget = 48.dp
+    val emptyStateIcon = 64.dp
+}
+
 /** Spacing scale used across screens. */
 object Space {
+    val xxs = 2.dp
     val xs = 4.dp
     val s = 8.dp
     val m = 12.dp

@@ -65,6 +65,7 @@ enum class Notice {
 data class Draft(
     val rule: Rule,
     val original: Rule?,
+    val initial: Rule = rule,
     val page: Page = Page.EDITOR,
     val problems: List<RuleProblem> = emptyList(),
 )
@@ -87,7 +88,7 @@ data class UiState(
     val draft: Rule? get() = top?.rule
     val problems: List<RuleProblem> get() = top?.problems.orEmpty()
     val isNew: Boolean get() = top?.original == null
-    val dirty: Boolean get() = top?.let { it.rule != it.original } == true
+    val dirty: Boolean get() = top?.let { it.rule != (it.original ?: it.initial) } == true
 
     /** The rule the open follow-up answers after, from the editor below it or saved rules. */
     val parent: Rule?
