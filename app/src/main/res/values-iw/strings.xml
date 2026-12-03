@@ -1,0 +1,21 @@
+<resources>
+    <string name="access_title">גישה להתראות</string>
+    <string name="access_granted">הגישה להתראות מופעלת.</string>
+    <string name="access_needed">אפשרו ל־WAReply לקרוא התראות נכנסות מ־WhatsApp ולהשתמש בפעולת המענה.</string>
+    <string name="settings">הגדרות התראות</string>
+    <string name="automation">מענה אוטומטי</string>
+    <string name="rule_title">כלל מענה</string>
+    <string name="pattern">תבנית ביטוי רגולרי</string>
+    <string name="pattern_hint">מתאים לחלק מההודעה. השתמשו ב־^ וב־$ להתאמת כל הטקסט.</string>
+    <string name="reply">טקסט המענה</string>
+    <string name="save">שמירת הכלל</string>
+    <string name="test_title">בדיקת התבנית</string>
+    <string name="sample">הודעה לדוגמה</string>
+    <string name="test">בדיקת התאמה</string>
+    <string name="invalid">הזינו ביטוי רגולרי תקין מסוג RE2.</string>
+    <string name="reply_required">הזינו מענה כדי לשמור את הכלל.</string>
+    <string name="matched">התבנית מתאימה להודעה הזו.</string>
+    <string name="no_match">התבנית אינה מתאימה להודעה הזו.</string>
+    <string name="saved">ההגדרות נשמרו.</string>
+    <string name="save_failed">לא ניתן לשמור את ההגדרות. נסו שוב.</string>
+</resources>

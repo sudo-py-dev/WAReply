@@ -1,0 +1,21 @@
+<resources>
+    <string name="access_title">الوصول إلى الإشعارات</string>
+    <string name="access_granted">الوصول إلى الإشعارات مفعّل.</string>
+    <string name="access_needed">اسمح لتطبيق WAReply بقراءة إشعارات WhatsApp الواردة واستخدام إجراء الرد.</string>
+    <string name="settings">إعدادات الإشعارات</string>
+    <string name="automation">الردود التلقائية</string>
+    <string name="rule_title">قاعدة الرد</string>
+    <string name="pattern">نمط التعبير النمطي</string>
+    <string name="pattern_hint">يطابق جزءًا من الرسالة. استخدم ^ و$ لمطابقة النص كاملًا.</string>
+    <string name="reply">نص الرد</string>
+    <string name="save">حفظ القاعدة</string>
+    <string name="test_title">جرّب النمط</string>
+    <string name="sample">رسالة تجريبية</string>
+    <string name="test">اختبار النمط</string>
+    <string name="invalid">أدخل تعبيرًا نمطيًا صالحًا بصيغة RE2.</string>
+    <string name="reply_required">أدخل ردًا لحفظ القاعدة.</string>
+    <string name="matched">النمط يطابق هذه الرسالة.</string>
+    <string name="no_match">النمط لا يطابق هذه الرسالة.</string>
+    <string name="saved">تم حفظ الإعدادات.</string>
+    <string name="save_failed">تعذّر حفظ الإعدادات. حاول مجددًا.</string>
+</resources>

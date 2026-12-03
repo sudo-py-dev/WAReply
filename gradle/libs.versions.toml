@@ -1,0 +1,20 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+compose = "2026.11.01"
+activity = "1.13.0"
+core = "1.19.1"
+junit = "4.13.2"
+re2j = "1.9"
+
+[plugins]
+android = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+
+[libraries]
+bom = { module = "androidx.compose:compose-bom", version.ref = "compose" }
+material = { module = "androidx.compose.material3:material3" }
+activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+core = { module = "androidx.core:core", version.ref = "core" }
+junit = { module = "junit:junit", version.ref = "junit" }
+re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
