@@ -18,6 +18,7 @@ import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
+import com.wareply.app.stats.StatsStore
 import java.time.LocalDateTime
 import java.util.Locale
 import kotlin.random.Random
@@ -25,6 +26,7 @@ import kotlin.random.Random
 class ReplyListener : NotificationListenerService() {
     private val store by lazy { RuleStore(applicationContext) }
     private val history by lazy { HistoryStore(applicationContext) }
+    private val stats by lazy { StatsStore(applicationContext) }
     private val handler = Handler(Looper.getMainLooper())
     private val answered = LinkedHashMap<String, Long>()
     private val chatCooldown = LinkedHashMap<String, Long>()
@@ -55,6 +57,7 @@ class ReplyListener : NotificationListenerService() {
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val body = message.text?.toString() ?: return
         if (body.isBlank() || body.length > Rule.MAX_MESSAGE) return
+        stats.recordReceived()
         if (!allowed(chat.key)) return
 
         val rule = RuleEngine.select(settings.rules, chat, body, LocalDateTime.now(), now, history) ?: return
@@ -67,7 +70,7 @@ class ReplyListener : NotificationListenerService() {
         recentSends.addLast(SystemClock.elapsedRealtime())
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now)
-        handler.postDelayed({ send(action, plan.texts, 0) }, plan.delaySeconds * 1000L)
+        handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
     }
 
     private fun read(notification: Notification): Pair<NotificationCompat.MessagingStyle.Message, Conversation>? =
@@ -111,7 +114,7 @@ class ReplyListener : NotificationListenerService() {
         return recentSends.size < RATE_LIMIT
     }
 
-    private fun send(action: ReplyAction, texts: List<String>, index: Int) {
+    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int) {
         if (index >= texts.size || !store.read().enabled) return
         try {
             val intent = Intent()
@@ -119,7 +122,9 @@ class ReplyListener : NotificationListenerService() {
             RemoteInput.addResultsToIntent(arrayOf(action.input), intent, results)
             RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
             action.target.send(this, 0, intent)
-            handler.postDelayed({ send(action, texts, index + 1) }, BETWEEN_REPLIES_MS)
+            // One answer counts once, however many messages it sends.
+            if (index == 0) stats.recordReplied(ruleId)
+            handler.postDelayed({ send(action, ruleId, texts, index + 1) }, BETWEEN_REPLIES_MS)
         } catch (_: PendingIntent.CanceledException) {
             // WhatsApp withdrew the action before the reply could be sent.
         } catch (_: SecurityException) {

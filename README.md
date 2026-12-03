@@ -20,6 +20,11 @@ it comes before your other rules. For a menu, list numbered options in a rule's 
 then open **Follow-up rules** and add one follow-up per number. Follow-ups can have their
 own follow-ups, up to four levels deep. Deleting a rule deletes its follow-ups too.
 
+Use the menu at the top to back up your rules to a file you choose, or to restore them.
+When restoring, you can replace your rules or add the backup after them. **Statistics**
+shows messages and replies for today and the last 7 days, and which rules answer most.
+It keeps counts only, never messages, names or numbers.
+
 Keywords match regardless of capitals, accents and extra spaces. Expert patterns use RE2,
 which runs in linear time. Saved contacts are senders WhatsApp shows by name. Unknown
 numbers are senders it shows only by phone number. Group lists match the exact group name.

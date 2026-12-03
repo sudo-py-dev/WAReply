@@ -176,4 +176,58 @@
         <item quantity="one">%d follow-up</item>
         <item quantity="other">%d follow-ups</item>
     </plurals>
+    <!-- Backup and restore -->
+    <string name="back_up_rules">Back up rules</string>
+    <string name="restore_rules">Restore rules</string>
+    <string name="restore">Restore</string>
+    <string name="restore_add">Add to my rules</string>
+    <string name="restore_replace">Replace my rules</string>
+    <string name="restore_into_empty">The rules in the backup will be added to WAReply.</string>
+    <string name="backup_saved">Rules backed up</string>
+    <string name="backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="restore_done">Rules restored</string>
+    <string name="restore_invalid">This file isn\'t a WAReply backup, or it has no rules.</string>
+    <plurals name="restore_too_many">
+        <item quantity="one">That would be more than %d rule. Replace your rules instead, or delete some first.</item>
+        <item quantity="other">That would be more than %d rules. Replace your rules instead, or delete some first.</item>
+    </plurals>
+    <plurals name="restore_title">
+        <item quantity="one">Restore %d rule?</item>
+        <item quantity="other">Restore %d rules?</item>
+    </plurals>
+    <plurals name="restore_choice">
+        <item quantity="one">You have %d rule now. Replace it with the backup, or add the backup after it.</item>
+        <item quantity="other">You have %d rules now. Replace them with the backup, or add the backup after them.</item>
+    </plurals>
+    <plurals name="restore_replace_only">
+        <item quantity="one">You have %1$d rule now. The backup will replace it, since adding would pass %2$d rules.</item>
+        <item quantity="other">You have %1$d rules now. The backup will replace them, since adding would pass %2$d rules.</item>
+    </plurals>
+
+    <!-- Statistics -->
+    <string name="statistics">Statistics</string>
+    <string name="stats_reset">Reset</string>
+    <string name="stats_reset_title">Reset statistics?</string>
+    <string name="stats_reset_text">All counts start again from zero. Your rules stay as they are.</string>
+    <string name="stats_reset_confirm">Reset statistics</string>
+    <string name="stats_messages_today">Messages today</string>
+    <string name="stats_replies_today">Replies today</string>
+    <string name="stats_replies_total">Replies in total</string>
+    <string name="stats_last_days">Last 7 days</string>
+    <string name="stats_empty">Counts appear here once WAReply reads a WhatsApp message with automatic replies on.</string>
+    <string name="stats_messages">Messages</string>
+    <string name="stats_replies">Replies</string>
+    <string name="stats_day_line">%1$s: %2$s, %3$s</string>
+    <string name="stats_top_rules">Rules with the most replies</string>
+    <string name="stats_deleted_rule">Deleted rule</string>
+    <string name="stats_since">Counting since %s.</string>
+    <string name="stats_privacy">Only counts are kept, never messages, names or numbers.</string>
+    <plurals name="stats_messages_count">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="stats_replies_count">
+        <item quantity="one">%d reply</item>
+        <item quantity="other">%d replies</item>
+    </plurals>
 </resources>

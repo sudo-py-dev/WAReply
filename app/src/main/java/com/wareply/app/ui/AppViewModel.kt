@@ -3,8 +3,10 @@
 package com.wareply.app.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wareply.app.rules.Backup
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
@@ -13,6 +15,11 @@ import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.TriggerKind
+import com.wareply.app.stats.Stats
+import com.wareply.app.stats.StatsStore
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,12 +40,18 @@ enum class Page {
     PAUSE,
     FOLLOW_UPS,
     TIME_LIMIT,
+    STATS,
 }
 
 enum class Notice {
     SAVED,
     SAVE_FAILED,
     DELETED,
+    BACKED_UP,
+    BACKUP_FAILED,
+    RESTORED,
+    RESTORE_INVALID,
+    RESTORE_TOO_MANY,
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
@@ -55,9 +68,13 @@ data class UiState(
     val stack: List<Draft> = emptyList(),
     val saving: Boolean = false,
     val notice: Notice? = null,
+    /** Statistics, loaded while the statistics page is open. */
+    val stats: Stats? = null,
+    /** Rules read from a backup file, waiting for the user to choose Replace or Add. */
+    val pendingRestore: List<Rule>? = null,
 ) {
     private val top: Draft? get() = stack.lastOrNull()
-    val page: Page get() = top?.page ?: Page.HOME
+    val page: Page get() = top?.page ?: if (stats != null) Page.STATS else Page.HOME
     val draft: Rule? get() = top?.rule
     val problems: List<RuleProblem> get() = top?.problems.orEmpty()
     val isNew: Boolean get() = top?.original == null
@@ -82,7 +99,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
     private val state = MutableStateFlow(UiState())
+    private val statsStore = StatsStore(application)
+    private val resolver = application.contentResolver
     private var lastDeleted: List<Pair<Int, Rule>> = emptyList()
+    private var beforeRestore: List<Rule>? = null
     val ui: StateFlow<UiState> = state.asStateFlow()
 
     init {
@@ -183,7 +203,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Back from a condition page returns to the editor; from an editor it closes that rule. */
     fun back() = state.update { s ->
-        val top = s.stack.lastOrNull() ?: return@update s
+        val top = s.stack.lastOrNull() ?: return@update s.copy(stats = null)
         if (top.page != Page.EDITOR) s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
         else s.copy(stack = s.stack.dropLast(1))
     }
@@ -231,4 +251,102 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun noticeShown() = state.update { it.copy(notice = null) }
+
+    fun openStats() {
+        viewModelScope.launch {
+            val stats = withContext(Dispatchers.IO) { statsStore.read() }
+            state.update { if (it.stack.isEmpty()) it.copy(stats = stats) else it }
+        }
+    }
+
+    fun resetStats() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { statsStore.clear() }
+            state.update { if (it.stats != null) it.copy(stats = Stats()) else it }
+        }
+    }
+
+    /** Writes every rule to a file the user picked in the system file picker. */
+    fun backUp(uri: Uri) {
+        val text = Backup.export(state.value.settings.rules)
+        viewModelScope.launch {
+            val written = withContext(Dispatchers.IO) {
+                try {
+                    // "wt" truncates, so a shorter backup never leaves old bytes behind.
+                    resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
+                } catch (_: IOException) {
+                    false
+                } catch (_: SecurityException) {
+                    false
+                } catch (_: IllegalArgumentException) {
+                    false
+                }
+            }
+            state.update { it.copy(notice = if (written) Notice.BACKED_UP else Notice.BACKUP_FAILED) }
+        }
+    }
+
+    /** Reads a backup file; the rules wait in [UiState.pendingRestore] until the user decides. */
+    fun readBackup(uri: Uri) {
+        viewModelScope.launch {
+            val rules = withContext(Dispatchers.IO) {
+                try {
+                    resolver.openInputStream(uri)?.use { input ->
+                        // Read one byte past the limit to tell a full file from a cut-off one.
+                        val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
+                        if (bytes.size > Backup.MAX_BYTES) null else Backup.read(bytes.toString(Charsets.UTF_8))
+                    }
+                } catch (_: IOException) {
+                    null
+                } catch (_: SecurityException) {
+                    null
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }
+            state.update {
+                when {
+                    rules.isNullOrEmpty() -> it.copy(notice = Notice.RESTORE_INVALID)
+                    else -> it.copy(pendingRestore = rules)
+                }
+            }
+        }
+    }
+
+    fun cancelRestore() = state.update { it.copy(pendingRestore = null) }
+
+    /** Replaces all rules with the backup, or adds the backup after the current rules. */
+    fun restore(replace: Boolean) {
+        val imported = state.value.pendingRestore ?: return
+        val settings = state.value.settings
+        val rules = if (replace) imported else Backup.merge(settings.rules, imported)
+        if (rules == null) {
+            state.update { it.copy(pendingRestore = null, notice = Notice.RESTORE_TOO_MANY) }
+            return
+        }
+        beforeRestore = settings.rules
+        state.update { it.copy(pendingRestore = null) }
+        persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.RESTORED)
+    }
+
+    fun undoRestore() {
+        val previous = beforeRestore ?: return
+        beforeRestore = null
+        val settings = state.value.settings
+        persist(RuleSettings(previous, settings.enabled && previous.isNotEmpty()))
+    }
+
+    private companion object {
+        /** InputStream.readNBytes needs Android 13; this works on every supported version. */
+        fun InputStream.readNBytesCompat(limit: Int): ByteArray {
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            while (out.size() < limit) {
+                val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
+                if (read < 0) break
+                out.write(buffer, 0, read)
+            }
+            return out.toByteArray()
+        }
+    }
 }

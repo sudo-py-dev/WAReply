@@ -183,4 +183,64 @@
         <item quantity="two">%d כללי המשך</item>
         <item quantity="other">%d כללי המשך</item>
     </plurals>
+    <!-- Backup and restore -->
+    <string name="back_up_rules">גיבוי הכללים</string>
+    <string name="restore_rules">שחזור כללים</string>
+    <string name="restore">שחזור</string>
+    <string name="restore_add">הוספה לכללים שלי</string>
+    <string name="restore_replace">החלפת הכללים שלי</string>
+    <string name="restore_into_empty">הכללים שבגיבוי יתווספו ל-WAReply.</string>
+    <string name="backup_saved">הכללים גובו</string>
+    <string name="backup_failed">לא ניתן לשמור את הגיבוי. אפשר לנסות תיקייה אחרת.</string>
+    <string name="restore_done">הכללים שוחזרו</string>
+    <string name="restore_invalid">הקובץ הזה אינו גיבוי של WAReply, או שאין בו כללים.</string>
+    <plurals name="restore_too_many">
+        <item quantity="one">זה יעבור את המגבלה של כלל אחד. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+        <item quantity="two">זה יעבור את המגבלה של %d כללים. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+        <item quantity="other">זה יעבור את המגבלה של %d כללים. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+    </plurals>
+    <plurals name="restore_title">
+        <item quantity="one">לשחזר כלל אחד?</item>
+        <item quantity="two">לשחזר %d כללים?</item>
+        <item quantity="other">לשחזר %d כללים?</item>
+    </plurals>
+    <plurals name="restore_choice">
+        <item quantity="one">יש לך כרגע כלל אחד. אפשר להחליף אותו בגיבוי, או להוסיף את הגיבוי אחריו.</item>
+        <item quantity="two">יש לך כרגע %d כללים. אפשר להחליף אותם בגיבוי, או להוסיף את הגיבוי אחריהם.</item>
+        <item quantity="other">יש לך כרגע %d כללים. אפשר להחליף אותם בגיבוי, או להוסיף את הגיבוי אחריהם.</item>
+    </plurals>
+    <plurals name="restore_replace_only">
+        <item quantity="one">יש לך כרגע כלל אחד. הגיבוי יחליף אותו, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+        <item quantity="two">יש לך כרגע %1$d כללים. הגיבוי יחליף אותם, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+        <item quantity="other">יש לך כרגע %1$d כללים. הגיבוי יחליף אותם, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+    </plurals>
+
+    <!-- Statistics -->
+    <string name="statistics">סטטיסטיקה</string>
+    <string name="stats_reset">איפוס</string>
+    <string name="stats_reset_title">לאפס את הסטטיסטיקה?</string>
+    <string name="stats_reset_text">כל הספירות יתחילו מאפס. הכללים שלך לא ישתנו.</string>
+    <string name="stats_reset_confirm">איפוס הסטטיסטיקה</string>
+    <string name="stats_messages_today">הודעות היום</string>
+    <string name="stats_replies_today">תשובות היום</string>
+    <string name="stats_replies_total">סך כל התשובות</string>
+    <string name="stats_last_days">7 הימים האחרונים</string>
+    <string name="stats_empty">הספירות יופיעו כאן אחרי ש-WAReply יקרא הודעת WhatsApp כשהתשובות האוטומטיות פועלות.</string>
+    <string name="stats_messages">הודעות</string>
+    <string name="stats_replies">תשובות</string>
+    <string name="stats_day_line">%1$s: %2$s, %3$s</string>
+    <string name="stats_top_rules">הכללים עם הכי הרבה תשובות</string>
+    <string name="stats_deleted_rule">כלל שנמחק</string>
+    <string name="stats_since">נספר מאז %s.</string>
+    <string name="stats_privacy">נשמרות רק ספירות, אף פעם לא הודעות, שמות או מספרים.</string>
+    <plurals name="stats_messages_count">
+        <item quantity="one">הודעה אחת</item>
+        <item quantity="two">%d הודעות</item>
+        <item quantity="other">%d הודעות</item>
+    </plurals>
+    <plurals name="stats_replies_count">
+        <item quantity="one">תשובה אחת</item>
+        <item quantity="two">%d תשובות</item>
+        <item quantity="other">%d תשובות</item>
+    </plurals>
 </resources>

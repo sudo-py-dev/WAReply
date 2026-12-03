@@ -204,4 +204,82 @@
         <item quantity="many">%d قاعدة متابعة</item>
         <item quantity="other">%d قاعدة متابعة</item>
     </plurals>
+    <!-- Backup and restore -->
+    <string name="back_up_rules">نسخ القواعد احتياطيًا</string>
+    <string name="restore_rules">استعادة القواعد</string>
+    <string name="restore">استعادة</string>
+    <string name="restore_add">إضافتها إلى قواعدي</string>
+    <string name="restore_replace">استبدال قواعدي</string>
+    <string name="restore_into_empty">ستُضاف القواعد الموجودة في النسخة الاحتياطية إلى WAReply.</string>
+    <string name="backup_saved">تم نسخ القواعد احتياطيًا</string>
+    <string name="backup_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مجلدًا آخر.</string>
+    <string name="restore_done">تمت استعادة القواعد</string>
+    <string name="restore_invalid">هذا الملف ليس نسخة احتياطية من WAReply، أو لا يحتوي على قواعد.</string>
+    <plurals name="restore_too_many">
+        <item quantity="zero">سيتجاوز ذلك حد %d قاعدة. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+        <item quantity="one">سيتجاوز ذلك حد قاعدة واحدة. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+        <item quantity="two">سيتجاوز ذلك حد قاعدتين. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+        <item quantity="few">سيتجاوز ذلك حد %d قواعد. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+        <item quantity="many">سيتجاوز ذلك حد %d قاعدة. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+        <item quantity="other">سيتجاوز ذلك حد %d قاعدة. استبدل قواعدك بدلًا من ذلك، أو احذف بعضها أولًا.</item>
+    </plurals>
+    <plurals name="restore_title">
+        <item quantity="zero">استعادة %d قاعدة؟</item>
+        <item quantity="one">استعادة قاعدة واحدة؟</item>
+        <item quantity="two">استعادة قاعدتين؟</item>
+        <item quantity="few">استعادة %d قواعد؟</item>
+        <item quantity="many">استعادة %d قاعدة؟</item>
+        <item quantity="other">استعادة %d قاعدة؟</item>
+    </plurals>
+    <plurals name="restore_choice">
+        <item quantity="zero">لديك الآن %d قاعدة. استبدلها بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدها.</item>
+        <item quantity="one">لديك الآن قاعدة واحدة. استبدلها بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدها.</item>
+        <item quantity="two">لديك الآن قاعدتان. استبدلهما بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدهما.</item>
+        <item quantity="few">لديك الآن %d قواعد. استبدلها بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدها.</item>
+        <item quantity="many">لديك الآن %d قاعدة. استبدلها بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدها.</item>
+        <item quantity="other">لديك الآن %d قاعدة. استبدلها بالنسخة الاحتياطية، أو أضف النسخة الاحتياطية بعدها.</item>
+    </plurals>
+    <plurals name="restore_replace_only">
+        <item quantity="zero">لديك الآن %1$d قاعدة. ستحل النسخة الاحتياطية محلها، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+        <item quantity="one">لديك الآن قاعدة واحدة. ستحل النسخة الاحتياطية محلها، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+        <item quantity="two">لديك الآن قاعدتان. ستحل النسخة الاحتياطية محلهما، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+        <item quantity="few">لديك الآن %1$d قواعد. ستحل النسخة الاحتياطية محلها، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+        <item quantity="many">لديك الآن %1$d قاعدة. ستحل النسخة الاحتياطية محلها، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+        <item quantity="other">لديك الآن %1$d قاعدة. ستحل النسخة الاحتياطية محلها، لأن الإضافة ستتجاوز %2$d قاعدة.</item>
+    </plurals>
+
+    <!-- Statistics -->
+    <string name="statistics">الإحصاءات</string>
+    <string name="stats_reset">إعادة تعيين</string>
+    <string name="stats_reset_title">إعادة تعيين الإحصاءات؟</string>
+    <string name="stats_reset_text">ستبدأ كل الأعداد من الصفر من جديد. تبقى قواعدك كما هي.</string>
+    <string name="stats_reset_confirm">إعادة تعيين الإحصاءات</string>
+    <string name="stats_messages_today">رسائل اليوم</string>
+    <string name="stats_replies_today">ردود اليوم</string>
+    <string name="stats_replies_total">إجمالي الردود</string>
+    <string name="stats_last_days">آخر 7 أيام</string>
+    <string name="stats_empty">ستظهر الأعداد هنا بعد أن يقرأ WAReply رسالة WhatsApp أثناء تشغيل الردود التلقائية.</string>
+    <string name="stats_messages">الرسائل</string>
+    <string name="stats_replies">الردود</string>
+    <string name="stats_day_line">%1$s: %2$s، %3$s</string>
+    <string name="stats_top_rules">القواعد الأكثر ردًا</string>
+    <string name="stats_deleted_rule">قاعدة محذوفة</string>
+    <string name="stats_since">العدّ منذ %s.</string>
+    <string name="stats_privacy">تُحفظ الأعداد فقط، ولا تُحفظ الرسائل أو الأسماء أو الأرقام أبدًا.</string>
+    <plurals name="stats_messages_count">
+        <item quantity="zero">%d رسالة</item>
+        <item quantity="one">رسالة واحدة</item>
+        <item quantity="two">رسالتان</item>
+        <item quantity="few">%d رسائل</item>
+        <item quantity="many">%d رسالة</item>
+        <item quantity="other">%d رسالة</item>
+    </plurals>
+    <plurals name="stats_replies_count">
+        <item quantity="zero">%d رد</item>
+        <item quantity="one">رد واحد</item>
+        <item quantity="two">ردّان</item>
+        <item quantity="few">%d ردود</item>
+        <item quantity="many">%d ردًا</item>
+        <item quantity="other">%d رد</item>
+    </plurals>
 </resources>

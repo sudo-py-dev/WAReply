@@ -3,6 +3,8 @@
 
 package com.wareply.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -36,6 +42,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -58,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.ui.theme.Space
+import java.time.LocalDate
 
 @Composable
 fun HomeScreen(
@@ -77,6 +85,7 @@ fun HomeScreen(
                 title = { Text(stringResource(R.string.app_name)) },
                 scrollBehavior = scroll,
                 actions = {
+                    HomeMenu(state, vm)
                     Switch(
                         checked = state.settings.enabled,
                         onCheckedChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
@@ -124,6 +133,78 @@ fun HomeScreen(
         }
     }
 }
+
+/** Statistics, back up and restore, behind the top bar's overflow button. */
+@Composable
+private fun HomeMenu(state: UiState, vm: AppViewModel) {
+    var open by remember { mutableStateOf(false) }
+    // The system picker chooses where the file goes, so an existing file is never overwritten silently.
+    val backUp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_TYPE)) { uri ->
+        uri?.let(vm::backUp)
+    }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(vm::readBackup)
+    }
+    Box {
+        IconButton(onClick = { open = true }, enabled = state.loaded) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.statistics)) },
+                leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
+                onClick = { open = false; vm.openStats() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.back_up_rules)) },
+                leadingIcon = { Icon(Icons.Outlined.Upload, contentDescription = null) },
+                enabled = state.settings.rules.isNotEmpty() && !state.saving,
+                onClick = { open = false; backUp.launch("wareply-rules-${LocalDate.now()}.json") },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.restore_rules)) },
+                leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+                enabled = !state.saving,
+                // Some file managers label JSON as plain text or a generic file.
+                onClick = { open = false; restore.launch(arrayOf(BACKUP_TYPE, "text/plain", "application/octet-stream")) },
+            )
+        }
+    }
+    state.pendingRestore?.let { RestoreDialog(it.size, state.settings.rules.size, vm) }
+}
+
+/** Asks whether a backup replaces the current rules or is added after them. */
+@Composable
+private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
+    val canAdd = current + count <= Rule.MAX_RULES
+    AlertDialog(
+        onDismissRequest = vm::cancelRestore,
+        icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+        title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
+        text = {
+            Text(
+                when {
+                    current == 0 -> stringResource(R.string.restore_into_empty)
+                    canAdd -> pluralStringResource(R.plurals.restore_choice, current, current)
+                    else -> pluralStringResource(R.plurals.restore_replace_only, current, current, Rule.MAX_RULES)
+                },
+            )
+        },
+        confirmButton = {
+            Row {
+                if (current > 0 && canAdd) {
+                    TextButton(onClick = { vm.restore(replace = false) }) { Text(stringResource(R.string.restore_add)) }
+                }
+                TextButton(onClick = { vm.restore(replace = true) }) {
+                    Text(stringResource(if (current == 0) R.string.restore else R.string.restore_replace))
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = vm::cancelRestore) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private const val BACKUP_TYPE = "application/json"
 
 @Composable
 private fun AccessBanner(openAccessSettings: () -> Unit) {

@@ -28,9 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.DelayScreen
@@ -41,6 +43,7 @@ import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.PauseScreen
+import com.wareply.app.ui.StatsScreen
 import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
@@ -70,6 +73,11 @@ class MainActivity : ComponentActivity() {
         val failed = stringResource(R.string.save_failed)
         val deleted = stringResource(R.string.rule_deleted)
         val undo = stringResource(R.string.undo)
+        val backedUp = stringResource(R.string.backup_saved)
+        val backupFailed = stringResource(R.string.backup_failed)
+        val restored = stringResource(R.string.restore_done)
+        val invalid = stringResource(R.string.restore_invalid)
+        val tooMany = pluralStringResource(R.plurals.restore_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
         LaunchedEffect(state.notice) {
             val notice = state.notice ?: return@LaunchedEffect
             vm.noticeShown()
@@ -80,6 +88,14 @@ class MainActivity : ComponentActivity() {
                     if (snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                         vm.undoDelete()
                     }
+                Notice.BACKED_UP -> snackbar.showSnackbar(backedUp)
+                Notice.BACKUP_FAILED -> snackbar.showSnackbar(backupFailed, duration = SnackbarDuration.Long)
+                Notice.RESTORED ->
+                    if (snackbar.showSnackbar(restored, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                        vm.undoRestore()
+                    }
+                Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
+                Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
             }
         }
 
@@ -96,6 +112,7 @@ class MainActivity : ComponentActivity() {
         ) { (page, _) ->
             val draft = state.draft
             when {
+                page == Page.STATS -> StatsScreen(state, vm)
                 page == Page.HOME || draft == null -> HomeScreen(state, accessGranted, snackbar, vm, ::openAccessSettings)
                 page == Page.EDITOR -> EditorScreen(state, snackbar, vm, ::leave)
                 page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
