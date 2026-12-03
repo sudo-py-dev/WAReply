@@ -40,6 +40,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.wareply.app.BuildConfig
+import com.wareply.app.web.AiReply
+import com.wareply.app.web.SheetReply
+import com.wareply.app.web.WebReply
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -293,6 +297,38 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                         }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_reply, index + 1)) }
                     }
                 } else null,
+            )
+        }
+        if (BuildConfig.WEB_REPLY) {
+            val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
+            OutlinedTextField(
+                value = rule.webUrl,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.web_reply_label)) },
+                placeholder = { Text("https://") },
+                singleLine = true,
+                isError = badUrl,
+                supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
+            )
+            OutlinedTextField(
+                value = rule.aiPrompt,
+                onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.ai_reply_label)) },
+                supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
+                minLines = 2,
+            )
+            val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+            OutlinedTextField(
+                value = rule.sheetUrl,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.sheet_reply_label)) },
+                placeholder = { Text("https://docs.google.com/spreadsheets/") },
+                singleLine = true,
+                isError = badSheet,
+                supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
             )
         }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {

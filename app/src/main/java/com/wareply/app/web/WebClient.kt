@@ -1,0 +1,106 @@
+// Sends one message to the user's own address. Only builds with the INTERNET permission may call this.
+package com.wareply.app.web
+
+import java.net.HttpURLConnection
+import java.net.URL
+
+internal object WebClient {
+    private const val TIMEOUT_MS = 8_000
+    private const val AI_TIMEOUT_MS = 20_000
+
+    /** Blocking. Returns the parsed replies, or an empty list on any failure, redirect or odd answer. */
+    fun fetch(url: String, payload: String): List<String> {
+        if (!WebReply.validUrl(url)) return emptyList()
+        return try {
+            val connection = URL(url.trim()).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = TIMEOUT_MS
+                connection.readTimeout = TIMEOUT_MS
+                connection.instanceFollowRedirects = false
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return emptyList()
+                val bytes = connection.inputStream.use { readBounded(it) }
+                WebReply.parse(String(bytes, Charsets.UTF_8))
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: java.io.IOException) {
+            emptyList()
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+    }
+
+    /** Blocking GET of a published sheet. Follows up to 3 redirects, only to Google hosts. Empty on any failure. */
+    fun download(url: String): String {
+        var current = url.trim()
+        repeat(4) {
+            if (!SheetReply.validUrl(current) && it == 0) return ""
+            if (it > 0 && !(WebReply.validUrl(current) && SheetReply.allowedRedirect(URL(current).host))) return ""
+            try {
+                val connection = URL(current).openConnection() as HttpURLConnection
+                try {
+                    connection.connectTimeout = TIMEOUT_MS
+                    connection.readTimeout = TIMEOUT_MS
+                    connection.instanceFollowRedirects = false
+                    val code = connection.responseCode
+                    if (code in 301..308 && code != 304) {
+                        current = connection.getHeaderField("Location") ?: return ""
+                        return@repeat
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) return ""
+                    val bytes = connection.inputStream.use { readBounded(it, SheetReply.MAX_BYTES) }
+                    return if (bytes.size > SheetReply.MAX_BYTES) "" else String(bytes, Charsets.UTF_8)
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (_: java.io.IOException) {
+                return ""
+            } catch (_: SecurityException) {
+                return ""
+            }
+        }
+        return ""
+    }
+
+    /** Blocking chat-completions call with the user's key. Null on any failure, redirect or odd answer. */
+    fun ask(endpoint: String, key: String, body: String): String? {
+        if (!WebReply.validUrl(endpoint)) return null
+        return try {
+            val connection = URL(endpoint.trim()).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = TIMEOUT_MS
+                connection.readTimeout = AI_TIMEOUT_MS
+                connection.instanceFollowRedirects = false
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.setRequestProperty("Authorization", "Bearer " + key.trim())
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+                val bytes = connection.inputStream.use { readBounded(it, AiReply.MAX_RESPONSE_BYTES) }
+                if (bytes.size > AiReply.MAX_RESPONSE_BYTES) null else AiReply.parse(String(bytes, Charsets.UTF_8))
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: java.io.IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    private fun readBounded(input: java.io.InputStream, limit: Int = WebReply.MAX_RESPONSE_BYTES): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(2048)
+        while (out.size() <= limit) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            out.write(buffer, 0, count)
+        }
+        return out.toByteArray()
+    }
+}

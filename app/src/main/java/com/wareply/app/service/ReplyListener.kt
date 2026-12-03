@@ -29,6 +29,10 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.web.AiReply
+import com.wareply.app.web.SheetReply
+import com.wareply.app.web.WebClient
+import com.wareply.app.web.WebReply
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
@@ -141,7 +145,47 @@ class ReplyListener : NotificationListenerService() {
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now)
         log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
-        worker.postDelayed({ send(action, rule.id, plan.texts, 0, worker, session) }, REPLY_CALLBACK, plan.delaySeconds * 1000L)
+        val later = { texts: List<String> ->
+            worker.postDelayed({ send(action, rule.id, texts, 0, worker, session) }, REPLY_CALLBACK, plan.delaySeconds * 1000L)
+        }
+        val webUrl = rule.webUrl
+        if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {
+            val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now)
+            Thread {
+                later(WebReply.choose(WebClient.fetch(webUrl, payload), plan.texts))
+            }.start()
+        } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
+            val key = prefs.aiKey
+            val endpoint = prefs.aiEndpoint
+            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body)
+            Thread {
+                val answer = WebClient.ask(endpoint, key, request)
+                later(if (answer == null) plan.texts else listOf(answer))
+            }.start()
+        } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
+            val sheetUrl = rule.sheetUrl.trim()
+            Thread {
+                val found = sheetRows(sheetUrl).let { SheetReply.find(it, body) }
+                later(if (found == null) plan.texts else listOf(RuleEngine.fill(found, chat, body, LocalDateTime.now(), locale)))
+            }.start()
+        } else {
+            later(plan.texts)
+        }
+    }
+
+    private val sheetCache = HashMap<String, Pair<Long, List<SheetReply.Row>>>()
+
+    /** Rows of a sheet, downloaded at most every few minutes. A failed download keeps the older rows. */
+    @Synchronized
+    private fun sheetRows(url: String): List<SheetReply.Row> {
+        val cached = sheetCache[url]
+        val now = SystemClock.elapsedRealtime()
+        if (cached != null && now - cached.first < SheetReply.CACHE_MS) return cached.second
+        val text = WebClient.download(url)
+        val rows = if (text.isEmpty()) null else SheetReply.rows(text)
+        if (rows == null) return cached?.second.orEmpty()
+        sheetCache[url] = now to rows
+        return rows
     }
 
     /**

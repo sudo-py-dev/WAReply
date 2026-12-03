@@ -1,0 +1,86 @@
+// Sheet reply: a published Google Sheet (CSV) holds keyword and reply rows the user can edit anywhere.
+// Pure logic. The download lives in WebClient.
+package com.wareply.app.web
+
+import com.wareply.app.rules.Rule
+import java.net.URI
+import java.net.URISyntaxException
+
+object SheetReply {
+    const val MAX_ROWS = 500
+    const val MAX_BYTES = 128 * 1024
+    const val CACHE_MS = 10 * 60 * 1000L
+
+    data class Row(val keyword: String, val reply: String)
+
+    /** Only a Google Sheets "publish to web" or export link over https is accepted. */
+    fun validUrl(value: String): Boolean {
+        val text = value.trim()
+        if (!WebReply.validUrl(text)) return false
+        return try {
+            val uri = URI(text)
+            uri.host.equals("docs.google.com", ignoreCase = true) && uri.path.orEmpty().startsWith("/spreadsheets/")
+        } catch (_: URISyntaxException) {
+            false
+        }
+    }
+
+    /** Hosts a sheet download may be redirected to. */
+    fun allowedRedirect(host: String?): Boolean {
+        val name = host?.lowercase() ?: return false
+        return name == "docs.google.com" || name.endsWith(".googleusercontent.com")
+    }
+
+    /** Reads CSV with quoted fields, doubled quotes and line breaks inside quotes. */
+    fun parseCsv(text: String): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        var row = ArrayList<String>()
+        val field = StringBuilder()
+        var quoted = false
+        var index = 0
+        val input = text.removePrefix("\uFEFF")
+        fun endField() { row.add(field.toString()); field.setLength(0) }
+        fun endRow() {
+            endField()
+            if (row.any { it.isNotBlank() }) rows.add(row)
+            row = ArrayList()
+        }
+        while (index < input.length && rows.size <= MAX_ROWS) {
+            val c = input[index]
+            when {
+                quoted && c == '"' && input.getOrNull(index + 1) == '"' -> { field.append('"'); index += 1 }
+                quoted && c == '"' -> quoted = false
+                quoted -> field.append(c)
+                c == '"' && field.isEmpty() -> quoted = true
+                c == ',' -> endField()
+                c == '\r' -> Unit
+                c == '\n' -> endRow()
+                else -> field.append(c)
+            }
+            index += 1
+        }
+        if (field.isNotEmpty() || row.isNotEmpty()) endRow()
+        return rows.take(MAX_ROWS)
+    }
+
+    /** Rows with a keyword and a reply. A first row that says keyword/reply is a header and is skipped. */
+    fun rows(text: String): List<Row> {
+        val parsed = parseCsv(text).mapNotNull { cells ->
+            val keyword = cells.getOrNull(0)?.trim().orEmpty()
+            val reply = cells.getOrNull(1)?.trim().orEmpty()
+            if (keyword.isEmpty() || reply.isEmpty()) null else Row(keyword, reply.take(Rule.MAX_REPLY))
+        }
+        val first = parsed.firstOrNull()
+        val header = first != null && first.keyword.lowercase() in HEADERS && first.reply.lowercase() in REPLY_HEADERS
+        return if (header) parsed.drop(1) else parsed
+    }
+
+    /** First row, top to bottom, whose keyword appears in the message. Case does not matter. */
+    fun find(rows: List<Row>, message: String): String? {
+        val text = message.lowercase()
+        return rows.firstOrNull { text.contains(it.keyword.lowercase()) }?.reply
+    }
+
+    private val HEADERS = setOf("keyword", "keywords", "trigger", "message")
+    private val REPLY_HEADERS = setOf("reply", "answer", "response")
+}

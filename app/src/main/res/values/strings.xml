@@ -293,7 +293,7 @@
     <string name="privacy_stored_title">What is saved</string>
     <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups.\n\nFor up to %s, the reply log keeps the time, the sender or group name and what happened. It never keeps the message text. You can clear it in Settings.</string>
     <string name="privacy_network_title">Internet</string>
-    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent.</string>
+    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent. Only if you give a rule a web reply address, WAReply sends that rule\'s incoming message text and sender name to that address, and nowhere else. If you give a rule a Google Sheet link, WAReply downloads that sheet from Google (nothing about your messages is sent). If you add an AI key and give a rule AI instructions, WAReply sends that rule\'s incoming message text to the AI address you chose.</string>
     <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
     <string name="privacy_control_title">Your control</string>
     <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling removes the app’s local data. Exported backups stay in the location you chose.</string>
@@ -411,4 +411,20 @@
     <string name="automation_token">Secret code</string>
     <string name="automation_new_token">Make a new code</string>
     <string name="automation_howto">Send one of these broadcast actions with the extra \"token\" set to your secret code: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE or com.wareply.app.action.TOGGLE. Replies turn on only when you have at least one rule. A new code stops the old one from working.</string>
+    <string name="web_reply_label">Web reply address (optional)</string>
+    <string name="web_reply_hint">Your server gets the message and answers with {\"reply\": \"text\"}. If it fails, the replies above are used. Message and sender name are sent to this address.</string>
+    <string name="web_reply_bad">Use an https address.</string>
+    <string name="sheet_reply_label">Google Sheet replies (optional)</string>
+    <string name="sheet_reply_hint">In Google Sheets choose File, Share, Publish to web, pick CSV and paste the link. Column A is a keyword, column B the reply. The first matching row wins. The sheet is read at most every 10 minutes. If nothing matches, the replies above are used.</string>
+    <string name="sheet_reply_bad">Use a Google Sheets publish or export link.</string>
+    <string name="ai_section">AI replies</string>
+    <string name="ai_title">AI replies</string>
+    <string name="ai_row">Use your own AI key</string>
+    <string name="ai_privacy">Off until you add a key and give a rule AI instructions. For those rules, the incoming message text is sent to the address below, which is your AI provider. The key stays on this phone.</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_endpoint">Address</string>
+    <string name="ai_endpoint_hint">Any chat completions address over https.</string>
+    <string name="ai_reply_label">AI instructions (optional)</string>
+    <string name="ai_reply_hint">For example: Answer as a bakery, short and friendly. Needs your AI key in Settings. If it fails, the replies above are used.</string>
 </resources>

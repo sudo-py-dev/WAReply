@@ -41,12 +41,15 @@ import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
+import com.wareply.app.ui.AiSettingsScreen
 import com.wareply.app.ui.AutomationScreen
 import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.CheckupScreen
@@ -100,6 +103,7 @@ class MainActivity : ComponentActivity() {
         val vm: AppViewModel = viewModel()
         val state by vm.ui.collectAsStateWithLifecycle()
         val editorScroll = key(state.draft?.id) { rememberScrollState() }
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
         val snackbar = remember { SnackbarHostState() }
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
@@ -151,6 +155,7 @@ class MainActivity : ComponentActivity() {
             when {
                 page == Page.STATS -> StatsScreen(state, vm)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
+                page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)

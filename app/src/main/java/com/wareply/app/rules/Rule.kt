@@ -83,6 +83,12 @@ data class Rule(
     val parentId: String? = null,
     /** How long after the parent's reply a follow-up still answers, like a menu that expires. */
     val followUpMinutes: Int = 10,
+    /** Optional https address that picks the reply (github build only). The replies above are the fallback. */
+    val webUrl: String = "",
+    /** Optional published Google Sheet (CSV): keyword and reply rows that pick the reply (github build only). */
+    val sheetUrl: String = "",
+    /** Optional instructions for an AI reply, such as "Answer as a bakery." Needs the AI key in Settings (github build only). */
+    val aiPrompt: String = "",
 ) {
     val isFollowUp: Boolean get() = parentId != null
 

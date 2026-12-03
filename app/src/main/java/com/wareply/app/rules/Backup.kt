@@ -37,8 +37,15 @@ object Backup {
             return null
         }
         if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
-        return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map(RuleStore::sanitize))
+        return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) })
     }
+
+    /**
+     * A backup file can come from anyone. Web, sheet and AI addresses would send the user's
+     * incoming messages somewhere the user never chose, so imports drop them and the user sets
+     * them again on purpose.
+     */
+    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", sheetUrl = "", aiPrompt = "")
 
     /**
      * Adds imported rules after the current ones. Imported rules get new ids, so importing the

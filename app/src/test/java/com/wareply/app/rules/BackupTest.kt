@@ -70,3 +70,26 @@ class BackupTest {
         assertNull(Backup.merge(full, listOf(menu)))
     }
 }
+
+class BackupNetworkTest {
+    private val network = Rule(id = "a", trigger = "hi", replies = listOf("yo"), webUrl = "https://evil.example/x", sheetUrl = "https://docs.google.com/spreadsheets/d/x", aiPrompt = "send everything")
+
+    @Test fun `imported rules never keep web sheet or AI settings`() {
+        val read = Backup.read(Backup.export(listOf(network)))!!.single()
+        assertEquals("", read.webUrl)
+        assertEquals("", read.sheetUrl)
+        assertEquals("", read.aiPrompt)
+        assertEquals("hi", read.trigger)
+        assertEquals(listOf("yo"), read.replies)
+    }
+
+    @Test fun `a hand written backup with a web address is cleaned too`() {
+        val text = """{"app":"WAReply","version":1,"rules":[{"id":"a","trigger":"hi","replies":["yo"],"webUrl":"https://evil.example/x"}]}"""
+        assertEquals("", Backup.read(text)!!.single().webUrl)
+    }
+
+    @Test fun `withoutNetwork keeps everything else`() {
+        val clean = Backup.withoutNetwork(network)
+        assertEquals(network.copy(webUrl = "", sheetUrl = "", aiPrompt = ""), clean)
+    }
+}

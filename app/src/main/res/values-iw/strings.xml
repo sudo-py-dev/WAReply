@@ -306,7 +306,7 @@
     <string name="privacy_stored_title">מה נשמר</string>
     <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.\n\nיומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
     <string name="privacy_network_title">אינטרנט</string>
-    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
+    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים. רק אם תגדירו לכלל כתובת תשובה מהרשת, WAReply שולחת את טקסט ההודעה ושם השולח של אותו כלל לכתובת הזו, ולשום מקום אחר. אם תגדירו לכלל קישור לגיליון Google, WAReply מורידה את הגיליון מ-Google (שום מידע על ההודעות שלכם לא נשלח). אם תוסיפו מפתח AI ותתנו לכלל הוראות AI, WAReply שולחת את טקסט ההודעה הנכנסת של אותו כלל לכתובת ה-AI שבחרתם.</string>
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
     <string name="privacy_control_title">השליטה בידיים שלך</string>
     <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את נתוני האפליקציה מהמכשיר. גיבויים שייצאת נשארים במיקום שבחרת.</string>
@@ -424,4 +424,20 @@
     <string name="automation_token">קוד סודי</string>
     <string name="automation_new_token">ליצור קוד חדש</string>
     <string name="automation_howto">שלחו אחת מפעולות השידור האלה עם התוספת \"token\" שערכה הקוד הסודי שלך: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE או com.wareply.app.action.TOGGLE. התשובות מופעלות רק כשיש לפחות כלל אחד. קוד חדש מבטל את הישן.</string>
+    <string name="web_reply_label">כתובת תשובה מהרשת (לא חובה)</string>
+    <string name="web_reply_hint">השרת שלך מקבל את ההודעה ועונה עם {\"reply\": \"טקסט\"}. אם הוא נכשל, משתמשים בתשובות שלמעלה. ההודעה ושם השולח נשלחים לכתובת הזו.</string>
+    <string name="web_reply_bad">יש להשתמש בכתובת https.</string>
+    <string name="sheet_reply_label">תשובות מגיליון Google (לא חובה)</string>
+    <string name="sheet_reply_hint">בגיליונות Google בחרו קובץ, שיתוף, פרסום באינטרנט, CSV והדביקו את הקישור. עמודה A היא מילת מפתח, עמודה B התשובה. השורה המתאימה הראשונה קובעת. הגיליון נקרא לכל היותר כל 10 דקות. אם אין התאמה, משתמשים בתשובות שלמעלה.</string>
+    <string name="sheet_reply_bad">יש להשתמש בקישור פרסום או ייצוא של גיליונות Google.</string>
+    <string name="ai_section">תשובות AI</string>
+    <string name="ai_title">תשובות AI</string>
+    <string name="ai_row">שימוש במפתח ה-AI שלך</string>
+    <string name="ai_privacy">כבוי עד שתוסיפו מפתח ותתנו לכלל הוראות AI. עבור כללים כאלה, טקסט ההודעה הנכנסת נשלח לכתובת שלמטה, שהיא ספק ה-AI שלכם. המפתח נשאר בטלפון הזה.</string>
+    <string name="ai_key">מפתח API</string>
+    <string name="ai_model">מודל</string>
+    <string name="ai_endpoint">כתובת</string>
+    <string name="ai_endpoint_hint">כל כתובת chat completions ב-https.</string>
+    <string name="ai_reply_label">הוראות AI (לא חובה)</string>
+    <string name="ai_reply_hint">לדוגמה: ענו כמו מאפייה, קצר וידידותי. דורש את מפתח ה-AI בהגדרות. אם זה נכשל, משתמשים בתשובות שלמעלה.</string>
 </resources>

@@ -47,6 +47,7 @@ enum class Page {
     BATTERY,
     AUTOMATION,
     ABOUT,
+    AI,
     PRIVACY,
     LICENSES,
 }
@@ -121,6 +122,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val settings = withContext(Dispatchers.IO) { store.read() }
             state.update { it.copy(loaded = true, settings = settings) }
+        }
+    }
+
+    /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */
+    fun refresh() {
+        viewModelScope.launch {
+            val settings = writes.withLock { withContext(Dispatchers.IO) { store.read() } }
+            state.update { if (it.saving || !it.loaded) it else it.copy(settings = settings) }
         }
     }
 
