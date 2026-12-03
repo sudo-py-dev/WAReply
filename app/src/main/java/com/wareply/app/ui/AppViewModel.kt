@@ -42,6 +42,8 @@ enum class Page {
     TIME_LIMIT,
     STATS,
     SETTINGS,
+    LOG,
+    CHECK,
     PRIVACY,
     LICENSES,
 }

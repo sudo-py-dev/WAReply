@@ -42,7 +42,9 @@ import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
+import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.HomeScreen
+import com.wareply.app.ui.LogScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.LicensesScreen
@@ -136,6 +138,8 @@ class MainActivity : ComponentActivity() {
             when {
                 page == Page.STATS -> StatsScreen(state, vm)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
+                page == Page.LOG -> LogScreen(vm)
+                page == Page.CHECK -> CheckupScreen(state, phone, vm, ::openAccessSettings)
                 page == Page.PRIVACY -> PrivacyScreen(vm::back)
                 page == Page.LICENSES -> LicensesScreen(vm::back)
                 page == Page.HOME || draft == null -> HomeScreen(state, phone.access, snackbar, vm, ::openAccessSettings)

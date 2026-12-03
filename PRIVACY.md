@@ -11,7 +11,9 @@ contact picker shares only that one contact; WAReply has no contacts permission.
 
 **What is saved.** Your rules and settings are saved in WAReply's private storage. To pause
 chats and greet new ones, it keeps a short history made only of hashes and times, never
-names or messages. Statistics are counts only. Nothing is included in Android backups.
+names or messages. Statistics are counts only. The reply log keeps up to 100 recent messages as a time,
+the sender or group name and what happened, never the message text, and you can clear it in
+Settings. Nothing is included in Android backups.
 
 WAReply keeps its latest crash report in private storage. It includes app and Android
 version information, exception types and code locations. Exception messages and

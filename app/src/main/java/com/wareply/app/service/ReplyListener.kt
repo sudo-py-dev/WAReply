@@ -19,10 +19,15 @@ import androidx.core.app.NotificationCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.rules.Conversation
+import com.wareply.app.rules.LogEntry
+import com.wareply.app.rules.Outcome
+import com.wareply.app.rules.ReplyLog
+import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
+import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
 import java.time.LocalDateTime
 import java.util.Locale
@@ -32,9 +37,11 @@ class ReplyListener : NotificationListenerService() {
     private val store by lazy { RuleStore(applicationContext) }
     private val history by lazy { HistoryStore(applicationContext) }
     private val stats by lazy { StatsStore(applicationContext) }
+    private val log by lazy { ReplyLogStore(applicationContext) }
     private val prefs by lazy { AppPrefs(applicationContext) }
     private val handler = Handler(Looper.getMainLooper())
     private val answered = LinkedHashMap<String, Long>()
+    private val logged = LinkedHashMap<String, Long>()
     private val chatCooldown = LinkedHashMap<String, Long>()
     private val recentSends = ArrayDeque<Long>()
     private var connectedAt = Long.MAX_VALUE
@@ -56,7 +63,6 @@ class ReplyListener : NotificationListenerService() {
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
         val settings = store.read()
-        if (!settings.enabled) return
         val incoming = read(event.packageName, notification) ?: return
         val (message, chat) = incoming
 
@@ -65,11 +71,29 @@ class ReplyListener : NotificationListenerService() {
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val body = message.text?.toString() ?: return
         if (body.isBlank() || body.length > Rule.MAX_MESSAGE) return
+        if (!settings.enabled) {
+            record(event.key, message.timestamp, chat, Outcome.AUTOMATION_OFF)
+            return
+        }
         stats.recordReceived()
-        if (!allowed(chat.key)) return
+        when (allowed(chat.key)) {
+            Guard.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
+            Guard.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
+            Guard.OK -> Unit
+        }
 
-        val rule = RuleEngine.select(settings.rules, chat, body, LocalDateTime.now(), now, history) ?: return
-        val action = replyAction(event.packageName, notification) ?: return
+        val local = LocalDateTime.now()
+        val rule = RuleEngine.select(settings.rules, chat, body, local, now, history)
+        if (rule == null) {
+            val explained = RuleEngine.explain(settings.rules, chat, body, local, now, history)
+            record(event.key, message.timestamp, chat, Outcome.NO_RULE, verdict = RuleEngine.closest(explained.map { it.second }))
+            return
+        }
+        val action = replyAction(event.packageName, notification)
+        if (action == null) {
+            record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
+            return
+        }
         val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), Locale.getDefault(), Random.Default)
         if (plan.texts.isEmpty()) return
 
@@ -78,6 +102,7 @@ class ReplyListener : NotificationListenerService() {
         recentSends.addLast(SystemClock.elapsedRealtime())
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now)
+        log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
         handler.postDelayed({ send(action, rule.id, plan.texts, 0) }, plan.delaySeconds * 1000L)
     }
 
@@ -131,12 +156,34 @@ class ReplyListener : NotificationListenerService() {
         }
     }
 
+    private enum class Guard { OK, COOLDOWN, RATE_LIMIT }
+
     /** Guards against reply loops with another bot and against flooding WhatsApp. */
-    private fun allowed(chatKey: String): Boolean {
+    private fun allowed(chatKey: String): Guard {
         val elapsed = SystemClock.elapsedRealtime()
-        if (chatCooldown[chatKey]?.let { elapsed - it < CHAT_COOLDOWN_MS } == true) return false
+        if (chatCooldown[chatKey]?.let { elapsed - it < CHAT_COOLDOWN_MS } == true) return Guard.COOLDOWN
         while (recentSends.isNotEmpty() && elapsed - recentSends.first() > RATE_WINDOW_MS) recentSends.removeFirst()
-        return recentSends.size < RATE_LIMIT
+        return if (recentSends.size < RATE_LIMIT) Guard.OK else Guard.RATE_LIMIT
+    }
+
+    /** The name shown in the log: the rule's own name, or its first keyword. */
+    private fun ruleLabel(rule: Rule): String =
+        rule.name.ifBlank { RuleEngine.keywords(rule.trigger).firstOrNull().orEmpty() }
+
+    /** Logs a message that got no reply, once per message even when WhatsApp updates its notification. */
+    private fun record(key: String, timestamp: Long, chat: Conversation, outcome: Outcome, rule: Rule? = null, verdict: Verdict? = null) {
+        if (timestamp <= (logged[key] ?: 0L)) return
+        remember(logged, key, timestamp)
+        log.add(
+            LogEntry(
+                System.currentTimeMillis(),
+                ReplyLog.label(chat.title ?: chat.sender),
+                chat.group,
+                outcome,
+                rule?.let { ReplyLog.label(ruleLabel(it)) },
+                verdict,
+            ),
+        )
     }
 
     private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int) {

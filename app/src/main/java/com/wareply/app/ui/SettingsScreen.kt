@@ -28,6 +28,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
@@ -201,6 +203,20 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
             ),
         )
 
+        SectionHeader(stringResource(R.string.help_section))
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
+                        onClick = { vm.openScreen(Page.CHECK) })
+                },
+                {
+                    SettingRow(Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),
+                        onClick = { vm.openScreen(Page.LOG) })
+                },
+            ),
+        )
+
         if (Updates.enabled) {
             SectionHeader(stringResource(R.string.updates))
             UpdateRows()
@@ -331,7 +347,7 @@ private fun flavorName(): Int = when (BuildConfig.FLAVOR) {
     else -> R.string.flavor_github
 }
 
-private fun openBatterySettings(context: Context) {
+internal fun openBatterySettings(context: Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     } catch (_: ActivityNotFoundException) {
