@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
@@ -36,10 +37,8 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
+import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.debug.DeveloperSection
 import com.wareply.app.update.GitHubUpdates
 import com.wareply.app.update.Updates
@@ -216,6 +216,10 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
                 { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
                 { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
                 {
+                    SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
+                        onClick = { context.startActivity(CrashReportActivity.intent(context)) })
+                },
+                {
                     SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code), stringResource(R.string.source_code_info),
                         onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") }) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
@@ -247,9 +251,15 @@ private fun UpdateRows() {
             },
             {
                 val busy = Updates.status == Updates.Status.CHECKING || Updates.status == Updates.Status.DOWNLOADING
+                val download = Updates.status == Updates.Status.AVAILABLE && Updates.canInstall
+                val install = Updates.status == Updates.Status.READY
                 SettingRow(
                     Icons.Outlined.SystemUpdate,
-                    stringResource(R.string.check_updates),
+                    stringResource(when {
+                        download -> R.string.update_download
+                        install -> R.string.update_install
+                        else -> R.string.check_updates
+                    }),
                     when (Updates.status) {
                         Updates.Status.IDLE -> stringResource(R.string.update_idle)
                         Updates.Status.CHECKING -> stringResource(R.string.update_checking)
@@ -261,18 +271,15 @@ private fun UpdateRows() {
                         Updates.Status.READY -> stringResource(R.string.update_ready, version)
                         Updates.Status.FAILED -> stringResource(R.string.update_failed)
                     },
-                    onClick = if (busy) null else ({ scope.launch { Updates.check(prefs) } }),
+                    onClick = if (busy) null else ({
+                        when {
+                            download -> scope.launch { Updates.download(context) }
+                            install -> Updates.install(context)
+                            else -> scope.launch { Updates.check(prefs) }
+                        }
+                    }),
                 ) {
-                    when {
-                        busy -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                        Updates.status == Updates.Status.AVAILABLE && Updates.canInstall ->
-                            FilledTonalButton(onClick = { scope.launch { Updates.download(context) } }) {
-                                Text(stringResource(R.string.update_download))
-                            }
-                        Updates.status == Updates.Status.READY ->
-                            Button(onClick = { Updates.install(context) }) { Text(stringResource(R.string.update_install)) }
-                        else -> Unit
-                    }
+                    if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) else Chevron()
                 }
             },
         ),

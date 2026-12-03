@@ -1,46 +1,71 @@
+<div align="center">
+
+<img src="docs/assets/wareply-icon.svg" width="112" height="112" alt="WAReply app icon">
+
 # WAReply
 
-WAReply sends automatic replies to WhatsApp and WhatsApp Business messages. It reads
-incoming notifications and answers with their reply button. Everything stays on the phone.
+**Automatically reply to WhatsApp and WhatsApp Business messages on Android.**
 
-1. Tap **New rule**.
-2. Choose when it answers: any message, messages with keywords, or the first message
-   from a chat. Try a sample message to see whether it matches.
-3. Write one or more replies. Insert the sender's name, the time or the date if you like.
-4. Optionally limit who gets the reply, when the rule is active, how long to wait before
-   replying, and how long to stay quiet in a chat after replying.
-5. Allow notification access, then turn on automatic replies with the switch at the top.
+[![Android 9+](https://img.shields.io/badge/Android-9%2B-17694B)](#requirements)
+[![License MIT](https://img.shields.io/badge/license-MIT-17694B)](LICENSE)
 
-Rules are checked from top to bottom, and the first one that matches answers. Use a rule's
-menu to move it up or down. You can save up to 50 rules with up to 5 replies each.
+[**Download APK**](https://github.com/sudo-py-dev/WAReply/releases) · [Get started](#get-started) · [Report a bug](https://github.com/sudo-py-dev/WAReply/issues/new)
 
-Follow-up rules build menus and conversations. A follow-up answers only right after its
-parent rule replied in the same chat, within its time limit (10 minutes by default), and
-it comes before your other rules. For a menu, list numbered options in a rule's reply,
-then open **Follow-up rules** and add one follow-up per number. Follow-ups can have their
-own follow-ups, up to four levels deep. Deleting a rule deletes its follow-ups too.
+<sub>Open source · No ads · No account · Replies work offline</sub>
 
-Use the menu at the top to back up your rules to a file you choose, or to restore them.
-When restoring, you can replace your rules or add the backup after them. **Statistics**
-shows messages and replies for today and the last 7 days, and which rules answer most.
-It keeps counts only, never messages, names or numbers.
+</div>
 
-Keywords match regardless of capitals, accents and extra spaces. Expert patterns use RE2,
-which runs in linear time. Saved contacts are senders WhatsApp shows by name. Unknown
-numbers are senders it shows only by phone number. Group lists match the exact group name.
+## Features
 
-WAReply requires Android 9 or later. WhatsApp must show the message text and a reply
-button in the notification. To avoid reply loops, WAReply answers a chat at most once
-every 5 seconds and sends at most 20 replies a minute. Delayed replies are lost if
-Android stops the app before they are sent.
+| | |
+|---|---|
+| **Reply rules** | Answer any message, match keywords or patterns, or reply only to the first message in a chat. Preview a match before saving. |
+| **Contacts and schedules** | Choose who gets a reply, set active hours, add a delay, or pause replies in a chat for a set time. |
+| **Follow-up menus** | Send a numbered menu and answer each choice with its own follow-up rule. |
+| **Backups and statistics** | Export or restore rules and see which rules answer most often. |
+| **Language and appearance** | Light and dark themes in English, Hebrew, and Arabic, with right-to-left layouts. |
 
-Open **Settings** from the menu at the top to check notification access and battery
-setup, read the privacy policy and open-source licenses, and see the version you run.
+## Requirements
 
-WAReply comes in three builds. The **GitHub** build is the only one with internet access:
-it checks GitHub for a newer version once a day (you can turn this off) and installs it
-after checking the file's SHA-256 checksum. The **F-Droid** and **Google Play** builds have
-no internet access at all and leave updates to their store. No build ever sends your
-messages, contacts or rules anywhere. See [PRIVACY.md](PRIVACY.md).
+- Android 9 or later.
+- WhatsApp or WhatsApp Business notifications that show the message text and offer a **Reply** action.
+- Notification access for WAReply so it can read incoming messages and use that action.
 
-License: [MIT](LICENSE).
+## Get started
+
+1. Open [GitHub Releases](https://github.com/sudo-py-dev/WAReply/releases) and download the APK under **Assets**. Open it on your phone and follow Android’s installation prompt.
+2. In WAReply, tap **New rule**, choose when it should answer, and write a reply.
+3. Try a sample message, then save the rule.
+4. Grant notification access and turn on automatic replies at the top of the rule list.
+
+WAReply checks rules from top to bottom and uses the first match. Move specific rules above general ones using each rule’s menu. You can save up to 50 rules with up to five replies each.
+
+### Make a numbered menu
+
+Write a reply that lists your options, such as “1 for hours” and “2 for directions.” Open **Follow-up rules** and add a keyword rule for each number. A follow-up only applies in the same chat after its parent replies and within the time limit you set. The default is 10 minutes.
+
+### If a reply doesn’t send
+
+Check **Settings → Phone setup** and make sure WhatsApp shows both the message text and the **Reply** action in its notification. WAReply limits how often it answers to prevent reply loops. If Android stops WAReply while a reply is waiting, that delayed reply is lost.
+
+## Privacy and crash reports
+
+WAReply processes notifications on your phone. Statistics store counts, and your messages, contacts, and rules stay on your device. Only the GitHub build connects to the internet, to check for and download updates. See the [privacy policy](PRIVACY.md).
+
+If WAReply crashes, go to **Settings → About → Crash reports** to review and copy the latest report. Open a [GitHub issue](https://github.com/sudo-py-dev/WAReply/issues/new), paste the report, and describe what you were doing when the crash happened. Leave out names, phone numbers, and message text before posting.
+
+## Development
+
+WAReply is built with Kotlin and Jetpack Compose. See the [developer guide](DEVELOPMENT.md) for builds, tests, and a fake chat for testing replies.
+
+| Build flavor | Updates |
+|---|---|
+| `github` | Checks GitHub Releases and verifies the APK checksum before installation. |
+| `fdroid` | Store-managed updates. |
+| `play` | Store-managed updates. |
+
+For security issues, follow the [security policy](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

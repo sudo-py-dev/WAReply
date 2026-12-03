@@ -1,10 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
-    android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#146B52"
-        android:pathData="M12,4H36Q44,4 44,12V36Q44,44 36,44H12Q4,44 4,36V12Q4,4 12,4Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M13,14H35V30H21L13,35Z" />
-    <path android:fillColor="#146B52"
-        android:pathData="M18,20H22V24H18Z M26,20H30V24H26Z" />
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="@color/wareply_icon_background"
+        android:pathData="M30,6H78C91,6 102,17 102,30V78C102,91 91,102 78,102H30C17,102 6,91 6,78V30C6,17 17,6 30,6Z" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M40,28H68C76,28 82,34 82,42V58C82,66 76,72 68,72H49L36,81V71C30,69 26,64 26,58V42C26,34 32,28 40,28Z M48,40Q50,38 52,40Q54,42 52,44L48,48H58C65,48 70,53 70,60Q70,63 67,63Q64,63 64,60C64,56 62,54 58,54H48L52,58Q54,60 52,62Q50,64 48,62L38,52Q37,51 38,50Z" />
 </vector>

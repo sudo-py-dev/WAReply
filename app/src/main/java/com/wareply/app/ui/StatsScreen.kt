@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -109,11 +111,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
                 verticalArrangement = Arrangement.spacedBy(Space.l),
             ) {
                 val day = stats.day(today)
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    StatTile(stringResource(R.string.stats_messages_today), day.received, Modifier.weight(1f))
-                    StatTile(stringResource(R.string.stats_replies_today), day.replied, Modifier.weight(1f))
-                    StatTile(stringResource(R.string.stats_replies_total), stats.totalReplies, Modifier.weight(1f))
-                }
+                StatSummary(day, stats.totalReplies)
                 SectionCard(stringResource(R.string.stats_last_days)) {
                     if (stats.since == null) Hint(stringResource(R.string.stats_empty))
                     else WeekChart(stats.lastDays(today, CHART_DAYS))
@@ -145,14 +143,33 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
 }
 
 @Composable
+private fun StatSummary(day: DayCount, total: Int) {
+    val stats = listOf(
+        stringResource(R.string.stats_messages_today) to day.received,
+        stringResource(R.string.stats_replies_today) to day.replied,
+        stringResource(R.string.stats_replies_total) to total,
+    )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Give each card room for localized labels and large text.
+        if (maxWidth < 328.dp * LocalDensity.current.fontScale) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                stats.forEach { (label, value) -> StatTile(label, value, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                stats.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
+    }
+}
+
+@Composable
 private fun StatTile(label: String, value: Int, modifier: Modifier = Modifier) {
-    Surface(modifier.fillMaxHeight(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         // Numbers sit at the bottom, so they line up when one label wraps and another doesn't.
         Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(NumberFormat.getIntegerInstance(locale()).format(value), style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(NumberFormat.getIntegerInstance(locale()).format(value), style = MaterialTheme.typography.headlineMedium)
         }
     }
 }

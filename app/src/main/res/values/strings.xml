@@ -286,4 +286,19 @@
     <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
     <string name="privacy_control_title">Your control</string>
     <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling WAReply deletes everything it saved.</string>
+    <string name="crash_reports">Crash reports</string>
+    <string name="crash_instructions">Review and copy the report below. Open GitHub, sign in, and give the issue a short title. Paste the report into the issue. Add the steps that led to the crash and what you expected to happen. GitHub issues may be public, so leave out private details. Submit when ready.</string>
+    <string name="crash_copy">Copy report</string>
+    <string name="crash_open_github">Open GitHub issue form</string>
+    <string name="crash_copied">Report copied. Paste it into the GitHub issue.</string>
+    <string name="crash_copy_failed">Could not copy the report. You can select and copy the text below.</string>
+    <string name="crash_browser_failed">Could not open a browser. Visit sudo-py-dev/WAReply on GitHub and open a new issue.</string>
+    <string name="crash_continue">Continue to WAReply</string>
+    <string name="crash_empty">There is no saved crash report.</string>
+    <string name="crash_read_failed">Could not read the saved report. You can delete it or reopen this screen to retry.</string>
+    <string name="crash_clear">Delete saved report</string>
+    <string name="crash_clear_info">Delete this crash report from your phone?</string>
+    <string name="crash_clear_failed">Could not delete the report. Try again.</string>
+    <string name="crash_delete">Delete report</string>
+    <string name="crash_privacy">WAReply keeps its latest crash report on this phone. The report includes app and Android versions and code locations. You can review, copy, or delete it in Settings. You choose whether to post it on GitHub.</string>
 </resources>
