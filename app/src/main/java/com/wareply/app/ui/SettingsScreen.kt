@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -216,6 +217,11 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
                     SettingRow(Icons.Outlined.BatteryChargingFull, stringResource(R.string.battery_guide_title),
                         stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
                         onClick = { vm.openScreen(Page.BATTERY) })
+                },
+                {
+                    SettingRow(Icons.Outlined.Link, stringResource(R.string.automation_title),
+                        stringResource(R.string.automation_row),
+                        onClick = { vm.openScreen(Page.AUTOMATION) })
                 },
                 {
                     SettingRow(Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),

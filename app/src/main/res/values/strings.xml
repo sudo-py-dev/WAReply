@@ -393,4 +393,11 @@
     <string name="step_background">Allow background activity for WAReply in its battery settings.</string>
     <string name="step_saver">Keep Battery saver off while you need replies.</string>
     <string name="battery_guide_row">Steps for %1$s</string>
+    <string name="automation_title">Automation apps</string>
+    <string name="automation_row">Tasker, MacroDroid and similar</string>
+    <string name="automation_switch">Allow other apps to switch replies</string>
+    <string name="automation_switch_info">Off by default. Only broadcasts that carry your secret code are accepted.</string>
+    <string name="automation_token">Secret code</string>
+    <string name="automation_new_token">Make a new code</string>
+    <string name="automation_howto">Send one of these broadcast actions with the extra \"token\" set to your secret code: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE or com.wareply.app.action.TOGGLE. Replies turn on only when you have at least one rule. A new code stops the old one from working.</string>
 </resources>

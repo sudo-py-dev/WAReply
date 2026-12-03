@@ -22,5 +22,12 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <receiver android:name=".automation.AutomationReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.wareply.app.action.ENABLE" />
+                <action android:name="com.wareply.app.action.DISABLE" />
+                <action android:name="com.wareply.app.action.TOGGLE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
