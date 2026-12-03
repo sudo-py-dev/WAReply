@@ -163,4 +163,24 @@
         <item quantity="two">%d ימים</item>
         <item quantity="other">%d ימים</item>
     </plurals>
+
+    <string name="none">אין</string>
+    <string name="follow_ups">כללי המשך</string>
+    <string name="follow_up">כלל המשך</string>
+    <string name="new_follow_up">כלל המשך חדש</string>
+    <string name="after_rule">אחרי: %1$s</string>
+    <string name="follow_ups_how">איך כללי המשך עובדים</string>
+    <string name="follow_ups_info">כללי המשך עונים רק מיד אחרי שהכלל הזה ענה באותו צ׳אט, כמו אפשרויות של תפריט. הם נבדקים לפני שאר הכללים.</string>
+    <string name="this_rule_replies">הכלל הזה עונה</string>
+    <string name="follow_ups_empty">עדיין אין כללי המשך. כדי ליצור תפריט, כותבים אפשרויות ממוספרות בתשובה של הכלל הזה ומוסיפים כלל המשך לכל מספר.</string>
+    <string name="add_follow_up">הוספת כלל המשך</string>
+    <string name="add_follow_up_saves">הוספת כלל המשך שומרת קודם את הכלל הזה.</string>
+    <string name="time_limit">מגבלת זמן</string>
+    <string name="time_limit_title">לענות בתוך</string>
+    <string name="time_limit_info">אחרי הזמן הזה, התשובה של הכלל הקודם נחשבת לפגת תוקף וכלל ההמשך מפסיק לענות, כמו תפריט שנסגר.</string>
+    <plurals name="follow_up_count">
+        <item quantity="one">כלל המשך אחד</item>
+        <item quantity="two">%d כללי המשך</item>
+        <item quantity="other">%d כללי המשך</item>
+    </plurals>
 </resources>

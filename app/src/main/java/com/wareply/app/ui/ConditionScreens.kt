@@ -37,6 +37,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -70,8 +72,14 @@ import kotlin.math.roundToInt
 
 /** A condition page: a title, a Done button that returns to the rule, and scrolling cards. */
 @Composable
-private fun ConditionPage(title: String, onDone: () -> Unit, content: @Composable () -> Unit) {
+fun ConditionPage(
+    title: String,
+    onDone: () -> Unit,
+    snackbar: SnackbarHostState? = null,
+    content: @Composable () -> Unit,
+) {
     Scaffold(
+        snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -321,7 +329,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 }
 
 @Composable
-private fun Choice(selected: Boolean, label: String, onClick: () -> Unit) {
+fun Choice(selected: Boolean, label: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,

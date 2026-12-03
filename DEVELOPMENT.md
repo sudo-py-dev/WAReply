@@ -17,4 +17,6 @@ notification access and enable replies. Send a matching message from a second Wh
 account while WhatsApp is in the background. Verify delivery, then check a non-matching
 message, a rule limited to one contact or group, a first-message rule (answers once),
 several replies sent in order, a delay, a pause, and a matching message with automatic
-replies switched off. Leave 10 seconds between messages in the same chat.
+replies switched off. For follow-ups, save a menu rule with a follow-up for "1", send the
+menu keyword, then "1" (answered), and "1" again after the time limit (not answered).
+Leave 5 seconds between messages in the same chat.

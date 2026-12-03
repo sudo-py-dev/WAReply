@@ -16,9 +16,14 @@ class RuleEngineTest {
     private val team = Conversation(group = true, title = "Team", sender = "Omar", number = null)
     private val monday = LocalDateTime.of(2026, 11, 30, 10, 0)
 
-    private class FakeHistory(val seen: Set<String> = emptySet(), val last: Map<String, Long> = emptyMap()) : ReplyHistory {
+    private class FakeHistory(
+        val seen: Set<String> = emptySet(),
+        val last: Map<String, Long> = emptyMap(),
+        val turn: Map<String, Pair<String, Long>> = emptyMap(),
+    ) : ReplyHistory {
         override fun isNewChat(chatKey: String) = chatKey !in seen
         override fun lastReply(ruleId: String, chatKey: String) = last["$ruleId|$chatKey"]
+        override fun lastRule(chatKey: String) = turn[chatKey]
     }
 
     private fun rule(trigger: String = "hours", vararg replies: String = arrayOf("We open at 9")) =
@@ -133,6 +138,45 @@ class RuleEngineTest {
         assertEquals(5, all.delaySeconds)
         val one = RuleEngine.plan(many.copy(replyMode = ReplyMode.RANDOM), direct, "hours", monday, Locale.US, Random(1))
         assertEquals(1, one.texts.size)
+    }
+
+    @Test fun followUpsAnswerOnlyRightAfterTheirParentInTheSameChat() {
+        val menu = rule("menu", "1 Prices, 2 Hours").copy(id = "menu")
+        val catchAll = rule("").copy(id = "any", kind = TriggerKind.ANY)
+        val prices = rule("1", "Prices start at 10").copy(id = "p", parentId = "menu", matchType = MatchType.EXACT, followUpMinutes = 10)
+        val rules = listOf(menu, catchAll, prices)
+        val now = 1_000_000L
+        val afterMenu = FakeHistory(turn = mapOf(direct.key to ("menu" to now - 9 * 60_000L)))
+
+        // Right after the menu, the follow-up wins over the earlier catch-all rule.
+        assertEquals(prices, select(rules, body = "1", history = afterMenu))
+        // Without the menu, after it expired, after another rule, or in another chat: no follow-up.
+        assertEquals(catchAll, select(rules, body = "1"))
+        assertEquals(catchAll, select(rules, body = "1", history = FakeHistory(turn = mapOf(direct.key to ("menu" to now - 11 * 60_000L)))))
+        assertEquals(catchAll, select(rules, body = "1", history = FakeHistory(turn = mapOf(direct.key to ("any" to now)))))
+        assertEquals(catchAll, select(rules, unknown, body = "1", history = afterMenu))
+        // A non-matching answer falls through to the ordinary rules.
+        assertEquals(catchAll, select(rules, body = "3", history = afterMenu))
+    }
+
+    @Test fun treeDropsBrokenFollowUpsAndMovesAmongSiblings() {
+        val top = rule().copy(id = "a")
+        val child = rule().copy(id = "b", parentId = "a")
+        val grandchild = rule().copy(id = "c", parentId = "b")
+        val orphan = rule().copy(id = "d", parentId = "missing")
+        val loopX = rule().copy(id = "x", parentId = "y")
+        val loopY = rule().copy(id = "y", parentId = "x")
+        assertEquals(listOf(top, child, grandchild), RuleTree.connected(listOf(top, child, grandchild, orphan, loopX, loopY)))
+        assertEquals(setOf("a", "b", "c"), RuleTree.family(listOf(top, child, grandchild, orphan), "a"))
+
+        var chain = listOf(top)
+        for (level in 1..Rule.MAX_DEPTH + 1) chain = chain + rule().copy(id = "$level", parentId = chain.last().id)
+        assertEquals(Rule.MAX_DEPTH + 1, RuleTree.connected(chain).size)
+
+        val sibling = rule().copy(id = "s", parentId = "a")
+        val list = listOf(child, top, sibling)
+        assertEquals(listOf(sibling, top, child), RuleTree.move(list, "b", 1))
+        assertEquals(list, RuleTree.move(list, "b", -1))
     }
 
     @Test fun acceptsOnlyInternationalPhoneNumbers() {

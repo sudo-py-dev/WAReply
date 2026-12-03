@@ -41,10 +41,12 @@ class RuleStore(context: Context) {
         /** Stored data is still treated as untrusted: anything malformed is dropped or clamped. */
         fun decode(encoded: String): List<Rule> =
             try {
-                json.decodeFromString<List<Rule>>(encoded)
-                    .take(Rule.MAX_RULES)
-                    .distinctBy { it.id }
-                    .map(::sanitize)
+                RuleTree.connected(
+                    json.decodeFromString<List<Rule>>(encoded)
+                        .take(Rule.MAX_RULES)
+                        .distinctBy { it.id }
+                        .map(::sanitize)
+                )
             } catch (_: SerializationException) {
                 emptyList()
             } catch (_: IllegalArgumentException) {
@@ -61,6 +63,8 @@ class RuleStore(context: Context) {
                 delayMin = rule.delayMin.coerceIn(0, Rule.MAX_DELAY),
                 delayMax = rule.delayMax.coerceIn(rule.delayMin.coerceIn(0, Rule.MAX_DELAY), Rule.MAX_DELAY),
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),
+                followUpMinutes = rule.followUpMinutes.coerceIn(1, Rule.MAX_PAUSE),
+                parentId = rule.parentId?.takeIf { it != rule.id },
                 schedule = rule.schedule?.let {
                     it.copy(
                         days = it.days.filter { day -> day in 1..7 }.toSet(),

@@ -181,4 +181,27 @@
         <item quantity="many">%d يومًا</item>
         <item quantity="other">%d يوم</item>
     </plurals>
+
+    <string name="none">لا شيء</string>
+    <string name="follow_ups">قواعد المتابعة</string>
+    <string name="follow_up">قاعدة متابعة</string>
+    <string name="new_follow_up">قاعدة متابعة جديدة</string>
+    <string name="after_rule">بعد: %1$s</string>
+    <string name="follow_ups_how">كيف تعمل قواعد المتابعة</string>
+    <string name="follow_ups_info">ترد قواعد المتابعة فقط مباشرة بعد أن ترد هذه القاعدة في المحادثة نفسها، مثل خيارات القائمة. وتأتي قبل قواعدك الأخرى.</string>
+    <string name="this_rule_replies">ترد هذه القاعدة</string>
+    <string name="follow_ups_empty">لا توجد قواعد متابعة بعد. لإنشاء قائمة، اكتب خيارات مرقّمة في رد هذه القاعدة، ثم أضف قاعدة متابعة لكل رقم.</string>
+    <string name="add_follow_up">إضافة قاعدة متابعة</string>
+    <string name="add_follow_up_saves">إضافة قاعدة متابعة تحفظ هذه القاعدة أولًا.</string>
+    <string name="time_limit">المهلة</string>
+    <string name="time_limit_title">الرد خلال</string>
+    <string name="time_limit_info">بعد هذه المدة يُعتبر رد القاعدة السابقة منتهيًا وتتوقف قاعدة المتابعة عن الرد، مثل قائمة تُغلق.</string>
+    <plurals name="follow_up_count">
+        <item quantity="zero">%d قاعدة متابعة</item>
+        <item quantity="one">قاعدة متابعة واحدة</item>
+        <item quantity="two">قاعدتا متابعة</item>
+        <item quantity="few">%d قواعد متابعة</item>
+        <item quantity="many">%d قاعدة متابعة</item>
+        <item quantity="other">%d قاعدة متابعة</item>
+    </plurals>
 </resources>

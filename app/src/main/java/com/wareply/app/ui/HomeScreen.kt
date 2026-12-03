@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -112,8 +114,10 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isEmpty()) item { EmptyRules() }
-                itemsIndexed(rules, key = { _, rule -> rule.id }) { index, rule ->
-                    RuleCard(rule, index, rules.size, !state.saving, vm)
+                val topLevel = state.topLevel
+                itemsIndexed(topLevel, key = { _, rule -> rule.id }) { index, rule ->
+                    RuleCard(rule, index, topLevel.size, state.followUps(rule.id).size,
+                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm)
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit)) }
             }
@@ -149,8 +153,17 @@ private fun EmptyRules() {
     }
 }
 
+/** A rule at a glance, with its own switch and a menu to reorder, copy or delete it. */
 @Composable
-private fun RuleCard(rule: Rule, index: Int, count: Int, enabled: Boolean, vm: AppViewModel) {
+fun RuleCard(
+    rule: Rule,
+    index: Int,
+    count: Int,
+    followUps: Int,
+    canDuplicate: Boolean,
+    enabled: Boolean,
+    vm: AppViewModel,
+) {
     var menu by remember { mutableStateOf(false) }
     val title = ruleTitle(rule)
     val on = stringResource(R.string.rule_on)
@@ -171,6 +184,14 @@ private fun RuleCard(rule: Rule, index: Int, count: Int, enabled: Boolean, vm: A
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                if (followUps > 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                        Icon(Icons.Outlined.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                        Text(pluralStringResource(R.plurals.follow_up_count, followUps, followUps),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
             Switch(
                 checked = rule.enabled,
@@ -190,7 +211,7 @@ private fun RuleCard(rule: Rule, index: Int, count: Int, enabled: Boolean, vm: A
                         onClick = { menu = false; vm.move(rule.id, -1) })
                     if (index < count - 1) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) },
                         onClick = { menu = false; vm.move(rule.id, 1) })
-                    if (count < Rule.MAX_RULES) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
+                    if (canDuplicate && !rule.isFollowUp) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
                         onClick = { menu = false; vm.duplicate(rule.id) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
                         onClick = { menu = false; vm.delete(rule.id) })

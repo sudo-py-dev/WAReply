@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.Edit
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -53,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -86,10 +89,23 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 },
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            rule.name.ifBlank { stringResource(if (state.isNew) R.string.new_rule else R.string.rule) },
-                            Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+                        Column(Modifier.weight(1f, fill = false)) {
+                            Text(
+                                rule.name.ifBlank {
+                                    stringResource(when {
+                                        rule.isFollowUp && state.isNew -> R.string.new_follow_up
+                                        rule.isFollowUp -> R.string.follow_up
+                                        state.isNew -> R.string.new_rule
+                                        else -> R.string.rule
+                                    })
+                                },
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            state.parent?.let { parent ->
+                                Text(stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
                         IconButton(onClick = { renaming = true }) {
                             Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename))
                         }
@@ -135,12 +151,24 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 val time = whenSummary(rule.schedule)
                 val delay = delaySummary(rule)
                 val pause = pauseSummary(rule.pauseMinutes)
-                RowGroup(listOf(
-                    { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } },
-                    { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time) { vm.open(Page.WHEN) } },
-                    { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay) { vm.open(Page.DELAY) } },
-                    { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause) { vm.open(Page.PAUSE) } },
-                ))
+                val limit = pauseSummary(rule.followUpMinutes)
+                RowGroup(buildList<@Composable () -> Unit> {
+                    if (rule.isFollowUp) {
+                        add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
+                    }
+                    add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
+                    add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time) { vm.open(Page.WHEN) } }
+                    add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay) { vm.open(Page.DELAY) } }
+                    add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause) { vm.open(Page.PAUSE) } }
+                })
+                if (state.depth < Rule.MAX_DEPTH) {
+                    val count = state.followUps(rule.id).size
+                    val value = if (count == 0) stringResource(R.string.none)
+                        else pluralStringResource(R.plurals.follow_up_count, count, count)
+                    RowGroup(listOf<@Composable () -> Unit>({
+                        ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value) { vm.open(Page.FOLLOW_UPS) }
+                    }))
+                }
             }
         }
     }

@@ -36,10 +36,12 @@ import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
+import com.wareply.app.ui.FollowUpsScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.PauseScreen
+import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
 import com.wareply.app.ui.theme.AppTheme
@@ -86,7 +88,12 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = state.page != Page.HOME) { leave() }
 
-        AnimatedContent(targetState = state.page, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "page") { page ->
+        // Keyed by rule too, so moving between a rule and its follow-up starts each page fresh.
+        AnimatedContent(
+            targetState = state.page to state.draft?.id,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "page",
+        ) { (page, _) ->
             val draft = state.draft
             when {
                 page == Page.HOME || draft == null -> HomeScreen(state, accessGranted, snackbar, vm, ::openAccessSettings)
@@ -94,7 +101,9 @@ class MainActivity : ComponentActivity() {
                 page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
                 page == Page.WHEN -> WhenScreen(draft, state.problems, vm::change, vm::back)
                 page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
-                else -> PauseScreen(draft, vm::change, vm::back)
+                page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
+                page == Page.FOLLOW_UPS -> FollowUpsScreen(state, snackbar, vm)
+                else -> TimeLimitScreen(draft, vm::change, vm::back)
             }
         }
         if (confirmDiscard) {

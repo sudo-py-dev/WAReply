@@ -1,4 +1,5 @@
-// Remembers which chats were answered and when, for rule pauses and first-message rules.
+// Remembers which chats were answered, when, and by which rule: for pauses, first-message rules
+// and follow-ups.
 // Chat names are stored only as truncated SHA-256 hashes.
 package com.wareply.app.rules
 
@@ -18,6 +19,10 @@ class HistoryStore(context: Context) : ReplyHistory {
         if (preferences.contains(key)) preferences.getLong(key, 0L) else null
     }
 
+    override fun lastRule(chatKey: String): Pair<String, Long>? = synchronized(lock) {
+        parseTurn(preferences.getString(TURN + hash(chatKey), null))
+    }
+
     /** Records a sent reply and drops entries older than the longest possible pause. */
     @SuppressLint("UseKtx")
     fun record(ruleId: String, chatKey: String, nowMillis: Long) = synchronized(lock) {
@@ -25,12 +30,19 @@ class HistoryStore(context: Context) : ReplyHistory {
         val editor = preferences.edit()
             .putLong(SEEN + chat, nowMillis)
             .putLong(LAST + ruleId + ":" + chat, nowMillis)
-        val entries = preferences.all.filterValues { it is Long }.mapValues { it.value as Long }
+            .putString(TURN + chat, "$ruleId|$nowMillis")
         val oldest = nowMillis - Rule.MAX_PAUSE * 60_000L
-        entries.filter { it.key.startsWith(LAST) && it.value < oldest }.keys.forEach(editor::remove)
+        val stamps = preferences.all.mapNotNull { (key, value) ->
+            when (value) {
+                is Long -> key to value
+                is String -> parseTurn(value)?.let { key to it.second }
+                else -> null
+            }
+        }
+        stamps.filter { (key, at) -> !key.startsWith(SEEN) && at < oldest }.forEach { editor.remove(it.first) }
         // Keep the store bounded even on very busy phones.
-        if (entries.size > MAX_ENTRIES) {
-            entries.entries.sortedBy { it.value }.take(entries.size - MAX_ENTRIES).forEach { editor.remove(it.key) }
+        if (stamps.size > MAX_ENTRIES) {
+            stamps.sortedBy { it.second }.take(stamps.size - MAX_ENTRIES).forEach { editor.remove(it.first) }
         }
         editor.apply()
     }
@@ -41,7 +53,14 @@ class HistoryStore(context: Context) : ReplyHistory {
     private companion object {
         const val SEEN = "seen:"
         const val LAST = "last:"
+        const val TURN = "turn:"
         const val MAX_ENTRIES = 2000
+
+        fun parseTurn(value: String?): Pair<String, Long>? {
+            val id = value?.substringBeforeLast('|', "")?.takeIf { it.isNotEmpty() } ?: return null
+            val at = value.substringAfterLast('|').toLongOrNull() ?: return null
+            return id to at
+        }
 
         fun hash(value: String): String =
             MessageDigest.getInstance("SHA-256")

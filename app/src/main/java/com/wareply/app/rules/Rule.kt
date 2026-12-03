@@ -79,8 +79,15 @@ data class Rule(
     /** After replying in a chat, stay quiet there for this many minutes. 0 means off. */
     val pauseMinutes: Int = 0,
     val schedule: Schedule? = null,
+    /** Set for a follow-up: it answers only right after this parent rule replied in the chat. */
+    val parentId: String? = null,
+    /** How long after the parent's reply a follow-up still answers, like a menu that expires. */
+    val followUpMinutes: Int = 10,
 ) {
+    val isFollowUp: Boolean get() = parentId != null
+
     companion object {
+        const val MAX_DEPTH = 4
         const val MAX_RULES = 50
         const val MAX_NAME = 60
         const val MAX_TRIGGER = 256

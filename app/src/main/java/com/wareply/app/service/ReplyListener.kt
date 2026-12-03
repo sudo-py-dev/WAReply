@@ -132,7 +132,7 @@ class ReplyListener : NotificationListenerService() {
     private companion object {
         val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
         const val FRESH_MS = 60_000L
-        const val CHAT_COOLDOWN_MS = 10_000L
+        const val CHAT_COOLDOWN_MS = 5_000L
         const val RATE_WINDOW_MS = 60_000L
         const val RATE_LIMIT = 20
         const val BETWEEN_REPLIES_MS = 1_500L

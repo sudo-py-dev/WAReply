@@ -33,6 +33,9 @@ interface ReplyHistory {
 
     /** When this rule last answered this chat, in epoch milliseconds. */
     fun lastReply(ruleId: String, chatKey: String): Long?
+
+    /** The rule that answered this chat most recently, and when. */
+    fun lastRule(chatKey: String): Pair<String, Long>?
 }
 
 /** The rule chosen for a message, with the texts to send and the wait before sending. */
@@ -160,7 +163,19 @@ object RuleEngine {
         return nowMillis - last in 0 until rule.pauseMinutes * 60_000L
     }
 
-    /** The first enabled rule, in the user's order, that answers this message right now. */
+    /**
+     * Follow-ups whose parent was the last rule to answer this chat, while their time limit runs.
+     * Like the options of a menu, they only make sense right after that reply.
+     */
+    fun activeFollowUps(rules: List<Rule>, chatKey: String, nowMillis: Long, history: ReplyHistory): List<Rule> {
+        val (lastId, at) = history.lastRule(chatKey) ?: return emptyList()
+        return rules.filter { it.parentId == lastId && nowMillis - at in 0 until it.followUpMinutes * 60_000L }
+    }
+
+    /**
+     * The rule that answers this message right now: an active follow-up first, otherwise the first
+     * top-level rule in the user's order.
+     */
     fun select(
         rules: List<Rule>,
         chat: Conversation,
@@ -170,7 +185,8 @@ object RuleEngine {
         history: ReplyHistory,
     ): Rule? {
         val newChat = history.isNewChat(chat.key)
-        return rules.firstOrNull { rule ->
+        val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
+        return candidates.firstOrNull { rule ->
             rule.enabled && problems(rule).isEmpty() &&
                 (rule.kind != TriggerKind.FIRST_MESSAGE || newChat) &&
                 inSchedule(rule.schedule, now) && appliesTo(rule, chat) &&

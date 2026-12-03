@@ -1,14 +1,18 @@
-// Screen state for the rule list and the rule editor. All storage work runs off the main thread.
+// Screen state for the rule list and a stack of open rule editors (a rule, then its follow-ups).
+// All storage work runs off the main thread.
 package com.wareply.app.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
+import com.wareply.app.rules.RuleTree
+import com.wareply.app.rules.TriggerKind
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +31,8 @@ enum class Page {
     WHEN,
     DELAY,
     PAUSE,
+    FOLLOW_UPS,
+    TIME_LIMIT,
 }
 
 enum class Notice {
@@ -35,25 +41,48 @@ enum class Notice {
     DELETED,
 }
 
+/** One open editor: the rule being edited, as it was when opened, and the page shown. */
+data class Draft(
+    val rule: Rule,
+    val original: Rule?,
+    val page: Page = Page.EDITOR,
+    val problems: List<RuleProblem> = emptyList(),
+)
+
 data class UiState(
     val loaded: Boolean = false,
     val settings: RuleSettings = RuleSettings(),
-    val page: Page = Page.HOME,
-    val draft: Rule? = null,
-    val original: Rule? = null,
-    val problems: List<RuleProblem> = emptyList(),
+    val stack: List<Draft> = emptyList(),
     val saving: Boolean = false,
     val notice: Notice? = null,
 ) {
-    val isNew: Boolean get() = original == null
-    val dirty: Boolean get() = draft != null && draft != original
+    private val top: Draft? get() = stack.lastOrNull()
+    val page: Page get() = top?.page ?: Page.HOME
+    val draft: Rule? get() = top?.rule
+    val problems: List<RuleProblem> get() = top?.problems.orEmpty()
+    val isNew: Boolean get() = top?.original == null
+    val dirty: Boolean get() = top?.let { it.rule != it.original } == true
+
+    /** The rule the open follow-up answers after, from the editor below it or saved rules. */
+    val parent: Rule?
+        get() {
+            val id = draft?.parentId ?: return null
+            return stack.dropLast(1).lastOrNull { it.rule.id == id }?.rule ?: settings.rules.firstOrNull { it.id == id }
+        }
+
+    val topLevel: List<Rule> get() = settings.rules.filter { !it.isFollowUp }
+
+    fun followUps(id: String): List<Rule> = RuleTree.children(settings.rules, id)
+
+    /** How deep the open rule sits: 0 for a top-level rule. */
+    val depth: Int get() = (stack.size - 1).coerceAtLeast(0)
 }
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
     private val state = MutableStateFlow(UiState())
-    private var lastDeleted: Pair<Int, Rule>? = null
+    private var lastDeleted: List<Pair<Int, Rule>> = emptyList()
     val ui: StateFlow<UiState> = state.asStateFlow()
 
     init {
@@ -74,6 +103,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun updateTop(transform: (Draft) -> Draft) = state.update {
+        if (it.stack.isEmpty()) it else it.copy(stack = it.stack.dropLast(1) + transform(it.stack.last()))
+    }
+
+    private fun upsert(rules: List<Rule>, rule: Rule): List<Rule> =
+        if (rules.any { it.id == rule.id }) rules.map { if (it.id == rule.id) rule else it } else rules + rule
+
     fun setEnabled(enabled: Boolean) {
         val settings = state.value.settings
         persist(settings.copy(enabled = enabled && settings.rules.isNotEmpty()))
@@ -85,14 +121,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun move(id: String, offset: Int) {
-        val rules = state.value.settings.rules.toMutableList()
-        val from = rules.indexOfFirst { it.id == id }
-        val to = from + offset
-        if (from < 0 || to !in rules.indices) return
-        rules.add(to, rules.removeAt(from))
-        persist(state.value.settings.copy(rules = rules))
+        val settings = state.value.settings
+        persist(settings.copy(rules = RuleTree.move(settings.rules, id, offset)))
     }
 
+    /** Copies a top-level rule on its own; its follow-ups stay with the original. */
     fun duplicate(id: String) {
         val rules = state.value.settings.rules
         val index = rules.indexOfFirst { it.id == id }
@@ -101,71 +134,99 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         persist(state.value.settings.copy(rules = rules.toMutableList().apply { add(index + 1, copy) }))
     }
 
+    /** Deletes a rule with all of its follow-ups, and closes any editor that showed one of them. */
     fun delete(id: String) {
         val settings = state.value.settings
-        val index = settings.rules.indexOfFirst { it.id == id }
-        if (index < 0) return
-        lastDeleted = index to settings.rules[index]
-        val rules = settings.rules.filterNot { it.id == id }
-        persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.DELETED) {
-            it.copy(page = Page.HOME, draft = null, original = null, problems = emptyList())
+        val removed = RuleTree.family(settings.rules, id)
+        lastDeleted = settings.rules.withIndex().filter { it.value.id in removed }.map { it.index to it.value }
+        if (lastDeleted.isEmpty()) {
+            // Never saved: just close its editor.
+            state.update { s -> s.copy(stack = s.stack.takeWhile { it.rule.id != id }) }
+            return
+        }
+        val rules = settings.rules.filterNot { it.id in removed }
+        persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.DELETED) { s ->
+            s.copy(stack = s.stack.takeWhile { it.rule.id !in removed })
         }
     }
 
     fun undoDelete() {
-        val (index, rule) = lastDeleted ?: return
-        lastDeleted = null
+        val restore = lastDeleted
+        lastDeleted = emptyList()
         val rules = state.value.settings.rules.toMutableList()
-        if (rules.size >= Rule.MAX_RULES) return
-        rules.add(index.coerceAtMost(rules.size), rule)
-        persist(state.value.settings.copy(rules = rules))
+        if (restore.isEmpty() || rules.size + restore.size > Rule.MAX_RULES) return
+        restore.forEach { (index, rule) -> rules.add(index.coerceAtMost(rules.size), rule) }
+        persist(state.value.settings.copy(rules = RuleTree.connected(rules)))
     }
 
     fun newRule() {
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
-        state.update {
-            it.copy(page = Page.EDITOR, draft = Rule(id = UUID.randomUUID().toString()), original = null,
-                problems = emptyList(), notice = null)
-        }
+        state.update { it.copy(stack = listOf(Draft(Rule(id = UUID.randomUUID().toString()), null)), notice = null) }
     }
 
     fun edit(id: String) {
         val rule = state.value.settings.rules.firstOrNull { it.id == id } ?: return
-        state.update { it.copy(page = Page.EDITOR, draft = rule, original = rule, problems = emptyList(), notice = null) }
-    }
-
-    fun change(transform: (Rule) -> Rule) {
-        state.update { current ->
-            val draft = current.draft?.let(transform) ?: return@update current
-            // Once a save was attempted, keep the shown problems in step with the edits.
-            val problems = if (current.problems.isEmpty()) emptyList() else RuleEngine.problems(draft)
-            current.copy(draft = draft, problems = problems)
+        state.update { s ->
+            val draft = Draft(rule, rule)
+            // From the list, start a fresh stack; from a follow-ups page, open on top of the parent.
+            s.copy(stack = if (s.stack.isEmpty()) listOf(draft) else s.stack + draft, notice = null)
         }
     }
 
-    fun open(page: Page) = state.update { if (it.draft != null) it.copy(page = page) else it }
+    fun change(transform: (Rule) -> Rule) = updateTop { draft ->
+        val rule = transform(draft.rule)
+        // Once a save was attempted, keep the shown problems in step with the edits.
+        draft.copy(rule = rule, problems = if (draft.problems.isEmpty()) emptyList() else RuleEngine.problems(rule))
+    }
 
-    /** Back from a condition page returns to the editor; from the editor it leaves the draft. */
-    fun back() = state.update {
-        when (it.page) {
-            Page.HOME -> it
-            Page.EDITOR -> it.copy(page = Page.HOME, draft = null, original = null, problems = emptyList())
-            else -> it.copy(page = Page.EDITOR)
+    fun open(page: Page) = updateTop { it.copy(page = page) }
+
+    /** Back from a condition page returns to the editor; from an editor it closes that rule. */
+    fun back() = state.update { s ->
+        val top = s.stack.lastOrNull() ?: return@update s
+        if (top.page != Page.EDITOR) s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
+        else s.copy(stack = s.stack.dropLast(1))
+    }
+
+    /** Checks the open rule. Returns it ready to store, or null after showing what to fix. */
+    private fun validated(): Rule? {
+        val draft = state.value.stack.lastOrNull() ?: return null
+        val rule = RuleStore.sanitize(draft.rule)
+        val problems = RuleEngine.problems(rule)
+        if (problems.isNotEmpty()) {
+            updateTop { it.copy(problems = problems, page = Page.EDITOR) }
+            return null
         }
+        return rule
     }
 
     fun save() {
-        val current = state.value
-        val draft = current.draft?.let(RuleStore::sanitize) ?: return
-        val problems = RuleEngine.problems(draft)
-        if (problems.isNotEmpty()) {
-            state.update { it.copy(problems = problems) }
-            return
-        }
-        val rules = current.settings.rules
-        val updated = if (rules.any { it.id == draft.id }) rules.map { if (it.id == draft.id) draft else it } else rules + draft
-        persist(current.settings.copy(rules = updated), Notice.SAVED) {
-            it.copy(page = Page.HOME, draft = null, original = null, problems = emptyList())
+        val rule = validated() ?: return
+        val settings = state.value.settings
+        if (settings.rules.none { it.id == rule.id } && settings.rules.size >= Rule.MAX_RULES) return
+        persist(settings.copy(rules = upsert(settings.rules, rule)), Notice.SAVED) { s -> s.copy(stack = s.stack.dropLast(1)) }
+    }
+
+    /**
+     * Saves the open rule, since a follow-up needs a stored parent, then opens a new follow-up.
+     * Its keyword is the next number, ready for a numbered menu.
+     */
+    fun addFollowUp() {
+        val parent = validated() ?: return
+        val settings = state.value.settings
+        if (settings.rules.size + (if (settings.rules.none { it.id == parent.id }) 2 else 1) > Rule.MAX_RULES) return
+        if (state.value.depth >= Rule.MAX_DEPTH) return
+        val next = (RuleTree.children(settings.rules, parent.id).size + 1).toString()
+        val child = Rule(
+            id = UUID.randomUUID().toString(),
+            parentId = parent.id,
+            kind = TriggerKind.TEXT,
+            matchType = MatchType.EXACT,
+            trigger = next,
+        )
+        persist(settings.copy(rules = upsert(settings.rules, parent))) { s ->
+            val stack = s.stack.dropLast(1) + s.stack.last().copy(rule = parent, original = parent, page = Page.FOLLOW_UPS)
+            s.copy(stack = stack + Draft(child, null))
         }
     }
 

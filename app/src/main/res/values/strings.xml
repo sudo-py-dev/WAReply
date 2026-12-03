@@ -157,4 +157,23 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+
+    <string name="none">None</string>
+    <string name="follow_ups">Follow-up rules</string>
+    <string name="follow_up">Follow-up</string>
+    <string name="new_follow_up">New follow-up</string>
+    <string name="after_rule">After: %1$s</string>
+    <string name="follow_ups_how">How follow-ups work</string>
+    <string name="follow_ups_info">Follow-ups answer only right after this rule replied in the same chat, like the options of a menu. They come before your other rules.</string>
+    <string name="this_rule_replies">This rule replies</string>
+    <string name="follow_ups_empty">No follow-ups yet. For a menu, list numbered options in this rule\'s reply, then add a follow-up for each number.</string>
+    <string name="add_follow_up">Add follow-up</string>
+    <string name="add_follow_up_saves">Adding a follow-up saves this rule first.</string>
+    <string name="time_limit">Time limit</string>
+    <string name="time_limit_title">Answer within</string>
+    <string name="time_limit_info">After this long, the previous rule\'s reply counts as expired and this follow-up stops answering, like a menu that closes.</string>
+    <plurals name="follow_up_count">
+        <item quantity="one">%d follow-up</item>
+        <item quantity="other">%d follow-ups</item>
+    </plurals>
 </resources>
