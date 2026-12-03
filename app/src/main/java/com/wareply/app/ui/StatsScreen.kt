@@ -147,7 +147,8 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
 @Composable
 private fun StatTile(label: String, value: Int, modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxHeight(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        // Numbers sit at the bottom, so they line up when one label wraps and another doesn't.
+        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(NumberFormat.getIntegerInstance(locale()).format(value), style = MaterialTheme.typography.headlineMedium,
@@ -293,9 +294,17 @@ private fun TopRules(stats: Stats, state: UiState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.l),
                 ) {
-                    Text(rule?.let { ruleTitle(it) } ?: stringResource(R.string.stats_deleted_rule), Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = if (rule == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                    Column(Modifier.weight(1f)) {
+                        Text(rule?.let { ruleTitle(it) } ?: stringResource(R.string.stats_deleted_rule),
+                            style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = if (rule == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        // A follow-up's keyword alone ("1") says little, so name the rule it answers after.
+                        val parent = rule?.parentId?.let { id -> state.settings.rules.firstOrNull { it.id == id } }
+                        if (parent != null) {
+                            Text(stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                     Text(numbers.format(count), style = MaterialTheme.typography.titleMedium)
                 }
             }

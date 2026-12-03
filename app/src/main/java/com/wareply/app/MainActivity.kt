@@ -48,6 +48,9 @@ import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
 import com.wareply.app.ui.theme.AppTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
     private var accessGranted by mutableStateOf(false)
@@ -78,24 +81,27 @@ class MainActivity : ComponentActivity() {
         val restored = stringResource(R.string.restore_done)
         val invalid = stringResource(R.string.restore_invalid)
         val tooMany = pluralStringResource(R.plurals.restore_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
-        LaunchedEffect(state.notice) {
-            val notice = state.notice ?: return@LaunchedEffect
-            vm.noticeShown()
-            when (notice) {
-                Notice.SAVED -> snackbar.showSnackbar(saved)
-                Notice.SAVE_FAILED -> snackbar.showSnackbar(failed, duration = SnackbarDuration.Long)
-                Notice.DELETED ->
-                    if (snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
-                        vm.undoDelete()
-                    }
-                Notice.BACKED_UP -> snackbar.showSnackbar(backedUp)
-                Notice.BACKUP_FAILED -> snackbar.showSnackbar(backupFailed, duration = SnackbarDuration.Long)
-                Notice.RESTORED ->
-                    if (snackbar.showSnackbar(restored, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
-                        vm.undoRestore()
-                    }
-                Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
-                Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
+        // Collected once, not keyed on the notice: clearing the notice would otherwise restart
+        // the effect and cancel the snackbar it just started.
+        LaunchedEffect(vm) {
+            vm.ui.map { it.notice }.distinctUntilChanged().filterNotNull().collect { notice ->
+                vm.noticeShown()
+                when (notice) {
+                    Notice.SAVED -> snackbar.showSnackbar(saved)
+                    Notice.SAVE_FAILED -> snackbar.showSnackbar(failed, duration = SnackbarDuration.Long)
+                    Notice.DELETED ->
+                        if (snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            vm.undoDelete()
+                        }
+                    Notice.BACKED_UP -> snackbar.showSnackbar(backedUp)
+                    Notice.BACKUP_FAILED -> snackbar.showSnackbar(backupFailed, duration = SnackbarDuration.Long)
+                    Notice.RESTORED ->
+                        if (snackbar.showSnackbar(restored, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            vm.undoRestore()
+                        }
+                    Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
+                    Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
+                }
             }
         }
 
