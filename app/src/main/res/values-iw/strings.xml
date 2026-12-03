@@ -314,4 +314,14 @@
     <string name="crash_clear_failed">לא ניתן למחוק את הדוח. נסו שוב.</string>
     <string name="crash_delete">מחיקת הדוח</string>
     <string name="crash_privacy">WAReply שומרת בטלפון הזה את דוח הקריסה האחרון. הדוח כולל את גרסאות האפליקציה ו־Android ומיקומים בקוד. אפשר לעיין בו, להעתיק אותו או למחוק אותו בהגדרות. אתם מחליטים אם לפרסם אותו ב־GitHub.</string>
+
+    <!-- Rule search -->
+    <string name="search_rules">חיפוש כללים</string>
+    <string name="clear_search">ניקוי החיפוש</string>
+    <string name="filter_all">הכול</string>
+    <string name="filter_on">פועלים</string>
+    <string name="filter_off">כבויים</string>
+    <string name="no_rules_match">אין כללים שמתאימים לחיפוש.</string>
+    <string name="match_in_follow_up">ההתאמה נמצאת בכלל המשך.</string>
+    <string name="match_elsewhere">ההתאמה נמצאת בשדה שלא מוצג כאן.</string>
 </resources>

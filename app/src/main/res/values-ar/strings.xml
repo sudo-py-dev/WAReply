@@ -353,4 +353,14 @@
     <string name="crash_clear_failed">تعذّر حذف التقرير. حاول مجددًا.</string>
     <string name="crash_delete">حذف التقرير</string>
     <string name="crash_privacy">يحتفظ WAReply بآخر تقرير أعطال على هذا الهاتف. يتضمن التقرير إصداري التطبيق وAndroid ومواضع في الشيفرة. يمكنك مراجعته أو نسخه أو حذفه في الإعدادات. أنت من يقرر ما إذا كان سينشره على GitHub.</string>
+
+    <!-- Rule search -->
+    <string name="search_rules">البحث في القواعد</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_on">المفعّلة</string>
+    <string name="filter_off">المتوقفة</string>
+    <string name="no_rules_match">لا توجد قواعد تطابق بحثك.</string>
+    <string name="match_in_follow_up">التطابق موجود في قاعدة متابعة.</string>
+    <string name="match_elsewhere">التطابق موجود في حقل غير ظاهر هنا.</string>
 </resources>
