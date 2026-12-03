@@ -82,6 +82,7 @@ class RuleStore(context: Context) {
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),
                 followUpMinutes = rule.followUpMinutes.coerceIn(1, Rule.MAX_PAUSE),
                 webUrl = rule.webUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
+                webHeaders = rule.webHeaders.take(com.wareply.app.web.WebReply.MAX_HEADERS_TEXT),
                 sheetUrl = rule.sheetUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
                 aiPrompt = rule.aiPrompt.trim().take(com.wareply.app.web.AiReply.MAX_PROMPT),
                 parentId = rule.parentId?.takeIf { it != rule.id },

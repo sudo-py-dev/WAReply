@@ -510,4 +510,10 @@
     <string name="ai_endpoint_hint">أي عنوان chat completions عبر https.</string>
     <string name="ai_reply_label">تعليمات الذكاء الاصطناعي (اختياري)</string>
     <string name="ai_reply_hint">مثال: أجب كمخبز، باختصار وود. يحتاج مفتاحك في الإعدادات. إذا فشل تُستخدم الردود أعلاه.</string>
+    <string name="web_headers_label">ترويسات إضافية (اختياري)</string>
+    <string name="web_headers_hint">\"الاسم: القيمة\" في كل سطر، مثل رمز لخادمك. لا تُحفظ في النسخ الاحتياطية.</string>
+    <string name="web_headers_bad">يحتاج كل سطر إلى اسم ونقطتين وقيمة. حتى 10 أسطر.</string>
+    <string name="log_webhook_title">سجل الردود</string>
+    <string name="log_webhook_info">اختياري. بعد كل رد، يرسل WAReply الرسالة والرد والمرسل واسم القاعدة إلى عنوانك هذا. لا يؤخر أي رد.</string>
+    <string name="log_webhook_label">عنوان السجل</string>
 </resources>

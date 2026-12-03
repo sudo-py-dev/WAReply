@@ -31,14 +31,53 @@ object WebReply {
     }
 
     /** What the user's address receives. Contains the message and who sent it, nothing else. */
-    fun payload(message: String, sender: String?, group: String?, number: String?, timeMillis: Long): String =
+    fun payload(message: String, sender: String?, group: String?, number: String?, timeMillis: Long, rule: String = ""): String =
         buildJsonObject {
             put("message", message.take(Rule.MAX_MESSAGE))
             put("sender", sender.orEmpty())
             put("group", group.orEmpty())
+            put("isGroup", group != null)
             put("number", number.orEmpty())
+            put("rule", rule.take(Rule.MAX_NAME))
             put("time", timeMillis)
         }.toString()
+
+    /** One line of the reply log the user's own address receives after a reply was sent. */
+    fun logPayload(message: String, reply: String, sender: String?, group: String?, number: String?, rule: String, timeMillis: Long): String =
+        buildJsonObject {
+            put("message", message.take(Rule.MAX_MESSAGE))
+            put("reply", reply.take(Rule.MAX_REPLY))
+            put("sender", sender.orEmpty())
+            put("group", group.orEmpty())
+            put("isGroup", group != null)
+            put("number", number.orEmpty())
+            put("rule", rule.take(Rule.MAX_NAME))
+            put("time", timeMillis)
+        }.toString()
+
+    const val MAX_HEADERS_TEXT = 1024
+    private const val MAX_HEADERS = 10
+    private const val MAX_HEADER_VALUE = 512
+    private val HEADER_NAME = Regex("[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}")
+    /** Set by the connection itself; a rule must not change them. */
+    private val RESERVED = setOf("host", "content-length", "content-type", "transfer-encoding", "connection", "expect")
+
+    /**
+     * Extra request headers, one "Name: value" per line, such as an API token for the user's
+     * server. Null when any line is malformed, so a typo never sends half the headers.
+     */
+    fun headers(text: String): List<Pair<String, String>>? {
+        if (text.length > MAX_HEADERS_TEXT) return null
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size > MAX_HEADERS) return null
+        return lines.map { line ->
+            val name = line.substringBefore(':', "").trim()
+            val value = line.substringAfter(':', "").trim()
+            if (!HEADER_NAME.matches(name) || name.lowercase() in RESERVED) return null
+            if (value.isEmpty() || value.length > MAX_HEADER_VALUE || value.any { it.isISOControl() }) return null
+            name to value
+        }
+    }
 
     /**
      * Reads the answer: `{"reply": "text"}` or `{"replies": ["a", "b"]}`. Blank texts are dropped,
@@ -52,9 +91,15 @@ object WebReply {
             return emptyList()
         }
         if (root !is JsonObject) return emptyList()
+        fun text(element: JsonElement?): String? = when (element) {
+            is JsonPrimitive -> element.takeIf { it.isString }?.contentOrNull
+            // Servers written for other auto-reply apps answer {"replies": [{"message": "..."}]}.
+            is JsonObject -> text(element["message"]) ?: text(element["reply"])
+            else -> null
+        }
         val texts = when (val replies = root["replies"]) {
-            is JsonArray -> replies.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.contentOrNull }
-            else -> listOfNotNull((root["reply"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull)
+            is JsonArray -> replies.mapNotNull { text(it) }
+            else -> listOfNotNull(text(root["reply"]))
         }
         return texts.map { it.trim() }.filter { it.isNotEmpty() }.take(Rule.MAX_REPLIES).map { it.take(Rule.MAX_REPLY) }
     }

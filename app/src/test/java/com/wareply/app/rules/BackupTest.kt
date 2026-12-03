@@ -2,6 +2,7 @@
 package com.wareply.app.rules
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +55,14 @@ class BackupTest {
         assertEquals(listOf(rule), Backup.read(Backup.export(listOf(rule))))
         val oversized = menu.copy(id = "x".repeat(Rule.MAX_NAME_ENTRY + 1))
         assertNull(Backup.read(Backup.export(listOf(oversized))))
+    }
+
+    @Test fun headerSecretsNeverLeaveInABackup() {
+        val withToken = menu.copy(webUrl = "https://example.com/hook", webHeaders = "Authorization: Bearer secret")
+        val text = Backup.export(listOf(withToken))
+        assertFalse(text.contains("secret"))
+        assertEquals("", Backup.read(text)?.single()?.webHeaders)
+        assertEquals("", Backup.withoutNetwork(withToken).webHeaders)
     }
 
     @Test fun mergeGivesNewIdsAndKeepsFollowUpsAttached() {

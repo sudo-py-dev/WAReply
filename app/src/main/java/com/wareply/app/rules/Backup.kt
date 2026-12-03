@@ -23,8 +23,9 @@ object Backup {
         prettyPrint = true
     }
 
+    /** Web headers often hold a server token, so they never leave the phone in a backup file. */
     fun export(rules: List<Rule>): String =
-        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map(RuleStore::sanitize)))
+        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map { RuleStore.sanitize(it).copy(webHeaders = "") }))
 
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
     fun read(text: String): List<Rule>? {
@@ -45,7 +46,7 @@ object Backup {
      * incoming messages somewhere the user never chose, so imports drop them and the user sets
      * them again on purpose.
      */
-    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", sheetUrl = "", aiPrompt = "")
+    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", sheetUrl = "", aiPrompt = "")
 
     /**
      * Adds imported rules after the current ones. Imported rules get new ids, so importing the

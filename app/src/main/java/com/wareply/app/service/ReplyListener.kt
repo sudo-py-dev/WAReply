@@ -156,14 +156,16 @@ class ReplyListener : NotificationListenerService() {
             if (texts.isNotEmpty()) {
                 PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L) {
                     send(action, rule.id, texts, 0, worker, session)
+                    logReply(body, texts, chat, rule)
                 }
             }
         }
         val webUrl = rule.webUrl
         if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {
-            val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now)
+            val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
+            val headers = WebReply.headers(rule.webHeaders).orEmpty()
             Thread {
-                later(WebReply.choose(WebClient.fetch(webUrl, payload), plan.texts))
+                later(WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts))
             }.start()
         } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
@@ -265,6 +267,17 @@ class ReplyListener : NotificationListenerService() {
         if (chatCooldown[chatKey]?.let { elapsed - it < CHAT_COOLDOWN_MS } == true) return Guard.COOLDOWN
         while (recentSends.isNotEmpty() && elapsed - recentSends.first() > RATE_WINDOW_MS) recentSends.removeFirst()
         return if (recentSends.size < RATE_LIMIT) Guard.OK else Guard.RATE_LIMIT
+    }
+
+    /** Sends a copy of the reply to the user's own log address, when one is set. Never delays the reply. */
+    private fun logReply(body: String, texts: List<String>, chat: Conversation, rule: Rule) {
+        if (!BuildConfig.WEB_REPLY) return
+        val url = prefs.logUrl
+        if (!WebReply.validUrl(url)) return
+        val payload = WebReply.logPayload(
+            body, texts.joinToString("\n"), chat.sender, chat.title, chat.number, ruleLabel(rule), System.currentTimeMillis(),
+        )
+        Thread { WebClient.post(url, payload) }.start()
     }
 
     /** The name shown in the log: the rule's own name, or its first keyword. */

@@ -98,6 +98,8 @@ data class Rule(
     val followUpMinutes: Int = 10,
     /** Optional https address that picks the reply (github build only). The replies above are the fallback. */
     val webUrl: String = "",
+    /** Extra headers for [webUrl], one "Name: value" per line, such as a token for the user's server. */
+    val webHeaders: String = "",
     /** Optional published Google Sheet (CSV): keyword and reply rows that pick the reply (github build only). */
     val sheetUrl: String = "",
     /** Optional instructions for an AI reply, such as "Answer as a bakery." Needs the AI key in Settings (github build only). */

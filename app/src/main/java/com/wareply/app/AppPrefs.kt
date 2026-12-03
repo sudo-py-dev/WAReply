@@ -53,6 +53,11 @@ class AppPrefs(context: Context) {
         get() = preferences.getBoolean(PENDING_NOTIFICATIONS, false)
         set(value) = preferences.edit { putBoolean(PENDING_NOTIFICATIONS, value) }
 
+    /** The user's own https address that gets a copy of each sent reply. Empty means off. Github build only. */
+    var logUrl: String
+        get() = preferences.getString(LOG_URL, "").orEmpty()
+        set(value) = preferences.edit { putString(LOG_URL, value.trim().take(WebReply.MAX_URL)) }
+
     /** The user's own AI provider key. Stays in private app storage and is never backed up or logged. */
     var aiKey: String
         get() = preferences.getString(AI_KEY, "").orEmpty()
@@ -75,6 +80,7 @@ class AppPrefs(context: Context) {
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
+        const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"
         const val AI_MODEL = "ai_model"
         const val AI_ENDPOINT = "ai_endpoint"

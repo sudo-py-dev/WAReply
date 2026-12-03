@@ -331,6 +331,20 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                     isError = badUrl,
                     supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
                 )
+                if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
+                    val badHeaders = WebReply.headers(rule.webHeaders) == null
+                    OutlinedTextField(
+                        value = rule.webHeaders,
+                        onValueChange = { text -> if (text.length <= WebReply.MAX_HEADERS_TEXT) change { it.copy(webHeaders = text) } },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.web_headers_label)) },
+                        placeholder = { Text("Authorization: Bearer …") },
+                        isError = badHeaders,
+                        supportingText = { Text(stringResource(if (badHeaders) R.string.web_headers_bad else R.string.web_headers_hint)) },
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                        minLines = 1,
+                    )
+                }
                 OutlinedTextField(
                     value = rule.aiPrompt,
                     onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },

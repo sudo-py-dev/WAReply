@@ -9,7 +9,7 @@ internal object WebClient {
     private const val AI_TIMEOUT_MS = 20_000
 
     /** Blocking. Returns the parsed replies, or an empty list on any failure, redirect or odd answer. */
-    fun fetch(url: String, payload: String): List<String> {
+    fun fetch(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): List<String> {
         if (!WebReply.validUrl(url)) return emptyList()
         return try {
             val connection = URL(url.trim()).openConnection() as HttpURLConnection
@@ -19,6 +19,7 @@ internal object WebClient {
                 connection.readTimeout = TIMEOUT_MS
                 connection.instanceFollowRedirects = false
                 connection.doOutput = true
+                headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return emptyList()
@@ -31,6 +32,30 @@ internal object WebClient {
             emptyList()
         } catch (_: SecurityException) {
             emptyList()
+        }
+    }
+
+    /** Blocking POST whose answer is ignored, for the reply log. Fails quietly. */
+    fun post(url: String, payload: String) {
+        if (!WebReply.validUrl(url)) return
+        try {
+            val connection = URL(url.trim()).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = TIMEOUT_MS
+                connection.readTimeout = TIMEOUT_MS
+                connection.instanceFollowRedirects = false
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                connection.responseCode
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: java.io.IOException) {
+            // The log is best effort and never holds up a reply.
+        } catch (_: SecurityException) {
+            // Same as above.
         }
     }
 

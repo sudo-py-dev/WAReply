@@ -471,4 +471,10 @@
     <string name="ai_endpoint_hint">כל כתובת chat completions ב-https.</string>
     <string name="ai_reply_label">הוראות AI (לא חובה)</string>
     <string name="ai_reply_hint">לדוגמה: ענו כמו מאפייה, קצר וידידותי. דורש את מפתח ה-AI בהגדרות. אם זה נכשל, משתמשים בתשובות שלמעלה.</string>
+    <string name="web_headers_label">כותרות נוספות (לא חובה)</string>
+    <string name="web_headers_hint">\"שם: ערך\" אחד בכל שורה, למשל טוקן לשרת שלך. לא נשמר בגיבויים.</string>
+    <string name="web_headers_bad">כל שורה צריכה שם, נקודתיים וערך. עד 10 שורות.</string>
+    <string name="log_webhook_title">יומן תשובות</string>
+    <string name="log_webhook_info">לא חובה. אחרי כל תשובה, WAReply שולח לכתובת שלך את ההודעה, התשובה, השולח ושם הכלל. זה אף פעם לא מעכב תשובה.</string>
+    <string name="log_webhook_label">כתובת היומן</string>
 </resources>
