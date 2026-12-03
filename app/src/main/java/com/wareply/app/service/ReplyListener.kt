@@ -73,6 +73,7 @@ class ReplyListener : NotificationListenerService() {
         generation++
         connected = false
         handler?.removeCallbacksAndMessages(REPLY_CALLBACK)
+        PendingReplies.clear(this)
     }
 
     override fun onDestroy() {
@@ -149,8 +150,14 @@ class ReplyListener : NotificationListenerService() {
         // A rule that is paused or answers first messages only must not fire twice while delayed.
         history.record(rule.id, chat.key, now, rule.once)
         log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
+        if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
+        val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
         val later = { texts: List<String> ->
-            worker.postDelayed({ send(action, rule.id, texts, 0, worker, session) }, REPLY_CALLBACK, plan.delaySeconds * 1000L)
+            if (texts.isNotEmpty()) {
+                PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L) {
+                    send(action, rule.id, texts, 0, worker, session)
+                }
+            }
         }
         val webUrl = rule.webUrl
         if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {

@@ -83,6 +83,8 @@ data class Rule(
     val ignore: List<String> = emptyList(),
     val delayMin: Int = 0,
     val delayMax: Int = 0,
+    /** When this rule answers, drop the replies other rules still have waiting for the same chat. */
+    val cancelPending: Boolean = false,
     /** After replying in a chat, stay quiet there for this many minutes. 0 means off. */
     val pauseMinutes: Int = 0,
     /** Answer each chat only once, ever. Takes the place of [pauseMinutes]. */

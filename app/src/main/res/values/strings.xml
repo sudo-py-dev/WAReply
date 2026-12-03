@@ -165,6 +165,17 @@
     <string name="delay_wait">Wait before replying</string>
     <string name="seconds_range">%1$d to %2$d s</string>
     <string name="delay_info">WAReply waits a random time in this range, so replies feel less automatic. The same value twice gives a fixed wait.</string>
+    <string name="cancel_pending_section">Other waiting replies</string>
+    <string name="cancel_pending_title">Cancel them for this chat</string>
+    <string name="cancel_pending_info">When this rule answers, replies from other rules that are still waiting for the same chat are not sent.</string>
+    <string name="replies_section">Replies</string>
+    <string name="pending_setting">Show waiting replies</string>
+    <string name="pending_setting_info">A notification for each delayed reply, with Send now and Cancel.</string>
+    <string name="pending_channel">Waiting replies</string>
+    <string name="pending_title">Reply to %1$s</string>
+    <string name="pending_in">Sends in %1$s</string>
+    <string name="pending_send_now">Send now</string>
+    <string name="pending_cancel">Cancel</string>
     <plurals name="seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>

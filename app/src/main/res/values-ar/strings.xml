@@ -173,6 +173,17 @@
     <string name="delay_wait">الانتظار قبل الرد</string>
     <string name="seconds_range">من %1$d إلى %2$d ث</string>
     <string name="delay_info">ينتظر WAReply وقتًا عشوائيًا ضمن هذا النطاق، فتبدو الردود أقل آلية. القيمة نفسها مرتين تعني انتظارًا ثابتًا.</string>
+    <string name="cancel_pending_section">ردود أخرى في الانتظار</string>
+    <string name="cancel_pending_title">إلغاؤها لهذه المحادثة</string>
+    <string name="cancel_pending_info">عندما ترد هذه القاعدة، لا تُرسل ردود القواعد الأخرى التي لا تزال تنتظر للمحادثة نفسها.</string>
+    <string name="replies_section">الردود</string>
+    <string name="pending_setting">إظهار الردود المنتظرة</string>
+    <string name="pending_setting_info">إشعار لكل رد مؤجل، مع \"إرسال الآن\" و\"إلغاء\".</string>
+    <string name="pending_channel">الردود المنتظرة</string>
+    <string name="pending_title">رد على %1$s</string>
+    <string name="pending_in">يُرسل بعد %1$s</string>
+    <string name="pending_send_now">إرسال الآن</string>
+    <string name="pending_cancel">إلغاء</string>
     <plurals name="seconds">
         <item quantity="zero">%d ثانية</item>
         <item quantity="one">ثانية واحدة</item>

@@ -3,7 +3,12 @@
 
 package com.wareply.app.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.os.Build
 import android.content.Intent
@@ -177,6 +182,31 @@ fun Chevron() {
     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/**
+ * Turns on the notification for waiting replies. On Android 13 and later it asks for permission to
+ * post notifications first, and stays off when the user says no.
+ */
+@Composable
+private fun PendingNotificationsRow() {
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
+    fun granted() = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    var on by remember { mutableStateOf(prefs.pendingNotifications && granted()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        prefs.pendingNotifications = allowed
+        on = allowed
+    }
+    SwitchRow(Icons.Outlined.NotificationsActive, stringResource(R.string.pending_setting), stringResource(R.string.pending_setting_info), on) { wanted ->
+        if (wanted && !granted()) {
+            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            prefs.pendingNotifications = wanted
+            on = wanted
+        }
+    }
+}
+
 /** A row whose switch is the whole row, so the target is large and TalkBack reads one control. */
 @Composable
 fun SwitchRow(
@@ -234,6 +264,9 @@ fun SettingsScreen(
                 },
             ),
         )
+
+        SectionHeader(stringResource(R.string.replies_section))
+        RowGroup(listOf({ PendingNotificationsRow() }))
 
         SectionHeader(stringResource(R.string.help_section))
         RowGroup(

@@ -167,6 +167,17 @@
     <string name="delay_wait">המתנה לפני התשובה</string>
     <string name="seconds_range">%1$d עד %2$d שנ׳</string>
     <string name="delay_info">WAReply ממתין זמן אקראי בטווח הזה, כך שהתשובות נראות פחות אוטומטיות. אותו ערך פעמיים נותן המתנה קבועה.</string>
+    <string name="cancel_pending_section">תשובות אחרות שממתינות</string>
+    <string name="cancel_pending_title">לבטל אותן בצ\'אט הזה</string>
+    <string name="cancel_pending_info">כשהכלל הזה עונה, תשובות מכללים אחרים שעדיין ממתינות לאותו צ\'אט לא יישלחו.</string>
+    <string name="replies_section">תשובות</string>
+    <string name="pending_setting">הצגת תשובות ממתינות</string>
+    <string name="pending_setting_info">התראה לכל תשובה מושהית, עם \"שליחה עכשיו\" ו\"ביטול\".</string>
+    <string name="pending_channel">תשובות ממתינות</string>
+    <string name="pending_title">תשובה אל %1$s</string>
+    <string name="pending_in">תישלח בעוד %1$s</string>
+    <string name="pending_send_now">שליחה עכשיו</string>
+    <string name="pending_cancel">ביטול</string>
     <plurals name="seconds">
         <item quantity="one">שנייה אחת</item>
         <item quantity="two">%d שניות</item>

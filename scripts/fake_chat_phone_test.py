@@ -203,6 +203,88 @@ def timing():
     expect("global automation off", send("off", "off"))
 
 
+def set_app_pref(name, value):
+    """Writes one boolean into the isolated build's app preferences while it is stopped."""
+    shell("am", "force-stop", PACKAGE)
+    root = ET.Element("map")
+    ET.SubElement(root, "boolean", name=name, value=str(value).lower())
+    shell("run-as", PACKAGE, "sh", "-c",
+          "mkdir -p shared_prefs && cat > shared_prefs/app.xml.tmp && mv shared_prefs/app.xml.tmp shared_prefs/app.xml",
+          data=ET.tostring(root, encoding="unicode"))
+
+
+def tap_notification_action(label, timeout=8):
+    """Opens the shade and taps the first notification button with this text."""
+    shell("cmd", "statusbar", "expand-notifications")
+    deadline = time.monotonic() + timeout
+    try:
+        while time.monotonic() < deadline:
+            shell("uiautomator", "dump", "/sdcard/wareply-ui.xml")
+            tree = ET.fromstring(shell("cat", "/sdcard/wareply-ui.xml"))
+            for node in tree.iter("node"):
+                if node.get("text", "").lower() == label.lower() and node.get("clickable") == "true":
+                    left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
+                    shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+                    return
+            time.sleep(0.5)
+        raise AssertionError(f"No notification button named {label}")
+    finally:
+        shell("rm", "-f", "/sdcard/wareply-ui.xml")
+        shell("cmd", "statusbar", "collapse")
+
+
+def parity():
+    once = RUN + "Once"
+    install_rules([
+        rule("except", "price", silent=True, replies=[""]),
+        rule("ends", "please", matchType="ENDS_WITH"),
+        rule("wild", "order*ready", matchType="WILDCARD"),
+        rule("similar", "opening hours", matchType="SIMILAR", similarity=75),
+        rule("capture", "(?i)code (\\d+)", ["got {capture_1}"], matchType="REGEX"),
+        rule("once", "onetime", once=True, only=[once]),
+        rule("vip", "vip", only=[RUN + "Tim*"]),
+        rule("slow", "slow", delayMin=30, delayMax=30),
+        rule("fast", "fast", cancelPending=True),
+        rule("catchall", kind="ANY", only=[RUN + "Fallback"]),
+    ])
+    expect("ends-with match", send("ends", "send it please"), [RUN + "ends"])
+    expect("ends-with rejects the start", send("ends2", "please send"))
+    expect("wildcard match", send("wild", "Order 7 is READY"), [RUN + "wild"])
+    expect("wildcard needs the whole message", send("wild2", "order 7 is ready now"))
+    expect("similar match allows a typo", send("similar", "openin hours"), [RUN + "similar"])
+    expect("similar rejects other text", send("similar2", "closing time"))
+    expect("pattern capture in the reply", send("capture", "my CODE 4242 thanks"), ["got 4242"])
+    expect("don't-reply rule blocks lower rules", send("Fallback", "what is the price"))
+    expect("catch-all still answers other text", send("Fallback", "hello there"), [RUN + "catchall"])
+    expect("once-per-chat answers first", send("Once", "onetime"), [RUN + "once"])
+    time.sleep(5.3)  # Past the chat cooldown, so only the rule can stop the second reply.
+    expect("once-per-chat never answers again", send("Once", "onetime again"))
+    expect("name wildcard in only list", send("Timothy", "vip"), [RUN + "vip"])
+    expect("name wildcard rejects others", send("Dana", "vip"))
+
+    def never(label, notice, unwanted, after):
+        time.sleep(max(0, after - (time.monotonic() - notice[2])))
+        assert unwanted not in replies(notice[0])[notice[1]:], (label, replies(notice[0])[notice[1]:])
+        print("PASS", label, flush=True)
+
+    slow = send("Pending", "slow")
+    time.sleep(5.3)
+    expect("cancel-pending rule replies", send("Pending", "fast"), [RUN + "fast"])
+    never("the cancelled slow reply never comes", slow, RUN + "slow", after=33)
+
+    set_app_pref("pending_notifications", True)
+    install_rules([rule("later", "later", delayMin=20, delayMax=20)])
+    notice = send("Later", "later")
+    time.sleep(1.5)
+    tap_notification_action("Send now")
+    expect("send now from the notification", notice, [RUN + "later"], maximum=10)
+    notice = send("Later2", "later")
+    time.sleep(1.5)
+    tap_notification_action("Cancel")
+    never("cancel from the notification", notice, RUN + "later", after=23)
+    set_app_pref("pending_notifications", False)
+
+
 def windows():
     day, hour, minute = map(int, shell("date", "+%u %H %M").split())
     now = hour * 60 + minute
@@ -245,7 +327,7 @@ def windows():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    suites = {"matching": matching, "timing": timing, "windows": windows}
+    suites = {"matching": matching, "timing": timing, "windows": windows, "parity": parity}
     parser.add_argument("--suite", choices=suites, help="Run one group of checks")
     selection = parser.parse_args().suite
     # The isolated package is the only target this script can configure.

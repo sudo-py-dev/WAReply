@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Close
@@ -326,6 +327,14 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                 }
             }
             Hint(stringResource(R.string.delay_info))
+        }
+        SectionCard(stringResource(R.string.cancel_pending_section)) {
+            SwitchRow(
+                Icons.Outlined.CancelScheduleSend,
+                stringResource(R.string.cancel_pending_title),
+                stringResource(R.string.cancel_pending_info),
+                rule.cancelPending,
+            ) { on -> change { it.copy(cancelPending = on) } }
         }
     }
 }

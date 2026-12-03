@@ -48,6 +48,11 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
         @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
 
+    /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
+    var pendingNotifications: Boolean
+        get() = preferences.getBoolean(PENDING_NOTIFICATIONS, false)
+        set(value) = preferences.edit { putBoolean(PENDING_NOTIFICATIONS, value) }
+
     /** The user's own AI provider key. Stays in private app storage and is never backed up or logged. */
     var aiKey: String
         get() = preferences.getString(AI_KEY, "").orEmpty()
@@ -69,6 +74,7 @@ class AppPrefs(context: Context) {
     private companion object {
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
+        const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val AI_KEY = "ai_key"
         const val AI_MODEL = "ai_model"
         const val AI_ENDPOINT = "ai_endpoint"
