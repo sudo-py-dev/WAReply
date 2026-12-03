@@ -69,7 +69,15 @@
     <string name="match_exact_info">The whole message equals a keyword. Capitals, accents and extra spaces don\'t matter.</string>
     <string name="match_contains_info">The message includes a keyword anywhere. Separate keywords with commas.</string>
     <string name="match_starts_info">The message begins with a keyword. Separate keywords with commas.</string>
-    <string name="match_regex_info">For experts: an RE2 regular expression. Add (?i) to ignore capitals.</string>
+    <string name="match_regex_info">For experts: a regular expression. Add (?i) to ignore capitals. Text in parentheses can go in the reply as {capture_1}.</string>
+    <string name="match_ends">Ends with</string>
+    <string name="match_ends_info">The message ends with a keyword. Separate keywords with commas.</string>
+    <string name="match_wildcard">Wildcard</string>
+    <string name="match_wildcard_info">Use * for any text, such as price*today or *order*. The whole message must fit.</string>
+    <string name="match_similar">Similar</string>
+    <string name="match_similar_info">The message is close to a keyword, so small typos still match.</string>
+    <string name="similarity_value">How close: %1$d%%</string>
+    <string name="similarity_info">Lower values allow more typos. 75%% suits most keywords.</string>
     <string name="try_message">Try a message</string>
     <string name="matched">This message gets a reply.</string>
     <string name="no_match">This message does not match.</string>
@@ -92,6 +100,13 @@
     <string name="ph_time">Current time</string>
     <string name="ph_date">Today\'s date</string>
     <string name="ph_day">Day of the week</string>
+    <string name="ph_last_name">Sender\'s last name</string>
+    <string name="ph_hour">Hour (00 to 23)</string>
+    <string name="ph_minute">Minute</string>
+    <string name="ph_day_of_month">Day of the month</string>
+    <string name="ph_month">Month name</string>
+    <string name="ph_year">Year</string>
+    <string name="ph_capture">Caught text %1$d</string>
 
     <string name="only_if">Only if</string>
     <string name="optional">Optional</string>

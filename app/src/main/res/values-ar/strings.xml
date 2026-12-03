@@ -69,7 +69,15 @@
     <string name="match_exact_info">الرسالة كلها تساوي كلمة مفتاحية. لا تهم الأحرف الكبيرة والتشكيل والمسافات الزائدة.</string>
     <string name="match_contains_info">الرسالة تتضمن كلمة مفتاحية في أي موضع. افصل بين الكلمات بفواصل.</string>
     <string name="match_starts_info">الرسالة تبدأ بكلمة مفتاحية. افصل بين الكلمات بفواصل.</string>
-    <string name="match_regex_info">للخبراء: تعبير نمطي بصيغة RE2. أضف (?i) لتجاهل الأحرف الكبيرة.</string>
+    <string name="match_regex_info">للخبراء: تعبير نمطي. أضف (?i) لتجاهل الأحرف الكبيرة. يمكن وضع النص الموجود بين الأقواس في الرد بصيغة {capture_1}.</string>
+    <string name="match_ends">ينتهي بـ</string>
+    <string name="match_ends_info">تنتهي الرسالة بإحدى الكلمات المفتاحية. افصل الكلمات بفواصل.</string>
+    <string name="match_wildcard">حرف بدل</string>
+    <string name="match_wildcard_info">استخدم * بدل أي نص، مثل price*today أو *order*. يجب أن تطابق الرسالة كلها.</string>
+    <string name="match_similar">مشابه</string>
+    <string name="match_similar_info">الرسالة قريبة من إحدى الكلمات المفتاحية، فتطابق رغم الأخطاء الإملائية البسيطة.</string>
+    <string name="similarity_value">درجة التشابه: %1$d%%</string>
+    <string name="similarity_info">القيمة الأقل تسمح بأخطاء إملائية أكثر. تناسب 75%% معظم الكلمات المفتاحية.</string>
     <string name="try_message">جرّب رسالة</string>
     <string name="matched">هذه الرسالة ستحصل على رد.</string>
     <string name="no_match">هذه الرسالة لا تطابق.</string>
@@ -92,6 +100,13 @@
     <string name="ph_time">الوقت الحالي</string>
     <string name="ph_date">تاريخ اليوم</string>
     <string name="ph_day">يوم الأسبوع</string>
+    <string name="ph_last_name">اسم عائلة المرسل</string>
+    <string name="ph_hour">الساعة (00 إلى 23)</string>
+    <string name="ph_minute">الدقيقة</string>
+    <string name="ph_day_of_month">يوم الشهر</string>
+    <string name="ph_month">اسم الشهر</string>
+    <string name="ph_year">السنة</string>
+    <string name="ph_capture">النص الملتقط %1$d</string>
 
     <string name="only_if">فقط إذا</string>
     <string name="optional">اختياري</string>

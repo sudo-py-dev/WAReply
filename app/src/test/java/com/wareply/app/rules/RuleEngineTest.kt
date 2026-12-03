@@ -147,6 +147,55 @@ class RuleEngineTest {
         assertEquals(1, one.texts.size)
     }
 
+    @Test fun endsWithAndWildcardMatchTheWholeMessage() {
+        val ends = rule("please").copy(matchType = MatchType.ENDS_WITH)
+        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(ends, "Send the menu PLEASE"))
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(ends, "please send"))
+
+        val wild = rule("price*today, *order*").copy(matchType = MatchType.WILDCARD)
+        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(wild, "Price for today"))
+        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(wild, "where is my order?"))
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(wild, "price tomorrow"))
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(wild, "the price today"))
+        assertTrue(RuleEngine.wildcard("*", ""))
+        assertTrue(RuleEngine.wildcard("a*a", "aa"))
+        assertFalse(RuleEngine.wildcard("ab*ba", "aba"))
+        assertTrue(RuleEngine.wildcard("a**b", "ab"))
+    }
+
+    @Test fun similarMatchingAllowsTyposUpToTheThreshold() {
+        assertEquals(100, RuleEngine.similarity("hello", "hello"))
+        assertEquals(80, RuleEngine.similarity("hello", "helo"))
+        assertEquals(0, RuleEngine.similarity("", "abc"))
+        assertTrue(RuleEngine.similarity("hi", "a very long message") < Rule.MIN_SIMILARITY)
+
+        val similar = rule("opening hours").copy(matchType = MatchType.SIMILAR)
+        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(similar, "Openin hours"))
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar, "closing time"))
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar.copy(similarity = 100), "Openin hours"))
+        // Out-of-range values from an old or edited file are clamped, never "match everything".
+        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar.copy(similarity = 0), "xyz"))
+    }
+
+    @Test fun patternCapturesFillTheReply() {
+        val order = rule("order (\\d+) for (\\w+)", "Order {capture_1} for {capture_2} is ready{capture_3}")
+            .copy(matchType = MatchType.REGEX)
+        assertEquals(listOf("42", "Dana"), RuleEngine.captures(order, "order 42 for Dana"))
+        assertEquals(emptyList<String>(), RuleEngine.captures(order, "Order 42 for Dana"))
+        val planned = RuleEngine.plan(order, direct, "order 42 for Dana", monday, Locale.US, Random(1))
+        assertEquals(listOf("Order 42 for Dana is ready"), planned.texts)
+        assertEquals(emptyList<String>(), RuleEngine.captures(rule("order"), "order 42"))
+        assertEquals(emptyList<String>(), RuleEngine.captures(order.copy(trigger = "("), "x"))
+    }
+
+    @Test fun datePartsAndLastNameFill() {
+        val evening = LocalDateTime.of(2026, 3, 5, 18, 7)
+        assertEquals("18:07 5 March 2026", RuleEngine.fill("{hour}:{minute} {day_of_month} {month} {year}", direct, "", evening, Locale.US))
+        assertEquals("Levi", RuleEngine.fill("{last_name}", direct, "", evening, Locale.US))
+        assertEquals("", RuleEngine.fill("{last_name}", team, "", evening, Locale.US))
+        assertEquals("Cohen", RuleEngine.fill("{last_name}", direct.copy(sender = "Dana Ruth Cohen"), "", evening, Locale.US))
+    }
+
     @Test fun followUpsAnswerOnlyRightAfterTheirParentInTheSameChat() {
         val menu = rule("menu", "1 Prices, 2 Hours").copy(id = "menu")
         val catchAll = rule("").copy(id = "any", kind = TriggerKind.ANY)

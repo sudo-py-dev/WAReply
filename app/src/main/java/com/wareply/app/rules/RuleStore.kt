@@ -73,6 +73,7 @@ class RuleStore(context: Context) {
             rule.copy(
                 name = rule.name.take(Rule.MAX_NAME),
                 trigger = rule.trigger.take(Rule.MAX_TRIGGER),
+                similarity = rule.similarity.coerceIn(Rule.MIN_SIMILARITY, Rule.MAX_SIMILARITY),
                 replies = rule.replies.take(Rule.MAX_REPLIES).map { it.take(Rule.MAX_REPLY) }.ifEmpty { listOf("") },
                 only = rule.only.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },
                 ignore = rule.ignore.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },

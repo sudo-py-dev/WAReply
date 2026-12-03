@@ -69,7 +69,15 @@
     <string name="match_exact_info">כל ההודעה שווה למילת מפתח. אותיות גדולות, ניקוד ורווחים מיותרים לא משנים.</string>
     <string name="match_contains_info">ההודעה כוללת מילת מפתח במקום כלשהו. מפרידים בין מילות מפתח בפסיקים.</string>
     <string name="match_starts_info">ההודעה מתחילה במילת מפתח. מפרידים בין מילות מפתח בפסיקים.</string>
-    <string name="match_regex_info">למתקדמים: ביטוי רגולרי של RE2. מוסיפים (?i) כדי להתעלם מאותיות גדולות.</string>
+    <string name="match_regex_info">למתקדמים: ביטוי רגולרי. מוסיפים (?i) כדי להתעלם מאותיות גדולות. טקסט בסוגריים אפשר להכניס לתשובה בתור {capture_1}.</string>
+    <string name="match_ends">מסתיימת ב</string>
+    <string name="match_ends_info">ההודעה מסתיימת באחת ממילות המפתח. מפרידים מילות מפתח בפסיקים.</string>
+    <string name="match_wildcard">תו כללי</string>
+    <string name="match_wildcard_info">הסימן * מחליף כל טקסט, למשל price*today או *order*. כל ההודעה צריכה להתאים.</string>
+    <string name="match_similar">דומה</string>
+    <string name="match_similar_info">ההודעה קרובה לאחת ממילות המפתח, כך ששגיאות הקלדה קטנות עדיין מתאימות.</string>
+    <string name="similarity_value">רמת הדמיון: %1$d%%</string>
+    <string name="similarity_info">ערך נמוך יותר מאפשר יותר שגיאות הקלדה. 75%% מתאים לרוב מילות המפתח.</string>
     <string name="try_message">ניסיון עם הודעה</string>
     <string name="matched">ההודעה הזו תקבל תשובה.</string>
     <string name="no_match">ההודעה הזו לא מתאימה.</string>
@@ -92,6 +100,13 @@
     <string name="ph_time">השעה הנוכחית</string>
     <string name="ph_date">התאריך של היום</string>
     <string name="ph_day">היום בשבוע</string>
+    <string name="ph_last_name">שם המשפחה של השולח</string>
+    <string name="ph_hour">שעה (00 עד 23)</string>
+    <string name="ph_minute">דקה</string>
+    <string name="ph_day_of_month">היום בחודש</string>
+    <string name="ph_month">שם החודש</string>
+    <string name="ph_year">שנה</string>
+    <string name="ph_capture">טקסט שנתפס %1$d</string>
 
     <string name="only_if">רק אם</string>
     <string name="optional">לא חובה</string>

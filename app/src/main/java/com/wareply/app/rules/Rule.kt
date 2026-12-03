@@ -20,6 +20,11 @@ enum class MatchType {
     EXACT,
     CONTAINS,
     STARTS_WITH,
+    ENDS_WITH,
+    /** Keywords may use * for any text, such as "price*today". The whole message must fit. */
+    WILDCARD,
+    /** The whole message is close to a keyword, so typos still match. See [Rule.similarity]. */
+    SIMILAR,
     REGEX,
 }
 
@@ -66,6 +71,8 @@ data class Rule(
     val matchType: MatchType = MatchType.CONTAINS,
     /** Comma-separated keywords, or a single RE2 pattern for [MatchType.REGEX]. */
     val trigger: String = "",
+    /** For [MatchType.SIMILAR]: how close, in percent, the message must be to a keyword. */
+    val similarity: Int = DEFAULT_SIMILARITY,
     val replies: List<String> = listOf(""),
     val replyMode: ReplyMode = ReplyMode.ALL,
     val chats: ChatScope = ChatScope.DIRECT,
@@ -104,6 +111,10 @@ data class Rule(
         const val MAX_DELAY = 300
         const val MAX_PAUSE = 7 * 24 * 60
         const val MAX_MESSAGE = 2048
+        const val MIN_SIMILARITY = 50
+        const val DEFAULT_SIMILARITY = 75
+        const val MAX_SIMILARITY = 100
+        const val MAX_CAPTURES = 9
     }
 }
 

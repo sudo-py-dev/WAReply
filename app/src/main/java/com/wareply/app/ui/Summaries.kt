@@ -32,6 +32,9 @@ fun MatchType.label(): Int = when (this) {
     MatchType.EXACT -> R.string.match_exact
     MatchType.CONTAINS -> R.string.match_contains
     MatchType.STARTS_WITH -> R.string.match_starts
+    MatchType.ENDS_WITH -> R.string.match_ends
+    MatchType.WILDCARD -> R.string.match_wildcard
+    MatchType.SIMILAR -> R.string.match_similar
     MatchType.REGEX -> R.string.match_regex
 }
 
@@ -39,6 +42,9 @@ fun MatchType.description(): Int = when (this) {
     MatchType.EXACT -> R.string.match_exact_info
     MatchType.CONTAINS -> R.string.match_contains_info
     MatchType.STARTS_WITH -> R.string.match_starts_info
+    MatchType.ENDS_WITH -> R.string.match_ends_info
+    MatchType.WILDCARD -> R.string.match_wildcard_info
+    MatchType.SIMILAR -> R.string.match_similar_info
     MatchType.REGEX -> R.string.match_regex_info
 }
 

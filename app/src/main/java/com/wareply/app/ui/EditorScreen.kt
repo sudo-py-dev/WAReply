@@ -45,6 +45,7 @@ import com.wareply.app.web.AiReply
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebReply
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -72,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.MatchResult
 import com.wareply.app.rules.MatchType
+import kotlin.math.roundToInt
 import com.wareply.app.rules.ReplyMode
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
@@ -231,6 +234,18 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
                     singleLine = rule.matchType == MatchType.REGEX,
                 )
+                if (rule.matchType == MatchType.SIMILAR) {
+                    val similarityLabel = stringResource(R.string.similarity_value, rule.similarity)
+                    Text(similarityLabel, style = MaterialTheme.typography.titleSmall)
+                    Slider(
+                        value = rule.similarity.toFloat(),
+                        onValueChange = { value -> change { it.copy(similarity = value.roundToInt()) } },
+                        valueRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
+                        steps = (Rule.MAX_SIMILARITY - Rule.MIN_SIMILARITY) / 5 - 1,
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = similarityLabel },
+                    )
+                    Hint(stringResource(R.string.similarity_info))
+                }
                 if (rule.trigger.isNotBlank() || sample.isNotBlank()) OutlinedTextField(
                     value = sample,
                     onValueChange = { if (it.length <= Rule.MAX_MESSAGE) sample = it },
@@ -351,11 +366,18 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
         }
     }
     if (inserting) {
-        val labels = listOf(R.string.ph_name, R.string.ph_first_name, R.string.ph_group, R.string.ph_message,
-            R.string.ph_time, R.string.ph_date, R.string.ph_day)
+        val labels = listOf(R.string.ph_name, R.string.ph_first_name, R.string.ph_last_name, R.string.ph_group, R.string.ph_message,
+            R.string.ph_time, R.string.ph_hour, R.string.ph_minute, R.string.ph_date, R.string.ph_day,
+            R.string.ph_day_of_month, R.string.ph_month, R.string.ph_year)
+        val options = RuleEngine.PLACEHOLDERS.zip(labels).map { (token, label) -> SheetOption(token, stringResource(label), token) } +
+            if (rule.kind == TriggerKind.TEXT && rule.matchType == MatchType.REGEX) {
+                RuleEngine.CAPTURE_PLACEHOLDERS.mapIndexed { index, token ->
+                    SheetOption(token, stringResource(R.string.ph_capture, index + 1), token)
+                }
+            } else emptyList()
         OptionSheet(
             title = stringResource(R.string.insert_title),
-            options = RuleEngine.PLACEHOLDERS.zip(labels).map { (token, label) -> SheetOption(token, stringResource(label), token) },
+            options = options,
             selected = null,
             onDismiss = { inserting = false },
         ) { token ->

@@ -60,7 +60,13 @@ object RuleEngine {
         text.length in 1..Rule.MAX_MESSAGE && text.isNotBlank()
 
     /** Placeholders the reply text may use, in the order the editor offers them. */
-    val PLACEHOLDERS = listOf("{name}", "{first_name}", "{group}", "{message}", "{time}", "{date}", "{day}")
+    val PLACEHOLDERS = listOf(
+        "{name}", "{first_name}", "{last_name}", "{group}", "{message}",
+        "{time}", "{hour}", "{minute}", "{date}", "{day}", "{day_of_month}", "{month}", "{year}",
+    )
+
+    /** Placeholders for the text caught by a pattern rule's parentheses. */
+    val CAPTURE_PLACEHOLDERS = (1..Rule.MAX_CAPTURES).map { "{capture_$it}" }
 
     fun phoneNumber(value: String): String? {
         if (value.length > Rule.MAX_NAME_ENTRY) return null
@@ -124,10 +130,64 @@ object RuleEngine {
             when (rule.matchType) {
                 MatchType.EXACT -> text == word
                 MatchType.STARTS_WITH -> text.startsWith(word)
-                else -> text.contains(word)
+                MatchType.ENDS_WITH -> text.endsWith(word)
+                MatchType.WILDCARD -> wildcard(word, text)
+                MatchType.SIMILAR -> similarity(word, text) >= rule.similarity.coerceIn(Rule.MIN_SIMILARITY, Rule.MAX_SIMILARITY)
+                MatchType.CONTAINS, MatchType.REGEX -> text.contains(word)
             }
         }
         return if (hit) MatchResult.MATCH else MatchResult.NO_MATCH
+    }
+
+    /** Whether [text] fits [pattern] as a whole, where each * stands for any text, even none. */
+    internal fun wildcard(pattern: String, text: String): Boolean {
+        val parts = pattern.split('*')
+        if (parts.size == 1) return text == pattern
+        if (!text.startsWith(parts.first())) return false
+        var from = parts.first().length
+        for (part in parts.subList(1, parts.size - 1)) {
+            val at = text.indexOf(part, from)
+            if (at < 0) return false
+            from = at + part.length
+        }
+        val last = parts.last()
+        return text.length - last.length >= from && text.endsWith(last)
+    }
+
+    /**
+     * How alike two texts are, from 0 to 100: 100 minus the share of single-letter edits
+     * (Levenshtein distance) needed to turn one into the other.
+     */
+    internal fun similarity(a: String, b: String): Int {
+        val longest = maxOf(a.length, b.length)
+        if (longest == 0) return 100
+        // Each extra letter costs one edit, so very different lengths can skip the full count.
+        if (minOf(a.length, b.length) * 2 < longest) return 100 * minOf(a.length, b.length) / longest
+        var previous = IntArray(b.length + 1) { it }
+        var current = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            current[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                current[j] = minOf(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            }
+            val swap = previous
+            previous = current
+            current = swap
+        }
+        return 100 - (100 * previous[b.length] + longest - 1) / longest
+    }
+
+    /** Text caught by the parentheses of a pattern rule, for {capture_1} to {capture_9}. */
+    fun captures(rule: Rule, body: String): List<String> {
+        if (rule.kind != TriggerKind.TEXT || rule.matchType != MatchType.REGEX || body.length > Rule.MAX_MESSAGE) return emptyList()
+        return try {
+            val matcher = Pattern.compile(rule.trigger).matcher(body)
+            if (!matcher.find()) return emptyList()
+            (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+        } catch (_: PatternSyntaxException) {
+            emptyList()
+        }
     }
 
     fun inSchedule(schedule: Schedule?, now: LocalDateTime): Boolean {
@@ -266,20 +326,34 @@ object RuleEngine {
         val chosen = if (rule.replyMode == ReplyMode.RANDOM && usable.isNotEmpty()) listOf(usable.random(random)) else usable
         val low = rule.delayMin.coerceIn(0, Rule.MAX_DELAY)
         val high = rule.delayMax.coerceIn(low, Rule.MAX_DELAY)
-        return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale) }, random.nextInt(low, high + 1))
+        val caught = captures(rule, body)
+        return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale, caught) }, random.nextInt(low, high + 1))
     }
 
-    fun fill(template: String, chat: Conversation, message: String, now: LocalDateTime, locale: Locale): String {
+    fun fill(
+        template: String,
+        chat: Conversation,
+        message: String,
+        now: LocalDateTime,
+        locale: Locale,
+        captures: List<String> = emptyList(),
+    ): String {
         val name = chat.sender?.trim().orEmpty()
         val values = mapOf(
             "{name}" to name,
             "{first_name}" to name.substringBefore(' '),
+            "{last_name}" to name.substringAfter(' ', "").trim().substringAfterLast(' '),
             "{group}" to chat.title?.trim().orEmpty(),
             "{message}" to message.trim(),
             "{time}" to now.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
+            "{hour}" to now.format(DateTimeFormatter.ofPattern("HH", locale)),
+            "{minute}" to now.format(DateTimeFormatter.ofPattern("mm", locale)),
             "{date}" to now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
             "{day}" to now.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
-        )
+            "{day_of_month}" to now.format(DateTimeFormatter.ofPattern("d", locale)),
+            "{month}" to now.month.getDisplayName(TextStyle.FULL_STANDALONE, locale),
+            "{year}" to now.format(DateTimeFormatter.ofPattern("yyyy", locale)),
+        ) + CAPTURE_PLACEHOLDERS.mapIndexed { index, token -> token to captures.getOrElse(index) { "" } }
         // One pass, so text inserted by a placeholder is never expanded again.
         val out = StringBuilder()
         var index = 0
