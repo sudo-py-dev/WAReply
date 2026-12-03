@@ -42,6 +42,7 @@ import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
+import com.wareply.app.ui.AiSettingsScreen
 import com.wareply.app.ui.AutomationScreen
 import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.CheckupScreen
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
             when {
                 page == Page.STATS -> StatsScreen(state, vm)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
+                page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
                 page == Page.LOG -> LogScreen(vm)

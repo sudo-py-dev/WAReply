@@ -3,6 +3,8 @@ package com.wareply.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.wareply.app.web.AiReply
+import com.wareply.app.web.WebReply
 
 class AppPrefs(context: Context) {
     private val preferences = context.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -34,12 +36,28 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
         @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
 
+    /** The user's own AI provider key. Stays in private app storage and is never backed up or logged. */
+    var aiKey: String
+        get() = preferences.getString(AI_KEY, "").orEmpty()
+        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_KEY, value.trim().take(AiReply.MAX_KEY)).apply()
+
+    var aiModel: String
+        get() = preferences.getString(AI_MODEL, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_MODEL
+        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_MODEL, value.trim().take(AiReply.MAX_MODEL)).apply()
+
+    var aiEndpoint: String
+        get() = preferences.getString(AI_ENDPOINT, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_ENDPOINT
+        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_ENDPOINT, value.trim().take(WebReply.MAX_URL)).apply()
+
     fun newToken(): String {
         val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
         return com.wareply.app.automation.Automation.tokenFrom(bytes).also { automationToken = it }
     }
 
     private companion object {
+        const val AI_KEY = "ai_key"
+        const val AI_MODEL = "ai_model"
+        const val AI_ENDPOINT = "ai_endpoint"
         const val AUTOMATION_ON = "automation_on"
         const val AUTOMATION_TOKEN = "automation_token"
 

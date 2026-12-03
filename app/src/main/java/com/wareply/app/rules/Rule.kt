@@ -87,6 +87,8 @@ data class Rule(
     val webUrl: String = "",
     /** Optional published Google Sheet (CSV): keyword and reply rows that pick the reply (github build only). */
     val sheetUrl: String = "",
+    /** Optional instructions for an AI reply, such as "Answer as a bakery." Needs the AI key in Settings (github build only). */
+    val aiPrompt: String = "",
 ) {
     val isFollowUp: Boolean get() = parentId != null
 

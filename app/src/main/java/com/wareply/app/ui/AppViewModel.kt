@@ -46,6 +46,7 @@ enum class Page {
     CHECK,
     BATTERY,
     AUTOMATION,
+    AI,
     PRIVACY,
     LICENSES,
 }
