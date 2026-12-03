@@ -257,7 +257,7 @@
     <string name="access_off">Off. Turn it on to send replies.</string>
     <string name="battery">Battery optimization</string>
     <string name="battery_on">Unrestricted</string>
-    <string name="battery_off">Optimized. Background replies may be delayed.</string>
+    <string name="battery_off">Optimized. Tap to open app info, then Battery, and choose Unrestricted.</string>
     <string name="updates">Updates</string>
     <string name="auto_update">Check for updates automatically</string>
     <string name="auto_update_info">Once a day, WAReply asks GitHub whether a newer version exists. Nothing else is sent.</string>
@@ -366,7 +366,7 @@
     <string name="finding_no_button">WhatsApp showed no Reply button</string>
     <string name="finding_no_button_fix">In WhatsApp, turn on message notifications and make sure they show the message text.</string>
     <string name="finding_battery">Battery optimization may stop WAReply</string>
-    <string name="finding_battery_fix">Tap and choose \"Don\'t optimize\" for WAReply.</string>
+    <string name="finding_battery_fix">Tap to open WAReply\'s app info, then Battery, and choose Unrestricted.</string>
     <string name="test_title">Test a message</string>
     <string name="test_info">See which rule answers a message, and why the others do not.</string>
     <string name="test_message">Message</string>
@@ -386,7 +386,6 @@
     <string name="battery_guide_phone">Your phone</string>
     <string name="battery_guide_ok">Battery use is unrestricted for WAReply.</string>
     <string name="battery_guide_bad">Battery use is still optimized for WAReply.</string>
-    <string name="battery_open_settings">Open battery settings</string>
     <string name="app_info_open">Open app settings</string>
     <string name="brand_samsung">Samsung</string>
     <string name="brand_xiaomi">Xiaomi, Redmi, POCO</string>
@@ -397,7 +396,7 @@
     <string name="brand_realme">Realme</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">Other</string>
-    <string name="step_unrestricted">Set WAReply\'s battery use to Unrestricted, or choose \"Don\'t optimize\".</string>
+    <string name="step_unrestricted">Open WAReply\'s app info. Tap Battery (some phones say Power or App battery usage) and choose Unrestricted or No restrictions.</string>
     <string name="step_autostart">Turn on Autostart for WAReply. Some phones call it Auto-launch or Startup manager.</string>
     <string name="step_lock_recents">Open the recent apps screen and lock WAReply with the lock or pin icon, so cleaning does not close it.</string>
     <string name="step_samsung_sleep">In Settings, Battery, Background usage limits, remove WAReply from Sleeping apps and Deep sleeping apps, and turn off Put unused apps to sleep.</string>

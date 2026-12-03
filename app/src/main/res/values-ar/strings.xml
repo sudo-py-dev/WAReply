@@ -309,7 +309,7 @@
     <string name="access_off">متوقف. فعّله لإرسال الردود.</string>
     <string name="battery">تحسين البطارية</string>
     <string name="battery_on">غير مقيّد</string>
-    <string name="battery_off">محسّن. قد تتأخر الردود في الخلفية.</string>
+    <string name="battery_off">محسّن. اضغط لفتح معلومات التطبيق، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="updates">التحديثات</string>
     <string name="auto_update">التحقق من التحديثات تلقائيًا</string>
     <string name="auto_update_info">مرة واحدة يوميًا يسأل WAReply موقع GitHub عن وجود إصدار أحدث. لا يُرسل أي شيء آخر.</string>
@@ -418,7 +418,7 @@
     <string name="finding_no_button">لم يعرض واتساب زر الرد</string>
     <string name="finding_no_button_fix">في واتساب، فعّل إشعارات الرسائل وتأكد من أنها تعرض نص الرسالة.</string>
     <string name="finding_battery">تحسين البطارية قد يوقف WAReply</string>
-    <string name="finding_battery_fix">اضغط واختر \"عدم التحسين\" لتطبيق WAReply.</string>
+    <string name="finding_battery_fix">اضغط لفتح معلومات تطبيق WAReply، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="test_title">اختبار رسالة</string>
     <string name="test_info">اعرف أي قاعدة تردّ على الرسالة ولماذا لا تردّ القواعد الأخرى.</string>
     <string name="test_message">الرسالة</string>
@@ -438,7 +438,6 @@
     <string name="battery_guide_phone">هاتفك</string>
     <string name="battery_guide_ok">استخدام البطارية غير مقيّد لتطبيق WAReply.</string>
     <string name="battery_guide_bad">استخدام البطارية ما زال محسّنًا لتطبيق WAReply.</string>
-    <string name="battery_open_settings">فتح إعدادات البطارية</string>
     <string name="app_info_open">فتح إعدادات التطبيق</string>
     <string name="brand_samsung">سامسونج</string>
     <string name="brand_xiaomi">شاومي، Redmi، POCO</string>
@@ -449,7 +448,7 @@
     <string name="brand_realme">ريلمي</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">أخرى</string>
-    <string name="step_unrestricted">اضبط استخدام البطارية لتطبيق WAReply على \"غير مقيّد\"، أو اختر \"عدم التحسين\".</string>
+    <string name="step_unrestricted">افتح معلومات تطبيق WAReply. اضغط على البطارية (في بعض الهواتف: الطاقة أو استخدام البطارية) واختر \"غير مقيّد\" أو \"بلا قيود\".</string>
     <string name="step_autostart">فعّل التشغيل التلقائي لتطبيق WAReply. تسميه بعض الهواتف Auto-launch أو مدير بدء التشغيل.</string>
     <string name="step_lock_recents">افتح شاشة التطبيقات الأخيرة وثبّت WAReply بأيقونة القفل أو الدبوس حتى لا يغلقه التنظيف.</string>
     <string name="step_samsung_sleep">في الإعدادات ثم البطارية ثم حدود الاستخدام في الخلفية، أزل WAReply من التطبيقات النائمة والنائمة بعمق، وأوقف خيار إسكات التطبيقات غير المستخدمة.</string>

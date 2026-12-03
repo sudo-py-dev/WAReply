@@ -413,19 +413,19 @@ internal fun flavorName(): Int = when (BuildConfig.FLAVOR) {
     else -> R.string.flavor_github
 }
 
+/**
+ * Opens WAReply's own app info page, where every phone keeps the app's battery setting. Falls back
+ * to the list of all apps' battery optimization on phones without that page.
+ */
 internal fun openBatterySettings(context: Context) {
-    try {
-        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-    } catch (_: ActivityNotFoundException) {
-        openAppDetails(context)
-    }
-}
-
-private fun openAppDetails(context: Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     } catch (_: ActivityNotFoundException) {
-        // Nothing to open on this device.
+        try {
+            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // Nothing to open on this device.
+        }
     }
 }
 

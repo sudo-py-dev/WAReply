@@ -1,10 +1,7 @@
 // Battery setup: the steps to keep Android from closing WAReply, for the user's phone brand.
 package com.wareply.app.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -17,7 +14,6 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,12 +73,7 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
                 Text(stringResource(stepText(step)), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Button(onClick = { openBatterySettings(context) }) { Text(stringResource(R.string.battery_open_settings)) }
-        OutlinedButton(onClick = {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-            )
-        }) { Text(stringResource(R.string.app_info_open)) }
+        Button(onClick = { openBatterySettings(context) }) { Text(stringResource(R.string.app_info_open)) }
         Hint(stringResource(R.string.battery_guide_note), Modifier.padding(top = Space.s))
     }
 }

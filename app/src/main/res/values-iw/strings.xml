@@ -270,7 +270,7 @@
     <string name="access_off">כבויה. יש להפעיל כדי לשלוח תשובות.</string>
     <string name="battery">מיטוב סוללה</string>
     <string name="battery_on">ללא הגבלה</string>
-    <string name="battery_off">עם אופטימיזציה. תשובות ברקע עלולות להתעכב.</string>
+    <string name="battery_off">עם אופטימיזציה. הקישו כדי לפתוח את פרטי האפליקציה, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
     <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
@@ -379,7 +379,7 @@
     <string name="finding_no_button">וואטסאפ לא הציגה כפתור תשובה</string>
     <string name="finding_no_button_fix">בוואטסאפ, הפעילו התראות הודעות וודאו שהן מציגות את טקסט ההודעה.</string>
     <string name="finding_battery">אופטימיזציית סוללה עלולה לעצור את WAReply</string>
-    <string name="finding_battery_fix">הקישו ובחרו \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="finding_battery_fix">הקישו כדי לפתוח את פרטי האפליקציה של WAReply, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
     <string name="test_title">בדיקת הודעה</string>
     <string name="test_info">אפשר לראות איזה כלל עונה להודעה, ולמה האחרים לא.</string>
     <string name="test_message">הודעה</string>
@@ -399,7 +399,6 @@
     <string name="battery_guide_phone">הטלפון שלכם</string>
     <string name="battery_guide_ok">השימוש בסוללה עבור WAReply לא מוגבל.</string>
     <string name="battery_guide_bad">השימוש בסוללה עבור WAReply עדיין עם אופטימיזציה.</string>
-    <string name="battery_open_settings">פתיחת הגדרות הסוללה</string>
     <string name="app_info_open">פתיחת הגדרות האפליקציה</string>
     <string name="brand_samsung">סמסונג</string>
     <string name="brand_xiaomi">שיאומי, Redmi, POCO</string>
@@ -410,7 +409,7 @@
     <string name="brand_realme">ריאלמי</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">אחר</string>
-    <string name="step_unrestricted">הגדירו את השימוש בסוללה של WAReply כ\"ללא הגבלה\", או בחרו \"ללא אופטימיזציה\".</string>
+    <string name="step_unrestricted">פתחו את פרטי האפליקציה של WAReply. הקישו על סוללה (בחלק מהטלפונים: חשמל או שימוש בסוללה) ובחרו \"ללא הגבלה\" או \"ללא הגבלות\".</string>
     <string name="step_autostart">הפעילו הפעלה אוטומטית עבור WAReply. בחלק מהטלפונים זה נקרא Auto-launch או מנהל הפעלה.</string>
     <string name="step_lock_recents">פתחו את מסך האפליקציות האחרונות ונעלו את WAReply בסמל המנעול או הסיכה, כדי שניקוי לא יסגור אותה.</string>
     <string name="step_samsung_sleep">בהגדרות, סוללה, מגבלות שימוש ברקע, הסירו את WAReply מרשימת האפליקציות בשינה ומרשימת השינה העמוקה, וכבו את האפשרות להרדים אפליקציות שאינן בשימוש.</string>
