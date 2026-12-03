@@ -26,6 +26,7 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.web.AiReply
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
@@ -111,6 +112,15 @@ class ReplyListener : NotificationListenerService() {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now)
             Thread {
                 val texts = WebReply.choose(WebClient.fetch(webUrl, payload), plan.texts)
+                handler.postDelayed({ send(action, rule.id, texts, 0) }, plan.delaySeconds * 1000L)
+            }.start()
+        } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
+            val key = prefs.aiKey
+            val endpoint = prefs.aiEndpoint
+            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body)
+            Thread {
+                val answer = WebClient.ask(endpoint, key, request)
+                val texts = if (answer == null) plan.texts else listOf(answer)
                 handler.postDelayed({ send(action, rule.id, texts, 0) }, plan.delaySeconds * 1000L)
             }.start()
         } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {

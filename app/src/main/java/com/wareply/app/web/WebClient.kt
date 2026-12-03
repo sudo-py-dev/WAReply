@@ -6,6 +6,7 @@ import java.net.URL
 
 internal object WebClient {
     private const val TIMEOUT_MS = 8_000
+    private const val AI_TIMEOUT_MS = 20_000
 
     /** Blocking. Returns the parsed replies, or an empty list on any failure, redirect or odd answer. */
     fun fetch(url: String, payload: String): List<String> {
@@ -63,6 +64,33 @@ internal object WebClient {
             }
         }
         return ""
+    }
+
+    /** Blocking chat-completions call with the user's key. Null on any failure, redirect or odd answer. */
+    fun ask(endpoint: String, key: String, body: String): String? {
+        if (!WebReply.validUrl(endpoint)) return null
+        return try {
+            val connection = URL(endpoint.trim()).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = TIMEOUT_MS
+                connection.readTimeout = AI_TIMEOUT_MS
+                connection.instanceFollowRedirects = false
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.setRequestProperty("Authorization", "Bearer " + key.trim())
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+                val bytes = connection.inputStream.use { readBounded(it, AiReply.MAX_RESPONSE_BYTES) }
+                if (bytes.size > AiReply.MAX_RESPONSE_BYTES) null else AiReply.parse(String(bytes, Charsets.UTF_8))
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: java.io.IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
     private fun readBounded(input: java.io.InputStream, limit: Int = WebReply.MAX_RESPONSE_BYTES): ByteArray {

@@ -26,7 +26,9 @@ Google Play builds have no internet access at all. Your messages, contacts and r
 never sent anywhere, with one exception you control: if you give a rule a web reply
 address, the GitHub build sends that rule's incoming message text and sender name to that
 address, and nowhere else. If you give a rule a Google Sheet link, it downloads that sheet
-from Google; nothing about your messages is sent.
+from Google; nothing about your messages is sent. If you add your own AI key and give a rule AI
+instructions, the GitHub build sends that rule's incoming message text to the AI address
+you chose. The key stays in WAReply's private storage on your phone.
 
 **Your control.** Turn off notification access in Android settings at any time. Back up
 your rules to a file you choose. Uninstalling WAReply deletes everything it saved.

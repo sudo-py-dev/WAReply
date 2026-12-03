@@ -230,6 +230,18 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
             ),
         )
 
+        if (BuildConfig.WEB_REPLY) {
+            SectionHeader(stringResource(R.string.ai_section))
+            RowGroup(
+                listOf(
+                    {
+                        SettingRow(Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
+                            onClick = { vm.openScreen(Page.AI) })
+                    },
+                ),
+            )
+        }
+
         if (Updates.enabled) {
             SectionHeader(stringResource(R.string.updates))
             UpdateRows()
