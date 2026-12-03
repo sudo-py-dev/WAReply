@@ -23,7 +23,9 @@ review, copy or delete the report. Posting it to GitHub is your choice.
 **Internet.** The GitHub build connects to github.com only to check for and download
 WAReply updates, and you can turn off the automatic check in Settings. The F-Droid and
 Google Play builds have no internet access at all. Your messages, contacts and rules are
-never sent anywhere.
+never sent anywhere, with one exception you control: if you give a rule a web reply
+address, the GitHub build sends that rule's incoming message text and sender name to that
+address, and nowhere else.
 
 **Your control.** Turn off notification access in Android settings at any time. Back up
 your rules to a file you choose. Uninstalling WAReply deletes everything it saved.

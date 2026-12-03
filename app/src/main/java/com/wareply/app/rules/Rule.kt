@@ -83,6 +83,8 @@ data class Rule(
     val parentId: String? = null,
     /** How long after the parent's reply a follow-up still answers, like a menu that expires. */
     val followUpMinutes: Int = 10,
+    /** Optional https address that picks the reply (github build only). The replies above are the fallback. */
+    val webUrl: String = "",
 ) {
     val isFollowUp: Boolean get() = parentId != null
 
