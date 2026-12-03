@@ -167,7 +167,7 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
                                 Finding.ACCESS_OFF -> openAccessSettings
                                 Finding.LISTENER_DISCONNECTED -> ({
                                     ReplyListener.reconnect(context)
-                                    round++
+                                    round += 1
                                 })
                                 Finding.BATTERY_RESTRICTED -> ({ openBatterySettings(context) })
                                 else -> null
