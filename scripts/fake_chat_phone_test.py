@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import shlex
 import subprocess
 import time
@@ -213,24 +214,23 @@ def set_app_pref(name, value):
           data=ET.tostring(root, encoding="unicode"))
 
 
-def tap_notification_action(label, timeout=8):
-    """Opens the shade and taps the first notification button with this text."""
-    shell("cmd", "statusbar", "expand-notifications")
+def press_pending_button(action, timeout=8):
+    """Checks the newest waiting-reply notification has both buttons, then presses one.
+
+    The notification's live countdown keeps the shade from going idle, so uiautomator can't read
+    it. Instead this sends the same intent the button sends, as the app's own user.
+    """
+    pattern = re.compile(rf"pkg={re.escape(PACKAGE)} user=UserHandle\{{0\}} id=(\d+) .*?channel=pending_replies[^)]*actions=2")
     deadline = time.monotonic() + timeout
-    try:
-        while time.monotonic() < deadline:
-            shell("uiautomator", "dump", "/sdcard/wareply-ui.xml")
-            tree = ET.fromstring(shell("cat", "/sdcard/wareply-ui.xml"))
-            for node in tree.iter("node"):
-                if node.get("text", "").lower() == label.lower() and node.get("clickable") == "true":
-                    left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
-                    shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-                    return
-            time.sleep(0.5)
-        raise AssertionError(f"No notification button named {label}")
-    finally:
-        shell("rm", "-f", "/sdcard/wareply-ui.xml")
-        shell("cmd", "statusbar", "collapse")
+    while True:
+        ids = [int(found) for found in pattern.findall(shell("dumpsys", "notification", "--noredact"))]
+        if ids:
+            break
+        if time.monotonic() >= deadline:
+            raise AssertionError("No waiting-reply notification with Send now and Cancel")
+        time.sleep(0.4)
+    receiver = PACKAGE + "/com.wareply.app.service.PendingReplies$Receiver"
+    shell("run-as", PACKAGE, "am", "broadcast", "--user", "0", "-n", receiver, "-a", action, "--ei", "id", str(max(ids)))
 
 
 def parity():
@@ -276,11 +276,11 @@ def parity():
     install_rules([rule("later", "later", delayMin=20, delayMax=20)])
     notice = send("Later", "later")
     time.sleep(1.5)
-    tap_notification_action("Send now")
+    press_pending_button("com.wareply.app.action.SEND_NOW")
     expect("send now from the notification", notice, [RUN + "later"], maximum=10)
     notice = send("Later2", "later")
     time.sleep(1.5)
-    tap_notification_action("Cancel")
+    press_pending_button("com.wareply.app.action.CANCEL_REPLY")
     never("cancel from the notification", notice, RUN + "later", after=23)
     set_app_pref("pending_notifications", False)
 
