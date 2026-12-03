@@ -19,7 +19,7 @@
 
 | | |
 |---|---|
-| **Reply rules** | Answer any message, match keywords or patterns, or reply only to the first message in a chat. Preview a match before saving. |
+| **Reply rules** | Answer any message, match keywords or patterns, or reply only to the first message in a chat. Preview a match before saving, and search or filter your rules. |
 | **Contacts and schedules** | Choose who gets a reply, set active hours, add a delay, or pause replies in a chat for a set time. |
 | **Follow-up menus** | Send a numbered menu and answer each choice with its own follow-up rule. |
 | **Backups and statistics** | Export or restore rules and see which rules answer most often. |

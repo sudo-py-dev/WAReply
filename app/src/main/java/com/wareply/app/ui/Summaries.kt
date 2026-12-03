@@ -1,7 +1,11 @@
 // Short, localized descriptions of a rule's parts, shared by the list and the editor.
 package com.wareply.app.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -11,6 +15,7 @@ import com.wareply.app.rules.ContactFilter
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.RuleSearch
 import com.wareply.app.rules.Schedule
 import com.wareply.app.rules.TriggerKind
 import java.time.DayOfWeek
@@ -119,3 +124,18 @@ fun orderedDays(locale: Locale): List<DayOfWeek> {
 
 fun formatMinute(minute: Int, locale: Locale): String =
     LocalTime.of(minute / 60, minute % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
+
+/** [text] with every match of the search [query] marked. Without a query it is the plain text. */
+@Composable
+fun highlighted(text: String, query: String): AnnotatedString {
+    val ranges = RuleSearch.highlights(text, query)
+    if (ranges.isEmpty()) return AnnotatedString(text)
+    val style = SpanStyle(
+        background = MaterialTheme.colorScheme.tertiaryContainer,
+        color = MaterialTheme.colorScheme.onTertiaryContainer,
+    )
+    return buildAnnotatedString {
+        append(text)
+        ranges.forEach { addStyle(style, it.first, it.last + 1) }
+    }
+}

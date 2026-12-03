@@ -17,15 +17,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.HorizontalDivider
@@ -35,9 +38,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -50,6 +55,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,11 +67,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleSearch
 import com.wareply.app.ui.theme.Space
 import java.time.LocalDate
 
@@ -78,6 +86,9 @@ fun HomeScreen(
     openAccessSettings: () -> Unit,
 ) {
     val rules = state.settings.rules
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
+    val searching = query.isNotBlank() || filter != RuleSearch.Filter.ALL
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val automation = stringResource(R.string.automation)
     Scaffold(
@@ -123,14 +134,78 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    item {
+                        SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
+                    }
                 }
                 if (state.loaded && rules.isEmpty()) item { EmptyRules() }
-                val topLevel = state.topLevel
+                val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
+                if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
+                    item {
+                        Text(
+                            stringResource(R.string.no_rules_match),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(top = Space.xl),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
                 itemsIndexed(topLevel, key = { _, rule -> rule.id }) { index, rule ->
-                    RuleCard(rule, index, topLevel.size, state.followUps(rule.id).size,
-                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm)
+                    // Moving a rule inside a filtered list would be confusing, so ordering is hidden while searching.
+                    RuleCard(rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
+                        state.followUps(rule.id).size,
+                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm, query = query)
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit)) }
+            }
+        }
+    }
+}
+
+/** A search field and an on/off filter for the rule list. */
+@Composable
+private fun SearchBar(
+    query: String,
+    filter: RuleSearch.Filter,
+    onQuery: (String) -> Unit,
+    onFilter: (RuleSearch.Filter) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.search_rules)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQuery("") }) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear_search))
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            shape = MaterialTheme.shapes.extraLarge,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            RuleSearch.Filter.entries.forEach { option ->
+                FilterChip(
+                    selected = filter == option,
+                    onClick = { onFilter(option) },
+                    label = {
+                        Text(
+                            stringResource(
+                                when (option) {
+                                    RuleSearch.Filter.ALL -> R.string.filter_all
+                                    RuleSearch.Filter.ON -> R.string.filter_on
+                                    RuleSearch.Filter.OFF -> R.string.filter_off
+                                },
+                            ),
+                        )
+                    },
+                )
             }
         }
     }
@@ -252,11 +327,20 @@ fun RuleCard(
     canDuplicate: Boolean,
     enabled: Boolean,
     vm: AppViewModel,
+    query: String = "",
 ) {
     var menu by remember { mutableStateOf(false) }
     val title = ruleTitle(rule)
     val on = stringResource(R.string.rule_on)
     val off = stringResource(R.string.rule_off)
+    val firstReply = rule.replies.firstOrNull { it.isNotBlank() }.orEmpty()
+    val hint = when {
+        query.isBlank() -> null
+        !RuleSearch.matches(rule, query) -> R.string.match_in_follow_up
+        RuleSearch.highlights(title, query).isEmpty() && RuleSearch.highlights(firstReply, query).isEmpty() ->
+            R.string.match_elsewhere
+        else -> null
+    }
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -266,9 +350,13 @@ fun RuleCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Text(triggerSummary(rule), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(rule.replies.firstOrNull { it.isNotBlank() }.orEmpty(), style = MaterialTheme.typography.bodyMedium,
+                Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                hint?.let {
+                    Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 conditionsSummary(rule)?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)

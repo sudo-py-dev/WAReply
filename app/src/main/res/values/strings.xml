@@ -301,4 +301,14 @@
     <string name="crash_clear_failed">Could not delete the report. Try again.</string>
     <string name="crash_delete">Delete report</string>
     <string name="crash_privacy">WAReply keeps its latest crash report on this phone. The report includes app and Android versions and code locations. You can review, copy, or delete it in Settings. You choose whether to post it on GitHub.</string>
+
+    <!-- Rule search -->
+    <string name="search_rules">Search rules</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="filter_on">On</string>
+    <string name="filter_off">Off</string>
+    <string name="no_rules_match">No rules match your search.</string>
+    <string name="match_in_follow_up">The match is in a follow-up.</string>
+    <string name="match_elsewhere">The match is in a field not shown here.</string>
 </resources>
