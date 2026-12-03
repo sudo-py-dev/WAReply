@@ -122,6 +122,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */
+    fun refresh() {
+        viewModelScope.launch {
+            val settings = writes.withLock { withContext(Dispatchers.IO) { store.read() } }
+            state.update { if (it.saving || !it.loaded) it else it.copy(settings = settings) }
+        }
+    }
+
     private fun persist(settings: RuleSettings, success: Notice? = null, after: (UiState) -> UiState = { it }) {
         state.update { it.copy(saving = true) }
         viewModelScope.launch {

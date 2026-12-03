@@ -37,6 +37,8 @@ import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
@@ -90,6 +92,7 @@ class MainActivity : ComponentActivity() {
     private fun App() {
         val vm: AppViewModel = viewModel()
         val state by vm.ui.collectAsStateWithLifecycle()
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
         val snackbar = remember { SnackbarHostState() }
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
