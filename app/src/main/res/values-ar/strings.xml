@@ -441,6 +441,12 @@
     <string name="test_group">محادثة جماعية</string>
     <string name="test_run">اختبار</string>
     <string name="test_reply">تحصل هذه الرسالة على رد من القاعدة %1$s.</string>
+    <string name="test_exception">القاعدة %1$s تلتقط هذه الرسالة، لذلك لا تحصل على رد.</string>
+    <string name="outcome_exception">بلا رد: التقطتها قاعدة \"عدم الرد\"</string>
+    <string name="silent_title">عدم الرد</string>
+    <string name="silent_info">استخدمها كاستثناء. الرسائل المطابقة لا تحصل على رد، ولا تجيب عنها أي قاعدة أسفل هذه القاعدة.</string>
+    <string name="silent_summary">بلا رد</string>
+    <string name="pause_once">مرة واحدة لكل محادثة، ولا تتكرر</string>
     <string name="test_no_reply">لا توجد قاعدة تردّ على هذه الرسالة.</string>
     <string name="test_no_rules">ليست لديك قواعد بعد.</string>
     <string name="test_rules">قاعدة بعد قاعدة</string>

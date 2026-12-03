@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.Edit
@@ -163,7 +164,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 val who = whoSummary(rule)
                 val time = whenSummary(rule.schedule)
                 val delay = delaySummary(rule)
-                val pause = pauseSummary(rule.pauseMinutes)
+                val pause = rulePauseSummary(rule)
                 val limit = pauseSummary(rule.followUpMinutes)
                 RowGroup(buildList<@Composable () -> Unit> {
                     if (rule.isFollowUp) {
@@ -288,81 +289,86 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
     var focused by remember { mutableIntStateOf(0) }
     var inserting by rememberSaveable { mutableStateOf(false) }
     StepCard(2, stringResource(R.string.step_reply)) {
-        rule.replies.forEachIndexed { index, reply ->
-            OutlinedTextField(
-                value = reply,
-                onValueChange = { text ->
-                    if (text.length <= Rule.MAX_REPLY) {
-                        change { it.copy(replies = it.replies.toMutableList().apply { set(index, text) }) }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) focused = index },
-                label = { Text(if (rule.replies.size > 1) stringResource(R.string.reply_number, index + 1) else stringResource(R.string.reply)) },
-                placeholder = { Text(stringResource(R.string.reply_example)) },
-                minLines = 2,
-                isError = RuleProblem.REPLY_REQUIRED in problems && reply.isBlank(),
-                supportingText = if (RuleProblem.REPLY_REQUIRED in problems && index == 0) {
-                    { Text(stringResource(R.string.reply_required)) }
-                } else null,
-                trailingIcon = if (rule.replies.size > 1) {
-                    {
-                        IconButton(onClick = {
-                            change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
-                            focused = 0
-                        }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_reply, index + 1)) }
-                    }
-                } else null,
-            )
+        SwitchRow(Icons.Outlined.Block, stringResource(R.string.silent_title), stringResource(R.string.silent_info), rule.silent) { on ->
+            change { it.copy(silent = on) }
         }
-        if (BuildConfig.WEB_REPLY) {
-            val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
-            OutlinedTextField(
-                value = rule.webUrl,
-                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.web_reply_label)) },
-                placeholder = { Text("https://") },
-                singleLine = true,
-                isError = badUrl,
-                supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
-            )
-            OutlinedTextField(
-                value = rule.aiPrompt,
-                onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.ai_reply_label)) },
-                supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
-                minLines = 2,
-            )
-            val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
-            OutlinedTextField(
-                value = rule.sheetUrl,
-                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.sheet_reply_label)) },
-                placeholder = { Text("https://docs.google.com/spreadsheets/") },
-                singleLine = true,
-                isError = badSheet,
-                supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
-            )
-        }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            TextButton(onClick = { inserting = true }) {
-                Icon(Icons.Outlined.DataObject, contentDescription = null)
-                Text(stringResource(R.string.insert_placeholder), Modifier.weight(1f, fill = false).padding(start = Space.s))
+        if (!rule.silent) {
+            rule.replies.forEachIndexed { index, reply ->
+                OutlinedTextField(
+                    value = reply,
+                    onValueChange = { text ->
+                        if (text.length <= Rule.MAX_REPLY) {
+                            change { it.copy(replies = it.replies.toMutableList().apply { set(index, text) }) }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) focused = index },
+                    label = { Text(if (rule.replies.size > 1) stringResource(R.string.reply_number, index + 1) else stringResource(R.string.reply)) },
+                    placeholder = { Text(stringResource(R.string.reply_example)) },
+                    minLines = 2,
+                    isError = RuleProblem.REPLY_REQUIRED in problems && reply.isBlank(),
+                    supportingText = if (RuleProblem.REPLY_REQUIRED in problems && index == 0) {
+                        { Text(stringResource(R.string.reply_required)) }
+                    } else null,
+                    trailingIcon = if (rule.replies.size > 1) {
+                        {
+                            IconButton(onClick = {
+                                change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
+                                focused = 0
+                            }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_reply, index + 1)) }
+                        }
+                    } else null,
+                )
             }
-            if (rule.replies.size < Rule.MAX_REPLIES) {
-                FilledTonalButton(onClick = { change { it.copy(replies = it.replies + "") } }) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(stringResource(R.string.add_reply), Modifier.weight(1f, fill = false).padding(start = Space.s))
+            if (BuildConfig.WEB_REPLY) {
+                val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
+                OutlinedTextField(
+                    value = rule.webUrl,
+                    onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.web_reply_label)) },
+                    placeholder = { Text("https://") },
+                    singleLine = true,
+                    isError = badUrl,
+                    supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
+                )
+                OutlinedTextField(
+                    value = rule.aiPrompt,
+                    onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.ai_reply_label)) },
+                    supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
+                    minLines = 2,
+                )
+                val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+                OutlinedTextField(
+                    value = rule.sheetUrl,
+                    onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.sheet_reply_label)) },
+                    placeholder = { Text("https://docs.google.com/spreadsheets/") },
+                    singleLine = true,
+                    isError = badSheet,
+                    supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
+                )
+            }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                TextButton(onClick = { inserting = true }) {
+                    Icon(Icons.Outlined.DataObject, contentDescription = null)
+                    Text(stringResource(R.string.insert_placeholder), Modifier.weight(1f, fill = false).padding(start = Space.s))
+                }
+                if (rule.replies.size < Rule.MAX_REPLIES) {
+                    FilledTonalButton(onClick = { change { it.copy(replies = it.replies + "") } }) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text(stringResource(R.string.add_reply), Modifier.weight(1f, fill = false).padding(start = Space.s))
+                    }
                 }
             }
-        }
-        if (rule.replies.size > 1) {
-            Segmented(
-                listOf(ReplyMode.ALL to stringResource(R.string.send_all), ReplyMode.RANDOM to stringResource(R.string.send_random)),
-                rule.replyMode,
-            ) { mode -> change { it.copy(replyMode = mode) } }
+            if (rule.replies.size > 1) {
+                Segmented(
+                    listOf(ReplyMode.ALL to stringResource(R.string.send_all), ReplyMode.RANDOM to stringResource(R.string.send_random)),
+                    rule.replyMode,
+                ) { mode -> change { it.copy(replyMode = mode) } }
+            }
         }
     }
     if (inserting) {

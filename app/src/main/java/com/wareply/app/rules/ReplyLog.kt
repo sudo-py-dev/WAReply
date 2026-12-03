@@ -15,6 +15,8 @@ enum class Outcome {
     RATE_LIMIT,
     NO_RULE,
     NO_REPLY_BUTTON,
+    /** A "don't reply" rule caught the message on purpose. */
+    EXCEPTION,
 }
 
 @Serializable

@@ -72,7 +72,7 @@ fun conditionsSummary(rule: Rule): String? {
             rule.only.isNotEmpty() || rule.ignore.isNotEmpty()) add(whoSummary(rule))
         if (rule.schedule != null) add(whenSummary(rule.schedule))
         if (rule.delayMax > 0) add(delaySummary(rule))
-        if (rule.pauseMinutes > 0) add(pauseSummary(rule.pauseMinutes))
+        if (rule.once || rule.pauseMinutes > 0) add(rulePauseSummary(rule))
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
@@ -118,6 +118,10 @@ fun delaySummary(rule: Rule): String = when {
     rule.delayMin == rule.delayMax -> pluralStringResource(R.plurals.seconds, rule.delayMax, rule.delayMax)
     else -> stringResource(R.string.seconds_range, rule.delayMin, rule.delayMax)
 }
+
+@Composable
+fun rulePauseSummary(rule: Rule): String =
+    if (rule.once) stringResource(R.string.pause_once) else pauseSummary(rule.pauseMinutes)
 
 @Composable
 fun pauseSummary(minutes: Int): String = when {

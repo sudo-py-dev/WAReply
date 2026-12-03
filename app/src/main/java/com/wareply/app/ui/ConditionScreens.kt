@@ -335,7 +335,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
     val minutesPerHour = 60
     val maxHours = Rule.MAX_PAUSE / minutesPerHour
     val presets = listOf(0, minutesPerHour, 24 * minutesPerHour, Rule.MAX_PAUSE)
-    var custom by rememberSaveable { mutableStateOf(rule.pauseMinutes !in presets) }
+    var custom by rememberSaveable { mutableStateOf(!rule.once && rule.pauseMinutes !in presets) }
     var hours by rememberSaveable {
         mutableStateOf(if (rule.pauseMinutes > 0) (rule.pauseMinutes / minutesPerHour).coerceAtLeast(1).toString() else "")
     }
@@ -343,12 +343,19 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
         SectionCard(stringResource(R.string.pause_title)) {
             Column(Modifier.selectableGroup()) {
                 presets.forEach { minutes ->
-                    Choice(selected = !custom && rule.pauseMinutes == minutes, label = pauseSummary(minutes)) {
+                    Choice(selected = !custom && !rule.once && rule.pauseMinutes == minutes, label = pauseSummary(minutes)) {
                         custom = false
-                        change { it.copy(pauseMinutes = minutes) }
+                        change { it.copy(pauseMinutes = minutes, once = false) }
                     }
                 }
-                Choice(selected = custom, label = stringResource(R.string.custom)) { custom = true }
+                Choice(selected = rule.once, label = stringResource(R.string.pause_once)) {
+                    custom = false
+                    change { it.copy(pauseMinutes = 0, once = true) }
+                }
+                Choice(selected = custom, label = stringResource(R.string.custom)) {
+                    custom = true
+                    change { it.copy(once = false) }
+                }
             }
             if (custom) {
                 OutlinedTextField(

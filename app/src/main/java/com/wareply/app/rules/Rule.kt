@@ -85,6 +85,10 @@ data class Rule(
     val delayMax: Int = 0,
     /** After replying in a chat, stay quiet there for this many minutes. 0 means off. */
     val pauseMinutes: Int = 0,
+    /** Answer each chat only once, ever. Takes the place of [pauseMinutes]. */
+    val once: Boolean = false,
+    /** An exception: matching messages get no reply, and no rule below this one answers them. */
+    val silent: Boolean = false,
     val schedule: Schedule? = null,
     /** Set for a follow-up: it answers only right after this parent rule replied in the chat. */
     val parentId: String? = null,

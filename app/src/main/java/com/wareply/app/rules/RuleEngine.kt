@@ -37,6 +37,9 @@ interface ReplyHistory {
 
     /** The rule that answered this chat most recently, and when. */
     fun lastRule(chatKey: String): Pair<String, Long>?
+
+    /** True when a rule set to answer once per chat has already answered this chat. */
+    fun answeredOnce(ruleId: String, chatKey: String): Boolean = lastReply(ruleId, chatKey) != null
 }
 
 /** The result of checking one rule against one message, in the order the checks run. */
@@ -91,10 +94,10 @@ object RuleEngine {
                     add(RuleProblem.TRIGGER_REQUIRED)
             }
         }
-        if (rule.replies.none { it.isNotBlank() } || rule.replies.any { it.length > Rule.MAX_REPLY }) {
+        if (!rule.silent && (rule.replies.none { it.isNotBlank() } || rule.replies.any { it.length > Rule.MAX_REPLY })) {
             add(RuleProblem.REPLY_REQUIRED)
         }
-        if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && phoneNumber(it) == null }) {
+        if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && '*' !in it && phoneNumber(it) == null }) {
             add(RuleProblem.NAME_INVALID)
         }
         if (rule.schedule?.days?.isEmpty() == true) add(RuleProblem.DAYS_REQUIRED)
@@ -212,11 +215,18 @@ object RuleEngine {
     fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
         val number = phoneNumber(entry)
         val name = normalize(entry)
+        // "Tim*" names everyone whose name starts with Tim; "+972*" every number from that country.
+        fun same(value: String?): Boolean =
+            if ('*' in name) wildcard(name, normalize(value.orEmpty())) else name == normalize(value.orEmpty())
         when {
             number != null -> number == chat.number || number == chat.sender?.let(::phoneNumber)
-            name.isEmpty() -> false
-            chat.group -> name == normalize(chat.title.orEmpty()) || name == normalize(chat.sender.orEmpty())
-            else -> name == normalize(chat.sender.orEmpty())
+            name.isEmpty() || name.all { it == '*' } -> false
+            name.startsWith('+') && '*' in name -> {
+                val digits = name.filterNot { it in " -.()" }
+                listOfNotNull(chat.number, chat.sender?.let(::phoneNumber)).any { wildcard(digits, it) }
+            }
+            chat.group -> same(chat.title) || same(chat.sender)
+            else -> same(chat.sender)
         }
     }
 
@@ -235,6 +245,7 @@ object RuleEngine {
     }
 
     private fun paused(rule: Rule, chat: Conversation, nowMillis: Long, history: ReplyHistory): Boolean {
+        if (rule.once) return history.answeredOnce(rule.id, chat.key)
         if (rule.pauseMinutes <= 0) return false
         val last = history.lastReply(rule.id, chat.key) ?: return false
         return nowMillis - last in 0 until rule.pauseMinutes * 60_000L

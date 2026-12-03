@@ -130,6 +130,10 @@ class ReplyListener : NotificationListenerService() {
             record(event.key, message.timestamp, chat, Outcome.NO_RULE, verdict = verdict)
             return
         }
+        if (rule.silent) {
+            record(event.key, message.timestamp, chat, Outcome.EXCEPTION, rule = rule)
+            return
+        }
         val action = replyAction(event.packageName, notification)
         if (action == null) {
             record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
@@ -143,7 +147,7 @@ class ReplyListener : NotificationListenerService() {
         remember(chatCooldown, chat.key, SystemClock.elapsedRealtime())
         recentSends.addLast(SystemClock.elapsedRealtime())
         // A rule that is paused or answers first messages only must not fire twice while delayed.
-        history.record(rule.id, chat.key, now)
+        history.record(rule.id, chat.key, now, rule.once)
         log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
         val later = { texts: List<String> ->
             worker.postDelayed({ send(action, rule.id, texts, 0, worker, session) }, REPLY_CALLBACK, plan.delaySeconds * 1000L)

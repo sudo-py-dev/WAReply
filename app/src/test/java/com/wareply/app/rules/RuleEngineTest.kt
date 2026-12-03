@@ -196,6 +196,35 @@ class RuleEngineTest {
         assertEquals("Cohen", RuleEngine.fill("{last_name}", direct.copy(sender = "Dana Ruth Cohen"), "", evening, Locale.US))
     }
 
+    @Test fun dontReplyRulesNeedNoTextAndWinTheirTurn() {
+        val exception = rule("price").copy(id = "x", silent = true, replies = listOf(""))
+        assertEquals(emptyList<RuleProblem>(), RuleEngine.problems(exception))
+        val catchAll = rule("").copy(id = "all", kind = TriggerKind.ANY)
+        assertEquals(exception, select(listOf(exception, catchAll), body = "what's the price"))
+        assertEquals(catchAll, select(listOf(exception, catchAll), body = "hello"))
+    }
+
+    @Test fun onceRulesAnswerEachChatOnlyOnce() {
+        val once = rule().copy(once = true)
+        assertEquals(once, select(listOf(once)))
+        val longAgo = FakeHistory(last = mapOf("${once.id}|${direct.key}" to 1L))
+        assertNull(select(listOf(once), history = longAgo))
+        assertEquals(once, select(listOf(once), chat = unknown, history = longAgo))
+    }
+
+    @Test fun nameListsAcceptWildcards() {
+        assertTrue(RuleEngine.listed(listOf("dana*"), direct))
+        assertFalse(RuleEngine.listed(listOf("tim*"), direct))
+        assertTrue(RuleEngine.listed(listOf("+1 202*"), direct))
+        assertTrue(RuleEngine.listed(listOf("+1202555*"), unknown))
+        assertFalse(RuleEngine.listed(listOf("+44*"), direct))
+        assertTrue(RuleEngine.listed(listOf("te*"), team))
+        // A lone * would silently match everyone, so it names nobody.
+        assertFalse(RuleEngine.listed(listOf("*"), direct))
+        assertEquals(emptyList<RuleProblem>(), RuleEngine.problems(rule().copy(ignore = listOf("+972*"))))
+        assertEquals(listOf(RuleProblem.NAME_INVALID), RuleEngine.problems(rule().copy(ignore = listOf("+0123"))))
+    }
+
     @Test fun followUpsAnswerOnlyRightAfterTheirParentInTheSameChat() {
         val menu = rule("menu", "1 Prices, 2 Hours").copy(id = "menu")
         val catchAll = rule("").copy(id = "any", kind = TriggerKind.ANY)

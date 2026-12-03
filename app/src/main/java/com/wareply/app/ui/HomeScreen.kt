@@ -348,7 +348,7 @@ fun RuleCard(
     val title = ruleTitle(rule)
     val on = stringResource(R.string.rule_on)
     val off = stringResource(R.string.rule_off)
-    val firstReply = rule.replies.firstOrNull { it.isNotBlank() }.orEmpty()
+    val firstReply = if (rule.silent) stringResource(R.string.silent_summary) else rule.replies.firstOrNull { it.isNotBlank() }.orEmpty()
     val hint = when {
         query.isBlank() -> null
         !RuleSearch.matches(rule, query) -> R.string.match_in_follow_up
