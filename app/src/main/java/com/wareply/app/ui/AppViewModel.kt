@@ -44,6 +44,7 @@ enum class Page {
     SETTINGS,
     LOG,
     CHECK,
+    BATTERY,
     PRIVACY,
     LICENSES,
 }
