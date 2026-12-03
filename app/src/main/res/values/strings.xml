@@ -1,10 +1,8 @@
 <resources>
-    <string name="access_title">Notification access</string>
     <string name="access_granted">Notification access is on.</string>
     <string name="access_needed">Allow WAReply to read incoming WhatsApp notifications and use their reply action.</string>
     <string name="settings">Notification settings</string>
     <string name="automation">Automatic replies</string>
-    <string name="rule_title">Reply rule</string>
     <string name="pattern">Regex pattern</string>
     <string name="pattern_hint">Matches part of the message. Use ^ and $ to match the whole text.</string>
     <string name="reply">Reply text</string>
@@ -18,4 +16,23 @@
     <string name="no_match">The pattern does not match this message.</string>
     <string name="saved">Settings saved.</string>
     <string name="save_failed">Could not save settings. Try again.</string>
+    <string name="app_name">WAReply</string>
+    <string name="dashboard_subtitle">Automatic replies for WhatsApp</string>
+    <string name="rules_title">Reply rules</string>
+    <string name="rules_empty">Create a rule to choose which messages get a reply.</string>
+    <string name="new_rule">New rule</string>
+    <string name="edit_rule">Edit rule</string>
+    <string name="delete_rule">Delete rule</string>
+    <string name="delete_confirm">Delete this reply rule?</string>
+    <string name="cancel">Cancel</string>
+    <string name="rule_limit">Rule limit reached.</string>
+    <string name="audience_direct">Any direct chat</string>
+    <string name="audience_number">Specific number</string>
+    <string name="audience_group">Specific group</string>
+    <string name="number_label">Phone number</string>
+    <string name="number_hint">Include + and the country code. Matches when WhatsApp provides the number in the notification.</string>
+    <string name="number_invalid">Enter a phone number with + and the country code.</string>
+    <string name="group_label">Group name</string>
+    <string name="group_hint">Use the exact group name shown in notifications. Groups with the same name share this rule.</string>
+    <string name="group_invalid">Enter the group name.</string>
 </resources>

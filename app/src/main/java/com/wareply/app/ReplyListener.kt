@@ -1,10 +1,11 @@
-// Replies through WhatsApp's own notification action for fresh individual messages.
+// Replies through WhatsApp's own notification action for fresh messages.
 package com.wareply.app
 
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
@@ -30,18 +31,22 @@ class ReplyListener : NotificationListenerService() {
         val notification = event.notification
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
-        val rule = store.read()
-        if (!rule.enabled || !ReplyRule.validReply(rule.reply)) return
+        val settings = store.read()
+        if (!settings.enabled) return
 
-        val message = try {
+        val (message, chat) = try {
             val extras = notification.extras
-            if (extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, true)) return
+            if (!extras.containsKey(Notification.EXTRA_IS_GROUP_CONVERSATION)) return
+            val group = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
             val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
                 ?: return
             val latest = style.messages.lastOrNull() ?: return
             val sender = latest.person ?: return
             if (sender.name?.toString() == style.user.name?.toString()) return
-            latest
+            val phoneUri = sender.uri?.let(Uri::parse)
+            val number = phoneUri?.takeIf { it.scheme == "tel" }
+                ?.schemeSpecificPart?.let(ReplyRule::phoneNumber)
+            latest to Conversation(group, style.conversationTitle?.toString(), number)
         } catch (_: RuntimeException) {
             return
         }
@@ -53,7 +58,7 @@ class ReplyListener : NotificationListenerService() {
         if (lastReply?.let { elapsed - it < 30_000L } == true) return
         val body = message.text ?: return
         if (body.isBlank() || body.length > ReplyRule.MAX_MESSAGE) return
-        if (ReplyRule.evaluate(rule.pattern, body.toString()) != MatchResult.MATCH) return
+        val rule = ReplyRule.select(settings.rules, chat, body.toString()) ?: return
 
         val action = notification.actions.orEmpty().singleOrNull {
             it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY

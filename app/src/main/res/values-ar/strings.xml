@@ -1,10 +1,8 @@
 <resources>
-    <string name="access_title">الوصول إلى الإشعارات</string>
     <string name="access_granted">الوصول إلى الإشعارات مفعّل.</string>
     <string name="access_needed">اسمح لتطبيق WAReply بقراءة إشعارات WhatsApp الواردة واستخدام إجراء الرد.</string>
     <string name="settings">إعدادات الإشعارات</string>
     <string name="automation">الردود التلقائية</string>
-    <string name="rule_title">قاعدة الرد</string>
     <string name="pattern">نمط التعبير النمطي</string>
     <string name="pattern_hint">يطابق جزءًا من الرسالة. استخدم ^ و$ لمطابقة النص كاملًا.</string>
     <string name="reply">نص الرد</string>
@@ -18,4 +16,23 @@
     <string name="no_match">النمط لا يطابق هذه الرسالة.</string>
     <string name="saved">تم حفظ الإعدادات.</string>
     <string name="save_failed">تعذّر حفظ الإعدادات. حاول مجددًا.</string>
+    <string name="app_name">WAReply</string>
+    <string name="dashboard_subtitle">ردود تلقائية لواتساب</string>
+    <string name="rules_title">قواعد الرد</string>
+    <string name="rules_empty">أنشئ قاعدة لاختيار الرسائل التي ستحصل على رد.</string>
+    <string name="new_rule">قاعدة جديدة</string>
+    <string name="edit_rule">تعديل القاعدة</string>
+    <string name="delete_rule">حذف القاعدة</string>
+    <string name="delete_confirm">هل تريد حذف قاعدة الرد هذه؟</string>
+    <string name="cancel">إلغاء</string>
+    <string name="rule_limit">بلغت الحد الأقصى لعدد القواعد.</string>
+    <string name="audience_direct">أي محادثة فردية</string>
+    <string name="audience_number">رقم محدد</string>
+    <string name="audience_group">مجموعة محددة</string>
+    <string name="number_label">رقم الهاتف</string>
+    <string name="number_hint">أدخل + ورمز البلد. تعمل القاعدة عندما يعرض واتساب الرقم في الإشعار.</string>
+    <string name="number_invalid">أدخل رقم الهاتف مع + ورمز البلد.</string>
+    <string name="group_label">اسم المجموعة</string>
+    <string name="group_hint">استخدم اسم المجموعة كما يظهر في الإشعارات. تنطبق القاعدة على كل المجموعات التي تحمل الاسم نفسه.</string>
+    <string name="group_invalid">أدخل اسم المجموعة.</string>
 </resources>

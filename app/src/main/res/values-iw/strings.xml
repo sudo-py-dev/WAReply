@@ -1,10 +1,8 @@
 <resources>
-    <string name="access_title">גישה להתראות</string>
     <string name="access_granted">הגישה להתראות מופעלת.</string>
     <string name="access_needed">אפשרו ל־WAReply לקרוא התראות נכנסות מ־WhatsApp ולהשתמש בפעולת המענה.</string>
     <string name="settings">הגדרות התראות</string>
     <string name="automation">מענה אוטומטי</string>
-    <string name="rule_title">כלל מענה</string>
     <string name="pattern">תבנית ביטוי רגולרי</string>
     <string name="pattern_hint">מתאים לחלק מההודעה. השתמשו ב־^ וב־$ להתאמת כל הטקסט.</string>
     <string name="reply">טקסט המענה</string>
@@ -18,4 +16,23 @@
     <string name="no_match">התבנית אינה מתאימה להודעה הזו.</string>
     <string name="saved">ההגדרות נשמרו.</string>
     <string name="save_failed">לא ניתן לשמור את ההגדרות. נסו שוב.</string>
+    <string name="app_name">WAReply</string>
+    <string name="dashboard_subtitle">תשובות אוטומטיות לוואטסאפ</string>
+    <string name="rules_title">כללי מענה</string>
+    <string name="rules_empty">אפשר ליצור כלל כדי לבחור אילו הודעות יקבלו תשובה.</string>
+    <string name="new_rule">כלל חדש</string>
+    <string name="edit_rule">עריכת כלל</string>
+    <string name="delete_rule">מחיקת כלל</string>
+    <string name="delete_confirm">למחוק את כלל המענה הזה?</string>
+    <string name="cancel">ביטול</string>
+    <string name="rule_limit">הגעת למספר הכללים המרבי.</string>
+    <string name="audience_direct">כל צ׳אט אישי</string>
+    <string name="audience_number">מספר מסוים</string>
+    <string name="audience_group">קבוצה מסוימת</string>
+    <string name="number_label">מספר טלפון</string>
+    <string name="number_hint">יש לכלול + ואת קידומת המדינה. הכלל פועל כאשר וואטסאפ מספק את המספר בהתראה.</string>
+    <string name="number_invalid">יש להזין מספר טלפון עם + וקידומת המדינה.</string>
+    <string name="group_label">שם הקבוצה</string>
+    <string name="group_hint">יש להשתמש בשם הקבוצה כפי שמופיע בהתראות. הכלל חל על כל הקבוצות בעלות אותו שם.</string>
+    <string name="group_invalid">יש להזין את שם הקבוצה.</string>
 </resources>
