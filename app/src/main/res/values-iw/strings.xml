@@ -1,38 +1,302 @@
 <resources>
-    <string name="access_granted">הגישה להתראות מופעלת.</string>
-    <string name="access_needed">אפשרו ל־WAReply לקרוא התראות נכנסות מ־WhatsApp ולהשתמש בפעולת המענה.</string>
-    <string name="settings">הגדרות התראות</string>
-    <string name="automation">מענה אוטומטי</string>
-    <string name="pattern">תבנית ביטוי רגולרי</string>
-    <string name="pattern_hint">מתאים לחלק מההודעה. השתמשו ב־^ וב־$ להתאמת כל הטקסט.</string>
-    <string name="reply">טקסט המענה</string>
-    <string name="save">שמירת הכלל</string>
-    <string name="test_title">בדיקת התבנית</string>
-    <string name="sample">הודעה לדוגמה</string>
-    <string name="test">בדיקת התאמה</string>
-    <string name="invalid">הזינו ביטוי רגולרי תקין מסוג RE2.</string>
-    <string name="reply_required">הזינו מענה כדי לשמור את הכלל.</string>
-    <string name="matched">התבנית מתאימה להודעה הזו.</string>
-    <string name="no_match">התבנית אינה מתאימה להודעה הזו.</string>
-    <string name="saved">ההגדרות נשמרו.</string>
-    <string name="save_failed">לא ניתן לשמור את ההגדרות. נסו שוב.</string>
     <string name="app_name">WAReply</string>
-    <string name="dashboard_subtitle">תשובות אוטומטיות לוואטסאפ</string>
-    <string name="rules_title">כללי מענה</string>
-    <string name="rules_empty">אפשר ליצור כלל כדי לבחור אילו הודעות יקבלו תשובה.</string>
+    <string name="automation">תשובות אוטומטיות</string>
+    <string name="status_on">עונה להודעות חדשות שמתאימות לכלל.</string>
+    <string name="status_off">התשובות האוטומטיות כבויות. אפשר להפעיל אותן במתג למעלה.</string>
+    <string name="access_title">הגישה להתראות כבויה</string>
+    <string name="access_needed">WAReply קורא התראות נכנסות של WhatsApp ועונה דרך כפתור התשובה שלהן. הכול נשאר בטלפון הזה.</string>
+    <string name="access_allow">מתן גישה</string>
+    <string name="rules_empty_title">עדיין אין כללים</string>
+    <string name="rules_empty">אפשר להקיש על כלל חדש כדי לבחור אילו הודעות יקבלו תשובה אוטומטית ומה יהיה כתוב בה.</string>
+    <string name="rule_limit">הגעת למגבלה של 50 כללים.</string>
+    <string name="rule_on">פועל</string>
+    <string name="rule_off">כבוי</string>
+    <string name="rule_actions">פעולות נוספות עבור %1$s</string>
+    <string name="move_up">העברה למעלה</string>
+    <string name="move_down">העברה למטה</string>
+    <string name="duplicate">שכפול</string>
+    <string name="delete_rule">מחיקת הכלל</string>
+    <string name="rule_deleted">הכלל נמחק</string>
+    <string name="undo">ביטול</string>
+    <string name="saved">הכלל נשמר</string>
+    <string name="save_failed">השמירה נכשלה. אפשר לנסות שוב.</string>
+
     <string name="new_rule">כלל חדש</string>
-    <string name="edit_rule">עריכת כלל</string>
-    <string name="delete_rule">מחיקת כלל</string>
-    <string name="delete_confirm">למחוק את כלל המענה הזה?</string>
+    <string name="rule">כלל</string>
+    <string name="rename">שינוי שם הכלל</string>
+    <string name="rule_name">שם הכלל</string>
+    <string name="rule_name_hint">השם הזה מוצג רק לך.</string>
+    <string name="save">שמירה</string>
+    <string name="done">סיום</string>
     <string name="cancel">ביטול</string>
-    <string name="rule_limit">הגעת למספר הכללים המרבי.</string>
-    <string name="audience_direct">כל צ׳אט אישי</string>
-    <string name="audience_number">מספר מסוים</string>
-    <string name="audience_group">קבוצה מסוימת</string>
-    <string name="number_label">מספר טלפון</string>
-    <string name="number_hint">יש לכלול + ואת קידומת המדינה. הכלל פועל כאשר וואטסאפ מספק את המספר בהתראה.</string>
-    <string name="number_invalid">יש להזין מספר טלפון עם + וקידומת המדינה.</string>
-    <string name="group_label">שם הקבוצה</string>
-    <string name="group_hint">יש להשתמש בשם הקבוצה כפי שמופיע בהתראות. הכלל חל על כל הקבוצות בעלות אותו שם.</string>
-    <string name="group_invalid">יש להזין את שם הקבוצה.</string>
+    <string name="back">חזרה</string>
+    <string name="add">הוספה</string>
+    <string name="more_options">אפשרויות נוספות</string>
+    <string name="fix_problems">כדי לשמור את הכלל צריך לתקן את השדות המסומנים.</string>
+    <string name="discard_title">לבטל את השינויים בכלל הזה?</string>
+    <string name="discard">ביטול השינויים</string>
+    <string name="keep_editing">המשך עריכה</string>
+
+    <string name="step_trigger">כשמגיעה הודעה</string>
+    <string name="trigger_any">כל הודעה</string>
+    <string name="trigger_text">מילות מפתח</string>
+    <string name="trigger_first">הודעה ראשונה</string>
+    <string name="trigger_any_info">עונה לכל הודעה שעומדת בתנאים שלמטה. שימושי כשאין זמן לענות או כשלא זמינים.</string>
+    <string name="trigger_first_info">עונה פעם אחת לכל צ׳אט ש־WAReply עוד לא ענה לו, כמו הודעת פתיחה.</string>
+    <string name="keywords">מילות מפתח</string>
+    <string name="pattern">תבנית RE2</string>
+    <string name="trigger_example">לדוגמה: מחיר, שעות פתיחה</string>
+    <string name="trigger_regex_example">לדוגמה: (?i)\\bhours?\\b</string>
+    <string name="trigger_required">צריך להזין לפחות מילת מפתח אחת.</string>
+    <string name="trigger_invalid">התבנית לא תקינה. כדאי לבדוק אותה ולנסות שוב.</string>
+    <string name="match_question">איך הטקסט צריך להתאים?</string>
+    <string name="match_exact">מדויק</string>
+    <string name="match_contains">מכיל</string>
+    <string name="match_starts">מתחיל ב־</string>
+    <string name="match_regex">תבנית</string>
+    <string name="match_exact_info">כל ההודעה שווה למילת מפתח. אותיות גדולות, ניקוד ורווחים מיותרים לא משנים.</string>
+    <string name="match_contains_info">ההודעה כוללת מילת מפתח במקום כלשהו. מפרידים בין מילות מפתח בפסיקים.</string>
+    <string name="match_starts_info">ההודעה מתחילה במילת מפתח. מפרידים בין מילות מפתח בפסיקים.</string>
+    <string name="match_regex_info">למתקדמים: ביטוי רגולרי של RE2. מוסיפים (?i) כדי להתעלם מאותיות גדולות.</string>
+    <string name="try_message">ניסיון עם הודעה</string>
+    <string name="matched">ההודעה הזו תקבל תשובה.</string>
+    <string name="no_match">ההודעה הזו לא מתאימה.</string>
+
+    <string name="step_reply">התשובה</string>
+    <string name="reply">תשובה</string>
+    <string name="reply_number">תשובה %1$d</string>
+    <string name="reply_example">לדוגמה: תודה {first_name}, אחזור אליך בהקדם.</string>
+    <string name="reply_required">צריך לכתוב את התשובה לשליחה.</string>
+    <string name="remove_reply">הסרת תשובה %1$d</string>
+    <string name="add_reply">הוספת תשובה</string>
+    <string name="send_all">שליחת כולן</string>
+    <string name="send_random">שליחת אחת אקראית</string>
+    <string name="insert_placeholder">הוספת שם, שעה…</string>
+    <string name="insert_title">הוספה לתשובה</string>
+    <string name="ph_name">שם השולח</string>
+    <string name="ph_first_name">השם הפרטי של השולח</string>
+    <string name="ph_group">שם הקבוצה</string>
+    <string name="ph_message">ההודעה שלהם</string>
+    <string name="ph_time">השעה הנוכחית</string>
+    <string name="ph_date">התאריך של היום</string>
+    <string name="ph_day">היום בשבוע</string>
+
+    <string name="only_if">רק אם</string>
+    <string name="optional">לא חובה</string>
+    <string name="who">מי</string>
+    <string name="when_title">מתי</string>
+    <string name="delay">השהיה</string>
+    <string name="pause">הפסקה אחרי תשובה</string>
+    <string name="off">כבוי</string>
+
+    <string name="chats">צ׳אטים</string>
+    <string name="who_individuals">אנשים</string>
+    <string name="who_groups">קבוצות</string>
+    <string name="who_both">אנשים וקבוצות</string>
+    <string name="who_both_short">שניהם</string>
+    <string name="who_saved">אנשי קשר שמורים</string>
+    <string name="who_unknown">מספרים לא מוכרים</string>
+    <string name="senders">שולחים</string>
+    <string name="everyone">כולם</string>
+    <string name="saved_contacts">שמורים</string>
+    <string name="unknown_numbers">לא מוכרים</string>
+    <string name="senders_info">שמור פירושו ש־WhatsApp מציג שם. לא מוכר פירושו שמוצג רק מספר טלפון.</string>
+    <string name="only_these">רק הצ׳אטים האלה</string>
+    <string name="only_these_info">אם הרשימה ריקה, כולם מקבלים תשובה.</string>
+    <string name="never_these">אף פעם לא לצ׳אטים האלה</string>
+    <string name="never_these_info">הם אף פעם לא יקבלו תשובה מהכלל הזה, גם אם הם ברשימה למעלה.</string>
+    <string name="name_entry">שם, קבוצה או +מספר</string>
+    <string name="number_invalid">צריך להזין את המספר עם + וקידומת המדינה.</string>
+    <string name="already_listed">כבר נמצא ברשימה.</string>
+    <string name="list_full">הרשימה מלאה.</string>
+    <string name="remove_name">הסרת %1$s</string>
+    <plurals name="only_count">
+        <item quantity="one">רק צ׳אט אחד</item>
+        <item quantity="two">רק %d צ׳אטים</item>
+        <item quantity="other">רק %d צ׳אטים</item>
+    </plurals>
+    <plurals name="ignored_count">
+        <item quantity="one">אחד מוחרג</item>
+        <item quantity="two">%d מוחרגים</item>
+        <item quantity="other">%d מוחרגים</item>
+    </plurals>
+
+    <string name="active">פעיל</string>
+    <string name="when_always">תמיד</string>
+    <string name="when_set">בשעות מסוימות</string>
+    <string name="when_always_info">הכלל יכול לענות בכל שעה ביום.</string>
+    <string name="days">ימים</string>
+    <string name="days_required">צריך לבחור לפחות יום אחד.</string>
+    <string name="every_day">כל יום</string>
+    <string name="days_all_day">%1$s, כל היום</string>
+    <string name="days_hours">%1$s, %2$s עד %3$s</string>
+    <string name="hours">שעות</string>
+    <string name="from_time">מ־%1$s</string>
+    <string name="to_time">עד %1$s</string>
+    <string name="hours_info">אותה שעת התחלה וסיום פירושה כל היום. סיום לפני ההתחלה ממשיך אחרי חצות.</string>
+
+    <string name="delay_wait">המתנה לפני התשובה</string>
+    <string name="seconds_range">%1$d עד %2$d שנ׳</string>
+    <string name="delay_info">WAReply ממתין זמן אקראי בטווח הזה, כך שהתשובות נראות פחות אוטומטיות. אותו ערך פעמיים נותן המתנה קבועה.</string>
+    <plurals name="seconds">
+        <item quantity="one">שנייה אחת</item>
+        <item quantity="two">%d שניות</item>
+        <item quantity="other">%d שניות</item>
+    </plurals>
+
+    <string name="pause_title">שקט בצ׳אט</string>
+    <string name="custom">מותאם אישית</string>
+    <string name="pause_hours">שעות</string>
+    <string name="pause_info">אחרי שהכלל עונה בצ׳אט, הוא לא יענה שוב באותו צ׳אט במשך הזמן הזה.</string>
+    <plurals name="minutes">
+        <item quantity="one">דקה אחת</item>
+        <item quantity="two">%d דקות</item>
+        <item quantity="other">%d דקות</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">שעה אחת</item>
+        <item quantity="two">%d שעות</item>
+        <item quantity="other">%d שעות</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">%d ימים</item>
+        <item quantity="other">%d ימים</item>
+    </plurals>
+
+    <string name="none">אין</string>
+    <string name="follow_ups">כללי המשך</string>
+    <string name="follow_up">כלל המשך</string>
+    <string name="new_follow_up">כלל המשך חדש</string>
+    <string name="after_rule">אחרי: %1$s</string>
+    <string name="follow_ups_how">איך כללי המשך עובדים</string>
+    <string name="follow_ups_info">כללי המשך עונים רק מיד אחרי שהכלל הזה ענה באותו צ׳אט, כמו אפשרויות של תפריט. הם נבדקים לפני שאר הכללים.</string>
+    <string name="this_rule_replies">הכלל הזה עונה</string>
+    <string name="follow_ups_empty">עדיין אין כללי המשך. כדי ליצור תפריט, כותבים אפשרויות ממוספרות בתשובה של הכלל הזה ומוסיפים כלל המשך לכל מספר.</string>
+    <string name="add_follow_up">הוספת כלל המשך</string>
+    <string name="add_follow_up_saves">הוספת כלל המשך שומרת קודם את הכלל הזה.</string>
+    <string name="time_limit">מגבלת זמן</string>
+    <string name="time_limit_title">לענות בתוך</string>
+    <string name="time_limit_info">אחרי הזמן הזה, התשובה של הכלל הקודם נחשבת לפגת תוקף וכלל ההמשך מפסיק לענות, כמו תפריט שנסגר.</string>
+    <plurals name="follow_up_count">
+        <item quantity="one">כלל המשך אחד</item>
+        <item quantity="two">%d כללי המשך</item>
+        <item quantity="other">%d כללי המשך</item>
+    </plurals>
+    <!-- Backup and restore -->
+    <string name="back_up_rules">גיבוי הכללים</string>
+    <string name="restore_rules">שחזור כללים</string>
+    <string name="restore">שחזור</string>
+    <string name="restore_add">הוספה לכללים שלי</string>
+    <string name="restore_replace">החלפת הכללים שלי</string>
+    <string name="restore_into_empty">הכללים שבגיבוי יתווספו ל-WAReply.</string>
+    <string name="backup_saved">הכללים גובו</string>
+    <string name="backup_failed">לא ניתן לשמור את הגיבוי. אפשר לנסות תיקייה אחרת.</string>
+    <string name="restore_done">הכללים שוחזרו</string>
+    <string name="restore_invalid">הקובץ הזה אינו גיבוי של WAReply, או שאין בו כללים.</string>
+    <plurals name="restore_too_many">
+        <item quantity="one">זה יעבור את המגבלה של כלל אחד. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+        <item quantity="two">זה יעבור את המגבלה של %d כללים. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+        <item quantity="other">זה יעבור את המגבלה של %d כללים. אפשר להחליף את הכללים במקום זאת, או למחוק חלק מהם קודם.</item>
+    </plurals>
+    <plurals name="restore_title">
+        <item quantity="one">לשחזר כלל אחד?</item>
+        <item quantity="two">לשחזר %d כללים?</item>
+        <item quantity="other">לשחזר %d כללים?</item>
+    </plurals>
+    <plurals name="restore_choice">
+        <item quantity="one">יש לך כרגע כלל אחד. אפשר להחליף אותו בגיבוי, או להוסיף את הגיבוי אחריו.</item>
+        <item quantity="two">יש לך כרגע %d כללים. אפשר להחליף אותם בגיבוי, או להוסיף את הגיבוי אחריהם.</item>
+        <item quantity="other">יש לך כרגע %d כללים. אפשר להחליף אותם בגיבוי, או להוסיף את הגיבוי אחריהם.</item>
+    </plurals>
+    <plurals name="restore_replace_only">
+        <item quantity="one">יש לך כרגע כלל אחד. הגיבוי יחליף אותו, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+        <item quantity="two">יש לך כרגע %1$d כללים. הגיבוי יחליף אותם, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+        <item quantity="other">יש לך כרגע %1$d כללים. הגיבוי יחליף אותם, כי הוספה תעבור את המגבלה של %2$d כללים.</item>
+    </plurals>
+
+    <!-- Statistics -->
+    <string name="statistics">סטטיסטיקה</string>
+    <string name="stats_reset">איפוס</string>
+    <string name="stats_reset_title">לאפס את הסטטיסטיקה?</string>
+    <string name="stats_reset_text">כל הספירות יתחילו מאפס. הכללים שלך לא ישתנו.</string>
+    <string name="stats_reset_confirm">איפוס הסטטיסטיקה</string>
+    <string name="stats_messages_today">הודעות היום</string>
+    <string name="stats_replies_today">תשובות היום</string>
+    <string name="stats_replies_total">סך כל התשובות</string>
+    <string name="stats_last_days">7 הימים האחרונים</string>
+    <string name="stats_empty">הספירות יופיעו כאן אחרי ש-WAReply יקרא הודעת WhatsApp כשהתשובות האוטומטיות פועלות.</string>
+    <string name="stats_messages">הודעות</string>
+    <string name="stats_replies">תשובות</string>
+    <string name="stats_day_line">%1$s: %2$s, %3$s</string>
+    <string name="stats_top_rules">הכללים עם הכי הרבה תשובות</string>
+    <string name="stats_deleted_rule">כלל שנמחק</string>
+    <string name="stats_since">נספר מאז %s.</string>
+    <string name="stats_privacy">נשמרות רק ספירות, אף פעם לא הודעות, שמות או מספרים.</string>
+    <plurals name="stats_messages_count">
+        <item quantity="one">הודעה אחת</item>
+        <item quantity="two">%d הודעות</item>
+        <item quantity="other">%d הודעות</item>
+    </plurals>
+    <plurals name="stats_replies_count">
+        <item quantity="one">תשובה אחת</item>
+        <item quantity="two">%d תשובות</item>
+        <item quantity="other">%d תשובות</item>
+    </plurals>
+
+    <!-- Contact picker -->
+    <string name="choose_contact">בחירה מאנשי הקשר</string>
+    <string name="contact_unreadable">לא ניתן לקרוא את איש הקשר. אפשר להקליד את השם במקום.</string>
+
+    <!-- Settings -->
+    <string name="settings">הגדרות</string>
+    <string name="phone_setup">הגדרת הטלפון</string>
+    <string name="notification_access">גישה להתראות</string>
+    <string name="access_on">מותרת. WAReply יכולה לקרוא הודעות WhatsApp ולענות עליהן.</string>
+    <string name="access_off">לא מותרת. יש להקיש כדי לאשר, אחרת לא יישלחו תשובות.</string>
+    <string name="battery">סוללה</string>
+    <string name="battery_on">ללא הגבלה. Android לא יעצור את WAReply ברקע.</string>
+    <string name="battery_off">עם אופטימיזציה. Android עלול לעצור תשובות ברקע. יש להקיש ולבחור \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="updates">עדכונים</string>
+    <string name="auto_update">בדיקת עדכונים אוטומטית</string>
+    <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
+    <string name="check_updates">בדיקת עדכונים</string>
+    <string name="update_idle">יש להקיש כדי לחפש גרסה חדשה יותר ב-GitHub.</string>
+    <string name="update_checking">בודקים ב-GitHub…</string>
+    <string name="update_latest">מותקנת הגרסה העדכנית ביותר.</string>
+    <string name="update_available">גרסה %1$s זמינה.</string>
+    <string name="update_debug">גרסה %1$s זמינה. גרסאות בדיקה לא יכולות להתקין אותה.</string>
+    <string name="update_downloading">מורידים את גרסה %1$s…</string>
+    <string name="update_ready">גרסה %1$s הורדה ונבדקה.</string>
+    <string name="update_failed">אין חיבור ל-GitHub. כדאי לבדוק את החיבור ולנסות שוב.</string>
+    <string name="update_download">הורדה</string>
+    <string name="update_install">התקנה</string>
+    <string name="update_title">WAReply %1$s זמינה</string>
+    <string name="update_info">להוריד אותה עכשיו מ-GitHub? WAReply בודקת את הקובץ לפני ש-Android מתקין אותו, והכללים שלך נשמרים.</string>
+    <string name="update_ready_info">העדכון הורד ונבדק. Android יבקש ממך לאשר את ההתקנה.</string>
+    <string name="later">אחר כך</string>
+    <string name="about">אודות</string>
+    <string name="version">גרסה</string>
+    <string name="version_value">%1$s (%2$s)</string>
+    <string name="flavor_github">GitHub</string>
+    <string name="flavor_fdroid">F-Droid</string>
+    <string name="flavor_play">Google Play</string>
+    <string name="privacy_policy">מדיניות פרטיות</string>
+    <string name="licenses">רישיונות קוד פתוח</string>
+    <string name="licenses_info">WAReply בנויה בעזרת פרויקטי הקוד הפתוח האלה. יש להקיש על פרויקט כדי לקרוא את הרישיון שלו.</string>
+    <string name="source_code">קוד מקור</string>
+    <string name="source_code_info">פתיחת הפרויקט ב-GitHub</string>
+
+    <!-- Privacy policy -->
+    <string name="privacy_summary_title">בקצרה</string>
+    <string name="privacy_summary">WAReply פועלת רק בטלפון הזה. אין חשבון, אין שרת, אין פרסומות ואין מעקב. אף אחד, כולל המפתח, לא רואה את ההודעות, אנשי הקשר או הכללים שלך.</string>
+    <string name="privacy_read_title">מה WAReply קוראת</string>
+    <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
+    <string name="privacy_stored_title">מה נשמר</string>
+    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.</string>
+    <string name="privacy_network_title">אינטרנט</string>
+    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים.</string>
+    <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
+    <string name="privacy_control_title">השליטה בידיים שלך</string>
+    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
 </resources>

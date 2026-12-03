@@ -1,0 +1,311 @@
+// The rule list: the automation switch, notification access, and each rule at a glance.
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.wareply.app.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.wareply.app.R
+import com.wareply.app.rules.Rule
+import com.wareply.app.ui.theme.Space
+import java.time.LocalDate
+
+@Composable
+fun HomeScreen(
+    state: UiState,
+    accessGranted: Boolean,
+    snackbar: SnackbarHostState,
+    vm: AppViewModel,
+    openAccessSettings: () -> Unit,
+) {
+    val rules = state.settings.rules
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val automation = stringResource(R.string.automation)
+    Scaffold(
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                scrollBehavior = scroll,
+                actions = {
+                    HomeMenu(state, vm)
+                    Switch(
+                        checked = state.settings.enabled,
+                        onCheckedChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
+                        enabled = state.loaded && !state.saving && (state.settings.enabled || rules.isNotEmpty()),
+                        modifier = Modifier.padding(end = Space.m).semantics { contentDescription = automation },
+                    )
+                },
+            )
+        },
+        floatingActionButton = {
+            if (state.loaded && rules.size < Rule.MAX_RULES) {
+                ExtendedFloatingActionButton(
+                    onClick = vm::newRule,
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.new_rule)) },
+                )
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
+                contentPadding = PaddingValues(start = Space.l, end = Space.l, top = Space.s, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                if (!accessGranted) item { AccessBanner(openAccessSettings) }
+                if (state.loaded && rules.isNotEmpty()) {
+                    item {
+                        Text(
+                            stringResource(if (state.settings.enabled) R.string.status_on else R.string.status_off),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (state.loaded && rules.isEmpty()) item { EmptyRules() }
+                val topLevel = state.topLevel
+                itemsIndexed(topLevel, key = { _, rule -> rule.id }) { index, rule ->
+                    RuleCard(rule, index, topLevel.size, state.followUps(rule.id).size,
+                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm)
+                }
+                if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit)) }
+            }
+        }
+    }
+}
+
+/** Statistics, back up and restore, behind the top bar's overflow button. */
+@Composable
+private fun HomeMenu(state: UiState, vm: AppViewModel) {
+    var open by remember { mutableStateOf(false) }
+    // The system picker chooses where the file goes, so an existing file is never overwritten silently.
+    val backUp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_TYPE)) { uri ->
+        uri?.let(vm::backUp)
+    }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(vm::readBackup)
+    }
+    Box {
+        IconButton(onClick = { open = true }, enabled = state.loaded) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.statistics)) },
+                leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
+                onClick = { open = false; vm.openStats() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.back_up_rules)) },
+                leadingIcon = { Icon(Icons.Outlined.Upload, contentDescription = null) },
+                enabled = state.settings.rules.isNotEmpty() && !state.saving,
+                onClick = { open = false; backUp.launch("wareply-rules-${LocalDate.now()}.json") },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.restore_rules)) },
+                leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+                enabled = !state.saving,
+                // Some file managers label JSON as plain text or a generic file.
+                onClick = { open = false; restore.launch(arrayOf(BACKUP_TYPE, "text/plain", "application/octet-stream")) },
+            )
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings)) },
+                leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                onClick = { open = false; vm.openScreen(Page.SETTINGS) },
+            )
+        }
+    }
+    state.pendingRestore?.let { RestoreDialog(it.size, state.settings.rules.size, vm) }
+}
+
+/** Asks whether a backup replaces the current rules or is added after them. */
+@Composable
+private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
+    val canAdd = current + count <= Rule.MAX_RULES
+    AlertDialog(
+        onDismissRequest = vm::cancelRestore,
+        icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
+        title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
+        text = {
+            Text(
+                when {
+                    current == 0 -> stringResource(R.string.restore_into_empty)
+                    canAdd -> pluralStringResource(R.plurals.restore_choice, current, current)
+                    else -> pluralStringResource(R.plurals.restore_replace_only, current, current, Rule.MAX_RULES)
+                },
+            )
+        },
+        confirmButton = {
+            Row {
+                if (current > 0 && canAdd) {
+                    TextButton(onClick = { vm.restore(replace = false) }) { Text(stringResource(R.string.restore_add)) }
+                }
+                TextButton(onClick = { vm.restore(replace = true) }) {
+                    Text(stringResource(if (current == 0) R.string.restore else R.string.restore_replace))
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = vm::cancelRestore) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private const val BACKUP_TYPE = "application/json"
+
+@Composable
+private fun AccessBanner(openAccessSettings: () -> Unit) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
+                Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+        }
+    }
+}
+
+@Composable
+private fun EmptyRules() {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 96.dp, start = Space.xl, end = Space.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(96.dp))
+        Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A rule at a glance, with its own switch and a menu to reorder, copy or delete it. */
+@Composable
+fun RuleCard(
+    rule: Rule,
+    index: Int,
+    count: Int,
+    followUps: Int,
+    canDuplicate: Boolean,
+    enabled: Boolean,
+    vm: AppViewModel,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val title = ruleTitle(rule)
+    val on = stringResource(R.string.rule_on)
+    val off = stringResource(R.string.rule_off)
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { vm.edit(rule.id) },
+    ) {
+        Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Text(triggerSummary(rule), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(rule.replies.firstOrNull { it.isNotBlank() }.orEmpty(), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                conditionsSummary(rule)?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (followUps > 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                        Icon(Icons.Outlined.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                        Text(pluralStringResource(R.plurals.follow_up_count, followUps, followUps),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            Switch(
+                checked = rule.enabled,
+                onCheckedChange = { vm.setRuleEnabled(rule.id, it) },
+                enabled = enabled,
+                modifier = Modifier.padding(start = Space.s).semantics {
+                    contentDescription = title
+                    stateDescription = if (rule.enabled) on else off
+                },
+            )
+            Box {
+                IconButton(onClick = { menu = true }, enabled = enabled) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.rule_actions, title))
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    if (index > 0) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) },
+                        onClick = { menu = false; vm.move(rule.id, -1) })
+                    if (index < count - 1) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) },
+                        onClick = { menu = false; vm.move(rule.id, 1) })
+                    if (canDuplicate && !rule.isFollowUp) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
+                        onClick = { menu = false; vm.duplicate(rule.id) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                        onClick = { menu = false; vm.delete(rule.id) })
+                }
+            }
+        }
+    }
+}

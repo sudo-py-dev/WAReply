@@ -1,38 +1,289 @@
 <resources>
-    <string name="access_granted">Notification access is on.</string>
-    <string name="access_needed">Allow WAReply to read incoming WhatsApp notifications and use their reply action.</string>
-    <string name="settings">Notification settings</string>
-    <string name="automation">Automatic replies</string>
-    <string name="pattern">Regex pattern</string>
-    <string name="pattern_hint">Matches part of the message. Use ^ and $ to match the whole text.</string>
-    <string name="reply">Reply text</string>
-    <string name="save">Save rule</string>
-    <string name="test_title">Try your pattern</string>
-    <string name="sample">Sample message</string>
-    <string name="test">Test pattern</string>
-    <string name="invalid">Enter a valid RE2 regex pattern.</string>
-    <string name="reply_required">Enter a reply to save the rule.</string>
-    <string name="matched">The pattern matches this message.</string>
-    <string name="no_match">The pattern does not match this message.</string>
-    <string name="saved">Settings saved.</string>
-    <string name="save_failed">Could not save settings. Try again.</string>
     <string name="app_name">WAReply</string>
-    <string name="dashboard_subtitle">Automatic replies for WhatsApp</string>
-    <string name="rules_title">Reply rules</string>
-    <string name="rules_empty">Create a rule to choose which messages get a reply.</string>
-    <string name="new_rule">New rule</string>
-    <string name="edit_rule">Edit rule</string>
+    <string name="automation">Automatic replies</string>
+    <string name="status_on">Replying to new messages that match a rule.</string>
+    <string name="status_off">Automatic replies are off. Use the switch at the top to start.</string>
+    <string name="access_title">Notification access is off</string>
+    <string name="access_needed">WAReply reads incoming WhatsApp notifications and answers with their reply button. Everything stays on this phone.</string>
+    <string name="access_allow">Allow access</string>
+    <string name="rules_empty_title">No rules yet</string>
+    <string name="rules_empty">Tap New rule to choose which messages get an automatic reply and what it says.</string>
+    <string name="rule_limit">You have reached the limit of 50 rules.</string>
+    <string name="rule_on">On</string>
+    <string name="rule_off">Off</string>
+    <string name="rule_actions">More actions for %1$s</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="duplicate">Duplicate</string>
     <string name="delete_rule">Delete rule</string>
-    <string name="delete_confirm">Delete this reply rule?</string>
+    <string name="rule_deleted">Rule deleted</string>
+    <string name="undo">Undo</string>
+    <string name="saved">Rule saved</string>
+    <string name="save_failed">Could not save. Try again.</string>
+
+    <string name="new_rule">New rule</string>
+    <string name="rule">Rule</string>
+    <string name="rename">Rename rule</string>
+    <string name="rule_name">Rule name</string>
+    <string name="rule_name_hint">Only you see this name.</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
     <string name="cancel">Cancel</string>
-    <string name="rule_limit">Rule limit reached.</string>
-    <string name="audience_direct">Any direct chat</string>
-    <string name="audience_number">Specific number</string>
-    <string name="audience_group">Specific group</string>
-    <string name="number_label">Phone number</string>
-    <string name="number_hint">Include + and the country code. Matches when WhatsApp provides the number in the notification.</string>
-    <string name="number_invalid">Enter a phone number with + and the country code.</string>
-    <string name="group_label">Group name</string>
-    <string name="group_hint">Use the exact group name shown in notifications. Groups with the same name share this rule.</string>
-    <string name="group_invalid">Enter the group name.</string>
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="more_options">More options</string>
+    <string name="fix_problems">Fix the marked fields to save this rule.</string>
+    <string name="discard_title">Discard your changes to this rule?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+
+    <string name="step_trigger">When a message arrives</string>
+    <string name="trigger_any">Any message</string>
+    <string name="trigger_text">Keywords</string>
+    <string name="trigger_first">First message</string>
+    <string name="trigger_any_info">Replies to every message that passes the conditions below. Useful while you are busy or away.</string>
+    <string name="trigger_first_info">Replies once to each chat WAReply has not answered before, like a welcome message.</string>
+    <string name="keywords">Keywords</string>
+    <string name="pattern">RE2 pattern</string>
+    <string name="trigger_example">For example: price, opening hours</string>
+    <string name="trigger_regex_example">For example: (?i)\\bhours?\\b</string>
+    <string name="trigger_required">Enter at least one keyword.</string>
+    <string name="trigger_invalid">This pattern is not valid. Check it and try again.</string>
+    <string name="match_question">How should the text match?</string>
+    <string name="match_exact">Exact</string>
+    <string name="match_contains">Contains</string>
+    <string name="match_starts">Starts with</string>
+    <string name="match_regex">Pattern</string>
+    <string name="match_exact_info">The whole message equals a keyword. Capitals, accents and extra spaces don\'t matter.</string>
+    <string name="match_contains_info">The message includes a keyword anywhere. Separate keywords with commas.</string>
+    <string name="match_starts_info">The message begins with a keyword. Separate keywords with commas.</string>
+    <string name="match_regex_info">For experts: an RE2 regular expression. Add (?i) to ignore capitals.</string>
+    <string name="try_message">Try a message</string>
+    <string name="matched">This message gets a reply.</string>
+    <string name="no_match">This message does not match.</string>
+
+    <string name="step_reply">Reply with</string>
+    <string name="reply">Reply</string>
+    <string name="reply_number">Reply %1$d</string>
+    <string name="reply_example">For example: Thanks {first_name}, I will get back to you soon.</string>
+    <string name="reply_required">Write the reply to send.</string>
+    <string name="remove_reply">Remove reply %1$d</string>
+    <string name="add_reply">Add reply</string>
+    <string name="send_all">Send all</string>
+    <string name="send_random">Send one at random</string>
+    <string name="insert_placeholder">Insert name, time…</string>
+    <string name="insert_title">Insert into the reply</string>
+    <string name="ph_name">Sender\'s name</string>
+    <string name="ph_first_name">Sender\'s first name</string>
+    <string name="ph_group">Group name</string>
+    <string name="ph_message">Their message</string>
+    <string name="ph_time">Current time</string>
+    <string name="ph_date">Today\'s date</string>
+    <string name="ph_day">Day of the week</string>
+
+    <string name="only_if">Only if</string>
+    <string name="optional">Optional</string>
+    <string name="who">Who</string>
+    <string name="when_title">When</string>
+    <string name="delay">Delay</string>
+    <string name="pause">Pause after replying</string>
+    <string name="off">Off</string>
+
+    <string name="chats">Chats</string>
+    <string name="who_individuals">Individuals</string>
+    <string name="who_groups">Groups</string>
+    <string name="who_both">Individuals and groups</string>
+    <string name="who_both_short">Both</string>
+    <string name="who_saved">Saved contacts</string>
+    <string name="who_unknown">Unknown numbers</string>
+    <string name="senders">Senders</string>
+    <string name="everyone">Everyone</string>
+    <string name="saved_contacts">Saved</string>
+    <string name="unknown_numbers">Unknown</string>
+    <string name="senders_info">Saved means WhatsApp shows a name. Unknown means it shows only a phone number.</string>
+    <string name="only_these">Only these chats</string>
+    <string name="only_these_info">Leave empty to answer everyone.</string>
+    <string name="never_these">Never these chats</string>
+    <string name="never_these_info">These never get this rule\'s reply, even when listed above.</string>
+    <string name="name_entry">Name, group or +number</string>
+    <string name="number_invalid">Enter the number with + and the country code.</string>
+    <string name="already_listed">Already in the list.</string>
+    <string name="list_full">The list is full.</string>
+    <string name="remove_name">Remove %1$s</string>
+    <plurals name="only_count">
+        <item quantity="one">only %d chat</item>
+        <item quantity="other">only %d chats</item>
+    </plurals>
+    <plurals name="ignored_count">
+        <item quantity="one">%d ignored</item>
+        <item quantity="other">%d ignored</item>
+    </plurals>
+
+    <string name="active">Active</string>
+    <string name="when_always">Always</string>
+    <string name="when_set">Set times</string>
+    <string name="when_always_info">The rule can answer at any time of day.</string>
+    <string name="days">Days</string>
+    <string name="days_required">Choose at least one day.</string>
+    <string name="every_day">Every day</string>
+    <string name="days_all_day">%1$s, all day</string>
+    <string name="days_hours">%1$s, %2$s to %3$s</string>
+    <string name="hours">Hours</string>
+    <string name="from_time">From %1$s</string>
+    <string name="to_time">To %1$s</string>
+    <string name="hours_info">Same start and end means all day. An end before the start runs past midnight.</string>
+
+    <string name="delay_wait">Wait before replying</string>
+    <string name="seconds_range">%1$d to %2$d s</string>
+    <string name="delay_info">WAReply waits a random time in this range, so replies feel less automatic. The same value twice gives a fixed wait.</string>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+
+    <string name="pause_title">Stay quiet in a chat</string>
+    <string name="custom">Custom</string>
+    <string name="pause_hours">Hours</string>
+    <string name="pause_info">After this rule replies in a chat, it stays quiet in that chat for this long.</string>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <string name="none">None</string>
+    <string name="follow_ups">Follow-up rules</string>
+    <string name="follow_up">Follow-up</string>
+    <string name="new_follow_up">New follow-up</string>
+    <string name="after_rule">After: %1$s</string>
+    <string name="follow_ups_how">How follow-ups work</string>
+    <string name="follow_ups_info">Follow-ups answer only right after this rule replied in the same chat, like the options of a menu. They come before your other rules.</string>
+    <string name="this_rule_replies">This rule replies</string>
+    <string name="follow_ups_empty">No follow-ups yet. For a menu, list numbered options in this rule\'s reply, then add a follow-up for each number.</string>
+    <string name="add_follow_up">Add follow-up</string>
+    <string name="add_follow_up_saves">Adding a follow-up saves this rule first.</string>
+    <string name="time_limit">Time limit</string>
+    <string name="time_limit_title">Answer within</string>
+    <string name="time_limit_info">After this long, the previous rule\'s reply counts as expired and this follow-up stops answering, like a menu that closes.</string>
+    <plurals name="follow_up_count">
+        <item quantity="one">%d follow-up</item>
+        <item quantity="other">%d follow-ups</item>
+    </plurals>
+    <!-- Backup and restore -->
+    <string name="back_up_rules">Back up rules</string>
+    <string name="restore_rules">Restore rules</string>
+    <string name="restore">Restore</string>
+    <string name="restore_add">Add to my rules</string>
+    <string name="restore_replace">Replace my rules</string>
+    <string name="restore_into_empty">The rules in the backup will be added to WAReply.</string>
+    <string name="backup_saved">Rules backed up</string>
+    <string name="backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="restore_done">Rules restored</string>
+    <string name="restore_invalid">This file isn\'t a WAReply backup, or it has no rules.</string>
+    <plurals name="restore_too_many">
+        <item quantity="one">That would be more than %d rule. Replace your rules instead, or delete some first.</item>
+        <item quantity="other">That would be more than %d rules. Replace your rules instead, or delete some first.</item>
+    </plurals>
+    <plurals name="restore_title">
+        <item quantity="one">Restore %d rule?</item>
+        <item quantity="other">Restore %d rules?</item>
+    </plurals>
+    <plurals name="restore_choice">
+        <item quantity="one">You have %d rule now. Replace it with the backup, or add the backup after it.</item>
+        <item quantity="other">You have %d rules now. Replace them with the backup, or add the backup after them.</item>
+    </plurals>
+    <plurals name="restore_replace_only">
+        <item quantity="one">You have %1$d rule now. The backup will replace it, since adding would pass %2$d rules.</item>
+        <item quantity="other">You have %1$d rules now. The backup will replace them, since adding would pass %2$d rules.</item>
+    </plurals>
+
+    <!-- Statistics -->
+    <string name="statistics">Statistics</string>
+    <string name="stats_reset">Reset</string>
+    <string name="stats_reset_title">Reset statistics?</string>
+    <string name="stats_reset_text">All counts start again from zero. Your rules stay as they are.</string>
+    <string name="stats_reset_confirm">Reset statistics</string>
+    <string name="stats_messages_today">Messages today</string>
+    <string name="stats_replies_today">Replies today</string>
+    <string name="stats_replies_total">Replies in total</string>
+    <string name="stats_last_days">Last 7 days</string>
+    <string name="stats_empty">Counts appear here once WAReply reads a WhatsApp message with automatic replies on.</string>
+    <string name="stats_messages">Messages</string>
+    <string name="stats_replies">Replies</string>
+    <string name="stats_day_line">%1$s: %2$s, %3$s</string>
+    <string name="stats_top_rules">Rules with the most replies</string>
+    <string name="stats_deleted_rule">Deleted rule</string>
+    <string name="stats_since">Counting since %s.</string>
+    <string name="stats_privacy">Only counts are kept, never messages, names or numbers.</string>
+    <plurals name="stats_messages_count">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="stats_replies_count">
+        <item quantity="one">%d reply</item>
+        <item quantity="other">%d replies</item>
+    </plurals>
+
+    <!-- Contact picker -->
+    <string name="choose_contact">Choose from contacts</string>
+    <string name="contact_unreadable">Couldn\'t read that contact. Type the name instead.</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="phone_setup">Phone setup</string>
+    <string name="notification_access">Notification access</string>
+    <string name="access_on">Allowed. WAReply can read and answer WhatsApp messages.</string>
+    <string name="access_off">Not allowed. Tap to allow it, or no replies are sent.</string>
+    <string name="battery">Battery</string>
+    <string name="battery_on">Unrestricted. Android won\'t stop WAReply in the background.</string>
+    <string name="battery_off">Optimized. Android may stop replies in the background. Tap and choose \"Don\'t optimize\" for WAReply.</string>
+    <string name="updates">Updates</string>
+    <string name="auto_update">Check for updates automatically</string>
+    <string name="auto_update_info">Once a day, WAReply asks GitHub whether a newer version exists. Nothing else is sent.</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_idle">Tap to look for a newer version on GitHub.</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_latest">You have the latest version.</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_debug">Version %1$s is available. Test builds can\'t install it.</string>
+    <string name="update_downloading">Downloading version %1$s…</string>
+    <string name="update_ready">Version %1$s is downloaded and checked.</string>
+    <string name="update_failed">Couldn\'t reach GitHub. Check your connection and try again.</string>
+    <string name="update_download">Download</string>
+    <string name="update_install">Install</string>
+    <string name="update_title">WAReply %1$s is available</string>
+    <string name="update_info">Download it from GitHub now? WAReply checks the file before Android installs it, and your rules stay as they are.</string>
+    <string name="update_ready_info">The update is downloaded and checked. Android asks you to confirm the install.</string>
+    <string name="later">Later</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="version_value">%1$s (%2$s)</string>
+    <string name="flavor_github">GitHub</string>
+    <string name="flavor_fdroid">F-Droid</string>
+    <string name="flavor_play">Google Play</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="licenses_info">WAReply is built with these open-source projects. Tap one to read its license.</string>
+    <string name="source_code">Source code</string>
+    <string name="source_code_info">Open the project on GitHub</string>
+
+    <!-- Privacy policy -->
+    <string name="privacy_summary_title">In short</string>
+    <string name="privacy_summary">WAReply works only on this phone. It has no account, no server, no ads and no tracking. Nobody, including the developer, sees your messages, contacts or rules.</string>
+    <string name="privacy_read_title">What WAReply reads</string>
+    <string name="privacy_read">With notification access, WAReply reads new WhatsApp and WhatsApp Business notifications: the sender\'s name or number, the group name and the message text. It uses them only to choose a rule and answer through the notification\'s reply button. Other apps\' notifications are ignored.</string>
+    <string name="privacy_stored_title">What is saved</string>
+    <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups.</string>
+    <string name="privacy_network_title">Internet</string>
+    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent.</string>
+    <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
+    <string name="privacy_control_title">Your control</string>
+    <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling WAReply deletes everything it saved.</string>
 </resources>

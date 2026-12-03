@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a fake chat that posts WhatsApp-style notifications, so replies can be
+     tested without real messages. Release builds contain none of this. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- Exported so `adb shell am broadcast` can send a fake message. Debug builds only. -->
+        <receiver android:name=".debug.FakeChatReceiver" android:exported="true"
+            tools:ignore="ExportedReceiver" xmlns:tools="http://schemas.android.com/tools">
+            <intent-filter>
+                <action android:name="com.wareply.app.debug.FAKE_MESSAGE" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".debug.FakeReplyReceiver" android:exported="false" />
+    </application>
+
+</manifest>

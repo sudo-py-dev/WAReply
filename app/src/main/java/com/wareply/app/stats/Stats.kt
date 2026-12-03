@@ -1,0 +1,54 @@
+// Reply statistics: counts per day and per rule. Never message text, names or numbers.
+package com.wareply.app.stats
+
+import java.time.LocalDate
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class DayCount(val received: Int = 0, val replied: Int = 0)
+
+/** Days are ISO dates (2026-12-03) in the phone's time zone. */
+@Serializable
+data class Stats(
+    val since: String? = null,
+    val days: Map<String, DayCount> = emptyMap(),
+    val rules: Map<String, Int> = emptyMap(),
+    val totalReplies: Int = 0,
+) {
+    fun day(date: LocalDate): DayCount = days[date.toString()] ?: DayCount()
+
+    /** The last [count] days, oldest first, ending today, with zeros for quiet days. */
+    fun lastDays(today: LocalDate, count: Int): List<Pair<LocalDate, DayCount>> =
+        (count - 1 downTo 0).map { back -> today.minusDays(back.toLong()).let { it to day(it) } }
+
+    fun received(today: LocalDate): Stats = bump(today) { it.copy(received = it.received.plusOne()) }
+
+    fun replied(today: LocalDate, ruleId: String): Stats {
+        val rules = (rules + (ruleId to (rules[ruleId] ?: 0).plusOne())).let { counts ->
+            // Bounded, since counts of deleted rules stay behind: the least used are dropped.
+            if (counts.size <= MAX_RULE_COUNTS) counts
+            else counts.entries.sortedByDescending { it.value }.take(MAX_RULE_COUNTS).associate { it.toPair() }
+        }
+        return bump(today) { it.copy(replied = it.replied.plusOne()) }
+            .copy(rules = rules, totalReplies = totalReplies.plusOne())
+    }
+
+    /** Rule ids with the most replies first. */
+    fun topRules(): List<Pair<String, Int>> = rules.entries.sortedByDescending { it.value }.map { it.toPair() }
+
+    private fun bump(today: LocalDate, change: (DayCount) -> DayCount): Stats {
+        val key = today.toString()
+        val oldest = today.minusDays(KEEP_DAYS - 1L).toString()
+        // ISO dates sort as text, so old days are dropped with a plain comparison.
+        val kept = days.filterKeys { it in oldest..key }
+        return copy(since = since ?: key, days = kept + (key to change(kept[key] ?: DayCount())))
+    }
+
+    companion object {
+        const val KEEP_DAYS = 30
+        const val MAX_RULE_COUNTS = 200
+
+        /** Increments without overflow, for counts that run for years. */
+        private fun Int.plusOne(): Int = if (this == Int.MAX_VALUE) this else this + 1
+    }
+}

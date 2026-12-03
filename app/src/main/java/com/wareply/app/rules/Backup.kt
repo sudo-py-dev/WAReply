@@ -1,0 +1,55 @@
+// Turns rules into a backup file and back. Backup files come from outside the app, so every
+// import is size-limited and goes through the same checks as stored rules.
+package com.wareply.app.rules
+
+import java.util.UUID
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Serializable
+private data class BackupFile(val app: String = "", val version: Int = 0, val rules: List<Rule> = emptyList())
+
+object Backup {
+    const val APP = "WAReply"
+    const val VERSION = 1
+
+    /** Larger than any valid backup (50 rules at their limits), small enough to read at once. */
+    const val MAX_BYTES = 1024 * 1024
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = false
+        prettyPrint = true
+    }
+
+    fun export(rules: List<Rule>): String =
+        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map(RuleStore::sanitize)))
+
+    /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
+    fun read(text: String): List<Rule>? {
+        if (text.length > MAX_BYTES) return null
+        val file = try {
+            json.decodeFromString(BackupFile.serializer(), text)
+        } catch (_: SerializationException) {
+            return null
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        if (file.app != APP || file.version !in 1..VERSION) return null
+        return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map(RuleStore::sanitize))
+    }
+
+    /**
+     * Adds imported rules after the current ones. Imported rules get new ids, so importing the
+     * same backup twice never mixes up two rules, and follow-ups keep their parents.
+     * Returns null when the result would go over the rule limit.
+     */
+    fun merge(current: List<Rule>, imported: List<Rule>, newId: () -> String = { UUID.randomUUID().toString() }): List<Rule>? {
+        if (current.size + imported.size > Rule.MAX_RULES) return null
+        val ids = imported.associate { it.id to newId() }
+        return current + imported.map { rule ->
+            rule.copy(id = ids.getValue(rule.id), parentId = rule.parentId?.let(ids::get))
+        }
+    }
+}
