@@ -15,6 +15,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
@@ -60,6 +61,7 @@ class ReplyListener : NotificationListenerService() {
         generation++
         connectedAt = System.currentTimeMillis()
         connected = true
+        if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "listener connected")
     }
 
     override fun onListenerDisconnected() {
@@ -103,7 +105,8 @@ class ReplyListener : NotificationListenerService() {
         if (message.timestamp < connectedAt || now - message.timestamp !in 0L..FRESH_MS) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val text = message.text ?: return
-        if (text.length !in 1..Rule.MAX_MESSAGE || text.isBlank()) return
+        if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "received length for ${chat.key}: ${text.length}")
+        if (!RuleEngine.acceptsIncomingText(text)) return
         val body = text.toString()
         val settings = store.read()
         if (!settings.enabled) {

@@ -33,7 +33,7 @@ class AppPrefs(context: Context) {
      * person. Release builds always answer WhatsApp and ignore this setting.
      */
     var fakeChatOnly: Boolean
-        get() = BuildConfig.FAKE_CHAT && preferences.getBoolean(FAKE_ONLY, true)
+        get() = BuildConfig.FAKE_CHAT && (BuildConfig.ISOLATED_FAKE_CHAT || preferences.getBoolean(FAKE_ONLY, true))
         @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(FAKE_ONLY, value).apply()
 
     /** Lets Tasker, MacroDroid and similar apps switch auto-reply on or off. Off by default. */

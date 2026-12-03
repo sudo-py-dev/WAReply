@@ -56,6 +56,9 @@ enum class Verdict {
 data class PlannedReply(val rule: Rule, val texts: List<String>, val delaySeconds: Int)
 
 object RuleEngine {
+    internal fun acceptsIncomingText(text: CharSequence): Boolean =
+        text.length in 1..Rule.MAX_MESSAGE && text.isNotBlank()
+
     /** Placeholders the reply text may use, in the order the editor offers them. */
     val PLACEHOLDERS = listOf("{name}", "{first_name}", "{group}", "{message}", "{time}", "{date}", "{day}")
 

@@ -11,6 +11,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RuleEngineTest {
+    @Test fun incomingTextMustBeNonblankAndWithinLimit() {
+        assertFalse(RuleEngine.acceptsIncomingText(""))
+        assertFalse(RuleEngine.acceptsIncomingText("   "))
+        assertTrue(RuleEngine.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE)))
+        assertFalse(RuleEngine.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE + 1)))
+    }
+
     private val direct = Conversation(group = false, title = null, sender = "Dana Levi", number = "+12025550100")
     private val unknown = Conversation(group = false, title = null, sender = "+1 202-555-0199", number = null)
     private val team = Conversation(group = true, title = "Team", sender = "Omar", number = null)

@@ -19,7 +19,10 @@ import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import android.os.Bundle
 import com.wareply.app.R
+import com.wareply.app.BuildConfig
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleEngine
 
 object FakeChat {
     private const val CHANNEL = "fake_chat"
@@ -27,17 +30,24 @@ object FakeChat {
     private const val EXTRA_CHAT = "chat"
     private const val TAG = "WAReplyFakeChat"
     private const val MAX_MESSAGES = 12
+    private const val MAX_CHATS = 64
 
     private data class Line(val text: String, val from: String?, val number: String?, val at: Long)
 
     /** Each chat's recent lines, so the notification shows the conversation like WhatsApp does. */
-    private val chats = mutableMapOf<String, MutableList<Line>>()
+    private val chats = linkedMapOf<String, MutableList<Line>>()
 
     /** Posts a message from [sender]; [group] makes it a group chat with that title. */
     fun receive(context: Context, sender: String, text: String, group: String? = null, number: String? = null) {
-        val key = group?.let { "g:$it" } ?: "d:$sender"
-        append(key, Line(text.take(2048), sender, number, System.currentTimeMillis()))
-        post(context, key, group)
+        val name = sender.take(Rule.MAX_NAME_ENTRY)
+        val title = group?.take(Rule.MAX_NAME_ENTRY)
+        val phone = number?.let(RuleEngine::phoneNumber)
+        val key = title?.let { "g:$it" } ?: "d:${phone ?: name}"
+        // Keep one extra character so the real listener can reject an oversized notification.
+        val body = text.take(Rule.MAX_MESSAGE + 1)
+        if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i(TAG, "posted length for $key: ${body.length}")
+        append(key, Line(body, name, phone, System.currentTimeMillis()))
+        post(context, key, title)
     }
 
     /** Called when WAReply answered through the reply button. */
@@ -48,6 +58,7 @@ object FakeChat {
     }
 
     private fun append(key: String, line: Line) = synchronized(chats) {
+        if (!chats.containsKey(key) && chats.size >= MAX_CHATS) chats.remove(chats.keys.first())
         val lines = chats.getOrPut(key) { mutableListOf() }
         lines += line
         while (lines.size > MAX_MESSAGES) lines.removeAt(0)
@@ -61,7 +72,9 @@ object FakeChat {
             return
         }
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Fake chat (debug)", NotificationManager.IMPORTANCE_DEFAULT))
+        val importance = if (BuildConfig.ISOLATED_FAKE_CHAT) NotificationManager.IMPORTANCE_LOW
+            else NotificationManager.IMPORTANCE_DEFAULT
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Fake chat (debug)", importance))
 
         val me = Person.Builder().setName("You").build()
         val style = NotificationCompat.MessagingStyle(me).setGroupConversation(group != null).setConversationTitle(group)

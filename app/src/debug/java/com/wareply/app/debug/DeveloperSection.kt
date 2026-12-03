@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.wareply.app.AppPrefs
+import com.wareply.app.BuildConfig
 import com.wareply.app.ui.RowGroup
 import com.wareply.app.ui.SectionHeader
 import com.wareply.app.ui.SettingRow
@@ -47,7 +48,7 @@ fun DeveloperSection() {
         listOf(
             {
                 SwitchRow(Icons.Outlined.BugReport, "Fake chat only",
-                    "Answer only the fake chat, never real WhatsApp messages.", fakeOnly) {
+                    "Answer only the fake chat, never real WhatsApp messages.", fakeOnly, enabled = !BuildConfig.ISOLATED_FAKE_CHAT) {
                     fakeOnly = it
                     prefs.fakeChatOnly = it
                 }

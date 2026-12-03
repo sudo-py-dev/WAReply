@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.serialization)
 }
 
+val isolatedFakeChat = providers.gradleProperty("isolatedFakeChat").map(String::toBoolean).orElse(false)
+
 android {
     namespace = "com.wareply.app"
     compileSdk {
@@ -15,6 +17,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0-alpha.1"
+        buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "false")
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
     buildFeatures {
         buildConfig = true
@@ -60,6 +64,11 @@ android {
             // Debug builds answer only the built-in fake chat, never real WhatsApp messages, so
             // they can be tested on a personal phone without replying to anyone.
             buildConfigField("boolean", "FAKE_CHAT", "true")
+            if (isolatedFakeChat.get()) {
+                applicationIdSuffix = ".fakechat"
+                buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "true")
+                manifestPlaceholders["appLabel"] = "WAReply Fake Chat Test"
+            }
         }
         release {
             isMinifyEnabled = true

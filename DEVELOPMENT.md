@@ -23,6 +23,21 @@ has an empty string or uses different placeholders than English.
 
 ## Testing with fake messages
 
+On a personal phone, use a separate debug installation for the full reply suite.
+The test app has its own storage and accepts only synthetic chats. The script temporarily
+grants this app notification access, seeds its rules, and revokes access on exit.
+Approve the USB install prompt on the phone if Android displays one.
+
+```sh
+./gradlew -PisolatedFakeChat=true :app:assembleGithubDebug
+adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
+python3 scripts/fake_chat_phone_test.py
+```
+
+The suite sends messages with WAReply in the background. It checks matching modes, chat
+filters, schedules, delayed and multiple replies, welcome messages, pauses, and follow-ups.
+It takes about two minutes, including a deliberate wait for a follow-up to expire.
+
 Debug builds answer only a built-in fake chat while **Settings > Developer > Fake chat
 only** is on (the default), so testing on a personal phone never replies to a real person.
 Grant notification access, turn on automatic replies, then send a fake message from
