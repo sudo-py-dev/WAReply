@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android)
     alias(libs.plugins.compose)
+    alias(libs.plugins.serialization)
 }
 
 android {
@@ -32,8 +33,12 @@ android {
 dependencies {
     implementation(platform(libs.bom))
     implementation(libs.material)
+    implementation(libs.icons)
     implementation(libs.activity)
     implementation(libs.core)
+    implementation(libs.viewmodel)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.serialization)
     implementation(libs.re2j)
     testImplementation(libs.junit)
 }

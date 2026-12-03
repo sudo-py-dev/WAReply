@@ -1,0 +1,331 @@
+// The rule editor: step 1 picks the trigger, step 2 writes the replies, and optional conditions follow.
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.wareply.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DataObject
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.wareply.app.R
+import com.wareply.app.rules.MatchResult
+import com.wareply.app.rules.MatchType
+import com.wareply.app.rules.ReplyMode
+import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.RuleProblem
+import com.wareply.app.rules.TriggerKind
+import com.wareply.app.ui.theme.Space
+
+@Composable
+fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, onBack: () -> Unit) {
+    val rule = state.draft ?: return
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            rule.name.ifBlank { stringResource(if (state.isNew) R.string.new_rule else R.string.rule) },
+                            Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        IconButton(onClick = { renaming = true }) {
+                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename))
+                        }
+                    }
+                },
+                actions = {
+                    Button(onClick = vm::save, enabled = !state.saving) { Text(stringResource(R.string.save)) }
+                    if (!state.isNew) {
+                        Box {
+                            IconButton(onClick = { menu = true }) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+                            }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                                    onClick = { menu = false; vm.delete(rule.id) })
+                            }
+                        }
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
+                verticalArrangement = Arrangement.spacedBy(Space.l),
+            ) {
+                if (state.problems.isNotEmpty()) {
+                    Text(stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+                TriggerStep(rule, state.problems, vm::change)
+                ReplyStep(rule, state.problems, vm::change)
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    modifier = Modifier.padding(top = Space.s, start = Space.xs)) {
+                    Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val who = whoSummary(rule)
+                val time = whenSummary(rule.schedule)
+                val delay = delaySummary(rule)
+                val pause = pauseSummary(rule.pauseMinutes)
+                RowGroup(listOf(
+                    { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } },
+                    { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time) { vm.open(Page.WHEN) } },
+                    { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay) { vm.open(Page.DELAY) } },
+                    { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause) { vm.open(Page.PAUSE) } },
+                ))
+            }
+        }
+    }
+    if (renaming) RenameDialog(rule.name, onDismiss = { renaming = false }) { name ->
+        vm.change { it.copy(name = name) }
+        renaming = false
+    }
+}
+
+@Composable
+private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var sample by rememberSaveable { mutableStateOf("") }
+    StepCard(1, stringResource(R.string.step_trigger)) {
+        Segmented(
+            listOf(
+                TriggerKind.ANY to stringResource(R.string.trigger_any),
+                TriggerKind.TEXT to stringResource(R.string.trigger_text),
+                TriggerKind.FIRST_MESSAGE to stringResource(R.string.trigger_first),
+            ),
+            rule.kind,
+        ) { kind -> change { it.copy(kind = kind) } }
+        when (rule.kind) {
+            TriggerKind.ANY -> Hint(stringResource(R.string.trigger_any_info))
+            TriggerKind.FIRST_MESSAGE -> Hint(stringResource(R.string.trigger_first_info))
+            TriggerKind.TEXT -> {
+                val error = when {
+                    RuleProblem.TRIGGER_REQUIRED in problems -> R.string.trigger_required
+                    RuleProblem.TRIGGER_INVALID in problems -> R.string.trigger_invalid
+                    else -> null
+                }
+                OutlinedTextField(
+                    value = rule.trigger,
+                    onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.trigger_regex_example else R.string.trigger_example))
+                    },
+                    label = { Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.pattern else R.string.keywords)) },
+                    trailingIcon = {
+                        TextButton(onClick = { picking = true }, modifier = Modifier.padding(end = Space.xs)) {
+                            Text(stringResource(rule.matchType.label()))
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                        }
+                    },
+                    isError = error != null,
+                    supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                    singleLine = rule.matchType == MatchType.REGEX,
+                )
+                OutlinedTextField(
+                    value = sample,
+                    onValueChange = { if (it.length <= Rule.MAX_MESSAGE) sample = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.try_message)) },
+                    supportingText = if (sample.isBlank()) null else {
+                        {
+                            val result = RuleEngine.matchesText(rule, sample)
+                            Text(
+                                stringResource(when (result) {
+                                    MatchResult.MATCH -> R.string.matched
+                                    MatchResult.NO_MATCH -> R.string.no_match
+                                    MatchResult.INVALID -> R.string.trigger_invalid
+                                }),
+                                color = if (result == MatchResult.MATCH) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                    },
+                )
+            }
+        }
+    }
+    if (picking) {
+        OptionSheet(
+            title = stringResource(R.string.match_question),
+            options = MatchType.entries.map { SheetOption(it, stringResource(it.label()), stringResource(it.description())) },
+            selected = rule.matchType,
+            onDismiss = { picking = false },
+        ) { type ->
+            change { it.copy(matchType = type) }
+            picking = false
+        }
+    }
+}
+
+@Composable
+private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
+    var focused by remember { mutableIntStateOf(0) }
+    var inserting by rememberSaveable { mutableStateOf(false) }
+    StepCard(2, stringResource(R.string.step_reply)) {
+        rule.replies.forEachIndexed { index, reply ->
+            OutlinedTextField(
+                value = reply,
+                onValueChange = { text ->
+                    if (text.length <= Rule.MAX_REPLY) {
+                        change { it.copy(replies = it.replies.toMutableList().apply { set(index, text) }) }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) focused = index },
+                label = { Text(if (rule.replies.size > 1) stringResource(R.string.reply_number, index + 1) else stringResource(R.string.reply)) },
+                placeholder = { Text(stringResource(R.string.reply_example)) },
+                minLines = 2,
+                isError = RuleProblem.REPLY_REQUIRED in problems && reply.isBlank(),
+                supportingText = if (RuleProblem.REPLY_REQUIRED in problems && index == 0) {
+                    { Text(stringResource(R.string.reply_required)) }
+                } else null,
+                trailingIcon = if (rule.replies.size > 1) {
+                    {
+                        IconButton(onClick = {
+                            change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
+                            focused = 0
+                        }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_reply, index + 1)) }
+                    }
+                } else null,
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { inserting = true }) {
+                Icon(Icons.Outlined.DataObject, contentDescription = null)
+                Text(stringResource(R.string.insert_placeholder), Modifier.padding(start = Space.s))
+            }
+            if (rule.replies.size < Rule.MAX_REPLIES) {
+                FilledTonalButton(onClick = { change { it.copy(replies = it.replies + "") } }) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Text(stringResource(R.string.add_reply), Modifier.padding(start = Space.s))
+                }
+            }
+        }
+        if (rule.replies.size > 1) {
+            Segmented(
+                listOf(ReplyMode.ALL to stringResource(R.string.send_all), ReplyMode.RANDOM to stringResource(R.string.send_random)),
+                rule.replyMode,
+            ) { mode -> change { it.copy(replyMode = mode) } }
+        }
+    }
+    if (inserting) {
+        val labels = listOf(R.string.ph_name, R.string.ph_first_name, R.string.ph_group, R.string.ph_message,
+            R.string.ph_time, R.string.ph_date, R.string.ph_day)
+        OptionSheet(
+            title = stringResource(R.string.insert_title),
+            options = RuleEngine.PLACEHOLDERS.zip(labels).map { (token, label) -> SheetOption(token, stringResource(label), token) },
+            selected = null,
+            onDismiss = { inserting = false },
+        ) { token ->
+            val target = focused.coerceIn(0, rule.replies.lastIndex)
+            change { current ->
+                val text = current.replies[target]
+                val joined = if (text.isEmpty() || text.endsWith(' ')) text + token else "$text $token"
+                if (joined.length > Rule.MAX_REPLY) current
+                else current.copy(replies = current.replies.toMutableList().apply { set(target, joined) })
+            }
+            inserting = false
+        }
+    }
+}
+
+@Composable
+private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.rename)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { if (it.length <= Rule.MAX_NAME) name = it },
+                label = { Text(stringResource(R.string.rule_name)) },
+                supportingText = { Text(stringResource(R.string.rule_name_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(name.trim()) }) { Text(stringResource(R.string.done)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onKeep,
+        title = { Text(stringResource(R.string.discard_title)) },
+        confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) } },
+        dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.keep_editing)) } },
+    )
+}

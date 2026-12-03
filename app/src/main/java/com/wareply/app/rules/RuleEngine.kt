@@ -1,0 +1,220 @@
+// Decides which rule answers a message and builds the reply text. Pure logic, no Android APIs.
+package com.wareply.app.rules
+
+import com.google.re2j.Pattern
+import com.google.re2j.PatternSyntaxException
+import java.text.Normalizer
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlin.random.Random
+
+enum class MatchResult {
+    MATCH,
+    NO_MATCH,
+    INVALID,
+}
+
+/** Why a rule cannot be saved. */
+enum class RuleProblem {
+    TRIGGER_REQUIRED,
+    TRIGGER_INVALID,
+    REPLY_REQUIRED,
+    NAME_INVALID,
+    DAYS_REQUIRED,
+}
+
+/** What WAReply remembers about earlier replies, so rules can pause and greet new chats. */
+interface ReplyHistory {
+    /** True when WAReply has never answered this chat. */
+    fun isNewChat(chatKey: String): Boolean
+
+    /** When this rule last answered this chat, in epoch milliseconds. */
+    fun lastReply(ruleId: String, chatKey: String): Long?
+}
+
+/** The rule chosen for a message, with the texts to send and the wait before sending. */
+data class PlannedReply(val rule: Rule, val texts: List<String>, val delaySeconds: Int)
+
+object RuleEngine {
+    /** Placeholders the reply text may use, in the order the editor offers them. */
+    val PLACEHOLDERS = listOf("{name}", "{first_name}", "{group}", "{message}", "{time}", "{date}", "{day}")
+
+    fun phoneNumber(value: String): String? {
+        if (value.length > Rule.MAX_NAME_ENTRY) return null
+        val compact = value.filterNot { it in " -.() ‎‏‪‬" }
+        if (!compact.startsWith('+') || compact.length !in 3..16) return null
+        val digits = compact.drop(1).map { it.digitToIntOrNull() ?: return null }
+        if (digits.first() == 0) return null
+        return digits.joinToString(separator = "", prefix = "+")
+    }
+
+    fun keywords(trigger: String): List<String> =
+        trigger.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun problems(rule: Rule): List<RuleProblem> = buildList {
+        if (rule.kind == TriggerKind.TEXT) {
+            when {
+                rule.trigger.length > Rule.MAX_TRIGGER -> add(RuleProblem.TRIGGER_INVALID)
+                rule.matchType == MatchType.REGEX && rule.trigger.isBlank() -> add(RuleProblem.TRIGGER_REQUIRED)
+                rule.matchType == MatchType.REGEX && evaluate(rule.trigger, "") == MatchResult.INVALID ->
+                    add(RuleProblem.TRIGGER_INVALID)
+                rule.matchType != MatchType.REGEX && keywords(rule.trigger).isEmpty() ->
+                    add(RuleProblem.TRIGGER_REQUIRED)
+            }
+        }
+        if (rule.replies.none { it.isNotBlank() } || rule.replies.any { it.length > Rule.MAX_REPLY }) {
+            add(RuleProblem.REPLY_REQUIRED)
+        }
+        if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && phoneNumber(it) == null }) {
+            add(RuleProblem.NAME_INVALID)
+        }
+        if (rule.schedule?.days?.isEmpty() == true) add(RuleProblem.DAYS_REQUIRED)
+    }
+
+    fun evaluate(pattern: String, message: String): MatchResult {
+        if (pattern.isBlank() || pattern.length > Rule.MAX_TRIGGER) return MatchResult.INVALID
+        return try {
+            val regex = Pattern.compile(pattern)
+            if (message.length <= Rule.MAX_MESSAGE && regex.matcher(message).find()) MatchResult.MATCH
+            else MatchResult.NO_MATCH
+        } catch (_: PatternSyntaxException) {
+            MatchResult.INVALID
+        }
+    }
+
+    /** Lower case, no accents, single spaces: capitals, accents and spacing don't matter. */
+    fun normalize(text: String): String =
+        Normalizer.normalize(text, Normalizer.Form.NFD)
+            .replace(COMBINING_MARKS, "")
+            .lowercase(Locale.ROOT)
+            .trim()
+            .replace(WHITESPACE, " ")
+
+    fun matchesText(rule: Rule, body: String): MatchResult {
+        if (body.length > Rule.MAX_MESSAGE) return MatchResult.NO_MATCH
+        if (rule.kind != TriggerKind.TEXT) return MatchResult.MATCH
+        if (rule.matchType == MatchType.REGEX) return evaluate(rule.trigger, body)
+        val words = keywords(rule.trigger).map(::normalize).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return MatchResult.INVALID
+        val text = normalize(body)
+        val hit = words.any { word ->
+            when (rule.matchType) {
+                MatchType.EXACT -> text == word
+                MatchType.STARTS_WITH -> text.startsWith(word)
+                else -> text.contains(word)
+            }
+        }
+        return if (hit) MatchResult.MATCH else MatchResult.NO_MATCH
+    }
+
+    fun inSchedule(schedule: Schedule?, now: LocalDateTime): Boolean {
+        if (schedule == null) return true
+        val day = now.dayOfWeek.value
+        val minute = now.hour * 60 + now.minute
+        val previous = if (day == 1) 7 else day - 1
+        return when {
+            schedule.start == schedule.end -> day in schedule.days
+            schedule.start < schedule.end -> day in schedule.days && minute in schedule.start until schedule.end
+            // The window crosses midnight and belongs to the day it started on.
+            else -> (day in schedule.days && minute >= schedule.start) ||
+                (previous in schedule.days && minute < schedule.end)
+        }
+    }
+
+    /** A sender is a saved contact when WhatsApp shows a name instead of a phone number. */
+    fun isSavedContact(chat: Conversation): Boolean =
+        !chat.sender.isNullOrBlank() && phoneNumber(chat.sender) == null
+
+    /** Whether [chat] is named in [entries]: a +number, a group name, or a contact name. */
+    fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
+        val number = phoneNumber(entry)
+        val name = normalize(entry)
+        when {
+            number != null -> number == chat.number || number == chat.sender?.let(::phoneNumber)
+            name.isEmpty() -> false
+            chat.group -> name == normalize(chat.title.orEmpty()) || name == normalize(chat.sender.orEmpty())
+            else -> name == normalize(chat.sender.orEmpty())
+        }
+    }
+
+    fun appliesTo(rule: Rule, chat: Conversation): Boolean {
+        val inScope = when (rule.chats) {
+            ChatScope.DIRECT -> !chat.group
+            ChatScope.GROUPS -> chat.group
+            ChatScope.ALL -> true
+        }
+        if (!inScope) return false
+        if (!chat.group && rule.contacts != ContactFilter.EVERYONE) {
+            if (isSavedContact(chat) != (rule.contacts == ContactFilter.SAVED)) return false
+        }
+        if (listed(rule.ignore, chat)) return false
+        return rule.only.isEmpty() || listed(rule.only, chat)
+    }
+
+    private fun paused(rule: Rule, chat: Conversation, nowMillis: Long, history: ReplyHistory): Boolean {
+        if (rule.pauseMinutes <= 0) return false
+        val last = history.lastReply(rule.id, chat.key) ?: return false
+        return nowMillis - last in 0 until rule.pauseMinutes * 60_000L
+    }
+
+    /** The first enabled rule, in the user's order, that answers this message right now. */
+    fun select(
+        rules: List<Rule>,
+        chat: Conversation,
+        body: String,
+        now: LocalDateTime,
+        nowMillis: Long,
+        history: ReplyHistory,
+    ): Rule? {
+        val newChat = history.isNewChat(chat.key)
+        return rules.firstOrNull { rule ->
+            rule.enabled && problems(rule).isEmpty() &&
+                (rule.kind != TriggerKind.FIRST_MESSAGE || newChat) &&
+                inSchedule(rule.schedule, now) && appliesTo(rule, chat) &&
+                !paused(rule, chat, nowMillis, history) &&
+                matchesText(rule, body) == MatchResult.MATCH
+        }
+    }
+
+    fun plan(rule: Rule, chat: Conversation, body: String, now: LocalDateTime, locale: Locale, random: Random): PlannedReply {
+        val usable = rule.replies.filter { it.isNotBlank() }
+        val chosen = if (rule.replyMode == ReplyMode.RANDOM && usable.isNotEmpty()) listOf(usable.random(random)) else usable
+        val low = rule.delayMin.coerceIn(0, Rule.MAX_DELAY)
+        val high = rule.delayMax.coerceIn(low, Rule.MAX_DELAY)
+        return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale) }, random.nextInt(low, high + 1))
+    }
+
+    fun fill(template: String, chat: Conversation, message: String, now: LocalDateTime, locale: Locale): String {
+        val name = chat.sender?.trim().orEmpty()
+        val values = mapOf(
+            "{name}" to name,
+            "{first_name}" to name.substringBefore(' '),
+            "{group}" to chat.title?.trim().orEmpty(),
+            "{message}" to message.trim(),
+            "{time}" to now.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
+            "{date}" to now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
+            "{day}" to now.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
+        )
+        // One pass, so text inserted by a placeholder is never expanded again.
+        val out = StringBuilder()
+        var index = 0
+        while (index < template.length) {
+            val key = values.keys.firstOrNull { template.startsWith(it, index) }
+            if (key != null) {
+                out.append(values.getValue(key))
+                index += key.length
+            } else {
+                out.append(template[index])
+                index++
+            }
+        }
+        return out.toString().take(MAX_FILLED)
+    }
+
+    private const val MAX_FILLED = Rule.MAX_REPLY + Rule.MAX_MESSAGE
+    private val COMBINING_MARKS = Regex("\\p{Mn}+")
+    private val WHITESPACE = Regex("\\s+")
+}
