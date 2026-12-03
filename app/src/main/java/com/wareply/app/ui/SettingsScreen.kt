@@ -198,7 +198,7 @@ private fun PendingNotificationsRow() {
         on = allowed
     }
     SwitchRow(Icons.Outlined.NotificationsActive, stringResource(R.string.pending_setting), stringResource(R.string.pending_setting_info), on) { wanted ->
-        if (wanted && !granted()) {
+        if (wanted && Build.VERSION.SDK_INT >= 33 && !granted()) {
             ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             prefs.pendingNotifications = wanted
