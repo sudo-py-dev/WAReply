@@ -33,6 +33,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.wareply.app.crash.CrashGuard
+import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.AppViewModel
@@ -64,6 +66,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && !intent.getBooleanExtra(SKIP_CRASH_REPORT, false) &&
+            CrashGuard.hasReport(this)
+        ) {
+            startActivity(CrashReportActivity.intent(this, recovery = true))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent {
             AppTheme {
@@ -175,5 +184,9 @@ class MainActivity : ComponentActivity() {
         // Give Android a moment to connect the listener on its own before forcing a reconnect.
         window.decorView.removeCallbacks(reconnect)
         if (access) window.decorView.postDelayed(reconnect, 1_500)
+    }
+
+    companion object {
+        internal const val SKIP_CRASH_REPORT = "com.wareply.app.SKIP_CRASH_REPORT"
     }
 }

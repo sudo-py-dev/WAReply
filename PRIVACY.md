@@ -13,6 +13,11 @@ contact picker shares only that one contact; WAReply has no contacts permission.
 chats and greet new ones, it keeps a short history made only of hashes and times, never
 names or messages. Statistics are counts only. Nothing is included in Android backups.
 
+WAReply keeps its latest crash report in private storage. It includes app and Android
+version information, exception types and code locations. Exception messages and
+notification contents are excluded. In Settings → About → Crash reports, you can
+review, copy or delete the report. Posting it to GitHub is your choice.
+
 **Internet.** The GitHub build connects to github.com only to check for and download
 WAReply updates, and you can turn off the automatic check in Settings. The F-Droid and
 Google Play builds have no internet access at all. Your messages, contacts and rules are

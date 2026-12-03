@@ -46,6 +46,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
         // Only the github flavor has internet access, and only to check for updates.
         R.string.privacy_network_title to
             if (com.wareply.app.update.Updates.enabled) R.string.privacy_network_github else R.string.privacy_network_none,
+        R.string.crash_reports to R.string.crash_privacy,
         R.string.privacy_control_title to R.string.privacy_control,
     )
     SubPage(stringResource(R.string.privacy_policy), onBack) {

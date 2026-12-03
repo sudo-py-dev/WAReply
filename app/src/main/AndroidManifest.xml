@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="@string/app_name" android:icon="@drawable/ic_wareply"
+    <application android:name=".crash.WAReplyApplication"
+        android:label="@string/app_name" android:icon="@drawable/ic_wareply"
         android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:supportsRtl="true" android:theme="@style/AppTheme">
@@ -9,6 +10,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".crash.CrashReportActivity" android:exported="false"
+            android:process=":crash_report" />
         <service android:name=".service.ReplyListener" android:exported="false"
             android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

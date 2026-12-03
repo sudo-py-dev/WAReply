@@ -52,12 +52,12 @@ class ReplyListener : NotificationListenerService() {
 
     override fun onNotificationPosted(event: StatusBarNotification) {
         val notification = event.notification
-        if (!fromChat(event.packageName, notification)) return
+        if (!fromChat(event.packageName)) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
         val settings = store.read()
         if (!settings.enabled) return
-        val incoming = read(notification) ?: return
+        val incoming = read(event.packageName, notification) ?: return
         val (message, chat) = incoming
 
         val now = System.currentTimeMillis()
@@ -85,17 +85,18 @@ class ReplyListener : NotificationListenerService() {
      * WhatsApp chats, or in debug builds the built-in fake chat. While "fake chat only" is on, a
      * debug build ignores real WhatsApp messages so testing never answers a real person.
      */
-    private fun fromChat(packageName: String, notification: Notification): Boolean = when {
-        BuildConfig.FAKE_CHAT && packageName == this.packageName ->
-            notification.extras?.getBoolean(FAKE_CHAT_EXTRA) == true
+    private fun fromChat(packageName: String): Boolean = when {
+        BuildConfig.FAKE_CHAT && packageName == this.packageName -> true
         packageName in WHATSAPP_PACKAGES -> !prefs.fakeChatOnly
         else -> false
     }
 
-    private fun read(notification: Notification): Pair<NotificationCompat.MessagingStyle.Message, Conversation>? =
+    private fun read(packageName: String, notification: Notification): Pair<NotificationCompat.MessagingStyle.Message, Conversation>? =
         try {
             val extras = notification.extras
-            if (!extras.containsKey(Notification.EXTRA_IS_GROUP_CONVERSATION)) {
+            if (extras == null || !extras.containsKey(Notification.EXTRA_IS_GROUP_CONVERSATION) ||
+                (packageName == this.packageName && !extras.getBoolean(FAKE_CHAT_EXTRA))
+            ) {
                 null
             } else {
                 val group = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
@@ -116,13 +117,18 @@ class ReplyListener : NotificationListenerService() {
         }
 
     private fun replyAction(packageName: String, notification: Notification): ReplyAction? {
-        val action = notification.actions.orEmpty().singleOrNull {
-            it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY
-        } ?: return null
-        val target = action.actionIntent ?: return null
-        if (target.creatorPackage != packageName) return null
-        val input = action.remoteInputs.orEmpty().singleOrNull { it.allowFreeFormInput } ?: return null
-        return ReplyAction(target, input)
+        return try {
+            val action = notification.actions.orEmpty().singleOrNull {
+                it?.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY
+            } ?: return null
+            val target = action.actionIntent ?: return null
+            if (target.creatorPackage != packageName) return null
+            val input = action.remoteInputs.orEmpty().singleOrNull { it?.allowFreeFormInput == true } ?: return null
+            ReplyAction(target, input)
+        } catch (_: RuntimeException) {
+            // An unusable external action cannot safely receive a reply.
+            null
+        }
     }
 
     /** Guards against reply loops with another bot and against flooding WhatsApp. */

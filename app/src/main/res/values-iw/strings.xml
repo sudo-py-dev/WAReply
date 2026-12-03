@@ -299,4 +299,19 @@
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
     <string name="privacy_control_title">השליטה בידיים שלך</string>
     <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
+    <string name="crash_reports">דוחות קריסה</string>
+    <string name="crash_instructions">עיינו בדוח שלמטה והעתיקו אותו. פתחו את GitHub, התחברו ותנו לדיווח כותרת קצרה. הדביקו את הדוח והוסיפו את השלבים שהובילו לקריסה ומה ציפיתם שיקרה. דיווחים ב־GitHub עשויים להיות פומביים, לכן השמיטו פרטים אישיים. שלחו כשתהיו מוכנים.</string>
+    <string name="crash_copy">העתקת הדוח</string>
+    <string name="crash_open_github">פתיחת טופס דיווח ב־GitHub</string>
+    <string name="crash_copied">הדוח הועתק. הדביקו אותו בדיווח ב־GitHub.</string>
+    <string name="crash_copy_failed">לא ניתן להעתיק את הדוח. אפשר לסמן ולהעתיק את הטקסט שלמטה.</string>
+    <string name="crash_browser_failed">לא ניתן לפתוח דפדפן. עברו אל sudo-py-dev/WAReply ב־GitHub ופתחו דיווח חדש.</string>
+    <string name="crash_continue">המשך ל־WAReply</string>
+    <string name="crash_empty">אין דוח קריסה שמור.</string>
+    <string name="crash_read_failed">לא ניתן לקרוא את הדוח השמור. אפשר למחוק אותו או לפתוח את המסך שוב כדי לנסות מחדש.</string>
+    <string name="crash_clear">מחיקת הדוח השמור</string>
+    <string name="crash_clear_info">למחוק את דוח הקריסה מהטלפון?</string>
+    <string name="crash_clear_failed">לא ניתן למחוק את הדוח. נסו שוב.</string>
+    <string name="crash_delete">מחיקת הדוח</string>
+    <string name="crash_privacy">WAReply שומרת בטלפון הזה את דוח הקריסה האחרון. הדוח כולל את גרסאות האפליקציה ו־Android ומיקומים בקוד. אפשר לעיין בו, להעתיק אותו או למחוק אותו בהגדרות. אתם מחליטים אם לפרסם אותו ב־GitHub.</string>
 </resources>
