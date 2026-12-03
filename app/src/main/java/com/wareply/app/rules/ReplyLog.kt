@@ -1,0 +1,68 @@
+// A short list of recent messages and what WAReply did with each. Pure logic, no Android APIs.
+// It never holds message text: only a time, a chat label, an outcome and the rule involved.
+package com.wareply.app.rules
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+
+/** What WAReply did with a message it could read. */
+@Serializable
+enum class Outcome {
+    REPLIED,
+    AUTOMATION_OFF,
+    COOLDOWN,
+    RATE_LIMIT,
+    NO_RULE,
+    NO_REPLY_BUTTON,
+}
+
+@Serializable
+data class LogEntry(
+    /** Epoch milliseconds. */
+    val at: Long,
+    /** The sender, or the group title for group chats. */
+    val chat: String,
+    val group: Boolean = false,
+    val outcome: Outcome,
+    /** The rule that answered, for [Outcome.REPLIED]. */
+    val ruleName: String? = null,
+    /** For [Outcome.NO_RULE]: the check that got furthest. */
+    val verdict: Verdict? = null,
+)
+
+object ReplyLog {
+    const val MAX_ENTRIES = 100
+    const val MAX_LABEL = 40
+
+    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+
+    /** A short label without line breaks or control characters. */
+    fun label(text: String?): String =
+        text.orEmpty().filterNot { it.isISOControl() }.trim().take(MAX_LABEL)
+
+    /** [entries] with [entry] first (newest first), capped at [MAX_ENTRIES]. */
+    fun add(entries: List<LogEntry>, entry: LogEntry): List<LogEntry> =
+        (listOf(entry) + entries).take(MAX_ENTRIES)
+
+    fun encode(entries: List<LogEntry>): String =
+        json.encodeToString(entries.take(MAX_ENTRIES).map(::clean))
+
+    /** Stored data is untrusted: anything unreadable is dropped, and the result is newest first. */
+    fun decode(encoded: String?): List<LogEntry> {
+        if (encoded.isNullOrBlank()) return emptyList()
+        return try {
+            json.decodeFromString<List<LogEntry>>(encoded)
+                .map(::clean)
+                .sortedByDescending { it.at }
+                .take(MAX_ENTRIES)
+        } catch (_: SerializationException) {
+            emptyList()
+        } catch (_: IllegalArgumentException) {
+            emptyList()
+        }
+    }
+
+    private fun clean(entry: LogEntry): LogEntry =
+        entry.copy(chat = label(entry.chat), ruleName = entry.ruleName?.let(::label))
+}

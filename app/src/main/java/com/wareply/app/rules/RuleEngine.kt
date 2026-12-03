@@ -10,6 +10,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.random.Random
+import kotlinx.serialization.Serializable
 
 enum class MatchResult {
     MATCH,
@@ -36,6 +37,19 @@ interface ReplyHistory {
 
     /** The rule that answered this chat most recently, and when. */
     fun lastRule(chatKey: String): Pair<String, Long>?
+}
+
+/** The result of checking one rule against one message, in the order the checks run. */
+@Serializable
+enum class Verdict {
+    DISABLED,
+    INVALID,
+    NOT_NEW_CHAT,
+    OUTSIDE_SCHEDULE,
+    CHAT_NOT_ALLOWED,
+    PAUSED,
+    NO_TEXT_MATCH,
+    MATCH,
 }
 
 /** The rule chosen for a message, with the texts to send and the wait before sending. */
@@ -186,14 +200,46 @@ object RuleEngine {
     ): Rule? {
         val newChat = history.isNewChat(chat.key)
         val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
-        return candidates.firstOrNull { rule ->
-            rule.enabled && problems(rule).isEmpty() &&
-                (rule.kind != TriggerKind.FIRST_MESSAGE || newChat) &&
-                inSchedule(rule.schedule, now) && appliesTo(rule, chat) &&
-                !paused(rule, chat, nowMillis, history) &&
-                matchesText(rule, body) == MatchResult.MATCH
-        }
+        return candidates.firstOrNull { verdict(it, chat, body, now, nowMillis, history, newChat) == Verdict.MATCH }
     }
+
+    /** What happened to one rule for a message: the first check it failed, or [Verdict.MATCH]. */
+    fun verdict(
+        rule: Rule,
+        chat: Conversation,
+        body: String,
+        now: LocalDateTime,
+        nowMillis: Long,
+        history: ReplyHistory,
+        newChat: Boolean = history.isNewChat(chat.key),
+    ): Verdict = when {
+        !rule.enabled -> Verdict.DISABLED
+        problems(rule).isNotEmpty() -> Verdict.INVALID
+        rule.kind == TriggerKind.FIRST_MESSAGE && !newChat -> Verdict.NOT_NEW_CHAT
+        !inSchedule(rule.schedule, now) -> Verdict.OUTSIDE_SCHEDULE
+        !appliesTo(rule, chat) -> Verdict.CHAT_NOT_ALLOWED
+        paused(rule, chat, nowMillis, history) -> Verdict.PAUSED
+        matchesText(rule, body) != MatchResult.MATCH -> Verdict.NO_TEXT_MATCH
+        else -> Verdict.MATCH
+    }
+
+    /** Every rule [select] would consider, in its order, with its verdict. Used to explain a missing reply. */
+    fun explain(
+        rules: List<Rule>,
+        chat: Conversation,
+        body: String,
+        now: LocalDateTime,
+        nowMillis: Long,
+        history: ReplyHistory,
+    ): List<Pair<Rule, Verdict>> {
+        val newChat = history.isNewChat(chat.key)
+        val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
+        return candidates.map { it to verdict(it, chat, body, now, nowMillis, history, newChat) }
+    }
+
+    /** The verdict that got furthest through the checks, or null when there is no rule or one matched. */
+    fun closest(verdicts: List<Verdict>): Verdict? =
+        if (Verdict.MATCH in verdicts) null else verdicts.maxByOrNull { it.ordinal }
 
     fun plan(rule: Rule, chat: Conversation, body: String, now: LocalDateTime, locale: Locale, random: Random): PlannedReply {
         val usable = rule.replies.filter { it.isNotBlank() }

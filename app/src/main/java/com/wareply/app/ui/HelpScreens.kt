@@ -1,0 +1,269 @@
+// Help pages: the reply log, and a check that finds why replies are not sent.
+package com.wareply.app.ui
+
+import android.content.pm.PackageManager
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import com.wareply.app.BuildConfig
+import com.wareply.app.R
+import com.wareply.app.check.Checkup
+import com.wareply.app.check.Finding
+import com.wareply.app.check.PhoneFacts
+import com.wareply.app.rules.Conversation
+import com.wareply.app.rules.HistoryStore
+import com.wareply.app.rules.LogEntry
+import com.wareply.app.rules.Outcome
+import com.wareply.app.rules.Rule
+import com.wareply.app.rules.ReplyLogStore
+import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.Verdict
+import com.wareply.app.service.ReplyListener
+import com.wareply.app.ui.theme.Space
+import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private fun Outcome.label(): Int = when (this) {
+    Outcome.REPLIED -> R.string.outcome_replied
+    Outcome.AUTOMATION_OFF -> R.string.outcome_automation_off
+    Outcome.COOLDOWN -> R.string.outcome_cooldown
+    Outcome.RATE_LIMIT -> R.string.outcome_rate_limit
+    Outcome.NO_RULE -> R.string.outcome_no_rule
+    Outcome.NO_REPLY_BUTTON -> R.string.outcome_no_button
+}
+
+private fun Verdict.label(): Int = when (this) {
+    Verdict.MATCH -> R.string.verdict_match
+    Verdict.DISABLED -> R.string.verdict_disabled
+    Verdict.INVALID -> R.string.verdict_invalid
+    Verdict.NOT_NEW_CHAT -> R.string.verdict_not_new
+    Verdict.OUTSIDE_SCHEDULE -> R.string.verdict_schedule
+    Verdict.CHAT_NOT_ALLOWED -> R.string.verdict_chat
+    Verdict.PAUSED -> R.string.verdict_paused
+    Verdict.NO_TEXT_MATCH -> R.string.verdict_no_text
+}
+
+/** Recent messages and what WAReply did with each. */
+@Composable
+fun LogScreen(vm: AppViewModel) {
+    val context = LocalContext.current
+    val store = remember { ReplyLogStore(context.applicationContext) }
+    var entries by remember { mutableStateOf<List<LogEntry>?>(null) }
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entries = withContext(Dispatchers.IO) { store.read() } }
+    SubPage(stringResource(R.string.log_title), vm::back) {
+        Hint(stringResource(R.string.log_info), Modifier.padding(bottom = Space.s))
+        val list = entries
+        if (list != null && list.isEmpty()) Hint(stringResource(R.string.log_empty))
+        list?.forEach { LogRow(it) }
+        if (!list.isNullOrEmpty()) {
+            TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.log_clear)) }
+        }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.log_clear_title)) },
+            text = { Text(stringResource(R.string.log_clear_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    store.clear()
+                    entries = emptyList()
+                }) { Text(stringResource(R.string.log_clear)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun LogRow(entry: LogEntry) {
+    val context = LocalContext.current
+    val time = DateUtils.formatDateTime(
+        context, entry.at,
+        DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
+    )
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) }, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(entry.outcome.label()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (entry.outcome == Outcome.REPLIED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+            entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, it)) }
+            entry.verdict?.let { Hint(stringResource(it.label())) }
+            Hint(time)
+        }
+    }
+}
+
+/** What to fix when replies are not sent, and a way to test a message against the rules. */
+@Composable
+fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    val context = LocalContext.current
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    var recent by remember { mutableStateOf(emptyList<LogEntry>()) }
+    LaunchedEffect(round) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read() } }
+    val rules = state.settings.rules
+    val findings = remember(round, recent, phone, state.settings) {
+        Checkup.diagnose(
+            PhoneFacts(
+                access = phone.access,
+                listenerConnected = ReplyListener.connected,
+                automationOn = state.settings.enabled,
+                activeRules = rules.count { it.enabled && RuleEngine.problems(it).isEmpty() },
+                unrestrictedBattery = phone.unrestrictedBattery,
+                whatsappInstalled = BuildConfig.FAKE_CHAT || whatsappInstalled(context.packageManager),
+                recent = recent,
+            ),
+        )
+    }
+    SubPage(stringResource(R.string.check_title), vm::back) {
+        if (findings.isEmpty()) {
+            SettingRow(Icons.Outlined.CheckCircle, stringResource(R.string.check_good))
+        } else {
+            SectionHeader(stringResource(R.string.check_problems))
+            RowGroup(
+                findings.map<Finding, @Composable () -> Unit> { finding ->
+                    {
+                        val (title, fix) = finding.text()
+                        SettingRow(
+                            Icons.Outlined.ErrorOutline,
+                            stringResource(title),
+                            stringResource(fix),
+                            onClick = when (finding) {
+                                Finding.ACCESS_OFF -> openAccessSettings
+                                Finding.LISTENER_DISCONNECTED -> ({
+                                    ReplyListener.reconnect(context)
+                                    round++
+                                })
+                                Finding.BATTERY_RESTRICTED -> ({ openBatterySettings(context) })
+                                else -> null
+                            },
+                        )
+                    }
+                },
+            )
+        }
+        OutlinedButton(onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
+        MessageTester(state)
+    }
+}
+
+private fun Finding.text(): Pair<Int, Int> = when (this) {
+    Finding.ACCESS_OFF -> R.string.finding_access_off to R.string.finding_access_off_fix
+    Finding.WHATSAPP_MISSING -> R.string.finding_whatsapp to R.string.finding_whatsapp_fix
+    Finding.LISTENER_DISCONNECTED -> R.string.finding_listener to R.string.finding_listener_fix
+    Finding.AUTOMATION_OFF -> R.string.finding_automation_off to R.string.finding_automation_off_fix
+    Finding.NO_ACTIVE_RULES -> R.string.finding_no_rules to R.string.finding_no_rules_fix
+    Finding.NO_REPLY_BUTTON -> R.string.finding_no_button to R.string.finding_no_button_fix
+    Finding.BATTERY_RESTRICTED -> R.string.finding_battery to R.string.finding_battery_fix
+}
+
+private fun whatsappInstalled(packages: PackageManager): Boolean =
+    listOf("com.whatsapp", "com.whatsapp.w4b").any {
+        try {
+            packages.getPackageInfo(it, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
+/** Runs a typed message through the real rules and shows each rule's verdict. */
+@Composable
+private fun MessageTester(state: UiState) {
+    val context = LocalContext.current
+    var message by rememberSaveable { mutableStateOf("") }
+    var sender by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf(false) }
+    var result by remember { mutableStateOf<List<Pair<Rule, Verdict>>?>(null) }
+    SectionHeader(stringResource(R.string.test_title))
+    Hint(stringResource(R.string.test_info))
+    OutlinedTextField(
+        value = message,
+        onValueChange = { message = it.take(Rule.MAX_MESSAGE); result = null },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.test_message)) },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+    )
+    OutlinedTextField(
+        value = sender,
+        onValueChange = { sender = it.take(Rule.MAX_NAME_ENTRY); result = null },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        label = { Text(stringResource(R.string.test_sender)) },
+    )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        Checkbox(checked = group, onCheckedChange = { group = it; result = null })
+        Text(stringResource(R.string.test_group))
+    }
+    Button(
+        enabled = message.isNotBlank(),
+        onClick = {
+            val name = sender.trim().ifEmpty { null }
+            val chat = Conversation(
+                group = group,
+                title = if (group) "Test" else null,
+                sender = name ?: "Test",
+                number = name?.let(RuleEngine::phoneNumber),
+            )
+            result = RuleEngine.explain(
+                state.settings.rules, chat, message, LocalDateTime.now(), System.currentTimeMillis(),
+                HistoryStore(context.applicationContext),
+            )
+        },
+    ) { Text(stringResource(R.string.test_run)) }
+    result?.let { explained ->
+        val winner = explained.firstOrNull { it.second == Verdict.MATCH }?.first
+        Text(
+            when {
+                state.settings.rules.isEmpty() -> stringResource(R.string.test_no_rules)
+                winner != null -> stringResource(R.string.test_reply, ruleTitle(winner))
+                else -> stringResource(R.string.test_no_reply)
+            },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (explained.isNotEmpty()) {
+            SectionHeader(stringResource(R.string.test_rules))
+            explained.forEach { (rule, verdict) ->
+                Column(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
+                    Text(ruleTitle(rule), style = MaterialTheme.typography.titleSmall)
+                    Hint(stringResource(verdict.label()))
+                }
+            }
+        }
+    }
+}
