@@ -1,4 +1,13 @@
 <resources>
+    <string name="appearance">מראה</string>
+    <string name="theme_mode">ערכת נושא</string>
+    <string name="app_language">שפת האפליקציה</string>
+    <string name="follow_system">לפי הגדרות המכשיר</string>
+    <string name="theme_light">בהיר</string>
+    <string name="theme_dark">כהה</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">מקסימום: %d</string>
     <string name="match_mode">סוג התאמה: %s</string>
     <string name="step_number">%d</string>

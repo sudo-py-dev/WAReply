@@ -1,4 +1,13 @@
 <resources>
+    <string name="appearance">المظهر</string>
+    <string name="theme_mode">السمة</string>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="follow_system">حسب إعدادات الجهاز</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">الحد الأقصى: %d</string>
     <string name="match_mode">نوع المطابقة: %s</string>
     <string name="step_number">%d</string>

@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
+import com.wareply.app.withAppLanguage
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.Outcome
@@ -31,7 +32,6 @@ import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
 import java.time.LocalDateTime
-import java.util.Locale
 import java.util.concurrent.Semaphore
 import kotlin.random.Random
 
@@ -128,7 +128,8 @@ class ReplyListener : NotificationListenerService() {
             record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
             return
         }
-        val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), Locale.getDefault(), Random.Default)
+        val locale = withAppLanguage().resources.configuration.locales[0]
+        val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), locale, Random.Default)
         if (plan.texts.isEmpty()) return
 
         remember(answered, event.key, message.timestamp)

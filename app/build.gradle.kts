@@ -20,6 +20,10 @@ android {
         buildConfig = true
         compose = true
     }
+    // The in-app language picker needs every supported translation available offline.
+    bundle {
+        language { enableSplit = false }
+    }
     flavorDimensions += "distribution"
     productFlavors {
         // GitHub releases: the only build with internet access, used to check GitHub for updates.

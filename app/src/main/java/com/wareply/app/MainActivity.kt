@@ -4,8 +4,10 @@ package com.wareply.app
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -70,9 +72,14 @@ import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
     private var phone by mutableStateOf(PhoneStatus())
+    private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        migrateAppLanguage()
+        themeMode = AppPrefs(this).themeMode
         if (savedInstanceState == null && !intent.getBooleanExtra(SKIP_CRASH_REPORT, false) &&
             CrashGuard.hasReport(this)
         ) {
@@ -82,7 +89,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            AppTheme {
+            AppTheme(themeMode) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { App() }
             }
         }
@@ -143,7 +150,7 @@ class MainActivity : ComponentActivity() {
             val draft = state.draft
             when {
                 page == Page.STATS -> StatsScreen(state, vm)
-                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
+                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
@@ -169,6 +176,17 @@ class MainActivity : ComponentActivity() {
                 vm.back()
             }
         }
+    }
+
+    private fun changeTheme(mode: ThemeMode) {
+        AppPrefs(this).themeMode = mode
+        themeMode = mode
+    }
+
+    private fun changeLanguage(language: AppLanguage) {
+        if (AppLanguage.current(this) == language) return
+        language.apply(this)
+        if (Build.VERSION.SDK_INT < 33) recreate()
     }
 
     private fun openAccessSettings() {

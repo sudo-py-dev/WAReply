@@ -32,6 +32,8 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -55,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,8 +69,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
+import com.wareply.app.AppLanguage
+import com.wareply.app.ThemeMode
 import com.wareply.app.BuildConfig
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
@@ -187,9 +193,17 @@ fun SwitchRow(
 }
 
 @Composable
-fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: () -> Unit) {
+fun SettingsScreen(
+    status: PhoneStatus,
+    vm: AppViewModel,
+    openAccessSettings: () -> Unit,
+    themeMode: ThemeMode,
+    changeTheme: (ThemeMode) -> Unit,
+    changeLanguage: (AppLanguage) -> Unit,
+) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.settings), vm::back) {
+        AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
         RowGroup(
             listOf(
@@ -249,6 +263,43 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
         }
 
         if (BuildConfig.FAKE_CHAT) DeveloperSection()
+    }
+}
+
+@Composable
+private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, changeLanguage: (AppLanguage) -> Unit) {
+    val language = AppLanguage.current(LocalContext.current)
+    var picker by rememberSaveable { mutableStateOf<Int?>(null) }
+    SectionHeader(stringResource(R.string.appearance))
+    RowGroup(listOf(
+        {
+            SettingRow(Icons.Outlined.Palette, stringResource(R.string.theme_mode), stringResource(mode.label),
+                onClick = { picker = R.string.theme_mode })
+        },
+        {
+            SettingRow(Icons.Outlined.Language, stringResource(R.string.app_language), stringResource(language.label),
+                onClick = { picker = R.string.app_language })
+        },
+    ))
+    picker?.let { title ->
+        val labels = if (title == R.string.theme_mode) ThemeMode.entries.map { it.label } else AppLanguage.entries.map { it.label }
+        val selected = if (title == R.string.theme_mode) mode.label else language.label
+        AlertDialog(
+            onDismissRequest = { picker = null },
+            title = { Text(stringResource(title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    labels.forEachIndexed { index, label ->
+                        Choice(selected == label, stringResource(label)) {
+                            picker = null
+                            if (title == R.string.theme_mode) changeTheme(ThemeMode.entries[index])
+                            else changeLanguage(AppLanguage.entries[index])
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picker = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 

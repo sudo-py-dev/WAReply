@@ -1,4 +1,13 @@
 <resources>
+    <string name="appearance">Appearance</string>
+    <string name="theme_mode">Theme</string>
+    <string name="app_language">App language</string>
+    <string name="follow_system">Follow device</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">Maximum: %d</string>
     <string name="match_mode">Match type: %s</string>
     <string name="step_number">%d</string>

@@ -38,7 +38,9 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.wareply.app.MainActivity
+import com.wareply.app.AppPrefs
 import com.wareply.app.R
+import com.wareply.app.withAppLanguage
 import com.wareply.app.ui.SubPage
 import com.wareply.app.ui.theme.AppTheme
 import com.wareply.app.ui.theme.Space
@@ -53,10 +55,13 @@ class CrashReportActivity : ComponentActivity() {
     private var loading by mutableStateOf(true)
     private var readFailed by mutableStateOf(false)
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { AppTheme { ReportScreen() } }
+        val mode = AppPrefs(this).themeMode
+        setContent { AppTheme(mode) { ReportScreen() } }
         lifecycleScope.launch {
             try {
                 report = withContext(Dispatchers.IO) {

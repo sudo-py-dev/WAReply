@@ -3,9 +3,21 @@ package com.wareply.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.core.content.edit
 
 class AppPrefs(context: Context) {
     private val preferences = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+
+    var themeMode: ThemeMode
+        get() {
+            val saved = preferences.getString(THEME_MODE, null)
+            return ThemeMode.entries.firstOrNull { it.name == saved } ?: ThemeMode.SYSTEM
+        }
+        set(value) = preferences.edit { putString(THEME_MODE, value.name) }
+
+    internal var legacyLanguage: String
+        get() = preferences.getString(LANGUAGE, "").orEmpty()
+        set(value) = preferences.edit { putString(LANGUAGE, value) }
 
     /** Check GitHub for a newer version when the app opens (github flavor only). */
     var autoUpdate: Boolean
@@ -40,6 +52,8 @@ class AppPrefs(context: Context) {
     }
 
     private companion object {
+        const val THEME_MODE = "theme_mode"
+        const val LANGUAGE = "language"
         const val AUTOMATION_ON = "automation_on"
         const val AUTOMATION_TOKEN = "automation_token"
 
@@ -47,4 +61,10 @@ class AppPrefs(context: Context) {
         const val LAST_CHECK = "last_update_check"
         const val FAKE_ONLY = "fake_chat_only"
     }
+}
+
+enum class ThemeMode(val label: Int) {
+    SYSTEM(R.string.follow_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark),
 }
