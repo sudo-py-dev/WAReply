@@ -106,4 +106,28 @@ object WebReply {
 
     /** The web answer when there is one, otherwise the rule's own replies so a down server never means silence. */
     fun choose(web: List<String>, fallback: List<String>): List<String> = web.ifEmpty { fallback }
+
+    /** Where an online reply comes from. A rule can fill several; the editor shows one at a time. */
+    enum class Source { WEB, AI, SHEET }
+
+    /** The source to show first: the first one the rule already uses, or the web server for a new rule. */
+    fun firstSource(rule: Rule): Source = when {
+        rule.webUrl.isNotBlank() -> Source.WEB
+        rule.aiPrompt.isNotBlank() -> Source.AI
+        rule.sheetUrl.isNotBlank() -> Source.SHEET
+        else -> Source.WEB
+    }
+
+    /** What the Test button found. */
+    enum class Check { BAD_ADDRESS, BAD_HEADERS, NO_ANSWER, OK }
+
+    /** A problem found before any request is sent, or null when the settings look usable. */
+    fun precheck(url: String, headersText: String): Check? = when {
+        !validUrl(url) -> Check.BAD_ADDRESS
+        headers(headersText) == null -> Check.BAD_HEADERS
+        else -> null
+    }
+
+    /** The outcome of a test call, given the replies the server returned. */
+    fun verdict(answer: List<String>): Check = if (answer.isEmpty()) Check.NO_ANSWER else Check.OK
 }

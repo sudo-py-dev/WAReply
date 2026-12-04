@@ -94,4 +94,23 @@ class WebReplyTest {
         assertEquals(listOf("static"), WebReply.choose(emptyList(), listOf("static")))
         assertEquals(listOf("web"), WebReply.choose(listOf("web"), listOf("static")))
     }
+
+    @Test fun `the first used source is shown first`() {
+        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule()))
+        assertEquals(WebReply.Source.AI, WebReply.firstSource(Rule(aiPrompt = "Be brief")))
+        assertEquals(WebReply.Source.SHEET, WebReply.firstSource(Rule(sheetUrl = "https://docs.google.com/spreadsheets/d/x")))
+        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(webUrl = "https://a.example", aiPrompt = "x")))
+    }
+
+    @Test fun `a test finds bad settings before sending anything`() {
+        assertEquals(WebReply.Check.BAD_ADDRESS, WebReply.precheck("http://a.example", ""))
+        assertEquals(WebReply.Check.BAD_ADDRESS, WebReply.precheck("", ""))
+        assertEquals(WebReply.Check.BAD_HEADERS, WebReply.precheck("https://a.example", "no colon here"))
+        assertEquals(null, WebReply.precheck("https://a.example", "X-Token: abc"))
+    }
+
+    @Test fun `a test passes only with a usable answer`() {
+        assertEquals(WebReply.Check.NO_ANSWER, WebReply.verdict(emptyList()))
+        assertEquals(WebReply.Check.OK, WebReply.verdict(listOf("Hi")))
+    }
 }
