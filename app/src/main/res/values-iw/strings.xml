@@ -559,4 +559,25 @@
     <string name="web_test_message">היי, אתם פתוחים היום?</string>
     <string name="saved_off">הכלל נשמר. האוטומציה כבויה, אז הוא עוד לא יענה.</string>
     <string name="turn_on">להפעיל</string>
+    <string name="info_open">מידע נוסף</string>
+    <string name="info_sheet_title">תשובות מגיליון Google</string>
+    <string name="info_sheet_what">שומרים את התשובות בגיליון Google ואפשר לשנות אותן בכל רגע. כשהודעה מכילה מילה מעמודה A, WAReply שולח את הטקסט שלידה מעמודה B.</string>
+    <string name="info_sheet_steps">איך מקבלים את הקישור: פותחים את הגיליון, בוחרים קובץ, אחר כך שיתוף, אחר כך פרסום באינטרנט. בוחרים את הגיליון ואת הפורמט ערכים מופרדים בפסיקים (&#x200E;.csv&#x200E;). לוחצים על פרסום, מעתיקים את הקישור ומדביקים אותו כאן.</string>
+    <string name="info_sheet_rules">השורות נבדקות מלמעלה והראשונה שמתאימה מנצחת. שינויים מופיעים תוך 10 דקות. כל מי שיש לו את הקישור יכול לקרוא גיליון מפורסם, אז לא שמים בו דברים פרטיים.</string>
+    <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
+    <string name="info_sheet_link_label">הקישור נראה ככה:</string>
+    <string name="info_prompt_title">לספר ל-AI מה להגיד</string>
+    <string name="info_prompt_what">מתארים מי אתם ואיך לענות, במילים שלכם. ה-AI קורא את ההודעה של הלקוח וכותב את התשובה.</string>
+    <string name="info_prompt_privacy">רק ההודעה של הלקוח וההוראות האלה נשלחות לחברת ה-AI.</string>
+    <string name="info_prompt_example">You answer for Dana’s bakery. Keep it short and friendly. We open 8 to 18, Sunday to Friday. If you do not know, say we will reply soon.</string>
+    <string name="info_key_title">להשיג מפתח API</string>
+    <string name="info_key_what">מפתח API הוא כמו סיסמה שמאפשרת ל-WAReply להשתמש בשירות AI בשבילכם. יוצרים אחד באתר החברה, מעתיקים ומדביקים כאן. רוב החברות גובות סכום קטן על כל תשובה. המפתח נשמר מוצפן בטלפון הזה.</string>
+    <string name="info_key_where">יוצרים מפתח של %1$s בכתובת:</string>
+    <string name="info_key_where_other">שאלו את החברה שמפעילה את שירות ה-AI שלכם איפה יוצרים מפתח.</string>
+    <string name="info_key_open">לפתוח את דף המפתחות</string>
+    <string name="info_model_title">לבחור מודל</string>
+    <string name="info_model_what">המודל הוא ה-AI שכותב את התשובות. מודלים קטנים מהירים וזולים יותר, ומתאימים לתשובות קצרות.</string>
+    <string name="info_model_example">התחלה טובה עבור %1$s היא:</string>
+    <string name="info_model_pick">מעתיקים שם מודל מרשימת המודלים של החברה.</string>
+    <string name="info_model_fail">אם הבדיקה אומרת שהמודל לא התקבל, בוחרים שם אחר מאותה רשימה.</string>
 </resources>

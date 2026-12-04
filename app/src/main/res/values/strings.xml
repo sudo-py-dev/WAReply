@@ -546,4 +546,25 @@
     <string name="web_test_message">Hi, are you open today?</string>
     <string name="saved_off">Rule saved. Automation is off, so it will not reply yet.</string>
     <string name="turn_on">Turn on</string>
+    <string name="info_open">More info</string>
+    <string name="info_sheet_title">Reply from a Google Sheet</string>
+    <string name="info_sheet_what">Keep your answers in a Google Sheet and change them any time. When a message contains a word from column A, WAReply sends the text next to it from column B.</string>
+    <string name="info_sheet_steps">To get the link: open your sheet, choose File, then Share, then Publish to web. Pick your sheet and the format Comma-separated values (.csv). Press Publish, then copy the link and paste it here.</string>
+    <string name="info_sheet_rules">Rows are checked from the top and the first match wins. Changes show up within 10 minutes. Anyone with the link can read a published sheet, so keep private things out of it.</string>
+    <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
+    <string name="info_sheet_link_label">Your link looks like this:</string>
+    <string name="info_prompt_title">Tell the AI what to say</string>
+    <string name="info_prompt_what">Describe who you are and how to answer, in your own words. The AI reads the customer’s message and writes the reply.</string>
+    <string name="info_prompt_privacy">Only the customer’s message and these instructions are sent to the AI company.</string>
+    <string name="info_prompt_example">You answer for Dana’s bakery. Keep it short and friendly. We open 8 to 18, Sunday to Friday. If you do not know, say we will reply soon.</string>
+    <string name="info_key_title">Get an API key</string>
+    <string name="info_key_what">An API key is like a password that lets WAReply use an AI service for you. Create one on the company’s website, copy it and paste it here. Most companies charge a small amount per reply. The key is stored encrypted on this phone.</string>
+    <string name="info_key_where">Create your %1$s key at:</string>
+    <string name="info_key_where_other">Ask the company that runs your AI service where to create a key.</string>
+    <string name="info_key_open">Open the key page</string>
+    <string name="info_model_title">Choose a model</string>
+    <string name="info_model_what">The model is the AI that writes your replies. Smaller models are faster and cheaper, and are fine for short answers.</string>
+    <string name="info_model_example">A good start for %1$s is:</string>
+    <string name="info_model_pick">Copy a model name from the company’s model list.</string>
+    <string name="info_model_fail">If Test says the model was not accepted, pick another name from that list.</string>
 </resources>
