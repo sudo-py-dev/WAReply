@@ -25,6 +25,26 @@ object SheetReply {
         }
     }
 
+    private val EDIT_LINK = Regex("^/spreadsheets/d/([A-Za-z0-9_-]+)(?:/(?:edit|view|copy|htmlview))?/?$")
+
+    /**
+     * The address to download. A normal share link (".../d/ID/edit?usp=sharing", optionally with
+     * "gid=") is turned into its CSV export; publish and export links are left as they are.
+     */
+    fun csvUrl(value: String): String {
+        val text = value.trim()
+        if (!validUrl(text)) return text
+        return try {
+            val uri = URI(text)
+            val id = EDIT_LINK.find(uri.path.orEmpty())?.groupValues?.get(1) ?: return text
+            val gid = Regex("(?:^|[&#])gid=([0-9]+)").find(uri.rawQuery.orEmpty() + "#" + uri.rawFragment.orEmpty())
+                ?.groupValues?.get(1)
+            "https://docs.google.com/spreadsheets/d/$id/export?format=csv" + (gid?.let { "&gid=$it" } ?: "")
+        } catch (_: URISyntaxException) {
+            text
+        }
+    }
+
     /** Whether a redirect may be followed: an absolute https address on a Google host. Never a downgrade. */
     fun redirectAllowed(target: String): Boolean {
         if (!WebReply.validUrl(target)) return false

@@ -37,7 +37,7 @@ internal object WebClient {
 
     /** Blocking GET of a published sheet. Follows up to 3 redirects, only to Google hosts. Empty on any failure. */
     fun download(url: String): String {
-        var current = url.trim()
+        var current = SheetReply.csvUrl(url)
         repeat(4) {
             if (!SheetReply.validUrl(current) && it == 0) return ""
             if (it > 0 && !SheetReply.redirectAllowed(current)) return ""
