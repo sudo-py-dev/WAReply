@@ -4,7 +4,17 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Added
+- AI setup with provider presets, a connection test and a short explanation of how it works.
+- Starter rules and first-run steps on the empty home screen.
+- Optional replied event for Tasker or MacroDroid, off by default. It carries only the rule name, group flag and time.
+
+### Changed
+- Icon, avatar and chart sizes come from shared UI tokens.
+
 ### Fixed
+- Unchecked casts and unsafe list lookups replaced with safe forms.
+- Raw invisible direction characters in source replaced with explicit escapes.
 - The Android version code now follows the version name, so every release can update the one before it.
 - Web, AI and sheet replies run on a bounded worker. Any failure sends the rule's own replies instead of crashing the app.
 - A chat counts as answered only once the reply is really sent. A reply that is dropped during its delay no longer blocks later replies.

@@ -22,6 +22,8 @@
 | **Reply rules** | Answer any message, match keywords or patterns, or reply only to the first message in a chat. Preview a match before saving, and search or filter your rules. |
 | **Help** | Battery setup steps for each phone brand, a reply log that shows what happened to each recent message, and a "Doesn't work?" check finds why replies are not sent and explains why a test message gets no reply. |
 | **Contacts and schedules** | Choose who gets a reply, set active hours, add a delay, or pause replies in a chat for a set time. |
+| **Starter rules** | On a fresh install, pick an example (away, closed hours, welcome, common question) and edit it. |
+| **AI replies** | Pick a provider (OpenAI, Claude, Gemini, Groq, Mistral, DeepSeek, OpenRouter or your own endpoint), paste a key, and test the connection. The key is sealed with the Android Keystore. |
 | **Follow-up menus** | Send a numbered menu and answer each choice with its own follow-up rule. |
 | **Backups and statistics** | Export or restore rules and see which rules answer most often. |
 | **Language and appearance** | Light and dark themes in English, Hebrew, and Arabic, with right-to-left layouts. |
@@ -35,7 +37,7 @@
 ## Get started
 
 1. Open [GitHub Releases](https://github.com/sudo-py-dev/WAReply/releases) and download the APK under **Assets**. Open it on your phone and follow Android’s installation prompt.
-2. In WAReply, tap **New rule**, choose when it should answer, and write a reply.
+2. In WAReply, follow the three first-run steps, then tap **New rule** or start from an example. Choose when it should answer and write a reply.
 3. Try a sample message, then save the rule.
 4. Grant notification access and turn on automatic replies at the top of the rule list.
 
