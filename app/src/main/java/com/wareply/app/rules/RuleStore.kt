@@ -50,6 +50,8 @@ class RuleStore(context: Context) {
      */
     fun update(change: (RuleSettings) -> RuleSettings): Boolean = synchronized(LOCK) { saveLocked(change(readLocked())) }
 
+    // commit() on purpose: the caller needs to know whether the write landed, which the KTX edit hides.
+    @SuppressLint("UseKtx")
     private fun saveLocked(settings: RuleSettings): Boolean {
         readLocked()
         val editor = preferences.edit()

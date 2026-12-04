@@ -37,6 +37,10 @@ jobs:
       - name: Test, build and lint
         run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest testPlayDebugUnitTest assembleGithubDebug assembleFdroidDebug assemblePlayDebug lintGithubDebug lintFdroidDebug lintPlayDebug
 
+      - name: Show lint findings
+        if: failure()
+        run: grep -hE "Error:|Warning:" app/build/intermediates/lint_intermediate_text_report/*/*/*.txt | sort -u || true
+
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

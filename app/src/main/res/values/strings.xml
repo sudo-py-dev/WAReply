@@ -438,7 +438,6 @@
 
     <!-- Battery setup -->
     <string name="battery_guide_title">Battery setup</string>
-    <string name="battery_guide_subtitle">Stop your phone from closing WAReply.</string>
     <string name="battery_guide_intro">Phones close background apps to save power, and then replies stop. Do these steps for your phone, in order.</string>
     <string name="battery_guide_note">Menu names differ between Android versions. Use the search in Settings if you cannot find one.</string>
     <string name="battery_guide_phone">Your phone</string>

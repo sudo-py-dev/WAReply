@@ -490,7 +490,6 @@
 
     <!-- Battery setup -->
     <string name="battery_guide_title">إعداد البطارية</string>
-    <string name="battery_guide_subtitle">امنع هاتفك من إغلاق WAReply.</string>
     <string name="battery_guide_intro">تغلق الهواتف التطبيقات في الخلفية لتوفير الطاقة، وعندها تتوقف الردود. نفّذ هذه الخطوات لهاتفك بالترتيب.</string>
     <string name="battery_guide_note">تختلف أسماء القوائم بين إصدارات أندرويد. استخدم البحث في الإعدادات إذا لم تجد خيارًا.</string>
     <string name="battery_guide_phone">هاتفك</string>

@@ -39,14 +39,21 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wareply.app.web.AiProvider
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.WebClient
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +63,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
@@ -75,6 +81,7 @@ private sealed interface AiTest {
 fun AiSettingsScreen(vm: AppViewModel) {
     val prefs = AppPrefs(LocalContext.current)
     var key by remember { mutableStateOf(prefs.aiKey) }
+    val keyState = rememberTextFieldState(key)
     var model by remember { mutableStateOf(prefs.aiModel) }
     var endpoint by remember { mutableStateOf(prefs.aiEndpoint) }
     var provider by remember { mutableStateOf(AiProvider.detect(prefs.aiEndpoint)) }
@@ -82,6 +89,15 @@ fun AiSettingsScreen(vm: AppViewModel) {
     var info by remember { mutableStateOf<InfoTopic?>(null) }
     var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
     val worker = remember { SafeWorker() }
+    LaunchedEffect(keyState) {
+        snapshotFlow { keyState.text.toString() }.collect { text ->
+            if (text != key) {
+                key = text
+                prefs.aiKey = text
+                test = AiTest.Idle
+            }
+        }
+    }
     SubPage(stringResource(R.string.ai_title), vm::back) {
         SectionCard(stringResource(R.string.ai_how_title)) {
             InfoRow(Icons.Outlined.Hub, stringResource(R.string.ai_how_provider))
@@ -96,16 +112,15 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 endpoint = choice.endpoint
                 prefs.aiEndpoint = choice.endpoint
                 // A key is kept only for the host it was entered for.
-                key = prefs.aiKey
+                key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
                 if (choice.model.isNotEmpty()) {
                     model = choice.model
                     prefs.aiModel = choice.model
                 }
             }
         }
-        OutlinedTextField(
-            value = key,
-            onValueChange = { if (it.length <= AiReply.MAX_KEY) { key = it; prefs.aiKey = it; test = AiTest.Idle } },
+        OutlinedSecureTextField(
+            state = keyState,
             modifier = Modifier.fillMaxWidth().padding(top = Space.s),
             label = { Text(stringResource(R.string.ai_key)) },
             leadingIcon = { Icon(Icons.Outlined.Key, contentDescription = null) },
@@ -120,9 +135,8 @@ fun AiSettingsScreen(vm: AppViewModel) {
                     }
                 }
             },
-            singleLine = true,
-            visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            inputTransformation = InputTransformation.maxLengthReject(AiReply.MAX_KEY),
+            textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
         OutlinedTextField(
@@ -143,7 +157,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                     if (it.length <= WebReply.MAX_URL) {
                         endpoint = it
                         test = AiTest.Idle
-                        if (WebReply.validUrl(it)) { prefs.aiEndpoint = it; key = prefs.aiKey }
+                        if (WebReply.validUrl(it)) { prefs.aiEndpoint = it; key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) } }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
