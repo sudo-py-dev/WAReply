@@ -593,6 +593,11 @@
     <string name="row_off">Off</string>
     <string name="never_reply_row">Entries: %1$d</string>
     <string name="opt_out_row">Stop word: %1$s</string>
+    <string name="loop_title">Reply limits</string>
+    <string name="loop_info">Stops reply loops with other bots and keeps WhatsApp from being flooded. A reply over a limit is skipped and shows in the log.</string>
+    <string name="loop_cooldown">Wait between replies in one chat: %1$ds</string>
+    <string name="loop_rate">Most replies per minute: %1$d</string>
+    <string name="loop_row">Wait %1$ds, max %2$d/min</string>
     <string name="outcome_opted_out">No reply: this chat opted out</string>
     <string name="paused_until">Paused until %1$s</string>
     <string name="pause_hour">Pause for 1 hour</string>
