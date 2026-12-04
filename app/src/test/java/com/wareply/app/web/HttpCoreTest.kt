@@ -5,6 +5,8 @@ import com.sun.net.httpserver.HttpServer
 import java.io.ByteArrayInputStream
 import java.net.InetSocketAddress
 import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -90,6 +92,31 @@ class HttpCoreTest {
         val result = HttpCore.exchange(url("/big"), null, maxBytes = 1000)
         assertEquals(200, result.code)
         assertNull(result.body)
+    }
+
+    @Test fun `a redirect cannot forward a credentialed post`() {
+        val reachedTarget = AtomicBoolean()
+        val received = AtomicReference<Triple<String, String?, String>>()
+        val payload = """{"message":"sample"}"""
+        val token = "Bearer synthetic-token"
+        route("/other") {
+            reachedTarget.set(true)
+            reply(it, 200)
+        }
+        route("/post") {
+            val body = it.requestBody.bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
+            received.set(Triple(it.requestMethod, it.requestHeaders.getFirst("Authorization"), body))
+            reply(it, 307, ByteArray(0), null, "Location" to "http://127.0.0.1:$port/other")
+        }
+        val result = HttpCore.exchange(
+            url("/post"),
+            payload.toByteArray(),
+            listOf("Authorization" to token),
+        )
+        assertEquals(Triple("POST", token, payload), received.get())
+        assertEquals(307, result.code)
+        assertNull(result.body)
+        assertTrue(!reachedTarget.get())
     }
 
     @Test fun `a server that never answers times out into no code`() {
