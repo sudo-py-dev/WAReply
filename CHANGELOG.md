@@ -2,6 +2,12 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.0-alpha.2
+
+### Changed
+- Release APKs no longer carry library version lists, unused Kotlin files or a git commit file. The F-Droid build reproduces from source.
+- Store listing and F-Droid build recipe added.
+
 ## 0.1.0-alpha.1 (2026-12-04)
 
 First public build: reply rules, schedules and delays, follow-up menus, reply log and checkup, battery setup guides, backups, statistics, Tasker and MacroDroid switches, web, sheet and AI replies in the GitHub build, English, Hebrew and Arabic. Each release has three signed APKs: the GitHub build with in-app updates, the F-Droid build and the Play build.
