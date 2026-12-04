@@ -96,10 +96,10 @@ class WebReplyTest {
     }
 
     @Test fun `the first used source is shown first`() {
-        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule()))
-        assertEquals(WebReply.Source.AI, WebReply.firstSource(Rule(aiPrompt = "Be brief")))
-        assertEquals(WebReply.Source.SHEET, WebReply.firstSource(Rule(sheetUrl = "https://docs.google.com/spreadsheets/d/x")))
-        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(webUrl = "https://a.example", aiPrompt = "x")))
+        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(id = "r")))
+        assertEquals(WebReply.Source.AI, WebReply.firstSource(Rule(id = "r", aiPrompt = "Be brief")))
+        assertEquals(WebReply.Source.SHEET, WebReply.firstSource(Rule(id = "r", sheetUrl = "https://docs.google.com/spreadsheets/d/x")))
+        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(id = "r", webUrl = "https://a.example", aiPrompt = "x")))
     }
 
     @Test fun `a test finds bad settings before sending anything`() {
