@@ -79,6 +79,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -532,7 +533,7 @@ private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, 
 /** One-tap starting points for a first rule. Each opens the editor with the rule filled in. */
 @Composable
 private fun TemplateList(vm: AppViewModel) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     fun open(template: RuleTemplate, name: Int, reply: Int, keywords: Int? = null) = vm.newRule(
         RuleTemplates.build(
             template, UUID.randomUUID().toString(), resources.getString(name), resources.getString(reply),

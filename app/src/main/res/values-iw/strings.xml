@@ -451,7 +451,6 @@
 
     <!-- Battery setup -->
     <string name="battery_guide_title">הגדרת סוללה</string>
-    <string name="battery_guide_subtitle">למנוע מהטלפון לסגור את WAReply.</string>
     <string name="battery_guide_intro">טלפונים סוגרים אפליקציות ברקע כדי לחסוך סוללה, ואז התשובות נעצרות. בצעו את השלבים האלה לפי הסדר.</string>
     <string name="battery_guide_note">שמות התפריטים שונים בין גרסאות אנדרואיד. אם לא מוצאים אפשרות, אפשר לחפש בהגדרות.</string>
     <string name="battery_guide_phone">הטלפון שלכם</string>

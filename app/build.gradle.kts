@@ -27,6 +27,9 @@ fun versionCodeOf(name: String): Int {
 val isolatedFakeChat = providers.gradleProperty("isolatedFakeChat").map(String::toBoolean).orElse(false)
 
 android {
+    lint {
+        warningsAsErrors = true
+    }
     namespace = "com.wareply.app"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
@@ -120,6 +123,12 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors.set(true)
     }
 }
 

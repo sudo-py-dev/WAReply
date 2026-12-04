@@ -32,7 +32,10 @@
             </intent-filter>
         </service>
         <receiver android:name=".service.PendingReplies$Receiver" android:exported="false" />
-        <receiver android:name=".automation.AutomationReceiver" android:exported="true">
+        <!-- Exported on purpose: other automation apps send these commands. It does nothing unless the
+            user turns automation on, and every command must carry the secret token (checked in constant time). -->
+        <receiver android:name=".automation.AutomationReceiver" android:exported="true"
+            tools:ignore="ExportedReceiver">
             <intent-filter>
                 <action android:name="com.wareply.app.action.ENABLE" />
                 <action android:name="com.wareply.app.action.DISABLE" />
