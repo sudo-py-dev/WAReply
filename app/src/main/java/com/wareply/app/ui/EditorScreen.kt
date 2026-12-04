@@ -580,8 +580,8 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
                 val headers = WebReply.headers(rule.webHeaders).orEmpty()
                 val payload = WebReply.payload(sampleMessage, null, null, null, System.currentTimeMillis(), rule.name)
                 worker.run(WebTest.Done(WebReply.Check.NO_ANSWER, ""), {
-                    val answer = WebClient.fetch(url, payload, headers)
-                    WebTest.Done(WebReply.verdict(answer), answer.firstOrNull().orEmpty())
+                    val answer = WebClient.fetchAnswer(url, payload, headers)
+                    WebTest.Done(WebReply.diagnose(answer.code, answer.replies), answer.replies.firstOrNull().orEmpty())
                 }) { test = it }
             }
         },
@@ -614,6 +614,11 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
                                 WebReply.Check.BAD_ADDRESS -> R.string.web_reply_bad
                                 WebReply.Check.BAD_HEADERS -> R.string.web_headers_bad
                                 WebReply.Check.NO_ANSWER -> R.string.web_test_none
+                                WebReply.Check.OFFLINE -> R.string.web_test_offline
+                                WebReply.Check.REJECTED -> R.string.web_test_rejected
+                                WebReply.Check.NOT_FOUND -> R.string.web_test_notfound
+                                WebReply.Check.LIMIT -> R.string.web_test_limit
+                                WebReply.Check.SERVER -> R.string.web_test_server
                             },
                         ),
                         style = MaterialTheme.typography.bodyMedium,

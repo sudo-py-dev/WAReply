@@ -1,0 +1,39 @@
+// Keeps sheet rows between messages. A failed download keeps the older rows and is not tried again
+// for a minute, so an offline phone does not wait on the network for every incoming message.
+package com.wareply.app.web
+
+class SheetCache(
+    private val clock: () -> Long,
+    private val download: (String) -> String,
+) {
+    private class Entry(val at: Long, val rows: List<SheetReply.Row>)
+
+    private val entries = object : LinkedHashMap<String, Entry>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>?) = size > MAX_SHEETS
+    }
+    private val failedAt = HashMap<String, Long>()
+
+    /** Rows for [url]: fresh from cache, freshly downloaded, or the older rows when the download fails. */
+    @Synchronized
+    fun rows(url: String): List<SheetReply.Row> {
+        val now = clock()
+        val cached = entries[url]
+        if (cached != null && now - cached.at < SheetReply.CACHE_MS) return cached.rows
+        val failed = failedAt[url]
+        if (failed != null && now - failed < RETRY_AFTER_FAILURE_MS) return cached?.rows.orEmpty()
+        val text = download(url)
+        if (text.isEmpty()) {
+            failedAt[url] = now
+            return cached?.rows.orEmpty()
+        }
+        val rows = SheetReply.rows(text)
+        entries[url] = Entry(now, rows)
+        failedAt.remove(url)
+        return rows
+    }
+
+    companion object {
+        const val RETRY_AFTER_FAILURE_MS = 60_000L
+        const val MAX_SHEETS = 20
+    }
+}

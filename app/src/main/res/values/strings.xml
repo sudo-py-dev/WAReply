@@ -567,4 +567,9 @@
     <string name="info_model_example">A good start for %1$s is:</string>
     <string name="info_model_pick">Copy a model name from the company’s model list.</string>
     <string name="info_model_fail">If Test says the model was not accepted, pick another name from that list.</string>
+    <string name="web_test_offline">No answer. Check your internet connection and the address.</string>
+    <string name="web_test_rejected">The server refused the request. Check the extra headers, such as a token.</string>
+    <string name="web_test_notfound">The server says this address does not exist. Check the address.</string>
+    <string name="web_test_limit">The server says there were too many requests. Try again in a minute.</string>
+    <string name="web_test_server">The server had a problem. Try again later.</string>
 </resources>
