@@ -174,7 +174,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
         when (val result = test) {
             AiTest.Idle -> Unit
             AiTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = Space.xxs)
+                CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
                 Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
             }
             is AiTest.Done -> {

@@ -94,7 +94,7 @@ internal fun AccentIcon(icon: ImageVector, role: Accent) {
     val colors = MaterialTheme.colorScheme.accent(role)
     Surface(shape = MaterialTheme.shapes.medium, color = colors.container, contentColor = colors.onContainer) {
         Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.listGlyphSize))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.iconL))
         }
     }
 }

@@ -299,7 +299,7 @@ private fun dayLine(date: LocalDate, count: DayCount): String {
 @Composable
 private fun LegendKey(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        Box(Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))
+        Box(Modifier.size(UiSize.legendSwatch).background(color, RoundedCornerShape(UiSize.legendCorner)))
         Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }

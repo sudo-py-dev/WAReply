@@ -33,10 +33,9 @@ object UiSize {
     val contentMaxWidth = 640.dp
     val listRowMinHeight = 56.dp
     val listIconSize = 40.dp
-    val listGlyphSize = 24.dp
     val listTextInset = Space.l + listIconSize + Space.m
     val touchTarget = 48.dp
-    /** Icon sizes: inline with text, small control, standard, and a logo tile. */
+    /** Icons inline with small text, in small controls, beside body text, and the standard size. */
     val iconXs = 16.dp
     val iconS = 18.dp
     val iconM = 20.dp
@@ -44,6 +43,11 @@ object UiSize {
     val avatar = 32.dp
     val logo = 40.dp
     val chartHeight = 160.dp
+    /** The colour key beside a chart legend label, and its corner. */
+    val legendSwatch = 12.dp
+    val legendCorner = 3.dp
+    /** Line width of the small spinners that sit inside rows. */
+    val progressStroke = 2.dp
     val emptyStateIcon = 64.dp
     val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 }
