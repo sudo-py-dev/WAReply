@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -42,7 +43,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
             }
         }
         if (children.isEmpty()) {
-            Hint(stringResource(R.string.follow_ups_empty), Modifier.padding(horizontal = Space.xs))
+            EmptyNote(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.follow_ups_empty))
         }
         children.forEachIndexed { index, child ->
             RuleCard(child, index, children.size, state.followUps(child.id).size,
