@@ -14,11 +14,11 @@ import kotlinx.serialization.json.put
 
 object AiReply {
     const val DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions"
-    const val DEFAULT_MODEL = "gpt-4o-mini"
+    const val DEFAULT_MODEL = "gpt-6-luna"
     const val MAX_PROMPT = 500
     const val MAX_KEY = 256
     const val MAX_MODEL = 64
-    const val MAX_TOKENS = 300
+    const val MAX_TOKENS = 800
     const val MAX_RESPONSE_BYTES = 64 * 1024
 
     private const val GUARD =
@@ -30,21 +30,44 @@ object AiReply {
     fun ready(key: String, endpoint: String, model: String, prompt: String): Boolean =
         key.isNotBlank() && model.isNotBlank() && prompt.isNotBlank() && WebReply.validUrl(endpoint)
 
-    fun requestBody(model: String, prompt: String, message: String): String =
-        buildJsonObject {
-            put("model", model.trim())
-            put("max_tokens", MAX_TOKENS)
-            put(
-                "messages",
-                buildJsonArray {
-                    add(buildJsonObject { put("role", "system"); put("content", GUARD + prompt.trim().take(MAX_PROMPT)) })
-                    add(buildJsonObject { put("role", "user"); put("content", message.take(Rule.MAX_MESSAGE)) })
-                },
-            )
-        }.toString()
+    fun requestBody(model: String, prompt: String, message: String, endpoint: String = DEFAULT_ENDPOINT): String {
+        val system = GUARD + prompt.trim().take(MAX_PROMPT)
+        val text = message.take(Rule.MAX_MESSAGE)
+        val body = if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
+            buildJsonObject {
+                put("model", model.trim())
+                put("max_tokens", MAX_TOKENS)
+                put("system", system)
+                put("messages", buildJsonArray { add(buildJsonObject { put("role", "user"); put("content", text) }) })
+            }
+        } else {
+            buildJsonObject {
+                put("model", model.trim())
+                put(if (AiProvider.usesCompletionTokens(endpoint)) "max_completion_tokens" else "max_tokens", MAX_TOKENS)
+                put(
+                    "messages",
+                    buildJsonArray {
+                        add(buildJsonObject { put("role", "system"); put("content", system) })
+                        add(buildJsonObject { put("role", "user"); put("content", text) })
+                    },
+                )
+            }
+        }
+        return body.toString()
+    }
 
-    /** Reads `choices[0].message.content`. Blank, missing or odd answers give null. */
-    fun parse(body: String): String? {
+    /** Request headers for this address: a bearer token, or the key and version header Claude expects. */
+    fun headers(endpoint: String, key: String): List<Pair<String, String>> =
+        if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
+            listOf("x-api-key" to key.trim(), "anthropic-version" to ANTHROPIC_VERSION)
+        } else {
+            listOf("Authorization" to "Bearer " + key.trim())
+        }
+
+    private const val ANTHROPIC_VERSION = "2023-06-01"
+
+    /** The answer text of a reply from [endpoint]. Blank, missing or odd answers give null. */
+    fun parse(body: String, endpoint: String = DEFAULT_ENDPOINT): String? {
         if (body.length > MAX_RESPONSE_BYTES) return null
         val element = try {
             Json.parseToJsonElement(body)
@@ -52,9 +75,35 @@ object AiReply {
             return null
         }
         val root = element as? JsonObject ?: return null
-        val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-        val content = ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)
-            ?.takeIf { it.isString }?.contentOrNull ?: return null
+        val content: String? = if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
+            (root["content"] as? JsonArray)?.mapNotNull { block ->
+                val item = block as? JsonObject ?: return@mapNotNull null
+                if ((item["type"] as? JsonPrimitive)?.contentOrNull == "text") {
+                    (item["text"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+                } else {
+                    null
+                }
+            }?.joinToString("")
+        } else {
+            val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
+            ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+        }
+        if (content == null) return null
         return content.trim().takeIf { it.isNotEmpty() }?.take(Rule.MAX_REPLY)
+    }
+
+    /** What a call returned: the HTTP status (null when there was no answer at all) and the parsed text. */
+    class Probe(val code: Int?, val text: String?)
+
+    enum class Problem { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, ANSWER }
+
+    /** Why a call failed, in terms the user can act on. Null when it worked. */
+    fun problem(probe: Probe): Problem? = when {
+        probe.code == null -> Problem.OFFLINE
+        probe.code == 200 -> if (probe.text == null) Problem.ANSWER else null
+        probe.code == 401 || probe.code == 403 -> Problem.KEY
+        probe.code == 400 || probe.code == 404 || probe.code == 422 -> Problem.MODEL_OR_ADDRESS
+        probe.code == 429 -> Problem.LIMIT
+        else -> Problem.SERVER
     }
 }
