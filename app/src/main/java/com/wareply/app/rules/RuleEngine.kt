@@ -387,6 +387,20 @@ object RuleEngine {
         return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale, caught) }, random.nextInt(low, high + 1))
     }
 
+    /**
+     * The wait before each reply after the first, in milliseconds. A rule with a delay waits its own
+     * random time before every reply, not just the first; one without a delay sends them [BETWEEN_REPLIES_MS] apart.
+     */
+    fun gaps(rule: Rule, count: Int, random: Random): List<Long> {
+        val low = rule.delayMin.coerceIn(0, Rule.MAX_DELAY)
+        val high = rule.delayMax.coerceIn(low, Rule.MAX_DELAY)
+        return List(count.coerceIn(0, Rule.MAX_REPLIES)) {
+            if (high == 0) BETWEEN_REPLIES_MS else maxOf(BETWEEN_REPLIES_MS, random.nextInt(low, high + 1) * 1000L)
+        }
+    }
+
+    const val BETWEEN_REPLIES_MS = 1_500L
+
     fun fill(
         template: String,
         chat: Conversation,
