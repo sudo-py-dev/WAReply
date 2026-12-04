@@ -35,7 +35,7 @@ android {
         applicationId = "com.wareply.app"
         minSdk = 28
         targetSdk = 37
-        val appVersion = "0.1.0-alpha.1"
+        val appVersion = "0.1.0-alpha.2"
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
         buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "false")
@@ -100,6 +100,24 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("boolean", "FAKE_CHAT", "false")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // No git commit file in the APK: it adds nothing for users and F-Droid rebuilds from source anyway.
+            vcsInfo.include = false
+        }
+    }
+    packaging {
+        // Stripping this prebuilt AndroidX library depends on whether the machine has an NDK, so F-Droid's
+        // build could differ from ours. Ship it as supplied, like AnyRemote, to keep builds reproducible.
+        jniLibs.keepDebugSymbols += "**/libandroidx.graphics.path.so"
+        resources {
+            // Library version lists, Kotlin reflection data (no kotlin-reflect here) and the coroutine
+            // debug agent are not used at runtime. Library license texts stay.
+            excludes += listOf(
+                "/META-INF/*.version",
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/kotlin/**",
+                "/DebugProbesKt.bin",
+                "/kotlin-tooling-metadata.json",
+            )
         }
     }
     dependenciesInfo {
