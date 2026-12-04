@@ -70,11 +70,11 @@
     <string name="match_exact_info">התאמה לכל ההודעה, בלי הבדל בין אותיות גדולות לקטנות, ניקוד או רווחים מיותרים.</string>
     <string name="match_contains_info">מילת מפתח בכל מקום בהודעה. אפשר להפריד בפסיקים.</string>
     <string name="match_starts_info">מילת מפתח בתחילת ההודעה. אפשר להפריד בפסיקים.</string>
-    <string name="match_regex_info">ביטוי רגולרי. אפשר להוסיף ‎(?i)‎ כדי להתעלם מהבדלי אותיות גדולות וקטנות.</string>
+    <string name="match_regex_info">ביטוי רגולרי. אפשר להוסיף &#x200E;(?i)&#x200E; כדי להתעלם מהבדלי אותיות גדולות וקטנות.</string>
     <string name="match_ends">מסתיימת ב</string>
     <string name="match_ends_info">מילת מפתח בסוף ההודעה. אפשר להפריד בפסיקים.</string>
     <string name="match_wildcard">תו כללי</string>
-    <string name="match_wildcard_info">הסימן * מתאים לכל טקסט, למשל ‎*הזמנה*‎.</string>
+    <string name="match_wildcard_info">הסימן * מתאים לכל טקסט, למשל &#x200E;*הזמנה*&#x200E;.</string>
     <string name="match_similar">דומה</string>
     <string name="match_similar_info">התאמה גם עם שגיאות הקלדה קטנות.</string>
     <string name="similarity_value">רמת הדמיון: %1$d%%</string>

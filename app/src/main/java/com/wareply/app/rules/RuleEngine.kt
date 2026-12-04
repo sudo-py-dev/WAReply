@@ -73,7 +73,8 @@ object RuleEngine {
 
     fun phoneNumber(value: String): String? {
         if (value.length > Rule.MAX_NAME_ENTRY) return null
-        val compact = value.filterNot { it in " -.() ‎‏‪‬" }
+        // Spaces, punctuation, no-break space and invisible direction marks (LRM, RLM, LRE, PDF) that chat apps insert.
+        val compact = value.filterNot { it in " -.()\u00A0\u200E\u200F\u202A\u202C" }
         if (!compact.startsWith('+') || compact.length !in 3..16) return null
         val digits = compact.drop(1).map { it.digitToIntOrNull() ?: return null }
         if (digits.firstOrNull() == 0) return null
