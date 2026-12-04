@@ -52,3 +52,10 @@ notification's reply action. Everything runs on the device, with no server or ac
   explains why a message got no reply.
 - Battery setup with steps for each phone brand, so the system doesn't stop WAReply
   in the background.
+
+## Status
+
+- Done: everything above except the items below.
+- Dialogflow: covered by the web reply, which can call any address that answers with a reply.
+- Reacting to incoming messages from Tasker and MacroDroid: planned as an opt-in broadcast that carries the rule name and result, never message text.
+- Wear OS: not started. Tasker for Wear OS can already use the on and off broadcasts.
