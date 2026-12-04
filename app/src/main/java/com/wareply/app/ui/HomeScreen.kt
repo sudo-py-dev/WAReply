@@ -20,6 +20,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -97,6 +99,8 @@ import androidx.compose.material.icons.outlined.AccessTime
 import java.util.UUID
 import com.wareply.app.rules.RuleTemplate
 import com.wareply.app.rules.RuleTemplates
+import com.wareply.app.rules.SetupStep
+import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
 import com.wareply.app.rules.TriggerKind
@@ -176,6 +180,7 @@ fun HomeScreen(
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
                 }
+                if (state.loaded && rules.isEmpty()) item { SetupCard(accessGranted, rules.size, state.settings.enabled) }
                 if (state.loaded && rules.isEmpty()) item { EmptyRules(vm::newRule) }
                 if (state.loaded && rules.isEmpty()) item { TemplateList(vm) }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
@@ -386,6 +391,34 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
                     contentColor = colors.onTertiary,
                 ),
                 onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+        }
+    }
+}
+
+/** What the app does, in one line, and the first-run steps with a check on each one that is done. */
+@Composable
+private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean) {
+    val steps = listOf(
+        SetupStep.ACCESS to R.string.setup_access,
+        SetupStep.RULE to R.string.setup_rule,
+        SetupStep.TURN_ON to R.string.setup_on,
+    )
+    CardSurface {
+        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Text(stringResource(R.string.setup_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            steps.forEach { (step, label) ->
+                val done = SetupSteps.isDone(step, accessGranted, ruleCount, enabled)
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        if (done) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                        contentDescription = null,
+                        tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    )
+                    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }

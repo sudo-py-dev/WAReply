@@ -580,4 +580,9 @@
     <string name="automation_events_title">إبلاغ تطبيق عند إرسال رد</string>
     <string name="automation_events_info">اختر التطبيق. يرسل WAReply إليه الإجراء com.wareply.app.event.REPLIED مع البيانات rule وgroup وtime. لا يرسل أبداً أسماء أو أرقاماً أو نص الرسائل، ولا يستطيع تطبيق آخر رؤيته.</string>
     <string name="automation_events_off">متوقف</string>
+    <string name="setup_title">كيف يعمل</string>
+    <string name="setup_intro">يقرأ WAReply إشعارات واتساب على هذا الهاتف ويرد وفق القواعد التي تضعها. لا يخرج شيء من هاتفك إلا إذا استخدمت قاعدة الذكاء الاصطناعي أو الويب.</string>
+    <string name="setup_access">السماح بالوصول إلى الإشعارات</string>
+    <string name="setup_rule">أضف قاعدتك الأولى</string>
+    <string name="setup_on">شغّل الأتمتة</string>
 </resources>

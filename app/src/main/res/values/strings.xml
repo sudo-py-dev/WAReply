@@ -528,4 +528,9 @@
     <string name="automation_events_title">Tell an app when a reply is sent</string>
     <string name="automation_events_info">Pick the app. WAReply sends it the action com.wareply.app.event.REPLIED with the extras rule, group and time. It never sends names, numbers or message text, and no other app can see it.</string>
     <string name="automation_events_off">Off</string>
+    <string name="setup_title">How it works</string>
+    <string name="setup_intro">WAReply reads your WhatsApp notifications on this phone and answers with the rules you set. Nothing leaves your phone unless a rule uses AI or the web.</string>
+    <string name="setup_access">Allow notification access</string>
+    <string name="setup_rule">Add your first rule</string>
+    <string name="setup_on">Turn automation on</string>
 </resources>
