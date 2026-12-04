@@ -1,8 +1,9 @@
 name: Release
 
 # Push a tag like v0.0.1 to build signed release APKs and publish them as a GitHub release:
-# WAReply-<version>.apk (github flavor, in-app updates) and WAReply-<version>-fdroid.apk
-# (the F-Droid build, signed with the same key for reproducible-build verification).
+# WAReply-<version>.apk (github flavor, in-app updates), WAReply-<version>-fdroid.apk
+# (the F-Droid build, signed with the same key for reproducible-build verification) and
+# WAReply-<version>-play.apk (the Play flavor, no internet access, for sideloading).
 # The tag must match appVersion in app/build.gradle.kts (versionName and versionCode come from it).
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
@@ -70,7 +71,7 @@ jobs:
       - name: Test and build release APKs
         env:
           WAREPLY_KEYSTORE_PASSWORD: ${{ secrets.WAREPLY_KEYSTORE_PASSWORD }}
-        run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest assembleGithubRelease assembleFdroidRelease
+        run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest testPlayDebugUnitTest assembleGithubRelease assembleFdroidRelease assemblePlayRelease
 
       # APKs are named after the project and flavor (WAReply-github-release.apk); Gradle adds
       # -unsigned when no signing config applied. apksigner is the real check.
@@ -78,7 +79,7 @@ jobs:
         id: apk
         run: |
           shopt -s nullglob
-          for flavor in github fdroid; do
+          for flavor in github fdroid play; do
             dir=app/build/outputs/apk/$flavor/release
             unsigned=("$dir"/*-unsigned.apk)
             if [ ${#unsigned[@]} -gt 0 ]; then
@@ -98,6 +99,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           GITHUB_APK: ${{ steps.apk.outputs.github }}
           FDROID_APK: ${{ steps.apk.outputs.fdroid }}
+          PLAY_APK: ${{ steps.apk.outputs.play }}
         run: |
           mkdir release-artifact
           cd release-artifact
@@ -107,6 +109,9 @@ jobs:
           fdroid="WAReply-$VERSION-fdroid.apk"
           cp "../$FDROID_APK" "$fdroid"
           sha256sum "$fdroid" > "$fdroid.sha256"
+          play="WAReply-$VERSION-play.apk"
+          cp "../$PLAY_APK" "$play"
+          sha256sum "$play" > "$play.sha256"
 
       - name: Remove keystore
         if: always()
@@ -137,12 +142,13 @@ jobs:
         run: |
           out="WAReply-$VERSION.apk"
           fdroid="WAReply-$VERSION-fdroid.apk"
-          sha256sum --check -- "$out.sha256" "$fdroid.sha256"
+          play="WAReply-$VERSION-play.apk"
+          sha256sum --check -- "$out.sha256" "$fdroid.sha256" "$play.sha256"
           # Versions like 0.1.0-alpha.1 are published as pre-releases; the in-app updater offers
           # them only to people who already run a pre-release.
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" "$out" "$out.sha256" "$fdroid" "$fdroid.sha256" \
+          gh release create "$GITHUB_REF_NAME" "$out" "$out.sha256" "$fdroid" "$fdroid.sha256" "$play" "$play.sha256" \
             "${prerelease[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \

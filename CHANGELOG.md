@@ -2,7 +2,17 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 0.1.0-alpha.1 (2026-12-04)
+
+First public build: reply rules, schedules and delays, follow-up menus, reply log and checkup, battery setup guides, backups, statistics, Tasker and MacroDroid switches, web, sheet and AI replies in the GitHub build, English, Hebrew and Arabic. Each release has three signed APKs: the GitHub build with in-app updates, the F-Droid build and the Play build.
+
+### Added
+- AI setup with provider presets, a connection test and a short explanation of how it works.
+- Starter rules and a first-run checklist on the home screen. Each step can be tapped, and the list goes away once all three are done.
+- Optional replied event for Tasker or MacroDroid, off by default. It carries only the rule name, group flag and time.
+
+### Changed
+- Icon, avatar, chart and spinner sizes come from shared UI tokens.
 
 ### Added
 - AI setup with provider presets, a connection test and a short explanation of how it works.
@@ -21,7 +31,3 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ### Security
 - The AI key is sealed with an Android Keystore key. A key saved by an older version is migrated on first read.
-
-## 0.1.0-alpha.1
-
-First public build: reply rules, schedules and delays, follow-up menus, reply log and checkup, battery setup guides, backups, statistics, Tasker and MacroDroid switches, web, sheet and AI replies in the GitHub build, English, Hebrew and Arabic.
