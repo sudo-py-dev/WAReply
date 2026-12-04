@@ -66,3 +66,18 @@ menu keyword, then "1" (answered), and "1" again after the time limit (not answe
 Leave 5 seconds between messages in the same chat. Then open **Statistics** and check
 that the counts went up, back up the rules, delete one, and restore with both Replace
 and Add.
+
+## Notification and listener edge cases
+
+Use the isolated fake chat for listener and delayed-reply tests. Its synthetic messages are posted
+by the test app itself, so blocking all notifications for that package also blocks the test input.
+Use a separate WhatsApp test account to verify WAReply's posting permission independently.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Deny WAReply's posting permission or block its delayed-reply channel | Settings links to Android notification settings. Eligible WhatsApp messages can still trigger replies while the listener is connected. The Send now and Cancel notification buttons are unavailable. |
+| Revoke notification access while a delayed or online reply is waiting | Queued work from that listener connection is discarded. Pending alerts and history reservations are cleared on disconnect. |
+| Grant access again or reconnect after a process restart | Checkup updates when Android connects. Test with a fresh message. The listener skips messages from before the connection. |
+| Block WhatsApp notifications at app or chat level | If WhatsApp posts no notification, WAReply has nothing to process. Checkup explains what to verify in Android and WhatsApp. Repeat for WhatsApp Business if installed. |
+| Cancel a WhatsApp notification action while a reply is delayed | If Android withdraws the action, the log reports an unavailable Reply action and no successful reply is recorded. |
+| Force-stop WAReply with a reply waiting | The in-memory queue is lost. Reopen WAReply, confirm notification access, and test with a fresh message. |

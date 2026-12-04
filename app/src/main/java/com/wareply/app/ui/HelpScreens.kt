@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.check.Checkup
@@ -48,6 +50,7 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.PendingReplies
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import java.time.LocalDateTime
@@ -140,18 +143,21 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
     val context = LocalContext.current
     var round by rememberSaveable { mutableIntStateOf(0) }
     var recent by remember { mutableStateOf(emptyList<LogEntry>()) }
-    LaunchedEffect(round) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read() } }
+    val connected by ReplyListener.connection.collectAsStateWithLifecycle()
+    val prefs = remember(context) { AppPrefs(context) }
+    LaunchedEffect(round, phone, connected) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read() } }
     val rules = state.settings.rules
-    val findings = remember(round, recent, phone, state.settings) {
+    val findings = remember(round, recent, phone, connected, state.settings) {
         Checkup.diagnose(
             PhoneFacts(
-                access = phone.access,
-                listenerConnected = ReplyListener.connected,
+                access = ReplyListener.accessGranted(context),
+                listenerConnected = connected,
                 automationOn = state.settings.enabled,
                 activeRules = rules.count { it.enabled && RuleEngine.problems(it).isEmpty() },
                 unrestrictedBattery = phone.unrestrictedBattery,
-                whatsappInstalled = BuildConfig.FAKE_CHAT || whatsappInstalled(context.packageManager),
+                whatsappInstalled = (BuildConfig.FAKE_CHAT && prefs.fakeChatOnly) || whatsappInstalled(context.packageManager),
                 recent = recent,
+                replyAlertsBlocked = prefs.pendingNotifications && !PendingReplies.alertsAvailable(context),
             ),
         )
     }
@@ -175,12 +181,16 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
                                     round += 1
                                 })
                                 Finding.BATTERY_RESTRICTED -> ({ openBatterySettings(context) })
+                                Finding.REPLY_ALERTS_BLOCKED -> ({ PendingReplies.openAlertSettings(context) })
                                 else -> null
                             },
                         )
                     }
                 },
             )
+        }
+        if (Finding.WHATSAPP_MISSING !in findings && !BuildConfig.ISOLATED_FAKE_CHAT) {
+            Hint(stringResource(R.string.check_whatsapp_notifications))
         }
         OutlinedButton(
             contentPadding = UiSize.buttonPadding,
@@ -197,6 +207,7 @@ private fun Finding.text(): Pair<Int, Int> = when (this) {
     Finding.NO_ACTIVE_RULES -> R.string.finding_no_rules to R.string.finding_no_rules_fix
     Finding.NO_REPLY_BUTTON -> R.string.finding_no_button to R.string.finding_no_button_fix
     Finding.BATTERY_RESTRICTED -> R.string.finding_battery to R.string.finding_battery_fix
+    Finding.REPLY_ALERTS_BLOCKED -> R.string.pending_alerts_blocked to R.string.pending_alerts_blocked_info
 }
 
 private fun whatsappInstalled(packages: PackageManager): Boolean =

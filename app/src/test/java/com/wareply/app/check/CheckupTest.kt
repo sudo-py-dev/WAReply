@@ -37,6 +37,14 @@ class CheckupTest {
         assertEquals(listOf(Finding.ACCESS_OFF), findings)
     }
 
+    @Test fun blockedAlertsAreSeparateFromListenerAccess() {
+        assertEquals(listOf(Finding.REPLY_ALERTS_BLOCKED), Checkup.diagnose(good.copy(replyAlertsBlocked = true)))
+        assertEquals(
+            listOf(Finding.ACCESS_OFF, Finding.REPLY_ALERTS_BLOCKED),
+            Checkup.diagnose(good.copy(access = false, listenerConnected = true, replyAlertsBlocked = true)),
+        )
+    }
+
     @Test fun findingsAreOrderedMostSeriousFirst() {
         val findings = Checkup.diagnose(
             PhoneFacts(

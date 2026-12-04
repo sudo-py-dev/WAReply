@@ -96,6 +96,7 @@ import com.wareply.app.BuildConfig
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
 import com.wareply.app.debug.DeveloperSection
+import com.wareply.app.service.PendingReplies
 import com.wareply.app.update.Updates
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
@@ -103,7 +104,11 @@ import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.launch
 
 /** What Android currently allows WAReply to do; read again whenever the app comes back. */
-data class PhoneStatus(val access: Boolean = false, val unrestrictedBattery: Boolean = false)
+data class PhoneStatus(
+    val access: Boolean = false,
+    val unrestrictedBattery: Boolean = false,
+    val replyAlertsAvailable: Boolean = true,
+)
 
 /** A page with a back arrow, a title and a scrolling column of content that stays above the keyboard. */
 @Composable
@@ -206,7 +211,7 @@ fun Chevron() {
 
 /**
  * Turns on the notification for waiting replies. On Android 13 and later it asks for permission to
- * post notifications first, and stays off when the user says no.
+ * post notifications first. Android can also block alerts after the preference is enabled.
  */
 @Composable
 private fun PendingNotificationsRow() {
@@ -214,7 +219,7 @@ private fun PendingNotificationsRow() {
     val prefs = remember { AppPrefs(context.applicationContext) }
     fun granted() = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    var on by remember { mutableStateOf(prefs.pendingNotifications && granted()) }
+    var on by remember { mutableStateOf(prefs.pendingNotifications) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         prefs.pendingNotifications = allowed
         on = allowed
@@ -292,7 +297,19 @@ fun SettingsScreen(
         )
 
         SectionHeader(stringResource(R.string.replies_section))
-        RowGroup(listOf({ PendingNotificationsRow() }))
+        RowGroup(buildList<@Composable () -> Unit> {
+            add { PendingNotificationsRow() }
+            if (!status.replyAlertsAvailable) {
+                add {
+                    SettingRow(
+                        Icons.Outlined.NotificationsActive,
+                        stringResource(R.string.pending_alerts_blocked),
+                        stringResource(R.string.pending_alerts_blocked_info),
+                        onClick = { PendingReplies.openAlertSettings(context) },
+                    )
+                }
+            }
+        })
         RowGroup(
             listOf(
                 {

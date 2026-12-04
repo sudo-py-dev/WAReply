@@ -31,7 +31,8 @@ class ReplyFlowGuardTest {
         val commitAt = callback.indexOf("history.commit(hold)")
         assertTrue(sendAt in 0 until commitAt)
         assertTrue(callback.contains("onDrop = { history.release(hold) }"))
-        assertTrue(listener.contains("worker: Handler, session: Long, gaps: List<Long>): Boolean"))
+        val send = listener.substringAfter("private fun send(").substringBefore("private class ReplyAction")
+        assertTrue(send.indexOf("!hasAccess(session)") in 0 until send.indexOf("action.target.send("))
     }
 
     @Test fun `queued network jobs check that replies are still on before calling out`() {
@@ -41,7 +42,23 @@ class ReplyFlowGuardTest {
 
     @Test fun `cancelling a waiting reply releases its hold and a late notification is removed`() {
         val pending = source("service/PendingReplies.kt")
-        assertEquals(4, Regex("onDrop\\(\\)|onDrop\\?\\.invoke\\(\\)|it\\.onDrop\\(\\)").findAll(pending).count())
+        val schedule = pending.substringAfter("fun schedule(").substringBefore("fun cancelChat(")
+        val clear = pending.substringAfter("fun clear(").substringBefore("internal fun cancel(")
+        val sendNow = pending.substringAfter("internal fun sendNow(").substringBefore("private fun take(")
+        assertTrue(schedule.contains(")) onDrop()"))
+        assertTrue(schedule.contains("take(id)?.onDrop?.invoke()"))
+        assertTrue(clear.contains("it.handler === handler"))
+        assertTrue(clear.contains("entry.onDrop()"))
+        assertTrue(sendNow.contains("take(id)?.onDrop?.invoke()"))
         assertTrue(pending.contains("id !in entries"))
+    }
+
+    @Test fun `results from an old listener connection cannot queue another reply`() {
+        val listener = source("service/ReplyListener.kt")
+        val disconnect = listener.substringAfter("override fun onListenerDisconnected()").substringBefore("override fun onDestroy()")
+        assertTrue(disconnect.indexOf("session = null") in 0 until disconnect.indexOf("removeCallbacksAndMessages"))
+        assertTrue(listener.contains("session === this.session && accessGranted(this)"))
+        assertTrue(listener.contains("texts.isEmpty() || !live()"))
+        assertTrue(listener.contains("worker.post { later(texts) }"))
     }
 }
