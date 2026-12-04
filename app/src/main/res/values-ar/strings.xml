@@ -512,6 +512,15 @@
     <string name="step_background">اسمح بالنشاط في الخلفية لتطبيق WAReply من إعدادات البطارية الخاصة به.</string>
     <string name="step_saver">أبقِ موفّر البطارية متوقفًا ما دمت تحتاج إلى الردود.</string>
     <string name="battery_guide_row">خطوات لـ %1$s</string>
+    <string name="battery_step_unrestricted_title">اسمح باستخدام البطارية دون قيود</string>
+    <string name="battery_open">افتح إعدادات البطارية</string>
+    <string name="battery_progress">تم إنجاز %1$d من %2$d خطوات</string>
+    <string name="battery_change_phone">ليس هاتفك؟ غيّر</string>
+    <string name="battery_step_autostart_title">فعّل التشغيل التلقائي</string>
+    <string name="battery_step_lock_recents_title">ثبّت في التطبيقات الأخيرة</string>
+    <string name="battery_step_samsung_sleep_title">أزل من التطبيقات النائمة</string>
+    <string name="battery_step_background_title">اسمح بالنشاط في الخلفية</string>
+    <string name="battery_step_saver_title">أبقِ موفّر البطارية متوقفًا</string>
     <string name="automation_title">تطبيقات الأتمتة</string>
     <string name="automation_row">Tasker وMacroDroid</string>
     <string name="automation_switch">السماح لتطبيقات أخرى بتشغيل الردود وإيقافها</string>

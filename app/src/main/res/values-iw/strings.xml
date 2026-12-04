@@ -473,6 +473,15 @@
     <string name="step_background">אפשרו פעילות ברקע עבור WAReply בהגדרות הסוללה שלה.</string>
     <string name="step_saver">השאירו את חיסכון הסוללה כבוי כל עוד אתם צריכים תשובות.</string>
     <string name="battery_guide_row">שלבים עבור %1$s</string>
+    <string name="battery_step_unrestricted_title">אפשרו שימוש בלתי מוגבל בסוללה</string>
+    <string name="battery_open">פתחו הגדרות סוללה</string>
+    <string name="battery_progress">%1$d מתוך %2$d שלבים הושלמו</string>
+    <string name="battery_change_phone">זה לא הטלפון שלכם? שינוי</string>
+    <string name="battery_step_autostart_title">הפעילו הפעלה אוטומטית</string>
+    <string name="battery_step_lock_recents_title">נעלו באפליקציות האחרונות</string>
+    <string name="battery_step_samsung_sleep_title">הסירו מאפליקציות במצב שינה</string>
+    <string name="battery_step_background_title">אפשרו פעילות ברקע</string>
+    <string name="battery_step_saver_title">השאירו חיסכון בסוללה כבוי</string>
     <string name="automation_title">אפליקציות אוטומציה</string>
     <string name="automation_row">Tasker ו־MacroDroid</string>
     <string name="automation_switch">לאפשר לאפליקציות אחרות להפעיל ולכבות תשובות</string>

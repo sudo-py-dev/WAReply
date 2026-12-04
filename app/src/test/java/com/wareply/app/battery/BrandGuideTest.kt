@@ -82,4 +82,21 @@ class BrandGuideTest {
         assertEquals(listOf(Step.UNRESTRICTED, Step.BATTERY_SAVER), BrandGuide.steps(Brand.GOOGLE))
         assertEquals(listOf(Step.UNRESTRICTED, Step.BATTERY_SAVER), BrandGuide.steps(Brand.OTHER))
     }
+
+    @Test fun batteryStepFollowsTheSystemAndOthersFollowTicks() {
+        val steps = BrandGuide.steps(Brand.SAMSUNG)
+        assertEquals(0, BrandGuide.doneCount(steps, emptySet(), unrestricted = false))
+        assertEquals(1, BrandGuide.doneCount(steps, emptySet(), unrestricted = true))
+        assertEquals(1, BrandGuide.doneCount(steps, setOf(Step.LOCK_RECENTS), unrestricted = false))
+        // Ticking the battery step by hand does not count while Android still says optimized.
+        assertEquals(0, BrandGuide.doneCount(steps, setOf(Step.UNRESTRICTED), unrestricted = false))
+        assertEquals(steps.size, BrandGuide.doneCount(steps, steps.toSet(), unrestricted = true))
+    }
+
+    @Test fun tickedStepsRoundTripAndIgnoreUnknownNames() {
+        val ticked = setOf(Step.AUTOSTART, Step.LOCK_RECENTS)
+        assertEquals(ticked, BrandGuide.parseTicked(BrandGuide.formatTicked(ticked)))
+        assertEquals(emptySet<Step>(), BrandGuide.parseTicked(""))
+        assertEquals(setOf(Step.AUTOSTART), BrandGuide.parseTicked("AUTOSTART,GONE,"))
+    }
 }

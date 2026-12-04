@@ -74,4 +74,20 @@ object BrandGuide {
         }
         add(Step.BATTERY_SAVER)
     }
+
+    /**
+     * How many of [steps] are done. The battery step counts when Android reports it unrestricted;
+     * the others cannot be read from the phone, so they count when the user ticked them.
+     */
+    fun doneCount(steps: List<Step>, ticked: Set<Step>, unrestricted: Boolean): Int =
+        steps.count { isDone(it, ticked, unrestricted) }
+
+    fun isDone(step: Step, ticked: Set<Step>, unrestricted: Boolean): Boolean =
+        if (step == Step.UNRESTRICTED) unrestricted else step in ticked
+
+    /** Reads the ticked steps saved as comma separated names, ignoring any it does not know. */
+    fun parseTicked(saved: String): Set<Step> =
+        saved.split(',').mapNotNull { name -> Step.entries.firstOrNull { it.name == name } }.toSet()
+
+    fun formatTicked(ticked: Set<Step>): String = ticked.joinToString(",") { it.name }
 }
