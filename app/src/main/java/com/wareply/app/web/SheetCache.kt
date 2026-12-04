@@ -11,7 +11,9 @@ class SheetCache(
     private val entries = object : LinkedHashMap<String, Entry>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>?) = size > MAX_SHEETS
     }
-    private val failedAt = HashMap<String, Long>()
+    private val failedAt = object : LinkedHashMap<String, Long>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > MAX_SHEETS
+    }
 
     /** Rows for [url]: fresh from cache, freshly downloaded, or the older rows when the download fails. */
     @Synchronized

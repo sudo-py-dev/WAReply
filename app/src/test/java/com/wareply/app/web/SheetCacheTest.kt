@@ -1,10 +1,23 @@
 package com.wareply.app.web
 
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SheetCacheTest {
+    @Test fun `failed downloads have a bounded retry cache`() {
+        answer = ""
+        val cache = cache()
+        repeat(SheetCache.MAX_SHEETS + 1) { cache.rows("u$it") }
+        cache.rows("u${SheetCache.MAX_SHEETS}")
+        assertEquals(SheetCache.MAX_SHEETS + 1, calls)
+        cache.rows("u0")
+        assertEquals(SheetCache.MAX_SHEETS + 2, calls)
+    }
     private var now = 0L
     private var calls = 0
     private var answer = "price,Our prices are online"
@@ -58,5 +71,34 @@ class SheetCacheTest {
         assertEquals(SheetCache.MAX_SHEETS + 5, calls)
         cache.rows("u0")
         assertEquals("the oldest was dropped", SheetCache.MAX_SHEETS + 6, calls)
+    }
+
+    @Test fun `parallel callers share a download or failure backoff for the same sheet`() {
+        val workers = Executors.newFixedThreadPool(4)
+        try {
+            for (response in listOf("price,Ten", "")) {
+                val downloads = AtomicInteger()
+                val cache = SheetCache({ 0L }) {
+                    downloads.incrementAndGet()
+                    response
+                }
+                val ready = CountDownLatch(4)
+                val start = CountDownLatch(1)
+                val results = List(4) {
+                    workers.submit<List<SheetReply.Row>> {
+                        ready.countDown()
+                        check(start.await(5, TimeUnit.SECONDS))
+                        cache.rows("shared-sheet")
+                    }
+                }
+                assertTrue(ready.await(5, TimeUnit.SECONDS))
+                start.countDown()
+                val expected = if (response.isEmpty()) emptyList() else listOf(SheetReply.Row("price", "Ten"))
+                results.forEach { assertEquals(expected, it.get(5, TimeUnit.SECONDS)) }
+                assertEquals(1, downloads.get())
+            }
+        } finally {
+            workers.shutdownNow()
+        }
     }
 }

@@ -3,10 +3,23 @@ package com.wareply.app.web
 import com.wareply.app.rules.Rule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebReplyTest {
+    @Test fun `online parsers reject overdeep response metadata`() {
+        val nested = "[".repeat(32) + "0" + "]".repeat(32)
+        val web = """{"reply":"hello","metadata":$nested}"""
+        val ai = """{"choices":[{"message":{"content":"hello"}}],"metadata":$nested}"""
+        assertEquals(emptyList<String>(), WebReply.parse(web))
+        assertNull(AiReply.parse(ai))
+    }
+
+    @Test fun `online reply text preserves line breaks and rejects control data`() {
+        assertEquals("שלום\nمرحبا", WebReply.cleanReply(" שלום\nمرحبا "))
+        assertNull(WebReply.cleanReply("hello\u0000"))
+    }
     @Test fun `https addresses are accepted`() {
         assertTrue(WebReply.validUrl("https://example.com/hook"))
         assertTrue(WebReply.validUrl("  https://example.com:8443/a?b=1  "))

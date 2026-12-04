@@ -12,6 +12,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AiReplyTest {
+    @Test fun `invalid key fails locally before contacting the provider`() {
+        val result = WebClient.probe("https://example.invalid", "key\r\nextra", "{}")
+        assertEquals(AiReply.Problem.KEY, AiReply.problem(result))
+    }
     private val ok = "https://api.example.com/v1/chat/completions"
 
     @Test fun `needs key model instructions and a valid address`() {

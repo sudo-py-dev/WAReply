@@ -34,6 +34,13 @@ class RuleDefaultsTest {
         assertEquals("", back.webUrl)
     }
 
+    @Test fun `overdeep stored metadata falls back to safe defaults`() {
+        val nested = "[".repeat(2_000) + "0" + "]".repeat(2_000)
+        val stored = RuleDefaults.encode(custom).removeSuffix("}")
+        assertEquals(RuleDefaults.decode(null), RuleDefaults.decode("""$stored,"metadata":$nested}"""))
+        assertEquals(15, RuleDefaults.decode("""$stored,"metadata":[0]}""").delayMax)
+    }
+
     @Test fun `applying fills a new rule and leaves its own text alone`() {
         val fresh = Rule(id = "n", name = "Mine", trigger = "price", replies = listOf("ok"))
         val made = RuleDefaults.apply(fresh, custom)

@@ -19,7 +19,9 @@ object SheetReply {
         if (!WebReply.validUrl(text)) return false
         return try {
             val uri = URI(text)
-            uri.host.equals("docs.google.com", ignoreCase = true) && uri.path.orEmpty().startsWith("/spreadsheets/")
+            standardPort(uri) && uri.host.equals("docs.google.com", ignoreCase = true) &&
+                uri.rawPath.orEmpty().startsWith("/spreadsheets/") &&
+                uri.rawPath == uri.normalize().rawPath && '%' !in uri.rawPath
         } catch (_: URISyntaxException) {
             false
         }
@@ -49,11 +51,14 @@ object SheetReply {
     fun redirectAllowed(target: String): Boolean {
         if (!WebReply.validUrl(target)) return false
         return try {
-            allowedRedirect(URI(target.trim()).host)
+            val uri = URI(target.trim())
+            standardPort(uri) && allowedRedirect(uri.host)
         } catch (_: URISyntaxException) {
             false
         }
     }
+
+    private fun standardPort(uri: URI): Boolean = uri.port == -1 || uri.port == 443
 
     /** Hosts a sheet download may be redirected to. */
     fun allowedRedirect(host: String?): Boolean {
@@ -63,6 +68,7 @@ object SheetReply {
 
     /** Reads CSV with quoted fields, doubled quotes and line breaks inside quotes. */
     fun parseCsv(text: String): List<List<String>> {
+        if (text.length > MAX_BYTES) return emptyList()
         val rows = ArrayList<List<String>>()
         var row = ArrayList<String>()
         val field = StringBuilder()
@@ -75,7 +81,7 @@ object SheetReply {
             if (row.any { it.isNotBlank() }) rows.add(row)
             row = ArrayList()
         }
-        while (index < input.length && rows.size <= MAX_ROWS) {
+        while (index < input.length && rows.size < MAX_ROWS) {
             val c = input[index]
             when {
                 quoted && c == '"' && input.getOrNull(index + 1) == '"' -> { field.append('"'); index += 1 }
@@ -89,16 +95,16 @@ object SheetReply {
             }
             index += 1
         }
-        if (field.isNotEmpty() || row.isNotEmpty()) endRow()
-        return rows.take(MAX_ROWS)
+        if (!quoted && rows.size < MAX_ROWS && (field.isNotEmpty() || row.isNotEmpty())) endRow()
+        return rows
     }
 
     /** Rows with a keyword and a reply. A first row that says keyword/reply is a header and is skipped. */
     fun rows(text: String): List<Row> {
         val parsed = parseCsv(text).mapNotNull { cells ->
             val keyword = cells.getOrNull(0)?.trim().orEmpty()
-            val reply = cells.getOrNull(1)?.trim().orEmpty()
-            if (keyword.isEmpty() || reply.isEmpty()) null else Row(keyword, reply.take(Rule.MAX_REPLY))
+            val reply = cells.getOrNull(1)?.let(WebReply::cleanReply) ?: return@mapNotNull null
+            if (keyword.length !in 1..Rule.MAX_MESSAGE || keyword.any(Char::isISOControl)) null else Row(keyword, reply)
         }
         val first = parsed.firstOrNull()
         val header = first != null && first.keyword.lowercase() in HEADERS && first.reply.lowercase() in REPLY_HEADERS

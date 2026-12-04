@@ -3,6 +3,7 @@
 package com.wareply.app.web
 
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.boundedRuleJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -28,7 +29,11 @@ object AiReply {
 
     /** The AI is used only when a key is set, the address is valid and the rule has instructions. */
     fun ready(key: String, endpoint: String, model: String, prompt: String): Boolean =
-        key.isNotBlank() && model.isNotBlank() && prompt.isNotBlank() && WebReply.validUrl(endpoint)
+        validKey(key) && model.isNotBlank() && prompt.isNotBlank() && WebReply.validUrl(endpoint)
+
+    internal fun validKey(key: String): Boolean =
+        key.length in 1..MAX_KEY && key.none(Char::isISOControl) &&
+            key.trim().let { it.isNotEmpty() && it.all { char -> char in '!'..'~' } }
 
     fun requestBody(model: String, prompt: String, message: String, endpoint: String = DEFAULT_ENDPOINT): String {
         val system = GUARD + prompt.trim().take(MAX_PROMPT)
@@ -68,7 +73,7 @@ object AiReply {
 
     /** The answer text of a reply from [endpoint]. Blank, missing or odd answers give null. */
     fun parse(body: String, endpoint: String = DEFAULT_ENDPOINT): String? {
-        if (body.length > MAX_RESPONSE_BYTES) return null
+        if (!boundedRuleJson(body, MAX_RESPONSE_BYTES)) return null
         val element = try {
             Json.parseToJsonElement(body)
         } catch (_: IllegalArgumentException) {
@@ -88,17 +93,17 @@ object AiReply {
             val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
             ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
         }
-        if (content == null) return null
-        return content.trim().takeIf { it.isNotEmpty() }?.take(Rule.MAX_REPLY)
+        return content?.let(WebReply::cleanReply)
     }
 
     /** What a call returned: the HTTP status (null when there was no answer at all) and the parsed text. */
-    class Probe(val code: Int?, val text: String?)
+    class Probe(val code: Int?, val text: String?, internal val invalidKey: Boolean = false)
 
     enum class Problem { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, ANSWER }
 
     /** Why a call failed, in terms the user can act on. Null when it worked. */
     fun problem(probe: Probe): Problem? = when {
+        probe.invalidKey -> Problem.KEY
         probe.code == null -> Problem.OFFLINE
         probe.code == 200 -> if (probe.text == null) Problem.ANSWER else null
         probe.code == 401 || probe.code == 403 -> Problem.KEY
