@@ -97,6 +97,17 @@ import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import com.wareply.app.web.SafeWorker
+import com.wareply.app.web.WebClient
 
 @Composable
 fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, scroll: ScrollState, onBack: () -> Unit) {
@@ -448,6 +459,7 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
     }
 }
 
+/** Online replies: pick one source, fill one field, press Test. Sources the rule already uses show first. */
 @Composable
 private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     var expanded by rememberSaveable(rule.id) {
@@ -462,34 +474,25 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         )
         DisclosureIcon(expanded)
     }
-    if (expanded) {
-        Hint(stringResource(R.string.online_reply_order))
-        val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
-        OutlinedTextField(
-            value = rule.webUrl,
-            onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.web_reply_label)) },
-            placeholder = { Text("https://") },
-            singleLine = true,
-            isError = badUrl,
-            supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
-        )
-        if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
-            val badHeaders = WebReply.headers(rule.webHeaders) == null
-            OutlinedTextField(
-                value = rule.webHeaders,
-                onValueChange = { text -> if (text.length <= WebReply.MAX_HEADERS_TEXT) change { it.copy(webHeaders = text) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.web_headers_label)) },
-                placeholder = { Text("Authorization: Bearer …") },
-                isError = badHeaders,
-                supportingText = { Text(stringResource(if (badHeaders) R.string.web_headers_bad else R.string.web_headers_hint)) },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                minLines = 1,
-            )
-        }
-        OutlinedTextField(
+    if (!expanded) return
+    var source by rememberSaveable(rule.id) { mutableStateOf(WebReply.firstSource(rule)) }
+    Hint(stringResource(R.string.online_reply_order))
+    Segmented(
+        listOf(
+            WebReply.Source.WEB to stringResource(R.string.online_web),
+            WebReply.Source.AI to stringResource(R.string.online_ai),
+            WebReply.Source.SHEET to stringResource(R.string.online_sheet),
+        ),
+        source,
+        icons = mapOf(
+            WebReply.Source.WEB to Icons.Outlined.Link,
+            WebReply.Source.AI to Icons.Outlined.AutoAwesome,
+            WebReply.Source.SHEET to Icons.Outlined.TableChart,
+        ),
+    ) { source = it }
+    when (source) {
+        WebReply.Source.WEB -> WebSourceFields(rule, change)
+        WebReply.Source.AI -> OutlinedTextField(
             value = rule.aiPrompt,
             onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
             modifier = Modifier.fillMaxWidth(),
@@ -498,17 +501,124 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
             maxLines = 8,
         )
-        val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+        WebReply.Source.SHEET -> {
+            val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+            OutlinedTextField(
+                value = rule.sheetUrl,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.sheet_reply_label)) },
+                leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
+                placeholder = { Text("https://docs.google.com/spreadsheets/") },
+                singleLine = true,
+                isError = badSheet,
+                supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
+            )
+        }
+    }
+}
+
+private sealed interface WebTest {
+    data object Idle : WebTest
+    data object Running : WebTest
+    data class Done(val check: WebReply.Check, val sample: String) : WebTest
+}
+
+/** The web server address, optional headers, and a Test button that sends a sample message. */
+@Composable
+private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    val worker = remember { SafeWorker() }
+    var test by remember(rule.id) { mutableStateOf<WebTest>(WebTest.Idle) }
+    val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
+    OutlinedTextField(
+        value = rule.webUrl,
+        onValueChange = { text ->
+            if (text.length <= WebReply.MAX_URL) {
+                test = WebTest.Idle
+                change { it.copy(webUrl = text) }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.web_reply_label)) },
+        leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
+        placeholder = { Text("https://") },
+        singleLine = true,
+        isError = badUrl,
+        supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
+    )
+    if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
+        val badHeaders = WebReply.headers(rule.webHeaders) == null
         OutlinedTextField(
-            value = rule.sheetUrl,
-            onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+            value = rule.webHeaders,
+            onValueChange = { text ->
+                if (text.length <= WebReply.MAX_HEADERS_TEXT) {
+                    test = WebTest.Idle
+                    change { it.copy(webHeaders = text) }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.sheet_reply_label)) },
-            placeholder = { Text("https://docs.google.com/spreadsheets/") },
-            singleLine = true,
-            isError = badSheet,
-            supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
+            label = { Text(stringResource(R.string.web_headers_label)) },
+            placeholder = { Text("Authorization: Bearer …") },
+            isError = badHeaders,
+            supportingText = { Text(stringResource(if (badHeaders) R.string.web_headers_bad else R.string.web_headers_hint)) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+            minLines = 1,
         )
+    }
+    val sampleMessage = stringResource(R.string.web_test_message)
+    FilledTonalButton(
+        onClick = {
+            val early = WebReply.precheck(rule.webUrl, rule.webHeaders)
+            if (early != null) {
+                test = WebTest.Done(early, "")
+            } else {
+                test = WebTest.Running
+                val url = rule.webUrl
+                val headers = WebReply.headers(rule.webHeaders).orEmpty()
+                val payload = WebReply.payload(sampleMessage, null, null, null, System.currentTimeMillis(), rule.name)
+                worker.run(WebTest.Done(WebReply.Check.NO_ANSWER, ""), {
+                    val answer = WebClient.fetch(url, payload, headers)
+                    WebTest.Done(WebReply.verdict(answer), answer.firstOrNull().orEmpty())
+                }) { test = it }
+            }
+        },
+        enabled = rule.webUrl.isNotBlank() && test != WebTest.Running,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.web_test))
+    }
+    when (val result = test) {
+        WebTest.Idle -> Unit
+        WebTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
+            Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
+        }
+        is WebTest.Done -> {
+            val ok = result.check == WebReply.Check.OK
+            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Icon(
+                        if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
+                        contentDescription = null,
+                        tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        stringResource(
+                            when (result.check) {
+                                WebReply.Check.OK -> R.string.web_test_ok
+                                WebReply.Check.BAD_ADDRESS -> R.string.web_reply_bad
+                                WebReply.Check.BAD_HEADERS -> R.string.web_headers_bad
+                                WebReply.Check.NO_ANSWER -> R.string.web_test_none
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (ok) Text(result.sample, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

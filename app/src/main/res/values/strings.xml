@@ -535,4 +535,11 @@
     <string name="setup_on">Turn automation on</string>
     <string name="setup_step_done">Done</string>
     <string name="setup_step_todo">Not done yet</string>
+    <string name="online_web">Web server</string>
+    <string name="online_ai">AI</string>
+    <string name="online_sheet">Sheet</string>
+    <string name="web_test">Test</string>
+    <string name="web_test_ok">Works. Your server answered.</string>
+    <string name="web_test_none">No usable answer. Your server must return {\"reply\": \"text\"} over https.</string>
+    <string name="web_test_message">Hi, are you open today?</string>
 </resources>

@@ -587,4 +587,11 @@
     <string name="setup_on">شغّل الأتمتة</string>
     <string name="setup_step_done">تم</string>
     <string name="setup_step_todo">لم يتم بعد</string>
+    <string name="online_web">خادم</string>
+    <string name="online_ai">AI</string>
+    <string name="online_sheet">جدول</string>
+    <string name="web_test">اختبار</string>
+    <string name="web_test_ok">يعمل. ردّ خادمك.</string>
+    <string name="web_test_none">لا يوجد رد صالح. يجب أن يعيد خادمك {\"reply\": \"نص\"} عبر https.</string>
+    <string name="web_test_message">مرحبًا، هل أنتم مفتوحون اليوم؟</string>
 </resources>
