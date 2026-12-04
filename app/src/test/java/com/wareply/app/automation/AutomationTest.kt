@@ -74,4 +74,15 @@ class AutomationTest {
     @Test fun `a long rule name is cut`() {
         assertEquals(60, (Automation.replied(EventTarget.TASKER, "r".repeat(200), false, 1L)!!.rule).length)
     }
+
+    @Test fun tokensOfOtherLengthsAndOddTextAreRejected() {
+        val long = "a".repeat(100_000)
+        assertNull(parse(Automation.ACTION_ENABLE, long))
+        assertNull(parse(Automation.ACTION_ENABLE, ""))
+        assertNull(parse(Automation.ACTION_ENABLE, "ab"))
+        assertNull(parse(Automation.ACTION_ENABLE, "abc\u0000"))
+        assertNull(parse(Automation.ACTION_ENABLE, "abc", expected = " "))
+        assertEquals(Command.TOGGLE, parse(Automation.ACTION_TOGGLE, long, expected = long))
+        assertEquals(Command.ENABLE, parse(Automation.ACTION_ENABLE, "t\u00f6ken\ud83d\ude00", expected = "t\u00f6ken\ud83d\ude00"))
+    }
 }
