@@ -1,8 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon as a rounded tile, for the title bar, About and the empty state. Same art as the
+     launcher icon: the green gradient and the white mark. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="@color/wareply_icon_background"
-        android:pathData="M30,6H78A24,24 0 0 1 102,30V78A24,24 0 0 1 78,102H30A24,24 0 0 1 6,78V30A24,24 0 0 1 30,6Z" />
+    <path android:pathData="M30,6H78A24,24 0 0 1 102,30V78A24,24 0 0 1 78,102H30A24,24 0 0 1 6,78V30A24,24 0 0 1 30,6Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="6" android:startY="6" android:endX="102" android:endY="102">
+                <item android:offset="0" android:color="@color/wareply_green_light" />
+                <item android:offset="1" android:color="@color/wareply_green_dark" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M40,28H68A14,14 0 0 1 82,42V58A14,14 0 0 1 68,72H49L38,80Q36,81.5 36,79V71.42A14,14 0 0 1 26,58V42A14,14 0 0 1 40,28Z M47.88,38.88A3,3 0 0 1 52.12,43.12L47.24,48H56A14,14 0 0 1 70,62A3,3 0 0 1 64,62A8,8 0 0 0 56,54H47.24L52.12,58.88A3,3 0 0 1 47.88,63.12L37.88,53.12A3,3 0 0 1 37.88,48.88Z" />
+        android:pathData="M44,30H64A14,14 0 0 1 78,44V56A14,14 0 0 1 64,70H47L38.2,77.6Q35,80.2 35,76.2V68.5Q30,65 30,56V44A14,14 0 0 1 44,30Z M57.5,37L45,52H52.5L50,63L63,48H55.5Z" />
 </vector>

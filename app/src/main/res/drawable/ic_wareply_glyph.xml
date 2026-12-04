@@ -1,6 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WAReply's mark: a chat bubble with a lightning bolt cut out, for an instant automatic reply.
+     One solid shape on the 108 adaptive icon grid, inside the 66 safe zone, so it also works as
+     the themed (monochrome) icon and the notification icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M40,28H68A14,14 0 0 1 82,42V58A14,14 0 0 1 68,72H49L38,80Q36,81.5 36,79V71.42A14,14 0 0 1 26,58V42A14,14 0 0 1 40,28Z M47.88,38.88A3,3 0 0 1 52.12,43.12L47.24,48H56A14,14 0 0 1 70,62A3,3 0 0 1 64,62A8,8 0 0 0 56,54H47.24L52.12,58.88A3,3 0 0 1 47.88,63.12L37.88,53.12A3,3 0 0 1 37.88,48.88Z" />
+        android:pathData="M44,30H64A14,14 0 0 1 78,44V56A14,14 0 0 1 64,70H47L38.2,77.6Q35,80.2 35,76.2V68.5Q30,65 30,56V44A14,14 0 0 1 44,30Z M57.5,37L45,52H52.5L50,63L63,48H55.5Z" />
 </vector>
