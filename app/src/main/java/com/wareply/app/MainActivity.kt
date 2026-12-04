@@ -61,6 +61,8 @@ import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.LogScreen
+import com.wareply.app.ui.NeverReplyScreen
+import com.wareply.app.ui.OptOutScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.LicensesScreen
@@ -183,6 +185,8 @@ class MainActivity : ComponentActivity() {
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.DEFAULT_WHO -> DefaultsScreen(vm, delay = false)
                 page == Page.DEFAULT_DELAY -> DefaultsScreen(vm, delay = true)
+                page == Page.NEVER_REPLY -> NeverReplyScreen(vm)
+                page == Page.OPT_OUT -> OptOutScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)

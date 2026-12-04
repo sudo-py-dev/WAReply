@@ -590,6 +590,9 @@
     <string name="opt_out_info">A contact can switch replies off for their own chat by sending the stop word, and back on with the resume word. The whole message must be the word. Leave empty to turn this off. The stop message itself can still get a last reply from a rule. Opted-out chats are kept on this phone only.</string>
     <string name="opt_out_stop">Stop word</string>
     <string name="opt_out_resume">Resume word</string>
+    <string name="row_off">Off</string>
+    <string name="never_reply_row">Entries: %1$d</string>
+    <string name="opt_out_row">Stop word: %1$s</string>
     <string name="outcome_opted_out">No reply: this chat opted out</string>
     <string name="paused_until">Paused until %1$s</string>
     <string name="pause_hour">Pause for 1 hour</string>

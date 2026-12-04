@@ -1,9 +1,12 @@
-// The app-wide "never reply" list in Settings.
+// The app-wide "never reply" list and the contact opt-out words, each on its own screen.
 package com.wareply.app.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.PauseCircleOutline
+import androidx.compose.material.icons.outlined.PlayCircleOutline
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +21,13 @@ import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptOuts
-import com.wareply.app.ui.theme.Space
 
 @Composable
-fun NeverReplyField() {
+fun NeverReplyScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var text by remember { mutableStateOf(prefs.neverReply) }
-    Column(Modifier.padding(top = Space.s), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.s)) {
-        SectionHeader(stringResource(R.string.never_reply_title))
+    SubPage(stringResource(R.string.never_reply_title), vm::back) {
         Hint(stringResource(R.string.never_reply_info))
         OutlinedTextField(
             value = text,
@@ -38,19 +39,28 @@ fun NeverReplyField() {
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.never_reply_label)) },
+            leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
             placeholder = { Text("Reacted*") },
             minLines = 2,
             maxLines = 6,
         )
-        SectionHeader(stringResource(R.string.opt_out_title))
+    }
+}
+
+@Composable
+fun OptOutScreen(vm: AppViewModel) {
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
+    var stop by remember { mutableStateOf(prefs.optOutWord) }
+    var resume by remember { mutableStateOf(prefs.optInWord) }
+    SubPage(stringResource(R.string.opt_out_title), vm::back) {
         Hint(stringResource(R.string.opt_out_info))
-        var stop by remember { mutableStateOf(prefs.optOutWord) }
-        var resume by remember { mutableStateOf(prefs.optInWord) }
         OutlinedTextField(
             value = stop,
             onValueChange = { if (it.length <= OptOuts.MAX_WORD) { stop = it; prefs.optOutWord = it } },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.opt_out_stop)) },
+            leadingIcon = { Icon(Icons.Outlined.PauseCircleOutline, contentDescription = null) },
             singleLine = true,
         )
         OutlinedTextField(
@@ -58,6 +68,7 @@ fun NeverReplyField() {
             onValueChange = { if (it.length <= OptOuts.MAX_WORD) { resume = it; prefs.optInWord = it } },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.opt_out_resume)) },
+            leadingIcon = { Icon(Icons.Outlined.PlayCircleOutline, contentDescription = null) },
             singleLine = true,
         )
     }

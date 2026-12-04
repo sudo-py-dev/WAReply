@@ -642,6 +642,9 @@
     <string name="opt_out_info">يمكن لجهة اتصال إيقاف الردود في محادثتها بإرسال كلمة الإيقاف، وإعادة تشغيلها بكلمة الاستئناف. يجب أن تكون الرسالة كلها الكلمة. اتركه فارغاً لإيقاف هذه الميزة. يمكن لقاعدة أن ترد على رسالة الإيقاف نفسها برد أخير. تُحفظ المحادثات الملغاة على هذا الهاتف فقط.</string>
     <string name="opt_out_stop">كلمة الإيقاف</string>
     <string name="opt_out_resume">كلمة الاستئناف</string>
+    <string name="row_off">متوقف</string>
+    <string name="never_reply_row">العناصر: %1$d</string>
+    <string name="opt_out_row">كلمة الإيقاف: %1$s</string>
     <string name="outcome_opted_out">لا رد: ألغت المحادثة الردود</string>
     <string name="paused_until">متوقفة مؤقتاً حتى %1$s</string>
     <string name="pause_hour">إيقاف لمدة ساعة</string>
