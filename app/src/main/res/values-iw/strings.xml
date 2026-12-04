@@ -585,4 +585,8 @@
     <string name="web_test_notfound">השרת אומר שהכתובת הזאת לא קיימת. בדקו את הכתובת.</string>
     <string name="web_test_limit">השרת אומר שהיו יותר מדי בקשות. נסו שוב בעוד דקה.</string>
     <string name="web_test_server">לשרת הייתה תקלה. נסו שוב מאוחר יותר.</string>
+    <string name="never_reply_title">לא להשיב</string>
+    <string name="never_reply_info">הודעות שתואמות אחד מהערכים כאן לא יקבלו תשובה, גם אם יש כלל מתאים. מפרידים ערכים בפסיק או בשורה חדשה. * מייצג כל טקסט, למשל Reacted* או *liked a message. ההודעה כולה צריכה להתאים.</string>
+    <string name="never_reply_label">הודעות להתעלם מהן</string>
+    <string name="outcome_filtered">ללא תשובה: ההודעה תואמת לרשימת ההתעלמות</string>
 </resources>

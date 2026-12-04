@@ -29,6 +29,7 @@ import com.wareply.app.rules.ReplyLog
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.PendingHistory
+import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.web.AiReply
@@ -143,6 +144,9 @@ class ReplyListener : NotificationListenerService() {
             return
         }
         if (message.timestamp > (logged[event.key] ?: 0L)) stats.recordReceived()
+        if (NeverReply.matches(NeverReply.parse(prefs.neverReply), body)) {
+            return record(event.key, message.timestamp, chat, Outcome.FILTERED)
+        }
         when (allowed(chat.key)) {
             Guard.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
             Guard.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)

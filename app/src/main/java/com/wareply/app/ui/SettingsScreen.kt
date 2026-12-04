@@ -291,6 +291,7 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.replies_section))
         RowGroup(listOf({ PendingNotificationsRow() }))
+        NeverReplyField()
 
         SectionHeader(stringResource(R.string.help_section))
         RowGroup(

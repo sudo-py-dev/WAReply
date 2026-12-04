@@ -66,6 +66,11 @@ class AppPrefs(context: Context) {
         get() = if (preferences.contains(SETUP_FINISHED)) preferences.getBoolean(SETUP_FINISHED, false) else null
         set(value) = preferences.edit { if (value == null) remove(SETUP_FINISHED) else putBoolean(SETUP_FINISHED, value) }
 
+    /** Messages that fit one of these entries never get a reply. See NeverReply. */
+    var neverReply: String
+        get() = preferences.getString(NEVER_REPLY, "").orEmpty()
+        set(value) = preferences.edit { putString(NEVER_REPLY, value.take(com.wareply.app.rules.NeverReply.MAX_TEXT)) }
+
     /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
     var pendingNotifications: Boolean
         get() = preferences.getBoolean(PENDING_NOTIFICATIONS, false)
@@ -119,6 +124,7 @@ class AppPrefs(context: Context) {
     private companion object {
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
+        const val NEVER_REPLY = "never_reply"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val SETUP_FINISHED = "setup_finished"
         const val LOG_URL = "log_url"
