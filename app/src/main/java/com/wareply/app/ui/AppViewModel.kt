@@ -6,6 +6,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wareply.app.AppPrefs
 import com.wareply.app.rules.Backup
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
@@ -14,6 +15,7 @@ import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
+import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
@@ -87,6 +89,8 @@ data class UiState(
     val pendingRestore: List<Rule>? = null,
     /** Settings and its sub-pages, opened from the rule list. */
     val screens: List<Page> = emptyList(),
+    /** True once the first-run checklist was finished; true until loaded so it never flashes. */
+    val setupFinished: Boolean = true,
 ) {
     private val top: Draft? get() = stack.lastOrNull()
     val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
@@ -136,10 +140,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            val settings = withContext(Dispatchers.IO) { store.read() }
+            val (settings, finished) = withContext(Dispatchers.IO) {
+                val settings = store.read()
+                val prefs = AppPrefs(application)
+                val finished = SetupSteps.finished(prefs.setupFinished, settings.rules.size)
+                prefs.setupFinished = finished
+                settings to finished
+            }
             saves.reload(settings)
-            state.update { it.copy(loaded = true, settings = settings) }
+            state.update { it.copy(loaded = true, settings = settings, setupFinished = finished) }
         }
+    }
+
+    /** Hides the first-run checklist for good, once every step is done. */
+    fun finishSetup() {
+        if (state.value.setupFinished) return
+        state.update { it.copy(setupFinished = true) }
+        val app = getApplication<Application>()
+        viewModelScope.launch(Dispatchers.IO) { AppPrefs(app).setupFinished = true }
     }
 
     /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */

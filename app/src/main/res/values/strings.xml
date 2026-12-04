@@ -533,4 +533,6 @@
     <string name="setup_access">Allow notification access</string>
     <string name="setup_rule">Add your first rule</string>
     <string name="setup_on">Turn automation on</string>
+    <string name="setup_step_done">Done</string>
+    <string name="setup_step_todo">Not done yet</string>
 </resources>
