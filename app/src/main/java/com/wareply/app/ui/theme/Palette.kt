@@ -5,6 +5,14 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+/** The brand green for "WA" in the title: 5.1:1 on the light background, 10:1 on the dark one. */
+private val BrandGreenLight = Color(0xFF0F7A47)
+private val BrandGreenDark = Color(0xFF3DDC84)
+
+internal val ColorScheme.brandGreen: Color
+    get() = if (background.luminance() > 0.5f) BrandGreenLight else BrandGreenDark
 
 internal val LightPalette = lightColorScheme(
     primary = Color(0xFF0B57D0),

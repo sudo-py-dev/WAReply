@@ -91,6 +91,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.material.icons.outlined.SystemUpdate
 import com.wareply.app.update.Updates
 import androidx.compose.ui.text.input.ImeAction
@@ -114,6 +118,7 @@ import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.accent
+import com.wareply.app.ui.theme.brandGreen
 import java.time.LocalDate
 
 @Composable
@@ -142,7 +147,7 @@ fun HomeScreen(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { AppTitle() },
                 scrollBehavior = scroll,
                 actions = { HomeMenu(state, vm) },
             )
@@ -396,6 +401,29 @@ private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
 }
 
 private const val BACKUP_TYPE = "application/json"
+
+/** The app icon and the name, with "WA" in the brand green. The icon is decorative; the name is read once. */
+@Composable
+private fun AppTitle() {
+    val name = stringResource(R.string.app_name)
+    val green = MaterialTheme.colorScheme.brandGreen
+    val title = remember(name, green) {
+        buildAnnotatedString {
+            if (name.startsWith(BRAND_PREFIX)) {
+                withStyle(SpanStyle(color = green, fontWeight = FontWeight.Bold)) { append(BRAND_PREFIX) }
+                append(name.removePrefix(BRAND_PREFIX))
+            } else {
+                append(name)
+            }
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s + Space.xxs)) {
+        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.titleLogo))
+        Text(title, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private const val BRAND_PREFIX = "WA"
 
 /**
  * Stays at the top of the rule list while a newer version is waiting, so closing the update dialog
