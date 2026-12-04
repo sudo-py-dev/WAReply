@@ -632,4 +632,9 @@
     <string name="defaults_who_info">الدردشات والمرسلون والقوائم التي تبدأ بها القواعد الجديدة</string>
     <string name="defaults_delay">قاعدة جديدة: التأخير</string>
     <string name="defaults_delay_info">التأخير الذي تبدأ به القواعد الجديدة</string>
+    <string name="opt_out_title">السماح لجهات الاتصال بإلغاء الردود</string>
+    <string name="opt_out_info">يمكن لجهة اتصال إيقاف الردود في محادثتها بإرسال كلمة الإيقاف، وإعادة تشغيلها بكلمة الاستئناف. يجب أن تكون الرسالة كلها الكلمة. اتركه فارغاً لإيقاف هذه الميزة. يمكن لقاعدة أن ترد على رسالة الإيقاف نفسها برد أخير. تُحفظ المحادثات الملغاة على هذا الهاتف فقط.</string>
+    <string name="opt_out_stop">كلمة الإيقاف</string>
+    <string name="opt_out_resume">كلمة الاستئناف</string>
+    <string name="outcome_opted_out">لا رد: ألغت المحادثة الردود</string>
 </resources>

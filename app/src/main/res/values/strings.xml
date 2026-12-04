@@ -580,4 +580,9 @@
     <string name="defaults_who_info">Chats, senders and lists new rules start with</string>
     <string name="defaults_delay">New rule: delay</string>
     <string name="defaults_delay_info">Delay new rules start with</string>
+    <string name="opt_out_title">Let contacts opt out</string>
+    <string name="opt_out_info">A contact can switch replies off for their own chat by sending the stop word, and back on with the resume word. The whole message must be the word. Leave empty to turn this off. The stop message itself can still get a last reply from a rule. Opted-out chats are kept on this phone only.</string>
+    <string name="opt_out_stop">Stop word</string>
+    <string name="opt_out_resume">Resume word</string>
+    <string name="outcome_opted_out">No reply: this chat opted out</string>
 </resources>

@@ -30,6 +30,9 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.PendingHistory
 import com.wareply.app.rules.NeverReply
+import com.wareply.app.rules.OptCommand
+import com.wareply.app.rules.OptOut
+import com.wareply.app.rules.OptOuts
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.web.AiReply
@@ -147,6 +150,21 @@ class ReplyListener : NotificationListenerService() {
         if (NeverReply.matches(NeverReply.parse(prefs.neverReply), body)) {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
+        var lastReply = false
+        when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
+            OptCommand.RESUME -> optedOut().let { if (it.remove(chat.key)) saveOptedOut(it) }
+            OptCommand.STOP -> {
+                // This message is still answered, so a rule can send a last reply. Later ones are not.
+                val chats = optedOut()
+                if (chat.key !in chats) {
+                    chats.add(chat.key)
+                    saveOptedOut(chats)
+                    lastReply = true
+                }
+            }
+            null -> Unit
+        }
+        if (!lastReply && chat.key in optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
         when (allowed(chat.key)) {
             Guard.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
             Guard.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
@@ -217,6 +235,15 @@ class ReplyListener : NotificationListenerService() {
         } else {
             later(plan.texts)
         }
+    }
+
+    private var optedOutChats: OptOuts? = null
+
+    /** The chats that opted out. Read once, then kept; all notifications run on one thread. */
+    private fun optedOut(): OptOuts = optedOutChats ?: OptOuts.decode(prefs.optedOutChats).also { optedOutChats = it }
+
+    private fun saveOptedOut(chats: OptOuts) {
+        prefs.optedOutChats = OptOuts.encode(chats.toList())
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)

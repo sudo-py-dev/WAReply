@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.NeverReply
+import com.wareply.app.rules.OptOuts
 import com.wareply.app.ui.theme.Space
 
 @Composable
@@ -40,6 +41,24 @@ fun NeverReplyField() {
             placeholder = { Text("Reacted*") },
             minLines = 2,
             maxLines = 6,
+        )
+        SectionHeader(stringResource(R.string.opt_out_title))
+        Hint(stringResource(R.string.opt_out_info))
+        var stop by remember { mutableStateOf(prefs.optOutWord) }
+        var resume by remember { mutableStateOf(prefs.optInWord) }
+        OutlinedTextField(
+            value = stop,
+            onValueChange = { if (it.length <= OptOuts.MAX_WORD) { stop = it; prefs.optOutWord = it } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.opt_out_stop)) },
+            singleLine = true,
+        )
+        OutlinedTextField(
+            value = resume,
+            onValueChange = { if (it.length <= OptOuts.MAX_WORD) { resume = it; prefs.optInWord = it } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.opt_out_resume)) },
+            singleLine = true,
         )
     }
 }

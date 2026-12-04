@@ -19,6 +19,8 @@ enum class Outcome {
     EXCEPTION,
     /** The app-wide never-reply filter caught the message. */
     FILTERED,
+    /** The chat asked for no replies. */
+    OPTED_OUT,
 }
 
 @Serializable
