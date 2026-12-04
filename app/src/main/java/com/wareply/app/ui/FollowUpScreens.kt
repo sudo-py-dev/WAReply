@@ -32,7 +32,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
             Hint(stringResource(R.string.follow_ups_info))
             rule.replies.firstOrNull { it.isNotBlank() }?.let { reply ->
                 // The parent's reply is usually the menu the follow-ups answer, so keep it in view.
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                         Text(stringResource(R.string.this_rule_replies), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary)
@@ -46,16 +46,11 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
         }
         children.forEachIndexed { index, child ->
             RuleCard(child, index, children.size, state.followUps(child.id).size,
-                canDuplicate = false, enabled = !state.saving, vm = vm)
+                canDuplicate = false, vm = vm)
         }
         val room = state.settings.rules.size + (if (state.isNew) 2 else 1) <= Rule.MAX_RULES
         if (room) {
-            FilledTonalButton(
-                contentPadding = UiSize.buttonPadding,
-                onClick = vm::addFollowUp, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Text(stringResource(R.string.add_follow_up), Modifier.padding(start = Space.s))
-            }
+            AddButton(stringResource(R.string.add_follow_up), vm::addFollowUp, Modifier.fillMaxWidth(), enabled = !state.saving)
             if (state.isNew || state.dirty) Hint(stringResource(R.string.add_follow_up_saves), Modifier.padding(horizontal = Space.xs))
         } else {
             Text(stringResource(R.string.rule_limit, Rule.MAX_RULES))

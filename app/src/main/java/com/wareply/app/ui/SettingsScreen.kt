@@ -18,6 +18,7 @@ import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,10 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -51,6 +55,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +80,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.wareply.app.AppPrefs
 import com.wareply.app.AppLanguage
 import com.wareply.app.ThemeMode
@@ -91,12 +104,19 @@ import kotlinx.coroutines.launch
 /** What Android currently allows WAReply to do; read again whenever the app comes back. */
 data class PhoneStatus(val access: Boolean = false, val unrestrictedBattery: Boolean = false)
 
-/** A page with a back arrow, a title and a scrolling column of content. */
+/** A page with a back arrow, a title and a scrolling column of content that stays above the keyboard. */
 @Composable
-fun SubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun SubPage(
+    title: String,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState? = null,
+    spacing: Dp = Space.s,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -109,11 +129,11 @@ fun SubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.s),
+                verticalArrangement = Arrangement.spacedBy(spacing),
                 content = content,
             )
         }
@@ -148,7 +168,7 @@ fun SettingRow(
         icon, title, supporting,
         if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
         accent,
-        trailing,
+        trailing = trailing,
     )
 }
 
@@ -159,10 +179,11 @@ private fun RowLayout(
     supporting: String?,
     modifier: Modifier = Modifier,
     accent: Accent,
+    horizontalPadding: Dp = Space.l,
     trailing: @Composable () -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = Space.l, vertical = Space.s),
+        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = horizontalPadding, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
@@ -215,10 +236,11 @@ fun SwitchRow(
     supporting: String?,
     checked: Boolean,
     enabled: Boolean = true,
+    horizontalPadding: Dp = Space.l,
     onChange: (Boolean) -> Unit,
 ) {
     RowLayout(icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-        accent = Accent.ACTION) {
+        accent = Accent.ACTION, horizontalPadding = horizontalPadding) {
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
@@ -316,39 +338,86 @@ fun SettingsScreen(
 @Composable
 private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, changeLanguage: (AppLanguage) -> Unit) {
     val language = AppLanguage.current(LocalContext.current)
-    var picker by rememberSaveable { mutableStateOf<Int?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     SectionHeader(stringResource(R.string.appearance))
     RowGroup(listOf(
-        {
-            SettingRow(Icons.Outlined.Palette, stringResource(R.string.theme_mode), stringResource(mode.label),
-                onClick = { picker = R.string.theme_mode })
-        },
+        { ThemeRow(mode, changeTheme) },
         {
             SettingRow(Icons.Outlined.Language, stringResource(R.string.app_language), stringResource(language.label),
-                onClick = { picker = R.string.app_language })
+                onClick = { picking = true })
         },
     ))
-    picker?.let { title ->
-        val labels = if (title == R.string.theme_mode) ThemeMode.entries.map { it.label } else AppLanguage.entries.map { it.label }
-        val selected = if (title == R.string.theme_mode) mode.label else language.label
+    if (picking) {
         AlertDialog(
-            onDismissRequest = { picker = null },
-            title = { Text(stringResource(title)) },
+            onDismissRequest = { picking = false },
+            title = { Text(stringResource(R.string.app_language)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
-                    labels.forEachIndexed { index, label ->
-                        Choice(selected == label, stringResource(label)) {
-                            picker = null
-                            if (title == R.string.theme_mode) changeTheme(ThemeMode.entries[index])
-                            else changeLanguage(AppLanguage.entries[index])
+                    AppLanguage.entries.forEach { option ->
+                        Choice(option == language, stringResource(option.label)) {
+                            picking = false
+                            changeLanguage(option)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picker = null }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
+
+/** Three options are few enough to pick in place, with an icon each, instead of in a dialog. */
+@Composable
+private fun ThemeRow(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit) {
+    // Same shape as the Only/Never chat lists: the current choice in the row, the options open in place.
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val expandState = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = UiSize.listRowMinHeight)
+            .clickable(role = Role.Button, onClick = { expanded = !expanded })
+            .semantics { stateDescription = expandState }
+            .padding(horizontal = Space.l, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AccentIcon(Icons.Outlined.Palette, Accent.ORGANIZE)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.titleMedium)
+            Hint(stringResource(mode.label))
+        }
+        DisclosureIcon(expanded)
+    }
+    if (!expanded) return
+    Column(Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m).selectableGroup()) {
+        ThemeMode.entries.forEach { option ->
+            val chosen = option == mode
+            Row(
+                Modifier.fillMaxWidth()
+                    .heightIn(min = UiSize.touchTarget)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = chosen, role = Role.RadioButton) { changeTheme(option) }
+                    .padding(horizontal = Space.m, vertical = Space.s),
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val tint = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(option.icon, contentDescription = null, tint = tint)
+                Text(stringResource(option.label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+                    color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
+                if (chosen) Icon(Icons.Filled.Check, contentDescription = null, tint = tint)
+            }
+        }
+    }
+}
+
+private val ThemeMode.icon: ImageVector
+    get() = when (this) {
+        ThemeMode.SYSTEM -> Icons.Outlined.BrightnessAuto
+        ThemeMode.LIGHT -> Icons.Outlined.LightMode
+        ThemeMode.DARK -> Icons.Outlined.DarkMode
+    }
 
 /** The automatic-check switch and a row that checks, downloads and installs on request. */
 @Composable

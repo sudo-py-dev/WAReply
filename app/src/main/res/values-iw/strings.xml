@@ -3,6 +3,7 @@
     <string name="theme_mode">ערכת נושא</string>
     <string name="app_language">שפת האפליקציה</string>
     <string name="follow_system">לפי הגדרות המכשיר</string>
+    <string name="theme_auto">אוטומטי</string>
     <string name="theme_light">בהיר</string>
     <string name="theme_dark">כהה</string>
     <string name="language_english">English</string>
@@ -10,7 +11,7 @@
     <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">מקסימום: %d</string>
     <string name="match_mode">סוג התאמה: %s</string>
-    <string name="step_number">%d</string>
+    <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">תשובות אוטומטיות</string>
     <string name="status_on">מענה להודעות מתאימות</string>
@@ -78,7 +79,10 @@
     <string name="match_similar_info">התאמה גם עם שגיאות הקלדה קטנות.</string>
     <string name="similarity_value">רמת הדמיון: %1$d%%</string>
     <string name="similarity_info">ערך נמוך מאפשר יותר שגיאות הקלדה.</string>
+    <string name="similarity_score">· דמיון %1$d%%, נדרש %2$d%%</string>
     <string name="try_message">ניסיון עם הודעה</string>
+    <string name="try_message_placeholder">יש להקליד הודעת בדיקה</string>
+    <string name="close_test">סגירת הבדיקה</string>
     <string name="matched">מתאים לכלל הזה.</string>
     <string name="no_match">אין התאמה.</string>
 
@@ -93,6 +97,10 @@
     <string name="send_random">שליחת אחת אקראית</string>
     <string name="insert_placeholder">הוספת שם, שעה…</string>
     <string name="insert_title">הוספה לתשובה</string>
+    <string name="insert_section_sender">השולח</string>
+    <string name="insert_section_message">ההודעה</string>
+    <string name="insert_section_time">שעה ותאריך</string>
+    <string name="insert_section_captures">מהתבנית</string>
     <string name="ph_name">שם השולח</string>
     <string name="ph_first_name">השם הפרטי של השולח</string>
     <string name="ph_group">שם הקבוצה</string>
@@ -141,6 +149,8 @@
     <string name="already_listed">כבר נמצא ברשימה.</string>
     <string name="list_full">הרשימה מלאה.</string>
     <string name="remove_name">הסרת %1$s</string>
+    <string name="show_all_names">הצגת כל ה-%1$d</string>
+    <string name="show_fewer_names">הצגת פחות</string>
     <plurals name="only_count">
         <item quantity="one">רק צ׳אט אחד</item>
         <item quantity="two">רק %d צ׳אטים</item>
@@ -488,6 +498,7 @@
     <string name="ai_endpoint_hint">כל כתובת chat completions ב-https.</string>
     <string name="ai_reply_label">הוראות AI (לא חובה)</string>
     <string name="ai_reply_hint">יש להוסיף מפתח AI בהגדרות ולתאר איך לענות.</string>
+    <string name="ai_reply_example">לענות בקצרה ובנימוס, בשפה של השולח.</string>
     <string name="web_headers_label">כותרות נוספות (לא חובה)</string>
     <string name="web_headers_hint">\"שם: ערך\" אחד בכל שורה, למשל טוקן לשרת שלך. לא נשמר בגיבויים.</string>
     <string name="web_headers_bad">כל שורה צריכה שם, נקודתיים וערך. עד 10 שורות.</string>

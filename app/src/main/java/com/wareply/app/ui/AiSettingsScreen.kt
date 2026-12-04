@@ -52,6 +52,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             onValueChange = { if (it.length <= WebReply.MAX_URL) { endpoint = it; if (WebReply.validUrl(it)) prefs.aiEndpoint = it } },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.ai_endpoint)) },
+            placeholder = { Text("https://") },
             singleLine = true,
             isError = bad,
             supportingText = { Text(stringResource(if (bad) R.string.web_reply_bad else R.string.ai_endpoint_hint)) },

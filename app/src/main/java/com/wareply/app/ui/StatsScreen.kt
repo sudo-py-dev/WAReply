@@ -309,7 +309,7 @@ private fun TopRules(stats: Stats, state: UiState) {
     val top = stats.topRules().take(TOP_RULES)
     if (top.isEmpty()) return
     val numbers = NumberFormat.getIntegerInstance(locale())
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    CardSurface {
         Column(Modifier.fillMaxWidth().padding(vertical = Space.l)) {
             Text(stringResource(R.string.stats_top_rules), Modifier.padding(horizontal = Space.l).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium)

@@ -116,7 +116,7 @@ private fun LogRow(entry: LogEntry) {
         context, entry.at,
         DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
     )
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) }, style = MaterialTheme.typography.titleMedium)
             Text(

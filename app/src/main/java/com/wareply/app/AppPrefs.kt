@@ -93,8 +93,9 @@ class AppPrefs(context: Context) {
     }
 }
 
+/** [label] is short: the three options sit side by side in Settings. */
 enum class ThemeMode(val label: Int) {
-    SYSTEM(R.string.follow_system),
+    SYSTEM(R.string.theme_auto),
     LIGHT(R.string.theme_light),
     DARK(R.string.theme_dark),
 }

@@ -3,6 +3,7 @@
 
 package com.wareply.app.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,9 +24,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PlainTooltip
@@ -41,15 +46,26 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTooltipState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -83,21 +99,89 @@ internal fun AccentIcon(icon: ImageVector, role: Accent) {
     }
 }
 
-/** A labeled icon action for the trailing slot of a text field. */
+/**
+ * A labeled icon action for the trailing slot of a text field. With [active] it works as a
+ * toggle and gets a tonal background while on, like the search filter button.
+ */
 @Composable
-internal fun FieldIconButton(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun FieldIconButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean = true,
+    active: Boolean? = null,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val on = active == true
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
     ) {
-        IconButton(onClick = onClick, enabled = enabled) {
+        // 16dp, not a circle: the field's 24dp corner minus the 8dp the button sits in from its edge.
+        IconButton(
+            onClick = onClick,
+            enabled = enabled,
+            shape = MaterialTheme.shapes.medium,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = if (on) colors.secondaryContainer else Color.Transparent,
+                contentColor = if (on) colors.onSecondaryContainer else LocalContentColor.current,
+            ),
+            modifier = if (active == null) Modifier else Modifier.semantics { selected = on },
+        ) {
             Icon(icon, contentDescription = label)
         }
     }
 }
 
-/** A numbered section with an optional action or icon beside its heading. */
+/** A numbered heading that lines up with the content below it. */
+@Composable
+internal fun StepHeading(number: Int, title: String, accent: Accent, action: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Text(
+            stringResource(R.string.step_number, number),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.accent(accent).ink,
+        )
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        action()
+    }
+}
+
+@Composable
+internal fun DisclosureIcon(expanded: Boolean) {
+    val angle by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "disclosure chevron",
+    )
+    Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(angle))
+}
+
+/** The one card surface: every grouped block of content sits on this shape and tone. */
+@Composable
+internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow, content = content)
+}
+
+/** A "+ something" button with Material's 18dp button icon; [prominent] for an empty screen's main action. */
+@Composable
+internal fun AddButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, prominent: Boolean = false) {
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(label)
+    }
+    val padding = ButtonDefaults.ButtonWithIconContentPadding
+    if (prominent) Button(onClick, modifier, enabled, contentPadding = padding, content = content)
+    else FilledTonalButton(onClick, modifier, enabled, contentPadding = padding, content = content)
+}
+
+/** A numbered card, used where the content benefits from a separate surface. */
 @Composable
 fun StepCard(
     number: Int,
@@ -106,21 +190,9 @@ fun StepCard(
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val numberStyle = MaterialTheme.typography.titleMedium
-    val markerSize = with(LocalDensity.current) { numberStyle.lineHeight.toDp() } + Space.s
-    val marker = MaterialTheme.colorScheme.accent(accent)
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Surface(shape = MaterialTheme.shapes.small, color = marker.container, modifier = Modifier.size(markerSize)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.step_number, number), style = numberStyle,
-                            color = marker.onContainer)
-                    }
-                }
-                Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                action()
-            }
+            StepHeading(number, title, accent, action)
             content()
         }
     }
@@ -129,7 +201,7 @@ fun StepCard(
 /** A titled card on a condition page. */
 @Composable
 fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
@@ -145,8 +217,8 @@ fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent
 
 /** Rows grouped on one rounded surface, separated by thin dividers. */
 @Composable
-fun RowGroup(rows: List<@Composable () -> Unit>) {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
+    CardSurface(modifier) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider(
@@ -159,16 +231,24 @@ fun RowGroup(rows: List<@Composable () -> Unit>) {
     }
 }
 
-/** Equal-width segmented choice, for two to three short options. */
+private val SEGMENT_ICON = 18.dp
+
+/** Equal-width segmented choice, for two to three short options, each with an optional icon. */
 @Composable
-fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+fun <T> Segmented(
+    options: List<Pair<T, String>>,
+    selected: T,
+    icons: Map<T, ImageVector> = emptyMap(),
+    onSelect: (T) -> Unit,
+) {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge
     val padding = SegmentedButtonDefaults.ContentPadding
     val direction = LocalLayoutDirection.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val labelWidth = with(LocalDensity.current) {
-            (maxWidth / options.size - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction)).roundToPx()
+            val icon = if (icons.isEmpty()) 0.dp else SEGMENT_ICON + Space.s
+            (maxWidth / options.size - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction) - icon).roundToPx()
         }
         val needsRows = options.any { (_, label) ->
             label.split(' ').any { word -> measurer.measure(word, style = style, maxLines = 1).size.width > labelWidth }
@@ -191,7 +271,8 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                             activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
-                        icon = {},
+                        // Always the option's own icon, never Material's checkmark, so the row does not shift on select.
+                        icon = { icons[value]?.let { Icon(it, contentDescription = null, modifier = Modifier.size(SEGMENT_ICON)) } },
                         modifier = Modifier.fillMaxHeight(),
                         label = { Text(label, style = style, textAlign = TextAlign.Center) },
                     )

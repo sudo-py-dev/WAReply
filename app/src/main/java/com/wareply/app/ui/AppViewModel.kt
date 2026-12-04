@@ -110,6 +110,17 @@ data class UiState(
     val depth: Int get() = (stack.size - 1).coerceAtLeast(0)
 }
 
+/**
+ * The editor stack once [parent] is saved: its page shows the follow-ups, with a new [child] on top.
+ * The save finishes in the background, so the user may have left the editor by then; the stack
+ * is then left alone instead of reading an editor that is gone.
+ */
+internal fun openFollowUp(stack: List<Draft>, parent: Rule, child: Rule): List<Draft> {
+    val top = stack.lastOrNull()
+    if (top == null || top.rule.id != parent.id) return stack
+    return stack.dropLast(1) + top.copy(rule = parent, original = parent, page = Page.FOLLOW_UPS) + Draft(child, null)
+}
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
@@ -117,6 +128,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val state = MutableStateFlow(UiState())
     private val statsStore = StatsStore(application)
     private val resolver = application.contentResolver
+
+    private val saves = WriteTracker(RuleSettings())
     private var lastDeleted: List<Pair<Int, Rule>> = emptyList()
     private var beforeRestore: List<Rule>? = null
     val ui: StateFlow<UiState> = state.asStateFlow()
@@ -124,6 +137,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             val settings = withContext(Dispatchers.IO) { store.read() }
+            saves.reload(settings)
             state.update { it.copy(loaded = true, settings = settings) }
         }
     }
@@ -132,17 +146,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun refresh() {
         viewModelScope.launch {
             val settings = writes.withLock { withContext(Dispatchers.IO) { store.read() } }
-            state.update { if (it.saving || !it.loaded) it else it.copy(settings = settings) }
+            if (!state.value.loaded || !saves.reload(settings)) return@launch
+            state.update { it.copy(settings = settings) }
         }
     }
 
+    /**
+     * Shows the change at once and writes it in the background. Controls stay enabled while
+     * writing (disabling them made the whole list blink grey on every toggle); the mutex keeps
+     * writes in order, and a failed write puts back what is on disk.
+     */
     private fun persist(settings: RuleSettings, success: Notice? = null, after: (UiState) -> UiState = { it }) {
-        state.update { it.copy(saving = true) }
+        saves.start()
+        state.update { it.copy(settings = settings, saving = true) }
         viewModelScope.launch {
             val saved = writes.withLock { withContext(Dispatchers.IO) { store.save(settings) } }
+            val rollback = saves.finish(settings, saved)
             state.update {
-                if (saved) after(it.copy(settings = settings, saving = false, notice = success))
-                else it.copy(saving = false, notice = Notice.SAVE_FAILED)
+                if (saved) after(it.copy(saving = saves.saving, notice = success))
+                else it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
             }
         }
     }
@@ -269,10 +291,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             matchType = MatchType.EXACT,
             trigger = next,
         )
-        persist(settings.copy(rules = upsert(settings.rules, parent))) { s ->
-            val stack = s.stack.dropLast(1) + s.stack.last().copy(rule = parent, original = parent, page = Page.FOLLOW_UPS)
-            s.copy(stack = stack + Draft(child, null))
-        }
+        persist(settings.copy(rules = upsert(settings.rules, parent))) { s -> s.copy(stack = openFollowUp(s.stack, parent, child)) }
     }
 
     fun noticeShown() = state.update { it.copy(notice = null) }

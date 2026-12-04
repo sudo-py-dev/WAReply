@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -13,13 +14,19 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.wareply.app.ThemeMode
 
+// One short scale so neighbours look related: cards, groups, buttons and text fields 24
+// (text fields read extraSmall, and sit beside 24dp segmented buttons and cards), tiles and
+// the FAB 20, chips (read small, so 32dp chips come out fully round), menus, icon tiles,
+// buttons inside fields and panels nested in cards 16.
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
+    extraSmall = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp),
 )
+
+private val AppMotion = MotionScheme.standard()
 
 /** Shared dimensions for screen content and controls. */
 object UiSize {
@@ -61,6 +68,7 @@ fun AppTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (dark) DarkPalette else LightPalette,
         shapes = AppShapes,
+        motionScheme = AppMotion,
         content = content,
     )
 }

@@ -95,7 +95,7 @@ fun AboutScreen(vm: AppViewModel) {
 fun PrivacyScreen(onBack: () -> Unit) {
     val logLimit = pluralStringResource(R.plurals.stats_messages_count, ReplyLog.MAX_ENTRIES, ReplyLog.MAX_ENTRIES)
     SubPage(stringResource(R.string.privacy_policy), onBack) {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
             Row(
                 Modifier.fillMaxWidth().padding(Space.m),
                 horizontalArrangement = Arrangement.spacedBy(Space.m),

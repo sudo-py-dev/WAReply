@@ -6,7 +6,6 @@ package com.wareply.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,6 +111,7 @@ fun HomeScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
     val focusManager = LocalFocusManager.current
+    val motion = MaterialTheme.motionScheme
     val searching = query.isNotBlank() || filter != RuleSearch.Filter.ALL
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
@@ -161,7 +161,6 @@ fun HomeScreen(
                                     else -> stringResource(R.string.status_off)
                                 },
                                 checked = state.settings.enabled,
-                                enabled = !state.saving,
                                 onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
                             )
                         }
@@ -196,7 +195,13 @@ fun HomeScreen(
                     // Moving a rule inside a filtered list would be confusing, so ordering is hidden while searching.
                     RuleCard(rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
                         state.followUps(rule.id).size,
-                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm, query = query)
+                        canDuplicate = rules.size < Rule.MAX_RULES, vm = vm, query = query,
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = motion.fastEffectsSpec(),
+                            placementSpec = motion.fastSpatialSpec(),
+                            fadeOutSpec = motion.fastEffectsSpec(),
+                        ),
+                    )
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES)) }
             }
@@ -233,6 +238,7 @@ private fun SearchBar(
                     IconButton(
                         onClick = { filterOpen = true },
                         modifier = Modifier.semantics { stateDescription = filterLabel },
+                        shape = MaterialTheme.shapes.medium,
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                             contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer
@@ -388,13 +394,7 @@ private fun EmptyRules(onNewRule: () -> Unit) {
             Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(
-                contentPadding = UiSize.buttonPadding,
-                onClick = onNewRule,
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.new_rule), Modifier.padding(start = Space.s))
-            }
+            AddButton(stringResource(R.string.new_rule), onNewRule, prominent = true)
         }
     }
 }
@@ -407,8 +407,8 @@ fun RuleCard(
     count: Int,
     followUps: Int,
     canDuplicate: Boolean,
-    enabled: Boolean,
     vm: AppViewModel,
+    modifier: Modifier = Modifier,
     query: String = "",
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -430,10 +430,12 @@ fun RuleCard(
         else -> Icons.Outlined.FlashOn to Accent.ACTION
     }
     val triggerColor = MaterialTheme.colorScheme.accent(triggerAccent).ink
+    // Surface's own onClick clips the ripple to the card's rounded corners.
     Surface(
+        onClick = { vm.edit(rule.id) },
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { vm.edit(rule.id) },
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -470,14 +472,13 @@ fun RuleCard(
             Switch(
                 checked = rule.enabled,
                 onCheckedChange = { vm.setRuleEnabled(rule.id, it) },
-                enabled = enabled,
                 modifier = Modifier.padding(start = Space.s).semantics {
                     contentDescription = title
                     stateDescription = if (rule.enabled) on else off
                 },
             )
             Box {
-                IconButton(onClick = { menu = true }, enabled = enabled) {
+                IconButton(onClick = { menu = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.rule_actions, title))
                 }
                 DropdownMenu(

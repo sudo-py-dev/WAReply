@@ -3,8 +3,11 @@
 
 package com.wareply.app.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,8 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Block
@@ -39,7 +41,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -62,6 +64,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -77,6 +80,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
@@ -91,39 +96,17 @@ import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
-/** A condition page: a title, a Done button that returns to the rule, and scrolling cards. */
+/**
+ * A condition page. Changes apply to the rule as they are made, so the back arrow is all it needs:
+ * a separate Done button did the same thing and cost space in the bar.
+ */
 @Composable
 fun ConditionPage(
     title: String,
     onDone: () -> Unit,
     snackbar: SnackbarHostState? = null,
     content: @Composable () -> Unit,
-) {
-    Scaffold(
-        snackbarHost = { snackbar?.let { SnackbarHost(it) } },
-        topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                title = { Text(title) },
-                actions = { FilledTonalButton(
-                    contentPadding = UiSize.buttonPadding,
-                    onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.m),
-            ) { content() }
-        }
-    }
-}
+) = SubPage(title, onDone, snackbar, spacing = Space.m) { content() }
 
 @Composable
 fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
@@ -168,6 +151,9 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                     stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
                 ) { list -> change { it.copy(ignore = list) } }
             },
+        ), modifier = Modifier.animateContentSize(
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            alignment = Alignment.TopStart,
         ))
     }
 }
@@ -187,6 +173,8 @@ private fun ChatList(
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
     val hasInvalid = showInvalid && names.any(::invalidListNumber)
     var expanded by rememberSaveable { mutableStateOf(hasInvalid) }
+    // Open the whole list when a bad number needs fixing, so it is never hidden behind "Show all".
+    var showAll by rememberSaveable { mutableStateOf(hasInvalid) }
     val expandState = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
     Row(
         Modifier.fillMaxWidth()
@@ -204,7 +192,7 @@ private fun ChatList(
                 Hint(pluralStringResource(countLabel, names.size, names.size))
             }
         }
-        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+        DisclosureIcon(expanded)
     }
     if (!expanded) return
 
@@ -260,28 +248,58 @@ private fun ChatList(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { addTyped() }),
         )
-        if (hasInvalid) {
-            Text(stringResource(R.string.number_invalid), color = MaterialTheme.colorScheme.error)
-        }
-        if (names.isNotEmpty()) FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalArrangement = Arrangement.spacedBy(Space.xs),
-        ) {
-            names.forEach { name ->
-                val bad = showInvalid && invalidListNumber(name)
-                InputChip(
-                    selected = false,
-                    onClick = { onChange(names - name) },
-                    label = {
-                        Text(name, style = MaterialTheme.typography.labelLarge.copy(
-                            textDirection = if (name.startsWith('+')) TextDirection.Ltr else TextDirection.Content))
-                    },
-                    trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name)) },
-                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                    colors = if (bad) androidx.compose.material3.InputChipDefaults.inputChipColors(
-                        labelColor = MaterialTheme.colorScheme.error) else androidx.compose.material3.InputChipDefaults.inputChipColors(),
-                )
+        // A list can hold 50 chats, so: newest first, a short preview, and the field above filters as you type.
+        Column {
+            ChatListView.visible(names, entry, showAll).forEach { name ->
+                key(name) {
+                    ChatEntryRow(name, bad = showInvalid && invalidListNumber(name)) { onChange(names - name) }
+                }
             }
+        }
+        if (ChatListView.canExpand(names, entry)) {
+            TextButton(onClick = { showAll = !showAll }) {
+                Text(if (showAll) stringResource(R.string.show_fewer_names)
+                    else stringResource(R.string.show_all_names, names.size))
+            }
+        }
+    }
+}
+
+/** One listed chat: an avatar, the name or number, and a separate remove button so a stray tap removes nothing. */
+@Composable
+private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val number = name.trimStart().startsWith('+')
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (bad) colors.errorContainer else colors.secondaryContainer,
+            contentColor = if (bad) colors.onErrorContainer else colors.onSecondaryContainer,
+            modifier = Modifier.size(32.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                val initial = ChatListView.initial(name)
+                if (initial == null) Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                else Text(initial, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    textDirection = if (number) TextDirection.Ltr else TextDirection.Content),
+                color = if (bad) colors.error else colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (bad) Text(stringResource(R.string.number_invalid), style = MaterialTheme.typography.bodySmall, color = colors.error)
+        }
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name))
         }
     }
 }

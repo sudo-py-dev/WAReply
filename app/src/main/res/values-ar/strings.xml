@@ -3,6 +3,7 @@
     <string name="theme_mode">السمة</string>
     <string name="app_language">لغة التطبيق</string>
     <string name="follow_system">حسب إعدادات الجهاز</string>
+    <string name="theme_auto">تلقائي</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="language_english">English</string>
@@ -10,7 +11,7 @@
     <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">الحد الأقصى: %d</string>
     <string name="match_mode">نوع المطابقة: %s</string>
-    <string name="step_number">%d</string>
+    <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">الردود التلقائية</string>
     <string name="status_on">يرد على الرسائل المطابقة</string>
@@ -78,7 +79,10 @@
     <string name="match_similar_info">يسمح بأخطاء كتابية بسيطة.</string>
     <string name="similarity_value">درجة التشابه: %1$d%%</string>
     <string name="similarity_info">القيمة الأقل تسمح بأخطاء كتابية أكثر.</string>
+    <string name="similarity_score">· تشابه %1$d%%، المطلوب %2$d%%</string>
     <string name="try_message">جرّب رسالة</string>
+    <string name="try_message_placeholder">اكتب رسالة للاختبار</string>
+    <string name="close_test">إغلاق الاختبار</string>
     <string name="matched">تطابق هذه القاعدة.</string>
     <string name="no_match">لا يوجد تطابق.</string>
 
@@ -93,6 +97,10 @@
     <string name="send_random">إرسال رد عشوائي</string>
     <string name="insert_placeholder">إدراج الاسم، الوقت…</string>
     <string name="insert_title">إدراج في الرد</string>
+    <string name="insert_section_sender">المرسل</string>
+    <string name="insert_section_message">الرسالة</string>
+    <string name="insert_section_time">الوقت والتاريخ</string>
+    <string name="insert_section_captures">من النمط</string>
     <string name="ph_name">اسم المرسل</string>
     <string name="ph_first_name">الاسم الأول للمرسل</string>
     <string name="ph_group">اسم المجموعة</string>
@@ -141,6 +149,8 @@
     <string name="already_listed">موجود في القائمة بالفعل.</string>
     <string name="list_full">القائمة ممتلئة.</string>
     <string name="remove_name">إزالة %1$s</string>
+    <string name="show_all_names">عرض الكل (%1$d)</string>
+    <string name="show_fewer_names">عرض أقل</string>
     <plurals name="only_count">
         <item quantity="zero">%d محادثة فقط</item>
         <item quantity="one">محادثة واحدة فقط</item>
@@ -527,6 +537,7 @@
     <string name="ai_endpoint_hint">أي عنوان chat completions عبر https.</string>
     <string name="ai_reply_label">تعليمات الذكاء الاصطناعي (اختياري)</string>
     <string name="ai_reply_hint">أضف مفتاح AI في الإعدادات واشرح كيف تريد الرد.</string>
+    <string name="ai_reply_example">أجب باختصار وبلطف، بلغة المرسل.</string>
     <string name="web_headers_label">ترويسات إضافية (اختياري)</string>
     <string name="web_headers_hint">\"الاسم: القيمة\" في كل سطر، مثل رمز لخادمك. لا تُحفظ في النسخ الاحتياطية.</string>
     <string name="web_headers_bad">يحتاج كل سطر إلى اسم ونقطتين وقيمة. حتى 10 أسطر.</string>

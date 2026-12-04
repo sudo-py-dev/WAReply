@@ -3,6 +3,7 @@
     <string name="theme_mode">Theme</string>
     <string name="app_language">App language</string>
     <string name="follow_system">Follow device</string>
+    <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="language_english">English</string>
@@ -10,7 +11,7 @@
     <string name="language_arabic">العربية</string>
     <string name="pause_max_hours">Maximum: %d</string>
     <string name="match_mode">Match type: %s</string>
-    <string name="step_number">%d</string>
+    <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">Automatic replies</string>
     <string name="status_on">Replies to matching messages</string>
@@ -78,7 +79,10 @@
     <string name="match_similar_info">Allow small typos.</string>
     <string name="similarity_value">How close: %1$d%%</string>
     <string name="similarity_info">Lower means more typos can match.</string>
+    <string name="similarity_score">· %1$d%% alike, needs %2$d%%</string>
     <string name="try_message">Try a message</string>
+    <string name="try_message_placeholder">Type a test message</string>
+    <string name="close_test">Close test</string>
     <string name="matched">Matches this rule.</string>
     <string name="no_match">No match.</string>
 
@@ -93,6 +97,10 @@
     <string name="send_random">Send one at random</string>
     <string name="insert_placeholder">Insert name, time…</string>
     <string name="insert_title">Insert into the reply</string>
+    <string name="insert_section_sender">Sender</string>
+    <string name="insert_section_message">Message</string>
+    <string name="insert_section_time">Time and date</string>
+    <string name="insert_section_captures">From the pattern</string>
     <string name="ph_name">Sender\'s name</string>
     <string name="ph_first_name">Sender\'s first name</string>
     <string name="ph_group">Group name</string>
@@ -141,6 +149,8 @@
     <string name="already_listed">Already in the list.</string>
     <string name="list_full">The list is full.</string>
     <string name="remove_name">Remove %1$s</string>
+    <string name="show_all_names">Show all %1$d</string>
+    <string name="show_fewer_names">Show fewer</string>
     <plurals name="only_count">
         <item quantity="one">only %d chat</item>
         <item quantity="other">only %d chats</item>
@@ -475,6 +485,7 @@
     <string name="ai_endpoint_hint">Any chat completions address over https.</string>
     <string name="ai_reply_label">AI instructions (optional)</string>
     <string name="ai_reply_hint">Add an AI key in Settings. Describe how to answer.</string>
+    <string name="ai_reply_example">Answer briefly and kindly, in the sender’s language.</string>
     <string name="web_headers_label">Extra headers (optional)</string>
     <string name="web_headers_hint">One \"Name: value\" per line, such as a token for your server. Not saved in backups.</string>
     <string name="web_headers_bad">Each line needs a name, a colon and a value. Up to 10 lines.</string>
