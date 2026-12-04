@@ -42,6 +42,8 @@ object UiSize {
     val iconL = 24.dp
     val avatar = 32.dp
     val logo = 40.dp
+    /** The app icon beside the name in the home title bar. */
+    val titleLogo = 30.dp
     val chartHeight = 160.dp
     /** The colour key beside a chart legend label, and its corner. */
     val legendSwatch = 12.dp
