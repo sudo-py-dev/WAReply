@@ -107,11 +107,43 @@ object RuleEngine {
         if (pattern.isBlank() || pattern.length > Rule.MAX_TRIGGER) return MatchResult.INVALID
         return try {
             val regex = Pattern.compile(pattern)
-            if (message.length <= Rule.MAX_MESSAGE && regex.matcher(message).find()) MatchResult.MATCH
-            else MatchResult.NO_MATCH
+            if (message.length > Rule.MAX_MESSAGE) return MatchResult.NO_MATCH
+            if (bounded(message, false) { regex.matcher(it).find() }) MatchResult.MATCH else MatchResult.NO_MATCH
         } catch (_: PatternSyntaxException) {
             MatchResult.INVALID
         }
+    }
+
+    /**
+     * Runs a user pattern against [input] with a work budget. A pattern such as `(a+)+$` can take
+     * longer than the age of the universe on a long message, and `(a|b)*` can overflow the stack;
+     * either would freeze the editor's live test or stop the reply service. Both count as no match.
+     */
+    internal fun <T> bounded(input: String, fallback: T, block: (CharSequence) -> T): T = try {
+        block(BudgetedText(input, intArrayOf(REGEX_BUDGET)))
+    } catch (_: RegexBudgetExceeded) {
+        fallback
+    } catch (_: StackOverflowError) {
+        fallback
+    }
+
+    /**
+     * Character reads a pattern may make. Even `.*x` failing on every start of a 2,048-character
+     * message needs about two million, so real patterns fit; a runaway one stops within tens of ms.
+     */
+    internal const val REGEX_BUDGET = 4_000_000
+
+    private class RegexBudgetExceeded : RuntimeException(null, null, false, false)
+
+    /** Counts every character the regex engine reads; the shared counter spans sub-sequences too. */
+    private class BudgetedText(private val text: String, private val left: IntArray) : CharSequence {
+        override val length: Int get() = text.length
+        override fun get(index: Int): Char {
+            if (--left[0] < 0) throw RegexBudgetExceeded()
+            return text[index]
+        }
+        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = BudgetedText(text.substring(startIndex, endIndex), left)
+        override fun toString(): String = text
     }
 
     /** Lower case, no accents, single spaces: capitals, accents and spacing don't matter. */
@@ -140,6 +172,16 @@ object RuleEngine {
             }
         }
         return if (hit) MatchResult.MATCH else MatchResult.NO_MATCH
+    }
+
+    /**
+     * For a "similar" rule, how close [body] comes to its nearest keyword (0 to 100), so the
+     * editor can show why a test message did or didn't match. Null for every other rule.
+     */
+    fun closestSimilarity(rule: Rule, body: String): Int? {
+        if (rule.kind != TriggerKind.TEXT || rule.matchType != MatchType.SIMILAR || body.length > Rule.MAX_MESSAGE) return null
+        val text = normalize(body)
+        return keywords(rule.trigger).map(::normalize).filter { it.isNotEmpty() }.maxOfOrNull { similarity(it, text) }
     }
 
     /** Whether [text] fits [pattern] as a whole, where each * stands for any text, even none. */
@@ -185,9 +227,12 @@ object RuleEngine {
     fun captures(rule: Rule, body: String): List<String> {
         if (rule.kind != TriggerKind.TEXT || rule.matchType != MatchType.REGEX || body.length > Rule.MAX_MESSAGE) return emptyList()
         return try {
-            val matcher = Pattern.compile(rule.trigger).matcher(body)
-            if (!matcher.find()) return emptyList()
-            (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+            val pattern = Pattern.compile(rule.trigger)
+            bounded(body, emptyList()) { text ->
+                val matcher = pattern.matcher(text)
+                if (!matcher.find()) emptyList()
+                else (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+            }
         } catch (_: PatternSyntaxException) {
             emptyList()
         }

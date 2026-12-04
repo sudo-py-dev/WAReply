@@ -177,6 +177,19 @@ class RuleEngineTest {
         assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar.copy(similarity = 0), "xyz"))
     }
 
+    @Test fun theShownSimilarityAgreesWithTheMatch() {
+        val similar = rule("opening hours, מחיר").copy(matchType = MatchType.SIMILAR, similarity = 80)
+        // The nearest keyword counts, after accents, niqqud and capitals are set aside.
+        assertEquals(92, RuleEngine.closestSimilarity(similar, "Openin hours"))
+        assertEquals(100, RuleEngine.closestSimilarity(similar, "מְחִיר"))
+        for (message in listOf("Openin hours", "opning hurs", "מחירר", "closing time", "x")) {
+            val score = RuleEngine.closestSimilarity(similar, message)!!
+            assertEquals(message, score >= 80, RuleEngine.matchesText(similar, message) == MatchResult.MATCH)
+        }
+        assertEquals(null, RuleEngine.closestSimilarity(rule("opening hours"), "Openin hours"))
+        assertEquals(null, RuleEngine.closestSimilarity(similar, "x".repeat(Rule.MAX_MESSAGE + 1)))
+    }
+
     @Test fun patternCapturesFillTheReply() {
         val order = rule("order (\\d+) for (\\w+)", "Order {capture_1} for {capture_2} is ready{capture_3}")
             .copy(matchType = MatchType.REGEX)

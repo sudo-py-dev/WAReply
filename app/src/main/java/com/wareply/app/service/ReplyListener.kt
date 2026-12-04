@@ -89,12 +89,26 @@ class ReplyListener : NotificationListenerService() {
         if (event.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         val worker = handler ?: return
         val session = generation
-        if (!connected || !intake.tryAcquire()) return
+        if (!connected) return
+        if (!intake.tryAcquire()) {
+            if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "busy, skipped a notification")
+            return
+        }
+        val queued = SystemClock.elapsedRealtimeNanos()
         val posted = worker.post {
+            val started = SystemClock.elapsedRealtimeNanos()
             try {
                 if (session == generation) process(event, worker, session)
+            } catch (error: RuntimeException) {
+                // A notification shaped in a way nobody foresaw, or a storage error, must cost one
+                // message, not the whole process: an uncaught throw here would stop every later reply.
+                Log.w(TAG, "Skipped a notification", error)
             } finally {
                 intake.release()
+                if (BuildConfig.ISOLATED_FAKE_CHAT) {
+                    val done = SystemClock.elapsedRealtimeNanos()
+                    Log.i("WAReplyFakeChat", "handled in ${(done - started) / 1000} us after ${(started - queued) / 1000} us queued")
+                }
             }
         }
         if (!posted) intake.release()
@@ -348,6 +362,7 @@ class ReplyListener : NotificationListenerService() {
         const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
         private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
         private const val FRESH_MS = 60_000L
+        private const val TAG = "WAReply"
         private const val CHAT_COOLDOWN_MS = 5_000L
         private const val RATE_WINDOW_MS = 60_000L
         private const val RATE_LIMIT = 20
