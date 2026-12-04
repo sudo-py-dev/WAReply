@@ -3,18 +3,25 @@
 
 package com.wareply.app.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,13 +32,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +64,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,12 +72,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
@@ -75,41 +91,22 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.Schedule
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
-/** A condition page: a title, a Done button that returns to the rule, and scrolling cards. */
+/**
+ * A condition page. Changes apply to the rule as they are made, so the back arrow is all it needs:
+ * a separate Done button did the same thing and cost space in the bar.
+ */
 @Composable
 fun ConditionPage(
     title: String,
     onDone: () -> Unit,
     snackbar: SnackbarHostState? = null,
     content: @Composable () -> Unit,
-) {
-    Scaffold(
-        snackbarHost = { snackbar?.let { SnackbarHost(it) } },
-        topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                title = { Text(title) },
-                actions = { FilledTonalButton(onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.l),
-            ) { content() }
-        }
-    }
-}
+) = SubPage(title, onDone, snackbar, spacing = Space.m) { content() }
 
 @Composable
 fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
@@ -123,9 +120,12 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                 ),
                 rule.chats,
             ) { scope -> change { it.copy(chats = scope) } }
-        }
-        if (rule.chats != ChatScope.GROUPS) {
-            SectionCard(stringResource(R.string.senders)) {
+            if (rule.chats != ChatScope.GROUPS) {
+                Text(
+                    stringResource(R.string.senders),
+                    modifier = Modifier.padding(top = Space.xs),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 Segmented(
                     listOf(
                         ContactFilter.EVERYONE to stringResource(R.string.everyone),
@@ -134,23 +134,68 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                     ),
                     rule.contacts,
                 ) { filter -> change { it.copy(contacts = filter) } }
-                Hint(stringResource(R.string.senders_info))
+                if (rule.contacts != ContactFilter.EVERYONE) Hint(stringResource(R.string.senders_info))
             }
         }
         val invalid = RuleProblem.NAME_INVALID in problems
-        SectionCard(stringResource(R.string.only_these)) {
-            NameList(rule.only, stringResource(R.string.only_these_info), invalid) { list -> change { it.copy(only = list) } }
-        }
-        SectionCard(stringResource(R.string.never_these)) {
-            NameList(rule.ignore, stringResource(R.string.never_these_info), invalid) { list -> change { it.copy(ignore = list) } }
-        }
+        RowGroup(listOf(
+            {
+                ChatList(
+                    Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
+                    stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
+                ) { list -> change { it.copy(only = list) } }
+            },
+            {
+                ChatList(
+                    Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
+                    stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
+                ) { list -> change { it.copy(ignore = list) } }
+            },
+        ), modifier = Modifier.animateContentSize(
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            alignment = Alignment.TopStart,
+        ))
     }
 }
 
 @Composable
-private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, onChange: (List<String>) -> Unit) {
+private fun ChatList(
+    icon: ImageVector,
+    accent: Accent,
+    title: String,
+    hint: String,
+    countLabel: Int,
+    names: List<String>,
+    showInvalid: Boolean,
+    onChange: (List<String>) -> Unit,
+) {
     var entry by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
+    val hasInvalid = showInvalid && names.any(::invalidListNumber)
+    var expanded by rememberSaveable { mutableStateOf(hasInvalid) }
+    // Open the whole list when a bad number needs fixing, so it is never hidden behind "Show all".
+    var showAll by rememberSaveable { mutableStateOf(hasInvalid) }
+    val expandState = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = UiSize.listRowMinHeight)
+            .clickable(role = Role.Button, onClick = { expanded = !expanded })
+            .semantics { stateDescription = expandState }
+            .padding(horizontal = Space.l, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AccentIcon(icon, accent)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (names.isNotEmpty()) {
+                Hint(pluralStringResource(countLabel, names.size, names.size))
+            }
+        }
+        DisclosureIcon(expanded)
+    }
+    if (!expanded) return
+
     val full = names.size >= Rule.MAX_NAMES
     fun add(candidate: String?): Boolean {
         val value = candidate?.trim().orEmpty()
@@ -171,51 +216,96 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         if (add(entry)) entry = ""
     }
 
-    Hint(hint)
-    OutlinedTextField(
-        value = entry,
-        onValueChange = { if (it.length <= Rule.MAX_NAME_ENTRY) { entry = it; error = null } },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.name_entry)) },
-        enabled = !full,
-        singleLine = true,
-        isError = error != null,
-        supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
-            { Text(stringResource(message)) }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { addTyped() }),
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        FilledTonalButton(onClick = ::addTyped, enabled = entry.isNotBlank() && !full) {
-            Icon(Icons.Filled.Add, contentDescription = null)
-            Text(stringResource(R.string.add), Modifier.padding(start = Space.s))
+    Column(
+        Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Hint(hint)
+        OutlinedTextField(
+            value = entry,
+            onValueChange = {
+                if (it.length <= Rule.MAX_NAME_ENTRY) {
+                    entry = it
+                    error = null
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.name_entry)) },
+            enabled = !full,
+            singleLine = true,
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.isNotBlank() && !full) {
+                        FieldIconButton(Icons.Filled.Add, stringResource(R.string.add), onClick = ::addTyped)
+                    }
+                    ContactPickerIconButton(enabled = !full) { add(it) }
+                }
+            },
+            isError = error != null,
+            supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
+                { Text(stringResource(message)) }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { addTyped() }),
+        )
+        // A list can hold 50 chats, so: newest first, a short preview, and the field above filters as you type.
+        Column {
+            ChatListView.visible(names, entry, showAll).forEach { name ->
+                key(name) {
+                    ChatEntryRow(name, bad = showInvalid && invalidListNumber(name)) { onChange(names - name) }
+                }
+            }
         }
-        ContactPickerButton(enabled = !full) { add(it) }
-    }
-    if (names.isNotEmpty()) {
-        if (showInvalid && names.any { it.startsWith('+') && RuleEngine.phoneNumber(it) == null }) {
-            Text(stringResource(R.string.number_invalid), color = MaterialTheme.colorScheme.error)
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            names.forEach { name ->
-                val bad = showInvalid && name.startsWith('+') && RuleEngine.phoneNumber(name) == null
-                InputChip(
-                    selected = false,
-                    onClick = { onChange(names - name) },
-                    label = {
-                        Text(name, style = MaterialTheme.typography.labelLarge.copy(
-                            textDirection = if (name.startsWith('+')) TextDirection.Ltr else TextDirection.Content))
-                    },
-                    trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name)) },
-                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                    colors = if (bad) androidx.compose.material3.InputChipDefaults.inputChipColors(
-                        labelColor = MaterialTheme.colorScheme.error) else androidx.compose.material3.InputChipDefaults.inputChipColors(),
-                )
+        if (ChatListView.canExpand(names, entry)) {
+            TextButton(onClick = { showAll = !showAll }) {
+                Text(if (showAll) stringResource(R.string.show_fewer_names)
+                    else stringResource(R.string.show_all_names, names.size))
             }
         }
     }
 }
+
+/** One listed chat: an avatar, the name or number, and a separate remove button so a stray tap removes nothing. */
+@Composable
+private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val number = name.trimStart().startsWith('+')
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (bad) colors.errorContainer else colors.secondaryContainer,
+            contentColor = if (bad) colors.onErrorContainer else colors.onSecondaryContainer,
+            modifier = Modifier.size(32.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                val initial = ChatListView.initial(name)
+                if (initial == null) Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                else Text(initial, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    textDirection = if (number) TextDirection.Ltr else TextDirection.Content),
+                color = if (bad) colors.error else colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (bad) Text(stringResource(R.string.number_invalid), style = MaterialTheme.typography.bodySmall, color = colors.error)
+        }
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name))
+        }
+    }
+}
+
+private fun invalidListNumber(name: String): Boolean =
+    name.trimStart().startsWith('+') && '*' !in name && RuleEngine.phoneNumber(name) == null
 
 @Composable
 fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
@@ -227,7 +317,6 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 listOf(false to stringResource(R.string.when_always), true to stringResource(R.string.when_set)),
                 rule.schedule != null,
             ) { set -> change { it.copy(schedule = if (set) it.schedule ?: Schedule() else null) } }
-            if (rule.schedule == null) Hint(stringResource(R.string.when_always_info))
         }
         val schedule = rule.schedule
         if (schedule != null) {
@@ -252,12 +341,18 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 }
             }
             SectionCard(stringResource(R.string.hours)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    OutlinedButton(onClick = { editing = true }) {
-                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)))
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { editing = true }) {
+                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
                     }
-                    OutlinedButton(onClick = { editing = false }) {
-                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)))
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { editing = false }) {
+                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
                     }
                 }
                 Hint(stringResource(R.string.hours_info))

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 
 @Composable
 fun AutomationScreen(vm: AppViewModel) {
@@ -35,7 +36,9 @@ fun AutomationScreen(vm: AppViewModel) {
             prefs.automationOn = it
         }
         SettingRow(Icons.Outlined.Lock, stringResource(R.string.automation_token), token)
-        OutlinedButton(onClick = { token = prefs.newToken() }) { Text(stringResource(R.string.automation_new_token)) }
+        OutlinedButton(
+            contentPadding = UiSize.buttonPadding,
+            onClick = { token = prefs.newToken() }) { Text(stringResource(R.string.automation_new_token)) }
         Hint(stringResource(R.string.automation_howto), Modifier.padding(top = Space.s))
     }
 }

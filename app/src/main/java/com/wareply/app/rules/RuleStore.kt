@@ -5,38 +5,59 @@ import android.annotation.SuppressLint
 import android.content.Context
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 
 data class RuleSettings(val rules: List<Rule> = emptyList(), val enabled: Boolean = false)
 
 class RuleStore(context: Context) {
     private val preferences = context.getSharedPreferences("reply_rule", Context.MODE_PRIVATE)
     private var cachedSource: String? = null
-    private var cachedRules = emptyList<Rule>()
+    private var cached = Decoded(emptyList(), lost = false)
 
     @Synchronized
     fun read(): RuleSettings {
         val source = preferences.getString(KEY_RULES, null)
         if (source != cachedSource) {
-            cachedRules = source?.let(::decode).orEmpty()
+            cached = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
             cachedSource = source
         }
-        return RuleSettings(cachedRules, preferences.getBoolean(KEY_ENABLED, false) && cachedRules.isNotEmpty())
+        return RuleSettings(cached.rules, preferences.getBoolean(KEY_ENABLED, false) && cached.rules.isNotEmpty())
     }
 
+    /**
+     * Writes [settings]. If the stored rules did not all load (damaged, or written by a newer
+     * version), their original text is first kept under its own key: the screens only ever saw
+     * the readable part, and saving that alone would erase the rest for good.
+     */
     // The KTX helper discards the commit result needed to show a save failure.
     @SuppressLint("UseKtx", "ApplySharedPref")
-    fun save(settings: RuleSettings): Boolean =
-        preferences
-            .edit()
+    @Synchronized
+    fun save(settings: RuleSettings): Boolean {
+        read()
+        val editor = preferences.edit()
+        toKeep(cachedSource, cached, alreadyKept = preferences.contains(KEY_KEPT))?.let { editor.putString(KEY_KEPT, it) }
+        return editor
             .putString(KEY_RULES, encode(settings.rules))
             .putBoolean(KEY_ENABLED, settings.enabled)
             .remove(LEGACY_RULES)
             .commit()
+    }
+
+    /** The rules that loaded, and whether anything stored was left out. */
+    internal data class Decoded(val rules: List<Rule>, val lost: Boolean)
 
     companion object {
+        /**
+         * The stored text to set aside before a save replaces it: only when part of it never
+         * loaded, and never over an earlier copy, which holds the oldest rules not yet recovered.
+         */
+        internal fun toKeep(stored: String?, decoded: Decoded, alreadyKept: Boolean): String? =
+            stored?.takeIf { decoded.lost && !alreadyKept }
+
         private const val KEY_RULES = "rules_v2"
         private const val KEY_ENABLED = "enabled"
         private const val LEGACY_RULES = "rules"
+        private const val KEY_KEPT = "rules_unreadable"
 
         private val json = Json {
             ignoreUnknownKeys = true
@@ -46,21 +67,34 @@ class RuleStore(context: Context) {
         fun encode(rules: List<Rule>): String = json.encodeToString(rules.map(::sanitize))
 
         /** Stored data is still treated as untrusted: anything malformed is dropped or clamped. */
-        fun decode(encoded: String): List<Rule> {
-            if (!boundedRuleJson(encoded, MAX_STORED_CHARS)) return emptyList()
-            return try {
-                RuleTree.connected(
-                    json.decodeFromString<List<Rule>>(encoded)
-                        .take(Rule.MAX_RULES)
-                        .filter(::validIdentity)
-                        .distinctBy { it.id }
-                        .map(::sanitize)
-                )
+        fun decode(encoded: String): List<Rule> = decodeStored(encoded).rules
+
+        /**
+         * Reads each rule on its own, so one damaged rule, or a value only a newer version knows,
+         * costs that rule and not the whole list. Such a rule is left out, never guessed at: a
+         * rule read with a different match type could answer people it was never meant for.
+         */
+        internal fun decodeStored(encoded: String): Decoded {
+            if (encoded.isBlank()) return Decoded(emptyList(), lost = false)
+            if (!boundedRuleJson(encoded, MAX_STORED_CHARS)) return Decoded(emptyList(), lost = true)
+            val items = try {
+                json.parseToJsonElement(encoded) as? JsonArray
             } catch (_: SerializationException) {
-                emptyList()
-            } catch (_: IllegalArgumentException) {
-                emptyList()
+                null
+            } ?: return Decoded(emptyList(), lost = true)
+            val read = items.mapNotNull { item ->
+                try {
+                    json.decodeFromJsonElement(Rule.serializer(), item)
+                } catch (_: SerializationException) {
+                    null
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
             }
+            val rules = RuleTree.connected(
+                read.take(Rule.MAX_RULES).filter(::validIdentity).distinctBy { it.id }.map(::sanitize)
+            )
+            return Decoded(rules, lost = rules.size < items.size)
         }
 
         internal fun validIdentity(rule: Rule): Boolean =

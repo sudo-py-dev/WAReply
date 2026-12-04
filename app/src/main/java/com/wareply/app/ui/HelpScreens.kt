@@ -49,6 +49,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -115,7 +116,7 @@ private fun LogRow(entry: LogEntry) {
         context, entry.at,
         DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
     )
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) }, style = MaterialTheme.typography.titleMedium)
             Text(
@@ -178,7 +179,9 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
                 },
             )
         }
-        OutlinedButton(onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
+        OutlinedButton(
+            contentPadding = UiSize.buttonPadding,
+            onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
         MessageTester(state)
     }
 }
@@ -232,6 +235,7 @@ private fun MessageTester(state: UiState) {
         Text(stringResource(R.string.test_group))
     }
     Button(
+        contentPadding = UiSize.buttonPadding,
         enabled = message.isNotBlank(),
         onClick = {
             val name = sender.trim().ifEmpty { null }

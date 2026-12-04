@@ -17,6 +17,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -33,12 +34,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
+import com.wareply.app.crash.CrashReportScreen
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import androidx.lifecycle.Lifecycle
@@ -83,10 +87,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         migrateAppLanguage()
         themeMode = AppPrefs(this).themeMode
-        if (savedInstanceState == null && !intent.getBooleanExtra(SKIP_CRASH_REPORT, false) &&
+        if (savedInstanceState == null && !skipsCrashReport(intent) &&
             CrashGuard.hasReport(this)
         ) {
-            startActivity(CrashReportActivity.intent(this, recovery = true))
+            startActivity(CrashReportActivity.intent(this))
             finish()
             return
         }
@@ -149,31 +153,43 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = state.page != Page.HOME) { leave() }
 
-        // Keyed by rule too, so moving between a rule and its follow-up starts each page fresh.
+        val motion = MaterialTheme.motionScheme
+        val entryOffset = with(LocalDensity.current) { 8.dp.roundToPx() }
+        // Keep the outgoing page's data during its exit. The content key keeps draft edits from animating as navigation.
         AnimatedContent(
-            targetState = state.page to state.draft?.id,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            targetState = state,
+            contentKey = { it.page to it.draft?.id },
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { entryOffset }) togetherWith
+                    fadeOut(motion.fastEffectsSpec())
+            },
             label = "page",
-        ) { (page, _) ->
-            val draft = state.draft
+        ) { pageState ->
+            val page = pageState.page
+            val draft = pageState.draft
             when {
-                page == Page.STATS -> StatsScreen(state, vm, snackbar)
+                page == Page.STATS -> StatsScreen(pageState, vm, snackbar)
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
                 page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
+                page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
                 page == Page.LOG -> LogScreen(vm)
-                page == Page.CHECK -> CheckupScreen(state, phone, vm, ::openAccessSettings)
+                page == Page.CHECK -> CheckupScreen(pageState, phone, vm, ::openAccessSettings)
                 page == Page.PRIVACY -> PrivacyScreen(vm::back)
                 page == Page.LICENSES -> LicensesScreen(vm::back)
-                page == Page.HOME || draft == null -> HomeScreen(state, phone.access, snackbar, vm, ::openAccessSettings)
-                page == Page.EDITOR -> EditorScreen(state, snackbar, vm, editorScroll, ::leave)
-                page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
+                page == Page.HOME || draft == null -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+                page == Page.EDITOR -> {
+                    val pageScroll = remember(draft.id) { editorScroll }
+                    EditorScreen(pageState, snackbar, vm, pageScroll, ::leave)
+                }
+                page == Page.WHO -> WhoScreen(draft, pageState.problems, vm::change, vm::back)
                 page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
                 page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
                 page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
-                page == Page.FOLLOW_UPS -> FollowUpsScreen(state, snackbar, vm)
+                page == Page.FOLLOW_UPS -> FollowUpsScreen(pageState, snackbar, vm)
                 else -> TimeLimitScreen(draft, vm::change, vm::back)
             }
         }
@@ -228,5 +244,15 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         internal const val SKIP_CRASH_REPORT = "com.wareply.app.SKIP_CRASH_REPORT"
+
+        /**
+         * This activity is exported, so any app can start it with extras Android cannot unpack
+         * (an unknown Parcelable throws on first read). Those must not stop the app from opening.
+         */
+        internal fun skipsCrashReport(intent: Intent?): Boolean = try {
+            intent?.getBooleanExtra(SKIP_CRASH_REPORT, false) == true
+        } catch (_: RuntimeException) {
+            false
+        }
     }
 }

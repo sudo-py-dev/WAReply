@@ -6,11 +6,9 @@ package com.wareply.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,27 +21,38 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -67,10 +76,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -80,8 +92,11 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
+import com.wareply.app.rules.TriggerKind
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.accent
 import java.time.LocalDate
 
 @Composable
@@ -95,6 +110,8 @@ fun HomeScreen(
     val rules = state.settings.rules
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
+    val focusManager = LocalFocusManager.current
+    val motion = MaterialTheme.motionScheme
     val searching = query.isNotBlank() || filter != RuleSearch.Filter.ALL
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
@@ -113,6 +130,7 @@ fun HomeScreen(
             if (showFab) {
                 ExtendedFloatingActionButton(
                     onClick = vm::newRule,
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.onSizeChanged { fabHeight = it.height },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_rule)) },
@@ -133,7 +151,7 @@ fun HomeScreen(
                 if (!accessGranted) item { AccessBanner(openAccessSettings) }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
-                        RowGroup(listOf({
+                        TonalPanel {
                             SwitchRow(
                                 icon = Icons.Outlined.Autorenew,
                                 title = stringResource(R.string.automation),
@@ -143,10 +161,9 @@ fun HomeScreen(
                                     else -> stringResource(R.string.status_off)
                                 },
                                 checked = state.settings.enabled,
-                                enabled = !state.saving,
                                 onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
                             )
-                        }))
+                        }
                     }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
@@ -156,20 +173,35 @@ fun HomeScreen(
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
-                        Text(
-                            stringResource(R.string.no_rules_match),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Column(
                             modifier = Modifier.fillMaxWidth().padding(top = Space.xl),
-                            textAlign = TextAlign.Center,
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                stringResource(R.string.no_rules_match),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                            TextButton(onClick = {
+                                focusManager.clearFocus()
+                                query = ""
+                                filter = RuleSearch.Filter.ALL
+                            }) { Text(stringResource(R.string.show_all_rules)) }
+                        }
                     }
                 }
                 itemsIndexed(topLevel, key = { _, rule -> rule.id }) { index, rule ->
                     // Moving a rule inside a filtered list would be confusing, so ordering is hidden while searching.
                     RuleCard(rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
                         state.followUps(rule.id).size,
-                        canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm, query = query)
+                        canDuplicate = rules.size < Rule.MAX_RULES, vm = vm, query = query,
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = motion.fastEffectsSpec(),
+                            placementSpec = motion.fastSpatialSpec(),
+                            fadeOutSpec = motion.fastEffectsSpec(),
+                        ),
+                    )
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES)) }
             }
@@ -185,44 +217,68 @@ private fun SearchBar(
     onQuery: (String) -> Unit,
     onFilter: (RuleSearch.Filter) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            label = { Text(stringResource(R.string.search_rules)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            trailingIcon = {
+    var filterOpen by remember { mutableStateOf(false) }
+    val filterLabel = stringResource(filter.label())
+    val active = filter != RuleSearch.Filter.ALL
+    OutlinedTextField(
+        value = query,
+        onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        label = { Text(stringResource(R.string.search_rules)) },
+        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQuery("") }) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear_search))
                     }
                 }
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = MaterialTheme.shapes.extraLarge,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            RuleSearch.Filter.entries.forEach { option ->
-                FilterChip(
-                    selected = filter == option,
-                    onClick = { onFilter(option) },
-                    label = {
-                        Text(
-                            stringResource(
-                                when (option) {
-                                    RuleSearch.Filter.ALL -> R.string.filter_all
-                                    RuleSearch.Filter.ON -> R.string.filter_on
-                                    RuleSearch.Filter.OFF -> R.string.filter_off
+                Box {
+                    IconButton(
+                        onClick = { filterOpen = true },
+                        modifier = Modifier.semantics { stateDescription = filterLabel },
+                        shape = MaterialTheme.shapes.medium,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                            contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    ) {
+                        Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.filter_rules))
+                    }
+                    DropdownMenu(
+                        shape = MaterialTheme.shapes.small,
+                        expanded = filterOpen, onDismissRequest = { filterOpen = false }) {
+                        RuleSearch.Filter.entries.forEach { option ->
+                            val checked = filter == option
+                            DropdownMenuItem(
+                                text = { Text(stringResource(option.label())) },
+                                modifier = Modifier.semantics { selected = checked },
+                                leadingIcon = {
+                                    Box(Modifier.size(24.dp)) {
+                                        if (checked) Icon(Icons.Filled.Check, contentDescription = null)
+                                    }
                                 },
-                            ),
-                        )
-                    },
-                )
+                                onClick = {
+                                    onFilter(option)
+                                    filterOpen = false
+                                },
+                            )
+                        }
+                    }
+                }
             }
-        }
-    }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = MaterialTheme.shapes.extraLarge,
+    )
+}
+
+private fun RuleSearch.Filter.label(): Int = when (this) {
+    RuleSearch.Filter.ALL -> R.string.filter_all
+    RuleSearch.Filter.ON -> R.string.filter_on
+    RuleSearch.Filter.OFF -> R.string.filter_off
 }
 
 /** Statistics, back up and restore, behind the top bar's overflow button. */
@@ -240,7 +296,9 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
         IconButton(onClick = { open = true }, enabled = state.loaded) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            shape = MaterialTheme.shapes.small,
+            expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.statistics)) },
                 leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
@@ -305,30 +363,39 @@ private const val BACKUP_TYPE = "application/json"
 
 @Composable
 private fun AccessBanner(openAccessSettings: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.tertiaryContainer) {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.tertiaryContainer) {
+        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
                 Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
-            FilledTonalButton(onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+            FilledTonalButton(
+                contentPadding = UiSize.buttonPadding,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.tertiary,
+                    contentColor = colors.onTertiary,
+                ),
+                onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
         }
     }
 }
 
 @Composable
 private fun EmptyRules(onNewRule: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(top = Space.xl, start = Space.xl, end = Space.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Space.l),
-    ) {
-        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
-        Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = onNewRule) { Text(stringResource(R.string.new_rule)) }
+    TonalPanel {
+        Column(
+            Modifier.fillMaxWidth().padding(Space.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+            Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AddButton(stringResource(R.string.new_rule), onNewRule, prominent = true)
+        }
     }
 }
 
@@ -340,8 +407,8 @@ fun RuleCard(
     count: Int,
     followUps: Int,
     canDuplicate: Boolean,
-    enabled: Boolean,
     vm: AppViewModel,
+    modifier: Modifier = Modifier,
     query: String = "",
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -356,18 +423,35 @@ fun RuleCard(
             R.string.match_elsewhere
         else -> null
     }
+    val (triggerIcon, triggerAccent) = when {
+        rule.silent -> Icons.Outlined.Block to Accent.HIGHLIGHT
+        rule.kind == TriggerKind.FIRST_MESSAGE -> Icons.Outlined.ChatBubbleOutline to Accent.HIGHLIGHT
+        rule.kind == TriggerKind.TEXT -> Icons.Outlined.TextFields to Accent.ORGANIZE
+        else -> Icons.Outlined.FlashOn to Accent.ACTION
+    }
+    val triggerColor = MaterialTheme.colorScheme.accent(triggerAccent).ink
+    // Surface's own onClick clips the ripple to the card's rounded corners.
     Surface(
+        onClick = { vm.edit(rule.id) },
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { vm.edit(rule.id) },
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Text(triggerSummary(rule), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(16.dp))
+                    Text(
+                        triggerSummary(rule),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = triggerColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 hint?.let {
                     Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -388,24 +472,29 @@ fun RuleCard(
             Switch(
                 checked = rule.enabled,
                 onCheckedChange = { vm.setRuleEnabled(rule.id, it) },
-                enabled = enabled,
                 modifier = Modifier.padding(start = Space.s).semantics {
                     contentDescription = title
                     stateDescription = if (rule.enabled) on else off
                 },
             )
             Box {
-                IconButton(onClick = { menu = true }, enabled = enabled) {
+                IconButton(onClick = { menu = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.rule_actions, title))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(
+                    shape = MaterialTheme.shapes.small,
+                    expanded = menu, onDismissRequest = { menu = false }) {
                     if (index > 0) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) },
+                        leadingIcon = { Icon(Icons.Outlined.ArrowUpward, contentDescription = null) },
                         onClick = { menu = false; vm.move(rule.id, -1) })
                     if (index < count - 1) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) },
+                        leadingIcon = { Icon(Icons.Outlined.ArrowDownward, contentDescription = null) },
                         onClick = { menu = false; vm.move(rule.id, 1) })
                     if (canDuplicate && !rule.isFollowUp) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
+                        leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                         onClick = { menu = false; vm.duplicate(rule.id) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                        leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
                         onClick = { menu = false; vm.delete(rule.id) })
                 }
             }

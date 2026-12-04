@@ -1,7 +1,7 @@
 # WAReply privacy policy
 
-**In short.** WAReply works only on your phone. It has no account, no server, no ads and no
-tracking. Nobody, including the developer, sees your messages, contacts or rules.
+**In short.** WAReply processes messages on your phone by default. It has no WAReply account,
+ads or tracking. Optional online integrations use destinations you configure.
 
 **What WAReply reads.** With notification access, WAReply reads new WhatsApp and WhatsApp
 Business notifications: the sender's name or number, the group name and the message text.
@@ -20,15 +20,19 @@ version information, exception types and code locations. Exception messages and
 notification contents are excluded. In Settings → About → Crash reports, you can
 review, copy or delete the report. Posting it to GitHub is your choice.
 
-**Internet.** The GitHub build connects to github.com only to check for and download
-WAReply updates, and you can turn off the automatic check in Settings. The F-Droid and
-Google Play builds have no internet access at all. Your messages, contacts and rules are
-never sent anywhere, with one exception you control: if you give a rule a web reply
-address, the GitHub build sends that rule's incoming message text and sender name to that
-address, and nowhere else. If you give a rule a Google Sheet link, it downloads that sheet
-from Google; nothing about your messages is sent. If you add your own AI key and give a rule AI
-instructions, the GitHub build sends that rule's incoming message text to the AI address
-you chose. The key stays in WAReply's private storage on your phone.
+**Internet.** The GitHub build can check for updates on GitHub. You can turn off the automatic
+check in Settings. The F-Droid and Google Play builds have no internet access. The GitHub build
+also supports these optional connections:
+
+- **Web replies.** WAReply sends the incoming message, available sender and group details,
+  rule label, and timestamp to the address you enter, with any headers you configure.
+- **AI replies.** WAReply sends the incoming message and the rule's AI instructions to the
+  AI endpoint you choose. It stores the API key in private app storage and sends it to that
+  endpoint for authentication.
+- **Google Sheets.** WAReply downloads the sheet from the link you enter and looks up the answer
+  on your phone.
+- **Reply log webhook.** WAReply posts the incoming message, planned reply text, available sender
+  and group details, rule label, and timestamp to the log address you enter.
 
 **Your control.** Turn off notification access in Android settings at any time. Back up
 your rules to a file you choose. Uninstalling WAReply deletes everything it saved.

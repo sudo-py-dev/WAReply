@@ -19,7 +19,11 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,13 +47,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.BuildConfig
-import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
-import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.update.GitHubUpdates
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -59,10 +64,10 @@ import kotlinx.coroutines.withContext
 fun AboutScreen(vm: AppViewModel) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.about), vm::back) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Row(Modifier.fillMaxWidth().padding(Space.l), horizontalArrangement = Arrangement.spacedBy(Space.l),
+        TonalPanel {
+            Row(Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(40.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     Hint(stringResource(R.string.version_value, ltr(BuildConfig.VERSION_NAME), stringResource(flavorName())))
@@ -74,7 +79,7 @@ fun AboutScreen(vm: AppViewModel) {
             { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
             {
                 SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                    onClick = { context.startActivity(CrashReportActivity.intent(context)) })
+                    onClick = { vm.openScreen(Page.CRASH_REPORT) }, accent = Accent.HIGHLIGHT)
             },
             {
                 SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code),
@@ -88,37 +93,51 @@ fun AboutScreen(vm: AppViewModel) {
 
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
-    val sections = listOf(
-        R.string.privacy_read_title to R.string.privacy_read,
-        R.string.privacy_stored_title to R.string.privacy_stored,
-        // Only the github flavor has internet access, and only to check for updates.
-        R.string.privacy_network_title to
-            if (com.wareply.app.update.Updates.enabled) R.string.privacy_network_github else R.string.privacy_network_none,
-        R.string.crash_reports to R.string.crash_privacy,
-        R.string.privacy_control_title to R.string.privacy_control,
-    )
     val logLimit = pluralStringResource(R.plurals.stats_messages_count, ReplyLog.MAX_ENTRIES, ReplyLog.MAX_ENTRIES)
     SubPage(stringResource(R.string.privacy_policy), onBack) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
-            Column(Modifier.fillMaxWidth().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+            Row(
+                Modifier.fillMaxWidth().padding(Space.m),
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(Icons.Outlined.PrivacyTip, contentDescription = null)
                 Text(stringResource(R.string.privacy_summary), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Column(Modifier.fillMaxWidth().padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.xl)) {
-                sections.forEach { (title, body) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                        Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (body == R.string.privacy_stored) stringResource(body, logLimit) else stringResource(body),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+        StepCard(1, stringResource(R.string.privacy_read_title),
+            action = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) }) {
+            Hint(stringResource(R.string.privacy_read))
+        }
+        StepCard(2, stringResource(R.string.privacy_stored_title), accent = Accent.ORGANIZE,
+            action = { Icon(Icons.Outlined.Storage, contentDescription = null) }) {
+            Hint(stringResource(R.string.privacy_stored, logLimit))
+            PrivacyFact(stringResource(R.string.crash_reports), stringResource(R.string.crash_privacy))
+        }
+        StepCard(3, stringResource(R.string.privacy_network_title), accent = Accent.HIGHLIGHT,
+            action = { Icon(Icons.Outlined.Language, contentDescription = null) }) {
+            if (BuildConfig.WEB_REPLY) {
+                Hint(stringResource(R.string.privacy_network_github))
+                PrivacyFact(stringResource(R.string.privacy_web_title), stringResource(R.string.privacy_web))
+                PrivacyFact(stringResource(R.string.privacy_ai_title), stringResource(R.string.privacy_ai))
+                PrivacyFact(stringResource(R.string.privacy_sheets_title), stringResource(R.string.privacy_sheets))
+                PrivacyFact(stringResource(R.string.privacy_webhook_title), stringResource(R.string.privacy_webhook))
+            } else {
+                Hint(stringResource(R.string.privacy_network_none))
             }
         }
+        StepCard(4, stringResource(R.string.privacy_control_title),
+            action = { Icon(Icons.Outlined.Tune, contentDescription = null) }) {
+            Hint(stringResource(R.string.privacy_control))
+        }
+    }
+}
+
+@Composable
+private fun PrivacyFact(label: String, detail: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
+        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Hint(detail)
     }
 }
 
