@@ -27,7 +27,8 @@ import kotlin.math.roundToInt
 
 @Composable
 fun LoopLimitsScreen(vm: AppViewModel) {
-    val prefs = remember { AppPrefs(LocalContext.current.applicationContext) }
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
     var limits by remember { mutableStateOf(prefs.loopLimits) }
     fun change(next: LoopLimits) {
         prefs.loopLimits = next
