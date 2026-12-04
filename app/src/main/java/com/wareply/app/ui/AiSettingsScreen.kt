@@ -98,6 +98,8 @@ fun AiSettingsScreen(vm: AppViewModel) {
                         if (choice != AiProvider.CUSTOM) {
                             endpoint = choice.endpoint
                             prefs.aiEndpoint = choice.endpoint
+                            // A key is kept only for the host it was entered for.
+                            key = prefs.aiKey
                             if (choice.model.isNotEmpty()) {
                                 model = choice.model
                                 prefs.aiModel = choice.model
@@ -148,7 +150,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                     if (it.length <= WebReply.MAX_URL) {
                         endpoint = it
                         test = AiTest.Idle
-                        if (WebReply.validUrl(it)) prefs.aiEndpoint = it
+                        if (WebReply.validUrl(it)) { prefs.aiEndpoint = it; key = prefs.aiKey }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
