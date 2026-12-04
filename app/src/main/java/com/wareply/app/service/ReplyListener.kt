@@ -270,7 +270,7 @@ class ReplyListener : NotificationListenerService() {
      */
     private fun fromChat(packageName: String): Boolean = when {
         BuildConfig.FAKE_CHAT && packageName == this.packageName -> true
-        packageName in WHATSAPP_PACKAGES -> !prefs.fakeChatOnly
+        ChatPackages.isChat(packageName) -> !prefs.fakeChatOnly
         else -> false
     }
 
@@ -435,7 +435,6 @@ class ReplyListener : NotificationListenerService() {
 
         /** Marks a notification posted by the debug fake chat. */
         const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
-        private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
         private const val TAG = "WAReply"
         private const val RATE_WINDOW_MS = 60_000L
         private const val MAX_REMEMBERED = 256
