@@ -4,6 +4,8 @@ package com.wareply.app
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.content.edit
+import com.wareply.app.secret.KeystoreKey
+import com.wareply.app.secret.SecretBox
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.WebReply
 
@@ -58,10 +60,32 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(LOG_URL, "").orEmpty()
         set(value) = preferences.edit { putString(LOG_URL, value.trim().take(WebReply.MAX_URL)) }
 
-    /** The user's own AI provider key. Stays in private app storage and is never backed up or logged. */
+    /**
+     * The user's own AI provider key. It is sealed with a Keystore key before it is stored, and is
+     * never backed up or logged. A key saved by an older version is sealed the first time it is
+     * read. When the Keystore is unusable the key is not stored at all, never stored in the clear.
+     */
     var aiKey: String
-        get() = preferences.getString(AI_KEY, "").orEmpty()
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_KEY, value.trim().take(AiReply.MAX_KEY)).apply()
+        get() {
+            val key = KeystoreKey.get()
+            val sealed = preferences.getString(AI_KEY_SEALED, null)
+            if (sealed != null) return key?.let { SecretBox.open(it, sealed) }.orEmpty()
+            val legacy = preferences.getString(AI_KEY, null) ?: return ""
+            val moved = key?.let { SecretBox.seal(it, legacy) }
+            preferences.edit {
+                remove(AI_KEY)
+                if (moved != null) putString(AI_KEY_SEALED, moved)
+            }
+            return if (moved != null) legacy else ""
+        }
+        set(value) {
+            val plain = value.trim().take(AiReply.MAX_KEY)
+            val sealed = if (plain.isEmpty()) null else KeystoreKey.get()?.let { SecretBox.seal(it, plain) }
+            preferences.edit {
+                remove(AI_KEY)
+                if (sealed == null) remove(AI_KEY_SEALED) else putString(AI_KEY_SEALED, sealed)
+            }
+        }
 
     var aiModel: String
         get() = preferences.getString(AI_MODEL, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_MODEL
@@ -82,6 +106,7 @@ class AppPrefs(context: Context) {
         const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"
+        const val AI_KEY_SEALED = "ai_key_sealed"
         const val AI_MODEL = "ai_model"
         const val AI_ENDPOINT = "ai_endpoint"
         const val AUTOMATION_ON = "automation_on"
