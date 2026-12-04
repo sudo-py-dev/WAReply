@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import com.wareply.app.rules.NeverReply
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
@@ -347,7 +346,7 @@ fun SettingsScreen(
                         onClick = { vm.openScreen(Page.LOOP) })
                 },
                 {
-                    val entries = NeverReply.parse(prefs.neverReply).size
+                    val entries = prefs.neverReply.size
                     SettingRow(Icons.Outlined.Block, stringResource(R.string.never_reply_title),
                         if (entries == 0) stringResource(R.string.row_off) else stringResource(R.string.never_reply_row, entries),
                         onClick = { vm.openScreen(Page.NEVER_REPLY) })

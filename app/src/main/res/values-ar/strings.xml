@@ -634,7 +634,12 @@
     <string name="never_reply_info">يتم تجاهل الرسائل المطابقة حتى عند انطباق قاعدة رد عليها.</string>
     <string name="never_reply_label">رسائل يتم تجاهلها</string>
     <string name="never_reply_format_title">كيفية المطابقة</string>
-    <string name="never_reply_format">افصل بين الإدخالات بفاصلة أو سطر جديد. يجب أن يطابق كل إدخال الرسالة كاملة. استخدم النجمة (*) لمطابقة أي نص.</string>
+    <string name="never_reply_format">يجب أن تطابق كل عبارة الرسالة كاملة. استخدم النجمة (*) لمطابقة أي نص.</string>
+    <string name="never_reply_add">إضافة عبارة</string>
+    <string name="never_reply_edit">تعديل العبارة</string>
+    <string name="never_reply_phrase">كلمة أو عبارة</string>
+    <string name="never_reply_empty">لا توجد عبارات بعد</string>
+    <string name="never_reply_removed">تمت إزالة العبارة</string>
     <string name="outcome_filtered">لا رد: الرسالة تطابق قائمة عدم الرد</string>
     <string name="defaults_who">قاعدة جديدة: من</string>
     <string name="defaults_who_info">الدردشات والمرسلون والقوائم التي تبدأ بها القواعد الجديدة</string>

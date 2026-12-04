@@ -151,7 +151,7 @@ class ReplyListener : NotificationListenerService() {
             return
         }
         if (message.timestamp > (logged[event.key] ?: 0L)) stats.recordReceived()
-        if (NeverReply.matches(NeverReply.parse(prefs.neverReply), body)) {
+        if (NeverReply.matches(prefs.neverReply, body)) {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
         var lastReply = false

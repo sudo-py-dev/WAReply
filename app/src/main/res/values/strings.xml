@@ -582,7 +582,12 @@
     <string name="never_reply_info">Matching messages are skipped, even when a reply rule applies.</string>
     <string name="never_reply_label">Messages to ignore</string>
     <string name="never_reply_format_title">How matching works</string>
-    <string name="never_reply_format">Separate entries with a comma or a new line. Each entry matches the whole message. Use * to match any text.</string>
+    <string name="never_reply_format">Each phrase matches the whole message. Use * to match any text.</string>
+    <string name="never_reply_add">Add phrase</string>
+    <string name="never_reply_edit">Edit phrase</string>
+    <string name="never_reply_phrase">Word or phrase</string>
+    <string name="never_reply_empty">No phrases yet</string>
+    <string name="never_reply_removed">Phrase removed</string>
     <string name="outcome_filtered">No reply: the never-reply list matched</string>
     <string name="defaults_who">New rule: who</string>
     <string name="defaults_who_info">Chats, senders and lists new rules start with</string>
