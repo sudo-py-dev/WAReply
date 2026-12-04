@@ -3,6 +3,7 @@
 package com.wareply.app.secret
 
 import java.security.GeneralSecurityException
+import java.security.ProviderException
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
@@ -12,6 +13,7 @@ object SecretBox {
     private const val PREFIX = "v1"
     private const val TRANSFORM = "AES/GCM/NoPadding"
     private const val TAG_BITS = 128
+    private const val IV_BYTES = 12
 
     /** "v1:iv:ciphertext", both parts Base64. A fresh random iv for every call. */
     fun seal(key: SecretKey, plain: String): String? =
@@ -29,11 +31,17 @@ object SecretBox {
         if (parts.size != 3 || parts[0] != PREFIX) return null
         return try {
             val iv = decode(parts[1])
+            val data = decode(parts[2])
+            // Damaged text with a short nonce or no room for the tag is refused before the cipher sees
+            // it: some providers throw an unchecked ProviderException for it instead of a security error.
+            if (iv.size != IV_BYTES || data.size < TAG_BITS / 8) return null
             val cipher = Cipher.getInstance(TRANSFORM).apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv)) }
-            String(cipher.doFinal(decode(parts[2])), Charsets.UTF_8)
+            String(cipher.doFinal(data), Charsets.UTF_8)
         } catch (_: GeneralSecurityException) {
             null
         } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: ProviderException) {
             null
         }
     }
