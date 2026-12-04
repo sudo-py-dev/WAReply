@@ -110,7 +110,8 @@ class ReplyListener : NotificationListenerService() {
             } catch (error: RuntimeException) {
                 // A notification shaped in a way nobody foresaw, or a storage error, must cost one
                 // message, not the whole process: an uncaught throw here would stop every later reply.
-                Log.w(TAG, "Skipped a notification", error)
+                // Only the kind of error is logged: the exception text can carry message content.
+                Log.w(TAG, "Skipped a notification: ${error.javaClass.simpleName}")
             } finally {
                 intake.release()
                 if (BuildConfig.ISOLATED_FAKE_CHAT) {

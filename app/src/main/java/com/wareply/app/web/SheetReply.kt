@@ -25,6 +25,16 @@ object SheetReply {
         }
     }
 
+    /** Whether a redirect may be followed: an absolute https address on a Google host. Never a downgrade. */
+    fun redirectAllowed(target: String): Boolean {
+        if (!WebReply.validUrl(target)) return false
+        return try {
+            allowedRedirect(URI(target.trim()).host)
+        } catch (_: URISyntaxException) {
+            false
+        }
+    }
+
     /** Hosts a sheet download may be redirected to. */
     fun allowedRedirect(host: String?): Boolean {
         val name = host?.lowercase() ?: return false

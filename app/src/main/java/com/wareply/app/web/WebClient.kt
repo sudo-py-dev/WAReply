@@ -64,7 +64,7 @@ internal object WebClient {
         var current = url.trim()
         repeat(4) {
             if (!SheetReply.validUrl(current) && it == 0) return ""
-            if (it > 0 && !(WebReply.validUrl(current) && SheetReply.allowedRedirect(URL(current).host))) return ""
+            if (it > 0 && !SheetReply.redirectAllowed(current)) return ""
             try {
                 val connection = URL(current).openConnection() as? HttpURLConnection ?: return ""
                 try {
