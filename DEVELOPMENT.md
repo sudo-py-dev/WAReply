@@ -26,20 +26,18 @@ has an empty string or uses different placeholders than English.
 The [AutoResponder parity checklist](docs/autoresponder-parity.md) maps the reference features
 to WAReply behavior and lists the scenarios that need device verification.
 
-On a personal phone, use a separate debug installation for the full reply suite.
-The test app has its own storage and accepts only synthetic chats. The script temporarily
-grants this app notification access, seeds its rules, and revokes access on exit.
-Approve the USB install prompt on the phone if Android displays one.
+On a personal phone, use a separate debug installation for reply testing. The test app
+(`.fakechat`) has its own storage and answers only synthetic chats, so it never touches your
+real rules or replies to a real person. Approve the USB install prompt on the phone if
+Android displays one.
 
 ```sh
 ./gradlew -PisolatedFakeChat=true :app:assembleGithubDebug
 adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
-python3 scripts/fake_chat_phone_test.py
 ```
 
-The suite sends messages with WAReply in the background. It checks matching modes, chat
-filters, schedules, delayed and multiple replies, welcome messages, pauses, and follow-ups.
-It takes about two minutes, including a deliberate wait for a follow-up to expire.
+Give **WAReply Fake Chat Test** notification access, add rules, then send messages from
+**Settings > Developer > Send a fake message**. Replies appear in the fake chat's notification.
 
 Debug builds answer only a built-in fake chat while **Settings > Developer > Fake chat
 only** is on (the default), so testing on a personal phone never replies to a real person.
