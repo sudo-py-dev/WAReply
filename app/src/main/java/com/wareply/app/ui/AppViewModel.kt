@@ -10,6 +10,7 @@ import com.wareply.app.AppPrefs
 import com.wareply.app.rules.Backup
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleDefaults
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
@@ -39,6 +40,8 @@ enum class Page {
     WHO,
     WHEN,
     DELAY,
+    DEFAULT_WHO,
+    DEFAULT_DELAY,
     PAUSE,
     FOLLOW_UPS,
     TIME_LIMIT,
@@ -249,7 +252,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun newRule() {
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
-        state.update { it.copy(stack = listOf(Draft(Rule(id = UUID.randomUUID().toString()), null)), notice = null) }
+        state.update { it.copy(stack = listOf(Draft(RuleDefaults.apply(Rule(id = UUID.randomUUID().toString()), AppPrefs(application).ruleDefaults), null)), notice = null) }
     }
 
     /** Opens the editor on a new rule that starts from [rule], such as a template. It is saved only when the user saves it. */

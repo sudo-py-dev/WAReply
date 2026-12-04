@@ -62,6 +62,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -291,6 +293,18 @@ fun SettingsScreen(
 
         SectionHeader(stringResource(R.string.replies_section))
         RowGroup(listOf({ PendingNotificationsRow() }))
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(Icons.Outlined.FilterAlt, stringResource(R.string.defaults_who), stringResource(R.string.defaults_who_info),
+                        onClick = { vm.openScreen(Page.DEFAULT_WHO) })
+                },
+                {
+                    SettingRow(Icons.Outlined.Schedule, stringResource(R.string.defaults_delay), stringResource(R.string.defaults_delay_info),
+                        onClick = { vm.openScreen(Page.DEFAULT_DELAY) })
+                },
+            ),
+        )
         NeverReplyField()
 
         SectionHeader(stringResource(R.string.help_section))

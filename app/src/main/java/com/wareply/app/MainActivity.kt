@@ -57,6 +57,7 @@ import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
 import com.wareply.app.ui.AiSettingsScreen
 import com.wareply.app.ui.AutomationScreen
+import com.wareply.app.ui.DefaultsScreen
 import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.HomeScreen
@@ -181,6 +182,8 @@ class MainActivity : ComponentActivity() {
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
                 page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
+                page == Page.DEFAULT_WHO -> DefaultsScreen(vm, delay = false)
+                page == Page.DEFAULT_DELAY -> DefaultsScreen(vm, delay = true)
                 page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)

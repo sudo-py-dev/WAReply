@@ -628,4 +628,8 @@
     <string name="never_reply_info">الرسائل التي تطابق أحد هذه الإدخالات لا تحصل على رد، حتى لو وُجدت قاعدة مناسبة. افصل الإدخالات بفاصلة أو سطر جديد. يمثل * أي نص، مثل Reacted* أو *liked a message. يجب أن تتطابق الرسالة كاملة.</string>
     <string name="never_reply_label">رسائل يتم تجاهلها</string>
     <string name="outcome_filtered">لا رد: الرسالة تطابق قائمة عدم الرد</string>
+    <string name="defaults_who">قاعدة جديدة: من</string>
+    <string name="defaults_who_info">الدردشات والمرسلون والقوائم التي تبدأ بها القواعد الجديدة</string>
+    <string name="defaults_delay">قاعدة جديدة: التأخير</string>
+    <string name="defaults_delay_info">التأخير الذي تبدأ به القواعد الجديدة</string>
 </resources>
