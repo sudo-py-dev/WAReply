@@ -31,7 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAlt
@@ -109,9 +108,16 @@ fun ConditionPage(
 ) = SubPage(title, onDone, snackbar, spacing = Space.m) { content() }
 
 @Composable
-fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
-    ConditionPage(stringResource(R.string.who), onDone) {
-        SectionCard(stringResource(R.string.chats)) {
+fun WhoScreen(
+    rule: Rule,
+    problems: List<RuleProblem>,
+    change: ((Rule) -> Rule) -> Unit,
+    onDone: () -> Unit,
+    defaults: Boolean = false,
+) {
+    ConditionPage(stringResource(if (defaults) R.string.defaults_who else R.string.who), onDone) {
+        Hint(stringResource(if (defaults) R.string.defaults_who_info else R.string.who_info))
+        SectionCard(stringResource(R.string.chat_type)) {
             Segmented(
                 listOf(
                     ChatScope.DIRECT to stringResource(R.string.who_individuals),
@@ -134,7 +140,6 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                     ),
                     rule.contacts,
                 ) { filter -> change { it.copy(contacts = filter) } }
-                if (rule.contacts != ContactFilter.EVERYONE) Hint(stringResource(R.string.senders_info))
             }
         }
         val invalid = RuleProblem.NAME_INVALID in problems
@@ -233,20 +238,17 @@ private fun ChatList(
             label = { Text(stringResource(R.string.name_entry)) },
             enabled = !full,
             singleLine = true,
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (entry.isNotBlank() && !full) {
-                        FieldIconButton(Icons.Filled.Add, stringResource(R.string.add), onClick = ::addTyped)
-                    }
-                    ContactPickerIconButton(enabled = !full) { add(it) }
-                }
-            },
+            trailingIcon = { ContactPickerIconButton(enabled = !full) { add(it) } },
             isError = error != null,
             supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
                 { Text(stringResource(message)) }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { addTyped() }),
+        )
+        AddButton(
+            stringResource(R.string.add_chat), ::addTyped, Modifier.fillMaxWidth(),
+            enabled = entry.isNotBlank() && !full,
         )
         // A list can hold 50 chats, so: newest first, a short preview, and the field above filters as you type.
         Column {

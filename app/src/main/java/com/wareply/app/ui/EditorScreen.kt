@@ -285,28 +285,32 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     )
                     Icon(Icons.Outlined.ExpandMore, contentDescription = null)
                 }
-                OutlinedTextField(
-                    value = rule.trigger,
-                    onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.trigger_regex_example else R.string.trigger_example))
-                    },
-                    label = { Text(stringResource(if (rule.matchType == MatchType.REGEX) R.string.pattern else R.string.keywords)) },
-                    isError = error != null,
-                    supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                    singleLine = rule.matchType == MatchType.REGEX,
-                    // Testing lives in the field it tests, so it costs no space until it is wanted.
-                    trailingIcon = if (rule.trigger.isNotBlank() || testing) {
-                        {
-                            FieldIconButton(Icons.Outlined.Science, stringResource(R.string.test_title), active = testing) {
-                                testing = !testing
-                                if (!testing) sample = ""
-                            }
-                        }
-                    } else null,
-                )
+                if (rule.matchType == MatchType.REGEX) {
+                    OutlinedTextField(
+                        value = rule.trigger,
+                        onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.trigger_regex_example)) },
+                        label = { Text(stringResource(R.string.pattern)) },
+                        isError = error != null,
+                        supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                        singleLine = true,
+                    )
+                } else {
+                    Hint(stringResource(rule.matchType.description()))
+                    RulePhraseList(rule.trigger) { trigger -> change { it.copy(trigger = trigger) } }
+                    if (error != null) {
+                        Text(stringResource(error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (rule.trigger.isNotBlank() && !testing) {
+                    TextButton(onClick = { testing = true }) {
+                        Icon(Icons.Outlined.Science, contentDescription = null, modifier = Modifier.size(UiSize.iconS))
+                        Spacer(Modifier.width(Space.s))
+                        Text(stringResource(R.string.test_title))
+                    }
+                }
                 if (testing) {
                     LaunchedEffect(Unit) { testFocus.requestFocus() }
                     TriggerTest(rule, sample, { if (it.length <= Rule.MAX_MESSAGE) sample = it }, Modifier.focusRequester(testFocus)) {
@@ -348,6 +352,38 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
             change { it.copy(matchType = type) }
             picking = false
         }
+    }
+}
+
+@Composable
+private fun RulePhraseList(trigger: String, onChange: (String) -> Unit) {
+    val entries = remember(trigger) { RuleEngine.keywords(trigger) }
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    PhraseList(
+        entries, R.string.rule_phrases_empty, canAdd = true,
+        onAdd = { editing = entries.size },
+        onEdit = { editing = it },
+        onRemove = { index -> onChange(entries.filterIndexed { position, _ -> position != index }.joinToString("\n")) },
+    )
+    editing?.let { index ->
+        fun updated(phrase: String): String = entries.toMutableList().apply {
+            if (index in indices) set(index, phrase) else add(phrase)
+        }.joinToString("\n")
+        PhraseDialog(
+            entries.getOrNull(index).orEmpty(), Rule.MAX_TRIGGER, onDismiss = { editing = null },
+            errorFor = { phrase ->
+                when {
+                    ',' in phrase -> R.string.rule_phrase_comma
+                    RuleEngine.normalize(phrase).isBlank() -> R.string.phrase_required
+                    updated(phrase).length > Rule.MAX_TRIGGER -> R.string.rule_phrases_limit
+                    else -> null
+                }
+            },
+            onSave = { phrase ->
+                onChange(updated(phrase))
+                editing = null
+            },
+        )
     }
 }
 

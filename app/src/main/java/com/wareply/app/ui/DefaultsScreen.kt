@@ -19,5 +19,5 @@ fun DefaultsScreen(vm: AppViewModel, delay: Boolean) {
         prefs.ruleDefaults = rule
         rule = prefs.ruleDefaults
     }
-    if (delay) DelayScreen(rule, change, vm::back) else WhoScreen(rule, emptyList(), change, vm::back)
+    if (delay) DelayScreen(rule, change, vm::back) else WhoScreen(rule, emptyList(), change, vm::back, defaults = true)
 }
