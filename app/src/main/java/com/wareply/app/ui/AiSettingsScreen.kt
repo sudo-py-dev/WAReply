@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.WebReply
 
@@ -173,7 +174,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
         when (val result = test) {
             AiTest.Idle -> Unit
             AiTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = Space.xxs)
                 Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
             }
             is AiTest.Done -> {
@@ -219,7 +220,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
 @Composable
 private fun InfoRow(icon: ImageVector, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconM))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

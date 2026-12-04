@@ -352,7 +352,7 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
                     Icon(
                         if (matched) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(UiSize.iconXs),
                         tint = if (matched) colors.primary else LocalContentColor.current,
                     )
                     Text(

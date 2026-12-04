@@ -231,7 +231,7 @@ fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) 
     }
 }
 
-private val SEGMENT_ICON = 18.dp
+private val SEGMENT_ICON = UiSize.iconS
 
 /** Equal-width segmented choice, for two to three short options, each with an optional icon. */
 @Composable

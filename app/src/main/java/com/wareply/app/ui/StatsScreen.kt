@@ -210,7 +210,7 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             Column(Modifier.weight(1f)) {
                 Canvas(
-                    Modifier.fillMaxWidth().height(160.dp)
+                    Modifier.fillMaxWidth().height(UiSize.chartHeight)
                         .semantics { contentDescription = summary.joinToString("\n") }
                         .pointerInput(days, rtl) {
                             detectTapGestures { tap ->

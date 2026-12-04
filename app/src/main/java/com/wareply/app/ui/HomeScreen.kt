@@ -269,7 +269,7 @@ private fun SearchBar(
                                 text = { Text(stringResource(option.label())) },
                                 modifier = Modifier.semantics { selected = checked },
                                 leadingIcon = {
-                                    Box(Modifier.size(24.dp)) {
+                                    Box(Modifier.size(UiSize.iconL)) {
                                         if (checked) Icon(Icons.Filled.Check, contentDescription = null)
                                     }
                                 },
@@ -510,7 +510,7 @@ fun RuleCard(
         Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
-                    Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(16.dp))
+                    Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(UiSize.iconXs))
                     Text(
                         triggerSummary(rule),
                         style = MaterialTheme.typography.labelLarge,
@@ -532,7 +532,7 @@ fun RuleCard(
                 }
                 if (followUps > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
-                        Icon(Icons.Outlined.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp),
+                        Icon(Icons.Outlined.AccountTree, contentDescription = null, modifier = Modifier.size(UiSize.iconXs),
                             tint = MaterialTheme.colorScheme.primary)
                         Text(pluralStringResource(R.plurals.follow_up_count, followUps, followUps),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)

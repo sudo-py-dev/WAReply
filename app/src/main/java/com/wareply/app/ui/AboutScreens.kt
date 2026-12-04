@@ -55,6 +55,7 @@ import com.wareply.app.BuildConfig
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
+import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,7 @@ fun AboutScreen(vm: AppViewModel) {
         TonalPanel {
             Row(Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(40.dp))
+                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.logo))
                 Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     Hint(stringResource(R.string.version_value, ltr(BuildConfig.VERSION_NAME), stringResource(flavorName())))

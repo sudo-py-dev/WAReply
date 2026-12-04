@@ -36,6 +36,14 @@ object UiSize {
     val listGlyphSize = 24.dp
     val listTextInset = Space.l + listIconSize + Space.m
     val touchTarget = 48.dp
+    /** Icon sizes: inline with text, small control, standard, and a logo tile. */
+    val iconXs = 16.dp
+    val iconS = 18.dp
+    val iconM = 20.dp
+    val iconL = 24.dp
+    val avatar = 32.dp
+    val logo = 40.dp
+    val chartHeight = 160.dp
     val emptyStateIcon = 64.dp
     val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 }

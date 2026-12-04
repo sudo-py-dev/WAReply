@@ -467,7 +467,7 @@ private fun UpdateRows() {
                         }
                     }),
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) else Chevron()
+                    if (busy) CircularProgressIndicator(Modifier.size(UiSize.iconL), strokeWidth = Space.xxs) else Chevron()
                 }
             },
         ),
