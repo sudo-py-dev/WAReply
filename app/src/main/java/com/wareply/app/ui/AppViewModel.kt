@@ -252,7 +252,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun newRule() {
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
-        state.update { it.copy(stack = listOf(Draft(RuleDefaults.apply(Rule(id = UUID.randomUUID().toString()), AppPrefs(application).ruleDefaults), null)), notice = null) }
+        state.update { it.copy(stack = listOf(Draft(RuleDefaults.apply(Rule(id = UUID.randomUUID().toString()), AppPrefs(getApplication<Application>()).ruleDefaults), null)), notice = null) }
     }
 
     /** Opens the editor on a new rule that starts from [rule], such as a template. It is saved only when the user saves it. */
