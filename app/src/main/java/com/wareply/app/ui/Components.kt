@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -55,15 +54,15 @@ import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 
-/** A numbered card for one of the two required steps of a rule. */
+/** A numbered section with an optional action or icon beside its heading. */
 @Composable
 fun StepCard(number: Int, title: String, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val numberStyle = MaterialTheme.typography.titleMedium
     val markerSize = with(LocalDensity.current) { numberStyle.lineHeight.toDp() } + Space.s
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(markerSize)) {
+                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(markerSize)) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.step_number, number), style = numberStyle,
                             color = MaterialTheme.colorScheme.onPrimary)
@@ -81,7 +80,7 @@ fun StepCard(number: Int, title: String, action: @Composable () -> Unit = {}, co
 @Composable
 fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
         }
@@ -141,7 +140,7 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                     SegmentedButton(
                         selected = value == selected,
                         onClick = { onSelect(value) },
-                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.small),
                         icon = {},
                         modifier = Modifier.fillMaxHeight(),
                         label = { Text(label, style = style, textAlign = TextAlign.Center) },
@@ -171,7 +170,7 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
                     Row(
                         Modifier.fillMaxWidth()
                             .heightIn(min = UiSize.touchTarget).then(action)
-                            .padding(horizontal = Space.xl, vertical = Space.m),
+                            .padding(horizontal = Space.l, vertical = Space.s),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Space.l),
                     ) {

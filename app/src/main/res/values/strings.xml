@@ -204,7 +204,7 @@
     <string name="new_follow_up">New follow-up</string>
     <string name="after_rule">After: %1$s</string>
     <string name="follow_ups_how">How follow-ups work</string>
-    <string name="follow_ups_info">Follow-ups answer only right after this rule replied in the same chat, like the options of a menu. They come before your other rules.</string>
+    <string name="follow_ups_info">Follow-ups answer in the same chat after this rule replies. They take priority during the time limit.</string>
     <string name="this_rule_replies">This rule replies</string>
     <string name="follow_ups_empty">No follow-ups yet. For a menu, list numbered options in this rule\'s reply, then add a follow-up for each number.</string>
     <string name="add_follow_up">Add follow-up</string>
@@ -316,18 +316,26 @@
     <string name="source_code">Source code</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary">WAReply works only on this phone. It has no account, no server, no ads and no tracking. Nobody, including the developer, sees your messages, contacts or rules.</string>
-    <string name="privacy_read_title">What WAReply reads</string>
-    <string name="privacy_read">With notification access, WAReply reads new WhatsApp and WhatsApp Business notifications: the sender\'s name or number, the group name and the message text. It uses them only to choose a rule and answer through the notification\'s reply button. Other apps\' notifications are ignored.</string>
-    <string name="privacy_stored_title">What is saved</string>
-    <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups.\n\nFor up to %s, the reply log keeps the time, the sender or group name and what happened. It never keeps the message text. You can clear it in Settings.</string>
-    <string name="privacy_network_title">Internet</string>
-    <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent. Only if you give a rule a web reply address, WAReply sends that rule\'s incoming message text and sender name to that address, and nowhere else. If you give a rule a Google Sheet link, WAReply downloads that sheet from Google (nothing about your messages is sent). If you add an AI key and give a rule AI instructions, WAReply sends that rule\'s incoming message text to the AI address you chose.</string>
-    <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
-    <string name="privacy_control_title">Your control</string>
-    <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling removes the app’s local data. Exported backups stay in the location you chose.</string>
+    <string name="privacy_summary">Replies run on your phone by default. No account, ads or tracking.</string>
+    <string name="privacy_read_title">What we read</string>
+    <string name="privacy_read">WhatsApp and WhatsApp Business notifications may contain the message, sender name or number, and group name. WAReply uses these to choose and send a reply.</string>
+    <string name="privacy_stored_title">What stays on your phone</string>
+    <string name="privacy_stored">Rules, settings and counts stay in private app storage. Chat history uses codes and times. The reply log keeps time, chat name and outcome for up to %s. It omits message text.</string>
+    <string name="privacy_network_title">Online services</string>
+    <string name="privacy_network_github">GitHub checks for updates. You can turn these checks off. The services below run only when you set them up.</string>
+    <string name="privacy_network_none">This build works offline. Your app store handles updates.</string>
+    <string name="privacy_web_title">Web replies</string>
+    <string name="privacy_web">Send the message, chat details, rule label, timestamp and configured headers to your server.</string>
+    <string name="privacy_ai_title">AI replies</string>
+    <string name="privacy_ai">Send the message, instructions and API key to the AI provider you choose.</string>
+    <string name="privacy_sheets_title">Google Sheets</string>
+    <string name="privacy_sheets">Download the sheet you choose and look up replies on your phone.</string>
+    <string name="privacy_webhook_title">Reply log webhook</string>
+    <string name="privacy_webhook">Send the message, planned reply, chat details, rule label and timestamp to your log address.</string>
+    <string name="privacy_control_title">Your choices</string>
+    <string name="privacy_control">Turn off notification access in Android settings. Clear the reply log in WAReply. Uninstalling clears app data. Exported backups stay where you saved them.</string>
     <string name="crash_reports">Crash reports</string>
-    <string name="crash_instructions">Review and copy the report below. Open GitHub, sign in, and give the issue a short title. Paste the report into the issue. Add the steps that led to the crash and what you expected to happen. GitHub issues may be public, so leave out private details. Submit when ready.</string>
+    <string name="crash_instructions">1. Review and copy the report.\n2. Open GitHub and paste it into an issue.\n3. Add what happened and what you expected. Leave out private details.</string>
     <string name="crash_copy">Copy report</string>
     <string name="crash_open_github">Open GitHub issue form</string>
     <string name="crash_copied">Report copied. Paste it into the GitHub issue.</string>
@@ -340,7 +348,7 @@
     <string name="crash_clear_info">Delete this crash report from your phone?</string>
     <string name="crash_clear_failed">Could not delete the report. Try again.</string>
     <string name="crash_delete">Delete report</string>
-    <string name="crash_privacy">WAReply keeps its latest crash report on this phone. The report includes app and Android versions and code locations. You can review, copy, or delete it in Settings. You choose whether to post it on GitHub.</string>
+    <string name="crash_privacy">The latest report includes app and Android versions and code locations. You can review, copy or delete it. Sharing it is your choice.</string>
 
     <!-- Rule search -->
     <string name="search_rules">Search rules</string>
@@ -458,7 +466,7 @@
     <string name="ai_section">AI replies</string>
     <string name="ai_title">AI replies</string>
     <string name="ai_row">Use your own AI key</string>
-    <string name="ai_privacy">Off until you add a key and give a rule AI instructions. For those rules, the incoming message text is sent to the address below, which is your AI provider. The key stays on this phone.</string>
+    <string name="ai_privacy">When a rule has AI instructions and a key, WAReply sends the message, instructions and key to the provider below.</string>
     <string name="ai_key">API key</string>
     <string name="ai_model">Model</string>
     <string name="ai_endpoint">Address</string>
@@ -469,6 +477,6 @@
     <string name="web_headers_hint">One \"Name: value\" per line, such as a token for your server. Not saved in backups.</string>
     <string name="web_headers_bad">Each line needs a name, a colon and a value. Up to 10 lines.</string>
     <string name="log_webhook_title">Reply log</string>
-    <string name="log_webhook_info">Optional. After each reply, WAReply sends the message, the reply, the sender and the rule name to this address of yours. It never delays a reply.</string>
+    <string name="log_webhook_info">Send the message, planned reply, chat details and rule label to your log address. Replies can still send if logging fails.</string>
     <string name="log_webhook_label">Log address</string>
 </resources>

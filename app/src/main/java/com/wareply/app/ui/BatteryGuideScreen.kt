@@ -29,6 +29,7 @@ import com.wareply.app.battery.Brand
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.battery.Step
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 
 fun brandName(brand: Brand): Int = when (brand) {
     Brand.SAMSUNG -> R.string.brand_samsung
@@ -73,7 +74,10 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
                 Text(stringResource(stepText(step)), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Button(onClick = { openBatterySettings(context) }) { Text(stringResource(R.string.app_info_open)) }
+        Button(
+            shape = MaterialTheme.shapes.small,
+            contentPadding = UiSize.buttonPadding,
+            onClick = { openBatterySettings(context) }) { Text(stringResource(R.string.app_info_open)) }
         Hint(stringResource(R.string.battery_guide_note), Modifier.padding(top = Space.s))
     }
 }

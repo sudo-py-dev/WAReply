@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
@@ -52,6 +53,7 @@ fun ContactPickerButton(enabled: Boolean, onPicked: (String?) -> Unit) {
         if (uri != null) scope.launch { onPicked(withContext(Dispatchers.IO) { readContact(context, uri) }) }
     }
     OutlinedButton(
+        shape = MaterialTheme.shapes.small,
         onClick = {
             try {
                 picker.launch(Unit)

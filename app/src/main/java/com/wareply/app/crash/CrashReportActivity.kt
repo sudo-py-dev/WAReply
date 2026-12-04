@@ -43,6 +43,7 @@ import com.wareply.app.R
 import com.wareply.app.withAppLanguage
 import com.wareply.app.ui.SubPage
 import com.wareply.app.ui.theme.AppTheme
+import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.GitHubUpdates
 import java.io.IOException
@@ -88,10 +89,16 @@ class CrashReportActivity : ComponentActivity() {
                 text == null -> Text(stringResource(R.string.crash_empty))
                 else -> {
                     Text(stringResource(R.string.crash_instructions))
-                    Button(onClick = { feedback = copyReport(text) }, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { feedback = copyReport(text) }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.crash_copy))
                     }
-                    FilledTonalButton(onClick = { feedback = openIssue() }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { feedback = openIssue() }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.crash_open_github))
                     }
                 }

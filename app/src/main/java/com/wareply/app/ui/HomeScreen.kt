@@ -27,8 +27,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Search
@@ -116,6 +120,7 @@ fun HomeScreen(
             if (showFab) {
                 ExtendedFloatingActionButton(
                     onClick = vm::newRule,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.onSizeChanged { fabHeight = it.height },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_rule)) },
@@ -217,7 +222,9 @@ private fun SearchBar(
                     ) {
                         Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.filter_rules))
                     }
-                    DropdownMenu(expanded = filterOpen, onDismissRequest = { filterOpen = false }) {
+                    DropdownMenu(
+                        shape = MaterialTheme.shapes.small,
+                        expanded = filterOpen, onDismissRequest = { filterOpen = false }) {
                         RuleSearch.Filter.entries.forEach { option ->
                             val checked = filter == option
                             DropdownMenuItem(
@@ -239,7 +246,7 @@ private fun SearchBar(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.small,
     )
 }
 
@@ -264,7 +271,9 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
         IconButton(onClick = { open = true }, enabled = state.loaded) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            shape = MaterialTheme.shapes.small,
+            expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.statistics)) },
                 leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
@@ -330,13 +339,16 @@ private const val BACKUP_TYPE = "application/json"
 @Composable
 private fun AccessBanner(openAccessSettings: () -> Unit) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.tertiaryContainer) {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
                 Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
-            FilledTonalButton(onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+            FilledTonalButton(
+                shape = MaterialTheme.shapes.small,
+                contentPadding = UiSize.buttonPadding,
+                onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
         }
     }
 }
@@ -352,7 +364,14 @@ private fun EmptyRules(onNewRule: () -> Unit) {
         Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = onNewRule) { Text(stringResource(R.string.new_rule)) }
+        Button(
+            shape = MaterialTheme.shapes.small,
+            contentPadding = UiSize.buttonPadding,
+            onClick = onNewRule,
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.new_rule), Modifier.padding(start = Space.s))
+        }
     }
 }
 
@@ -422,14 +441,20 @@ fun RuleCard(
                 IconButton(onClick = { menu = true }, enabled = enabled) {
                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.rule_actions, title))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(
+                    shape = MaterialTheme.shapes.small,
+                    expanded = menu, onDismissRequest = { menu = false }) {
                     if (index > 0) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) },
+                        leadingIcon = { Icon(Icons.Outlined.ArrowUpward, contentDescription = null) },
                         onClick = { menu = false; vm.move(rule.id, -1) })
                     if (index < count - 1) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) },
+                        leadingIcon = { Icon(Icons.Outlined.ArrowDownward, contentDescription = null) },
                         onClick = { menu = false; vm.move(rule.id, 1) })
                     if (canDuplicate && !rule.isFollowUp) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
+                        leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                         onClick = { menu = false; vm.duplicate(rule.id) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                        leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
                         onClick = { menu = false; vm.delete(rule.id) })
                 }
             }

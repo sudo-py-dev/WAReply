@@ -49,6 +49,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -178,7 +179,10 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
                 },
             )
         }
-        OutlinedButton(onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
+        OutlinedButton(
+            shape = MaterialTheme.shapes.small,
+            contentPadding = UiSize.buttonPadding,
+            onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
         MessageTester(state)
     }
 }
@@ -232,6 +236,8 @@ private fun MessageTester(state: UiState) {
         Text(stringResource(R.string.test_group))
     }
     Button(
+        shape = MaterialTheme.shapes.small,
+        contentPadding = UiSize.buttonPadding,
         enabled = message.isNotBlank(),
         onClick = {
             val name = sender.trim().ifEmpty { null }

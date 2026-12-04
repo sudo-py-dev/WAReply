@@ -3,6 +3,7 @@ package com.wareply.app.ui.theme
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -74,19 +75,20 @@ private val Dark = darkColorScheme(
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(12.dp),
 )
 
 /** Shared dimensions for screen content and controls. */
 object UiSize {
     val contentMaxWidth = 640.dp
-    val listRowMinHeight = 64.dp
+    val listRowMinHeight = 56.dp
     val touchTarget = 48.dp
     val emptyStateIcon = 64.dp
+    val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 }
 
 /** Spacing scale used across screens. */

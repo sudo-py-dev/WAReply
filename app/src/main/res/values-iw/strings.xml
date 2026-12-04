@@ -210,7 +210,7 @@
     <string name="new_follow_up">כלל המשך חדש</string>
     <string name="after_rule">אחרי: %1$s</string>
     <string name="follow_ups_how">איך כללי המשך עובדים</string>
-    <string name="follow_ups_info">כללי המשך עונים רק מיד אחרי שהכלל הזה ענה באותו צ׳אט, כמו אפשרויות של תפריט. הם נבדקים לפני שאר הכללים.</string>
+    <string name="follow_ups_info">כללי המשך עונים באותו צ׳אט אחרי שהכלל הזה ענה. הם מקבלים עדיפות בתוך מגבלת הזמן.</string>
     <string name="this_rule_replies">הכלל הזה עונה</string>
     <string name="follow_ups_empty">עדיין אין כללי המשך. כדי ליצור תפריט, כותבים אפשרויות ממוספרות בתשובה של הכלל הזה ומוסיפים כלל המשך לכל מספר.</string>
     <string name="add_follow_up">הוספת כלל המשך</string>
@@ -329,18 +329,26 @@
     <string name="source_code">קוד מקור</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary">WAReply פועלת רק בטלפון הזה. אין חשבון, אין שרת, אין פרסומות ואין מעקב. אף אחד, כולל המפתח, לא רואה את ההודעות, אנשי הקשר או הכללים שלך.</string>
-    <string name="privacy_read_title">מה WAReply קוראת</string>
-    <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
-    <string name="privacy_stored_title">מה נשמר</string>
-    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.\n\nיומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
-    <string name="privacy_network_title">אינטרנט</string>
-    <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים. רק אם תגדירו לכלל כתובת תשובה מהרשת, WAReply שולחת את טקסט ההודעה ושם השולח של אותו כלל לכתובת הזו, ולשום מקום אחר. אם תגדירו לכלל קישור לגיליון Google, WAReply מורידה את הגיליון מ-Google (שום מידע על ההודעות שלכם לא נשלח). אם תוסיפו מפתח AI ותתנו לכלל הוראות AI, WAReply שולחת את טקסט ההודעה הנכנסת של אותו כלל לכתובת ה-AI שבחרתם.</string>
-    <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
-    <string name="privacy_control_title">השליטה בידיים שלך</string>
-    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את נתוני האפליקציה מהמכשיר. גיבויים שייצאת נשארים במיקום שבחרת.</string>
+    <string name="privacy_summary">כברירת מחדל, המענה פועל בטלפון. אין חשבון, פרסומות או מעקב.</string>
+    <string name="privacy_read_title">מה האפליקציה קוראת</string>
+    <string name="privacy_read">התראות WhatsApp ו־WhatsApp Business עשויות לכלול הודעה, שם או מספר השולח ושם הקבוצה. WAReply משתמשת בהם כדי לבחור תשובה ולשלוח אותה.</string>
+    <string name="privacy_stored_title">מה נשאר בטלפון</string>
+    <string name="privacy_stored">כללים, הגדרות וספירות נשמרים באחסון הפרטי של האפליקציה. היסטוריית הצ׳אטים נשמרת כקודים וזמנים. ביומן נשמרים הזמן, שם הצ׳אט ותוצאת הטיפול בעד %s, ללא תוכן ההודעות.</string>
+    <string name="privacy_network_title">שירותים מקוונים</string>
+    <string name="privacy_network_github">בדיקת העדכונים נעשית דרך GitHub. אפשר לכבות אותה. השירותים הבאים פועלים רק לאחר שמגדירים אותם.</string>
+    <string name="privacy_network_none">הגרסה הזו פועלת ללא אינטרנט. העדכונים מגיעים מחנות האפליקציות.</string>
+    <string name="privacy_web_title">תשובות משרת אינטרנט</string>
+    <string name="privacy_web">ההודעה, פרטי הצ׳אט, תווית הכלל, הזמן וכותרות הבקשה שהגדרת נשלחים לשרת שלך.</string>
+    <string name="privacy_ai_title">תשובות בינה מלאכותית</string>
+    <string name="privacy_ai">ההודעה, ההוראות ומפתח ה־API נשלחים לספק הבינה המלאכותית שבחרת.</string>
+    <string name="privacy_sheets_title">גיליונות Google</string>
+    <string name="privacy_sheets">האפליקציה מורידה את הגיליון שבחרת ומחפשת את התשובות בטלפון.</string>
+    <string name="privacy_webhook_title">שליחת יומן לשרת</string>
+    <string name="privacy_webhook">ההודעה, התשובה המתוכננת, פרטי הצ׳אט, תווית הכלל והזמן נשלחים לכתובת היומן שהגדרת.</string>
+    <string name="privacy_control_title">מה אפשר לשנות</string>
+    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android ולנקות את יומן התשובות ב־WAReply. הסרת האפליקציה מוחקת את הנתונים שלה. גיבויים שייצאת נשארים במקום שבו שמרת אותם.</string>
     <string name="crash_reports">דוחות קריסה</string>
-    <string name="crash_instructions">עיינו בדוח שלמטה והעתיקו אותו. פתחו את GitHub, התחברו ותנו לדיווח כותרת קצרה. הדביקו את הדוח והוסיפו את השלבים שהובילו לקריסה ומה ציפיתם שיקרה. דיווחים ב־GitHub עשויים להיות פומביים, לכן השמיטו פרטים אישיים. שלחו כשתהיו מוכנים.</string>
+    <string name="crash_instructions">1. עיינו בדוח והעתיקו אותו.\n2. פתחו דיווח ב־GitHub והדביקו את הדוח.\n3. תארו מה קרה ומה ציפיתם שיקרה. השמיטו פרטים אישיים.</string>
     <string name="crash_copy">העתקת הדוח</string>
     <string name="crash_open_github">פתיחת טופס דיווח ב־GitHub</string>
     <string name="crash_copied">הדוח הועתק. הדביקו אותו בדיווח ב־GitHub.</string>
@@ -353,7 +361,7 @@
     <string name="crash_clear_info">למחוק את דוח הקריסה מהטלפון?</string>
     <string name="crash_clear_failed">לא ניתן למחוק את הדוח. נסו שוב.</string>
     <string name="crash_delete">מחיקת הדוח</string>
-    <string name="crash_privacy">WAReply שומרת בטלפון הזה את דוח הקריסה האחרון. הדוח כולל את גרסאות האפליקציה ו־Android ומיקומים בקוד. אפשר לעיין בו, להעתיק אותו או למחוק אותו בהגדרות. אתם מחליטים אם לפרסם אותו ב־GitHub.</string>
+    <string name="crash_privacy">הדוח האחרון כולל את גרסאות האפליקציה ו־Android ומיקומים בקוד. אפשר לעיין בו, להעתיק או למחוק אותו. הבחירה אם לשתף אותו היא שלך.</string>
 
     <!-- Rule search -->
     <string name="search_rules">חיפוש כללים</string>
@@ -471,7 +479,7 @@
     <string name="ai_section">תשובות AI</string>
     <string name="ai_title">תשובות AI</string>
     <string name="ai_row">שימוש במפתח ה-AI שלך</string>
-    <string name="ai_privacy">כבוי עד שתוסיפו מפתח ותתנו לכלל הוראות AI. עבור כללים כאלה, טקסט ההודעה הנכנסת נשלח לכתובת שלמטה, שהיא ספק ה-AI שלכם. המפתח נשאר בטלפון הזה.</string>
+    <string name="ai_privacy">כאשר לכלל יש הוראות ומפתח AI, ההודעה, ההוראות והמפתח נשלחים לספק שמופיע למטה.</string>
     <string name="ai_key">מפתח API</string>
     <string name="ai_model">מודל</string>
     <string name="ai_endpoint">כתובת</string>
@@ -482,6 +490,6 @@
     <string name="web_headers_hint">\"שם: ערך\" אחד בכל שורה, למשל טוקן לשרת שלך. לא נשמר בגיבויים.</string>
     <string name="web_headers_bad">כל שורה צריכה שם, נקודתיים וערך. עד 10 שורות.</string>
     <string name="log_webhook_title">יומן תשובות</string>
-    <string name="log_webhook_info">לא חובה. אחרי כל תשובה, WAReply שולח לכתובת שלך את ההודעה, התשובה, השולח ושם הכלל. זה אף פעם לא מעכב תשובה.</string>
+    <string name="log_webhook_info">ההודעה, התשובה המתוכננת, פרטי הצ׳אט ותווית הכלל נשלחים לכתובת היומן. גם אם השליחה ליומן נכשלת, אפשר עדיין לשלוח את התשובה.</string>
     <string name="log_webhook_label">כתובת היומן</string>
 </resources>

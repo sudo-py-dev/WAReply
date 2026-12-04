@@ -228,7 +228,7 @@
     <string name="new_follow_up">قاعدة متابعة جديدة</string>
     <string name="after_rule">بعد: %1$s</string>
     <string name="follow_ups_how">كيف تعمل قواعد المتابعة</string>
-    <string name="follow_ups_info">ترد قواعد المتابعة فقط مباشرة بعد أن ترد هذه القاعدة في المحادثة نفسها، مثل خيارات القائمة. وتأتي قبل قواعدك الأخرى.</string>
+    <string name="follow_ups_info">ترد قواعد المتابعة في المحادثة نفسها بعد رد هذه القاعدة. لها الأولوية خلال المهلة.</string>
     <string name="this_rule_replies">ترد هذه القاعدة</string>
     <string name="follow_ups_empty">لا توجد قواعد متابعة بعد. لإنشاء قائمة، اكتب خيارات مرقّمة في رد هذه القاعدة، ثم أضف قاعدة متابعة لكل رقم.</string>
     <string name="add_follow_up">إضافة قاعدة متابعة</string>
@@ -368,18 +368,26 @@
     <string name="source_code">الشيفرة المصدرية</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary">يعمل WAReply على هذا الهاتف فقط. لا حساب ولا خادم ولا إعلانات ولا تتبّع. لا أحد، بما في ذلك المطوّر، يرى رسائلك أو جهات اتصالك أو قواعدك.</string>
-    <string name="privacy_read_title">ما يقرؤه WAReply</string>
-    <string name="privacy_read">مع الوصول إلى الإشعارات، يقرأ WAReply إشعارات WhatsApp وWhatsApp Business الجديدة: اسم المرسل أو رقمه، واسم المجموعة، ونص الرسالة. يستخدمها فقط لاختيار قاعدة والرد عبر زر الرد في الإشعار. يتجاهل إشعارات التطبيقات الأخرى.</string>
-    <string name="privacy_stored_title">ما يُحفظ</string>
-    <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية.\n\nيحتفظ سجل الردود بما يصل إلى %s على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
-    <string name="privacy_network_title">الإنترنت</string>
-    <string name="privacy_network_github">يتصل هذا الإصدار بموقع github.com فقط للتحقق من تحديثات WAReply وتنزيلها. يمكنك إيقاف التحقق التلقائي من الإعدادات. لا تُرسل رسائلك أو جهات اتصالك أو قواعدك أبدًا. فقط إذا أعطيت قاعدة عنوان رد من الويب، يرسل WAReply نص الرسالة الواردة واسم المرسل لتلك القاعدة إلى هذا العنوان فقط. إذا أعطيت قاعدة رابط جدول Google، ينزّل WAReply ذلك الجدول من Google (لا يُرسل أي شيء عن رسائلك). إذا أضفت مفتاح ذكاء اصطناعي وأعطيت قاعدة تعليمات، يرسل WAReply نص الرسالة الواردة لتلك القاعدة إلى عنوان الذكاء الاصطناعي الذي اخترته.</string>
-    <string name="privacy_network_none">لا يملك هذا الإصدار أي وصول إلى الإنترنت. يتولى متجر التطبيقات التحديثات.</string>
-    <string name="privacy_control_title">التحكم بيدك</string>
-    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. تؤدي إزالة WAReply إلى حذف بيانات التطبيق المحلية. تبقى النسخ الاحتياطية المصدّرة في المكان الذي اخترته.</string>
+    <string name="privacy_summary">تتم معالجة الردود على هاتفك افتراضيًا. لا حساب ولا إعلانات ولا تتبّع.</string>
+    <string name="privacy_read_title">ما يقرؤه التطبيق</string>
+    <string name="privacy_read">قد تتضمن إشعارات WhatsApp وWhatsApp Business الرسالة واسم المرسل أو رقمه واسم المجموعة. يستخدمها WAReply لاختيار الرد وإرساله.</string>
+    <string name="privacy_stored_title">ما يبقى على هاتفك</string>
+    <string name="privacy_stored">تبقى القواعد والإعدادات والإحصاءات العددية في مساحة التطبيق الخاصة. يُحفظ سجل المحادثات على شكل رموز وأوقات. يحتفظ سجل الردود بالوقت واسم المحادثة والنتيجة لما يصل إلى %s، دون نص الرسالة.</string>
+    <string name="privacy_network_title">الخدمات عبر الإنترنت</string>
+    <string name="privacy_network_github">يتحقق التطبيق من التحديثات عبر GitHub. يمكنك إيقاف التحقق. تعمل الخدمات أدناه فقط عند إعدادها.</string>
+    <string name="privacy_network_none">يعمل هذا الإصدار دون إنترنت. يتولى متجر التطبيقات التحديثات.</string>
+    <string name="privacy_web_title">ردود خادم الويب</string>
+    <string name="privacy_web">تُرسل الرسالة وتفاصيل المحادثة وتسمية القاعدة والوقت وترويسات الطلب التي أعددتها إلى خادمك.</string>
+    <string name="privacy_ai_title">ردود الذكاء الاصطناعي</string>
+    <string name="privacy_ai">تُرسل الرسالة والتعليمات ومفتاح API إلى مزوّد الذكاء الاصطناعي الذي اخترته.</string>
+    <string name="privacy_sheets_title">جداول بيانات Google</string>
+    <string name="privacy_sheets">ينزّل التطبيق الجدول الذي اخترته ويبحث عن الردود على هاتفك.</string>
+    <string name="privacy_webhook_title">إرسال سجل الردود إلى الخادم</string>
+    <string name="privacy_webhook">تُرسل الرسالة والرد المخطط وتفاصيل المحادثة وتسمية القاعدة والوقت إلى عنوان السجل الذي حددته.</string>
+    <string name="privacy_control_title">خياراتك</string>
+    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android، أو امسح سجل الردود في WAReply. تؤدي إزالة التطبيق إلى حذف بياناته. تبقى النسخ المصدّرة في مكان حفظها.</string>
     <string name="crash_reports">تقارير الأعطال</string>
-    <string name="crash_instructions">راجع التقرير أدناه وانسخه. افتح GitHub وسجّل الدخول واكتب عنوانًا قصيرًا للبلاغ. ألصق التقرير وأضف الخطوات التي أدت إلى العطل وما توقعت حدوثه. قد تكون البلاغات على GitHub عامة، لذا تجنّب التفاصيل الخاصة. أرسل البلاغ عندما تكون جاهزًا.</string>
+    <string name="crash_instructions">1. راجع التقرير وانسخه.\n2. افتح بلاغًا في GitHub وألصق التقرير.\n3. صف ما حدث وما توقعته. احذف التفاصيل الخاصة.</string>
     <string name="crash_copy">نسخ التقرير</string>
     <string name="crash_open_github">فتح نموذج البلاغ على GitHub</string>
     <string name="crash_copied">تم نسخ التقرير. ألصقه في البلاغ على GitHub.</string>
@@ -392,7 +400,7 @@
     <string name="crash_clear_info">هل تريد حذف تقرير العطل من هاتفك؟</string>
     <string name="crash_clear_failed">تعذّر حذف التقرير. حاول مجددًا.</string>
     <string name="crash_delete">حذف التقرير</string>
-    <string name="crash_privacy">يحتفظ WAReply بآخر تقرير أعطال على هذا الهاتف. يتضمن التقرير إصداري التطبيق وAndroid ومواضع في الشيفرة. يمكنك مراجعته أو نسخه أو حذفه في الإعدادات. أنت من يقرر ما إذا كان سينشره على GitHub.</string>
+    <string name="crash_privacy">يتضمن التقرير الأخير إصداري التطبيق وAndroid ومواضع في الشيفرة. يمكنك مراجعته أو نسخه أو حذفه. قرار مشاركته يعود إليك.</string>
 
     <!-- Rule search -->
     <string name="search_rules">البحث في القواعد</string>
@@ -510,7 +518,7 @@
     <string name="ai_section">ردود الذكاء الاصطناعي</string>
     <string name="ai_title">ردود الذكاء الاصطناعي</string>
     <string name="ai_row">استخدم مفتاحك الخاص</string>
-    <string name="ai_privacy">متوقف حتى تضيف مفتاحا وتعطي قاعدة تعليمات. لهذه القواعد يُرسل نص الرسالة الواردة إلى العنوان أدناه وهو مزود الذكاء الاصطناعي لديك. يبقى المفتاح على هذا الهاتف.</string>
+    <string name="ai_privacy">عند وجود تعليمات ومفتاح ذكاء اصطناعي للقاعدة، يرسل WAReply الرسالة والتعليمات والمفتاح إلى المزوّد أدناه.</string>
     <string name="ai_key">مفتاح API</string>
     <string name="ai_model">النموذج</string>
     <string name="ai_endpoint">العنوان</string>
@@ -521,6 +529,6 @@
     <string name="web_headers_hint">\"الاسم: القيمة\" في كل سطر، مثل رمز لخادمك. لا تُحفظ في النسخ الاحتياطية.</string>
     <string name="web_headers_bad">يحتاج كل سطر إلى اسم ونقطتين وقيمة. حتى 10 أسطر.</string>
     <string name="log_webhook_title">سجل الردود</string>
-    <string name="log_webhook_info">اختياري. بعد كل رد، يرسل WAReply الرسالة والرد والمرسل واسم القاعدة إلى عنوانك هذا. لا يؤخر أي رد.</string>
+    <string name="log_webhook_info">تُرسل الرسالة والرد المخطط وتفاصيل المحادثة وتسمية القاعدة إلى عنوان السجل. يمكن إرسال الرد حتى إذا تعذر التسجيل.</string>
     <string name="log_webhook_label">عنوان السجل</string>
 </resources>

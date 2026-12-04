@@ -97,7 +97,10 @@ fun ConditionPage(
                     }
                 },
                 title = { Text(title) },
-                actions = { FilledTonalButton(onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
+                actions = { FilledTonalButton(
+                    shape = MaterialTheme.shapes.small,
+                    contentPadding = UiSize.buttonPadding,
+                    onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
             )
         },
     ) { padding ->
@@ -187,7 +190,10 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         keyboardActions = KeyboardActions(onDone = { addTyped() }),
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        FilledTonalButton(onClick = ::addTyped, enabled = entry.isNotBlank() && !full) {
+        FilledTonalButton(
+            shape = MaterialTheme.shapes.small,
+            contentPadding = UiSize.buttonPadding,
+            onClick = ::addTyped, enabled = entry.isNotBlank() && !full) {
             Icon(Icons.Filled.Add, contentDescription = null)
             Text(stringResource(R.string.add), Modifier.padding(start = Space.s))
         }
@@ -253,10 +259,16 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
             }
             SectionCard(stringResource(R.string.hours)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    OutlinedButton(onClick = { editing = true }) {
+                    OutlinedButton(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { editing = true }) {
                         Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)))
                     }
-                    OutlinedButton(onClick = { editing = false }) {
+                    OutlinedButton(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { editing = false }) {
                         Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)))
                     }
                 }

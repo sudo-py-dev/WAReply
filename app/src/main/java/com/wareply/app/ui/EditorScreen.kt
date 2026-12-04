@@ -125,7 +125,10 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 },
                 actions = {
                     // Without the overflow menu after it, keep the button off the screen edge.
-                    Button(onClick = vm::save, enabled = !state.saving,
+                    Button(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = vm::save, enabled = !state.saving,
                         modifier = Modifier.padding(end = if (state.isNew) Space.s else 0.dp)) {
                         Text(stringResource(R.string.save))
                     }
@@ -134,7 +137,9 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                             IconButton(onClick = { menu = true }) {
                                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
                             }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenu(
+                                shape = MaterialTheme.shapes.small,
+                                expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
                                     onClick = { menu = false; vm.delete(rule.id) })
                             }
@@ -149,7 +154,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.l),
+                verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (state.problems.isNotEmpty()) {
                     Text(stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
@@ -327,7 +332,10 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                     Text(stringResource(R.string.insert_placeholder), Modifier.weight(1f, fill = false).padding(start = Space.s))
                 }
                 if (rule.replies.size < Rule.MAX_REPLIES) {
-                    FilledTonalButton(onClick = { change { it.copy(replies = it.replies + "") } }) {
+                    FilledTonalButton(
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = UiSize.buttonPadding,
+                        onClick = { change { it.copy(replies = it.replies + "") } }) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Text(stringResource(R.string.add_reply), Modifier.weight(1f, fill = false).padding(start = Space.s))
                     }
@@ -375,7 +383,10 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     var expanded by rememberSaveable(rule.id) {
         mutableStateOf(listOf(rule.webUrl, rule.webHeaders, rule.aiPrompt, rule.sheetUrl).any { it.isNotBlank() })
     }
-    OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        shape = MaterialTheme.shapes.small,
+        contentPadding = UiSize.buttonPadding,
+        onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
         Text(
             stringResource(if (expanded) R.string.hide_online_replies else R.string.show_online_replies),
             Modifier.weight(1f).padding(end = Space.s),
