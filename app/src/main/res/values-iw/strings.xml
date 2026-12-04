@@ -345,8 +345,8 @@
     <string name="privacy_stored_title">מה נשאר בטלפון</string>
     <string name="privacy_stored">כללים, הגדרות וספירות נשמרים באחסון הפרטי של האפליקציה. היסטוריית הצ׳אטים נשמרת כקודים וזמנים. ביומן נשמרים הזמן, שם הצ׳אט ותוצאת הטיפול בעד %s, ללא תוכן ההודעות.</string>
     <string name="privacy_network_title">שירותים מקוונים</string>
-    <string name="privacy_network_github">בדיקת העדכונים נעשית דרך GitHub. אפשר לכבות אותה. השירותים הבאים פועלים רק לאחר שמגדירים אותם.</string>
-    <string name="privacy_network_none">הגרסה הזו פועלת ללא אינטרנט. העדכונים מגיעים מחנות האפליקציות.</string>
+    <string name="privacy_network_github">WAReply משתמש באינטרנט רק לשירותים שבהמשך, ורק אחרי שמגדירים אחד מהם. הוא גם בודק ב-GitHub אם יש גרסה חדשה. אפשר לכבות את הבדיקה.</string>
+    <string name="privacy_network_store">WAReply משתמש באינטרנט רק לשירותים שבהמשך, ורק אחרי שמגדירים אחד מהם. העדכונים מגיעים מחנות האפליקציות.</string>
     <string name="privacy_web_title">תשובות משרת אינטרנט</string>
     <string name="privacy_web">ההודעה, פרטי הצ׳אט, תווית הכלל, הזמן וכותרות הבקשה שהגדרת נשלחים לשרת שלך.</string>
     <string name="privacy_ai_title">תשובות בינה מלאכותית</string>

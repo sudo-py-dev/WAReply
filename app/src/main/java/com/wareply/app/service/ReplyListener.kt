@@ -193,16 +193,16 @@ class ReplyListener : NotificationListenerService() {
             }
         }
         val webUrl = rule.webUrl
-        if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {
+        if (WebReply.validUrl(webUrl)) {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
             network.run(plan.texts, { WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
-        } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
+        } else if (AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
             val endpoint = prefs.aiEndpoint
             val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body, endpoint)
             network.run(plan.texts, { WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
-        } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
+        } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
             network.run(plan.texts, {
                 SheetReply.find(sheetRows(sheetUrl), body)
@@ -298,7 +298,6 @@ class ReplyListener : NotificationListenerService() {
 
     /** Sends a copy of the reply to the user's own log address, when one is set. Never delays the reply. */
     private fun logReply(body: String, texts: List<String>, chat: Conversation, rule: Rule) {
-        if (!BuildConfig.WEB_REPLY) return
         val url = prefs.logUrl
         if (!WebReply.validUrl(url)) return
         val payload = WebReply.logPayload(

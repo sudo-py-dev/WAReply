@@ -51,23 +51,20 @@ android {
     }
     flavorDimensions += "distribution"
     productFlavors {
-        // GitHub releases: the only build with internet access, used to check GitHub for updates.
+        // Every build has online replies. Only the GitHub build checks GitHub for updates and installs
+        // them; F-Droid and Play leave updates to their store.
         create("github") {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "IN_APP_UPDATES", "true")
-            buildConfigField("boolean", "WEB_REPLY", "true")
         }
-        // F-Droid and Play: no internet access; the store handles updates.
         create("fdroid") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
-            buildConfigField("boolean", "WEB_REPLY", "false")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
-            buildConfigField("boolean", "WEB_REPLY", "false")
         }
     }
     val keystorePassword =

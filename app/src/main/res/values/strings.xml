@@ -332,8 +332,8 @@
     <string name="privacy_stored_title">What stays on your phone</string>
     <string name="privacy_stored">Rules, settings and counts stay in private app storage. Chat history uses codes and times. The reply log keeps time, chat name and outcome for up to %s. It omits message text.</string>
     <string name="privacy_network_title">Online services</string>
-    <string name="privacy_network_github">GitHub checks for updates. You can turn these checks off. The services below run only when you set them up.</string>
-    <string name="privacy_network_none">This build works offline. Your app store handles updates.</string>
+    <string name="privacy_network_github">WAReply uses the internet only for the services below, and only after you set one up. It also checks GitHub for new versions. You can turn these checks off.</string>
+    <string name="privacy_network_store">WAReply uses the internet only for the services below, and only after you set one up. Your app store handles updates.</string>
     <string name="privacy_web_title">Web replies</string>
     <string name="privacy_web">Send the message, chat details, rule label, timestamp and configured headers to your server.</string>
     <string name="privacy_ai_title">AI replies</string>

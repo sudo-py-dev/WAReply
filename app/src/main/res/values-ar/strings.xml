@@ -384,8 +384,8 @@
     <string name="privacy_stored_title">ما يبقى على هاتفك</string>
     <string name="privacy_stored">تبقى القواعد والإعدادات والإحصاءات العددية في مساحة التطبيق الخاصة. يُحفظ سجل المحادثات على شكل رموز وأوقات. يحتفظ سجل الردود بالوقت واسم المحادثة والنتيجة لما يصل إلى %s، دون نص الرسالة.</string>
     <string name="privacy_network_title">الخدمات عبر الإنترنت</string>
-    <string name="privacy_network_github">يتحقق التطبيق من التحديثات عبر GitHub. يمكنك إيقاف التحقق. تعمل الخدمات أدناه فقط عند إعدادها.</string>
-    <string name="privacy_network_none">يعمل هذا الإصدار دون إنترنت. يتولى متجر التطبيقات التحديثات.</string>
+    <string name="privacy_network_github">يستخدم WAReply الإنترنت فقط للخدمات أدناه، وفقط بعد أن تُعِدّ إحداها. ويتحقق أيضًا من وجود إصدار جديد على GitHub. يمكنك إيقاف هذا التحقق.</string>
+    <string name="privacy_network_store">يستخدم WAReply الإنترنت فقط للخدمات أدناه، وفقط بعد أن تُعِدّ إحداها. يتولى متجر التطبيقات التحديثات.</string>
     <string name="privacy_web_title">ردود خادم الويب</string>
     <string name="privacy_web">تُرسل الرسالة وتفاصيل المحادثة وتسمية القاعدة والوقت وترويسات الطلب التي أعددتها إلى خادمك.</string>
     <string name="privacy_ai_title">ردود الذكاء الاصطناعي</string>

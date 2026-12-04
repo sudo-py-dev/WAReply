@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- In-app updates from GitHub releases. Only the github flavor has internet access; the fdroid
-     and play flavors leave updates to their store. -->
+<!-- In-app updates from GitHub releases. Only the github flavor installs its own updates; the
+     fdroid and play flavors leave updates to their store. Internet access is in the main manifest. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
