@@ -129,6 +129,8 @@
     <string name="unknown_numbers">غير معروف</string>
     <string name="senders_info">يعرض WhatsApp اسمًا لجهة الاتصال المحفوظة ورقمًا فقط للمرسل المجهول.</string>
     <string name="only_these">هذه المحادثات فقط</string>
+    <string name="section_expanded">موسّع</string>
+    <string name="section_collapsed">مطوي</string>
     <string name="only_these_info">اترك القائمة فارغة لاستخدام الإعدادات أعلاه.</string>
     <string name="who_groups_and_saved">المجموعات وجهات الاتصال المحفوظة</string>
     <string name="who_groups_and_unknown">المجموعات والأرقام غير المعروفة</string>
@@ -409,7 +411,8 @@
     <string name="filter_all">الكل</string>
     <string name="filter_on">المفعّلة</string>
     <string name="filter_off">المتوقفة</string>
-    <string name="no_rules_match">لا توجد قواعد تطابق بحثك.</string>
+    <string name="no_rules_match">لا توجد قواعد مطابقة</string>
+    <string name="show_all_rules">إظهار كل القواعد</string>
     <string name="match_in_follow_up">التطابق موجود في قاعدة متابعة.</string>
     <string name="match_elsewhere">التطابق موجود في حقل غير ظاهر هنا.</string>
 

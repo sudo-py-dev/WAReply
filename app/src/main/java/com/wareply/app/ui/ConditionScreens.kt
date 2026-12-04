@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -28,7 +29,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -64,9 +69,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
@@ -130,9 +137,12 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                 ),
                 rule.chats,
             ) { scope -> change { it.copy(chats = scope) } }
-        }
-        if (rule.chats != ChatScope.GROUPS) {
-            SectionCard(stringResource(R.string.senders)) {
+            if (rule.chats != ChatScope.GROUPS) {
+                Text(
+                    stringResource(R.string.senders),
+                    modifier = Modifier.padding(top = Space.xs),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 Segmented(
                     listOf(
                         ContactFilter.EVERYONE to stringResource(R.string.everyone),
@@ -141,23 +151,62 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
                     ),
                     rule.contacts,
                 ) { filter -> change { it.copy(contacts = filter) } }
-                Hint(stringResource(R.string.senders_info))
+                if (rule.contacts != ContactFilter.EVERYONE) Hint(stringResource(R.string.senders_info))
             }
         }
         val invalid = RuleProblem.NAME_INVALID in problems
-        SectionCard(stringResource(R.string.only_these)) {
-            NameList(rule.only, stringResource(R.string.only_these_info), invalid) { list -> change { it.copy(only = list) } }
-        }
-        SectionCard(stringResource(R.string.never_these)) {
-            NameList(rule.ignore, stringResource(R.string.never_these_info), invalid) { list -> change { it.copy(ignore = list) } }
-        }
+        RowGroup(listOf(
+            {
+                ChatList(
+                    Icons.Outlined.FilterAlt, stringResource(R.string.only_these),
+                    stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
+                ) { list -> change { it.copy(only = list) } }
+            },
+            {
+                ChatList(
+                    Icons.Outlined.Block, stringResource(R.string.never_these),
+                    stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
+                ) { list -> change { it.copy(ignore = list) } }
+            },
+        ))
     }
 }
 
 @Composable
-private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, onChange: (List<String>) -> Unit) {
+private fun ChatList(
+    icon: ImageVector,
+    title: String,
+    hint: String,
+    countLabel: Int,
+    names: List<String>,
+    showInvalid: Boolean,
+    onChange: (List<String>) -> Unit,
+) {
     var entry by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
+    val hasInvalid = showInvalid && names.any(::invalidListNumber)
+    var expanded by rememberSaveable { mutableStateOf(hasInvalid) }
+    val expandState = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = UiSize.listRowMinHeight)
+            .clickable(role = Role.Button, onClick = { expanded = !expanded })
+            .semantics { stateDescription = expandState }
+            .padding(Space.m),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (names.isNotEmpty()) {
+                Hint(pluralStringResource(countLabel, names.size, names.size))
+            }
+        }
+        Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+    }
+    if (!expanded) return
+
     val full = names.size >= Rule.MAX_NAMES
     fun add(candidate: String?): Boolean {
         val value = candidate?.trim().orEmpty()
@@ -178,36 +227,47 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         if (add(entry)) entry = ""
     }
 
-    Hint(hint)
-    OutlinedTextField(
-        value = entry,
-        onValueChange = { if (it.length <= Rule.MAX_NAME_ENTRY) { entry = it; error = null } },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.name_entry)) },
-        enabled = !full,
-        singleLine = true,
-        trailingIcon = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (entry.isNotBlank() && !full) {
-                    FieldIconButton(Icons.Filled.Add, stringResource(R.string.add), onClick = ::addTyped)
+    Column(
+        Modifier.fillMaxWidth().padding(start = Space.m, end = Space.m, bottom = Space.m),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Hint(hint)
+        OutlinedTextField(
+            value = entry,
+            onValueChange = {
+                if (it.length <= Rule.MAX_NAME_ENTRY) {
+                    entry = it
+                    error = null
                 }
-                ContactPickerIconButton(enabled = !full) { add(it) }
-            }
-        },
-        isError = error != null,
-        supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
-            { Text(stringResource(message)) }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { addTyped() }),
-    )
-    if (names.isNotEmpty()) {
-        if (showInvalid && names.any { it.startsWith('+') && RuleEngine.phoneNumber(it) == null }) {
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.name_entry)) },
+            enabled = !full,
+            singleLine = true,
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.isNotBlank() && !full) {
+                        FieldIconButton(Icons.Filled.Add, stringResource(R.string.add), onClick = ::addTyped)
+                    }
+                    ContactPickerIconButton(enabled = !full) { add(it) }
+                }
+            },
+            isError = error != null,
+            supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
+                { Text(stringResource(message)) }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { addTyped() }),
+        )
+        if (hasInvalid) {
             Text(stringResource(R.string.number_invalid), color = MaterialTheme.colorScheme.error)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        if (names.isNotEmpty()) FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalArrangement = Arrangement.spacedBy(Space.xs),
+        ) {
             names.forEach { name ->
-                val bad = showInvalid && name.startsWith('+') && RuleEngine.phoneNumber(name) == null
+                val bad = showInvalid && invalidListNumber(name)
                 InputChip(
                     selected = false,
                     onClick = { onChange(names - name) },
@@ -224,6 +284,9 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         }
     }
 }
+
+private fun invalidListNumber(name: String): Boolean =
+    name.trimStart().startsWith('+') && '*' !in name && RuleEngine.phoneNumber(name) == null
 
 @Composable
 fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {

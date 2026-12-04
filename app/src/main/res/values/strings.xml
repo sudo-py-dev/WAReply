@@ -129,6 +129,8 @@
     <string name="unknown_numbers">Unknown</string>
     <string name="senders_info">WhatsApp shows a name for saved contacts and only a number for unknown ones.</string>
     <string name="only_these">Only these chats</string>
+    <string name="section_expanded">Expanded</string>
+    <string name="section_collapsed">Collapsed</string>
     <string name="only_these_info">Leave empty to use the settings above.</string>
     <string name="who_groups_and_saved">Groups and saved contacts</string>
     <string name="who_groups_and_unknown">Groups and unknown numbers</string>
@@ -357,7 +359,8 @@
     <string name="filter_all">All</string>
     <string name="filter_on">On</string>
     <string name="filter_off">Off</string>
-    <string name="no_rules_match">No rules match your search.</string>
+    <string name="no_rules_match">No matching rules</string>
+    <string name="show_all_rules">Show all rules</string>
     <string name="match_in_follow_up">The match is in a follow-up.</string>
     <string name="match_elsewhere">The match is in a field not shown here.</string>
 

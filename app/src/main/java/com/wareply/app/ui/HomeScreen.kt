@@ -72,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -102,6 +103,7 @@ fun HomeScreen(
     val rules = state.settings.rules
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
+    val focusManager = LocalFocusManager.current
     val searching = query.isNotBlank() || filter != RuleSearch.Filter.ALL
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
@@ -164,13 +166,22 @@ fun HomeScreen(
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
-                        Text(
-                            stringResource(R.string.no_rules_match),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Column(
                             modifier = Modifier.fillMaxWidth().padding(top = Space.xl),
-                            textAlign = TextAlign.Center,
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                stringResource(R.string.no_rules_match),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                            TextButton(onClick = {
+                                focusManager.clearFocus()
+                                query = ""
+                                filter = RuleSearch.Filter.ALL
+                            }) { Text(stringResource(R.string.show_all_rules)) }
+                        }
                     }
                 }
                 itemsIndexed(topLevel, key = { _, rule -> rule.id }) { index, rule ->
