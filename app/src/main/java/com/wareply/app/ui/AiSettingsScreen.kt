@@ -74,6 +74,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
     var endpoint by remember { mutableStateOf(prefs.aiEndpoint) }
     var provider by remember { mutableStateOf(AiProvider.detect(prefs.aiEndpoint)) }
     var showKey by remember { mutableStateOf(false) }
+    var info by remember { mutableStateOf<InfoTopic?>(null) }
     var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
     val worker = remember { SafeWorker() }
     SubPage(stringResource(R.string.ai_title), vm::back) {
@@ -114,11 +115,14 @@ fun AiSettingsScreen(vm: AppViewModel) {
             label = { Text(stringResource(R.string.ai_key)) },
             leadingIcon = { Icon(Icons.Outlined.Key, contentDescription = null) },
             trailingIcon = {
-                IconButton(onClick = { showKey = !showKey }) {
-                    Icon(
-                        if (showKey) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = stringResource(if (showKey) R.string.ai_hide_key else R.string.ai_show_key),
-                    )
+                Row {
+                    InfoButton { info = InfoTopic.AI_KEY }
+                    IconButton(onClick = { showKey = !showKey }) {
+                        Icon(
+                            if (showKey) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = stringResource(if (showKey) R.string.ai_hide_key else R.string.ai_show_key),
+                        )
+                    }
                 }
             },
             singleLine = true,
@@ -132,6 +136,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.ai_model)) },
             leadingIcon = { Icon(Icons.Outlined.Memory, contentDescription = null) },
+            trailingIcon = { InfoButton { info = InfoTopic.AI_MODEL } },
             singleLine = true,
             supportingText = { Text(stringResource(R.string.ai_model_hint)) },
         )
@@ -215,6 +220,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             supportingText = if (badLog) { { Text(stringResource(R.string.web_reply_bad)) } } else null,
         )
     }
+    info?.let { InfoTopicSheet(it, onDismiss = { info = null }, provider = provider) }
 }
 
 @Composable

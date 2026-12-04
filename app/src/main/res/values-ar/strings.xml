@@ -598,4 +598,25 @@
     <string name="web_test_message">مرحبًا، هل أنتم مفتوحون اليوم؟</string>
     <string name="saved_off">تم حفظ القاعدة. الأتمتة متوقفة، لذا لن يرد بعد.</string>
     <string name="turn_on">تشغيل</string>
+    <string name="info_open">مزيد من المعلومات</string>
+    <string name="info_sheet_title">الرد من جدول Google</string>
+    <string name="info_sheet_what">احتفظ بإجاباتك في جدول Google وغيّرها متى شئت. عندما تحتوي الرسالة على كلمة من العمود A، يرسل WAReply النص المجاور لها من العمود B.</string>
+    <string name="info_sheet_steps">للحصول على الرابط: افتح الجدول، اختر ملف ثم مشاركة ثم نشر على الويب. اختر جدولك وصيغة القيم المفصولة بفواصل (&#x200E;.csv&#x200E;). اضغط نشر، ثم انسخ الرابط والصقه هنا.</string>
+    <string name="info_sheet_rules">تُفحص الصفوف من الأعلى وأول صف مطابق هو الذي يُستخدم. تظهر التغييرات خلال 10 دقائق. يمكن لأي شخص لديه الرابط قراءة الجدول المنشور، فلا تضع فيه أشياء خاصة.</string>
+    <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
+    <string name="info_sheet_link_label">يبدو رابطك هكذا:</string>
+    <string name="info_prompt_title">أخبر الذكاء الاصطناعي ماذا يقول</string>
+    <string name="info_prompt_what">صف من أنت وكيف يجب أن يجيب، بكلماتك. يقرأ الذكاء الاصطناعي رسالة العميل ويكتب الرد.</string>
+    <string name="info_prompt_privacy">تُرسل رسالة العميل وهذه التعليمات فقط إلى شركة الذكاء الاصطناعي.</string>
+    <string name="info_prompt_example">You answer for Dana’s bakery. Keep it short and friendly. We open 8 to 18, Sunday to Friday. If you do not know, say we will reply soon.</string>
+    <string name="info_key_title">الحصول على مفتاح API</string>
+    <string name="info_key_what">مفتاح API يشبه كلمة مرور تسمح لـ WAReply باستخدام خدمة ذكاء اصطناعي نيابةً عنك. أنشئ واحدًا على موقع الشركة، ثم انسخه والصقه هنا. تأخذ معظم الشركات مبلغًا صغيرًا عن كل رد. يُخزَّن المفتاح مشفرًا على هذا الهاتف.</string>
+    <string name="info_key_where">أنشئ مفتاح %1$s من:</string>
+    <string name="info_key_where_other">اسأل الشركة التي تشغّل خدمة الذكاء الاصطناعي لديك أين تنشئ المفتاح.</string>
+    <string name="info_key_open">فتح صفحة المفاتيح</string>
+    <string name="info_model_title">اختيار نموذج</string>
+    <string name="info_model_what">النموذج هو الذكاء الاصطناعي الذي يكتب ردودك. النماذج الأصغر أسرع وأرخص وتناسب الردود القصيرة.</string>
+    <string name="info_model_example">بداية جيدة لـ %1$s هي:</string>
+    <string name="info_model_pick">انسخ اسم نموذج من قائمة نماذج الشركة.</string>
+    <string name="info_model_fail">إذا قال الاختبار إن النموذج غير مقبول، اختر اسمًا آخر من تلك القائمة.</string>
 </resources>

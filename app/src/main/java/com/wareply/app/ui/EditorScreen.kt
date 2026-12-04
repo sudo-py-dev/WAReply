@@ -475,6 +475,8 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     }
     if (!expanded) return
     var source by rememberSaveable(rule.id) { mutableStateOf(WebReply.firstSource(rule)) }
+    var info by remember { mutableStateOf<InfoTopic?>(null) }
+    info?.let { InfoTopicSheet(it, onDismiss = { info = null }) }
     Hint(stringResource(R.string.online_reply_order))
     Segmented(
         listOf(
@@ -496,6 +498,7 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.ai_reply_label)) },
+            trailingIcon = { InfoButton { info = InfoTopic.AI_PROMPT } },
             placeholder = { Text(stringResource(R.string.ai_reply_example)) },
             supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
             maxLines = 8,
@@ -508,6 +511,7 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.sheet_reply_label)) },
                 leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
+                trailingIcon = { InfoButton { info = InfoTopic.SHEET } },
                 placeholder = { Text("https://docs.google.com/spreadsheets/") },
                 singleLine = true,
                 isError = badSheet,
