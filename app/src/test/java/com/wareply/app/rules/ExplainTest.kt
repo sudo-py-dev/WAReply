@@ -64,7 +64,7 @@ class ExplainTest {
         assertEquals(Verdict.CHAT_NOT_ALLOWED, verdict(rule { copy(chats = ChatScope.GROUPS) }, body = "hello"))
         val order = Verdict.entries.map { it.name }
         assertEquals(
-            listOf("DISABLED", "INVALID", "NOT_NEW_CHAT", "OUTSIDE_SCHEDULE", "CHAT_NOT_ALLOWED", "PAUSED", "NO_TEXT_MATCH", "MATCH"),
+            listOf("DISABLED", "SNOOZED", "INVALID", "NOT_NEW_CHAT", "OUTSIDE_SCHEDULE", "CHAT_NOT_ALLOWED", "PAUSED", "NO_TEXT_MATCH", "MATCH"),
             order,
         )
     }
