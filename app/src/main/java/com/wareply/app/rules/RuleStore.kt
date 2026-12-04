@@ -126,23 +126,28 @@ class RuleStore(context: Context) {
         private fun validId(id: String): Boolean =
             id.length in 1..Rule.MAX_NAME_ENTRY && id.isNotBlank() && id.none(Char::isISOControl)
 
-        fun sanitize(rule: Rule): Rule =
+        /**
+         * Pulls every field of a rule that came from storage or a backup back into range: texts lose
+         * control characters and unpaired surrogates and are cut to their limits, numbers are clamped,
+         * and a pause cannot reach further than a month ahead of [now].
+         */
+        fun sanitize(rule: Rule, now: Long = System.currentTimeMillis()): Rule =
             rule.copy(
-                name = rule.name.take(Rule.MAX_NAME),
-                trigger = rule.trigger.take(Rule.MAX_TRIGGER),
+                name = text(rule.name, Rule.MAX_NAME),
+                trigger = text(rule.trigger, Rule.MAX_TRIGGER, keepBreaks = true),
                 similarity = rule.similarity.coerceIn(Rule.MIN_SIMILARITY, Rule.MAX_SIMILARITY),
-                replies = rule.replies.take(Rule.MAX_REPLIES).map { it.take(Rule.MAX_REPLY) }.ifEmpty { listOf("") },
-                only = rule.only.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },
-                ignore = rule.ignore.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },
-                snoozedUntil = rule.snoozedUntil.coerceAtLeast(0L),
+                replies = rule.replies.take(Rule.MAX_REPLIES).map { text(it, Rule.MAX_REPLY, keepBreaks = true) }.ifEmpty { listOf("") },
+                only = names(rule.only),
+                ignore = names(rule.ignore),
+                snoozedUntil = rule.snoozedUntil.coerceIn(0L, now.coerceAtLeast(0L) + Rule.MAX_SNOOZE_MS),
                 delayMin = rule.delayMin.coerceIn(0, Rule.MAX_DELAY),
                 delayMax = rule.delayMax.coerceIn(rule.delayMin.coerceIn(0, Rule.MAX_DELAY), Rule.MAX_DELAY),
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),
                 followUpMinutes = rule.followUpMinutes.coerceIn(1, Rule.MAX_PAUSE),
-                webUrl = rule.webUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
-                webHeaders = rule.webHeaders.take(com.wareply.app.web.WebReply.MAX_HEADERS_TEXT),
-                sheetUrl = rule.sheetUrl.trim().take(com.wareply.app.web.WebReply.MAX_URL),
-                aiPrompt = rule.aiPrompt.trim().take(com.wareply.app.web.AiReply.MAX_PROMPT),
+                webUrl = text(rule.webUrl.trim(), com.wareply.app.web.WebReply.MAX_URL),
+                webHeaders = text(rule.webHeaders, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true),
+                sheetUrl = text(rule.sheetUrl.trim(), com.wareply.app.web.WebReply.MAX_URL),
+                aiPrompt = text(rule.aiPrompt.trim(), com.wareply.app.web.AiReply.MAX_PROMPT, keepBreaks = true),
                 parentId = rule.parentId?.takeIf { it != rule.id },
                 schedule = rule.schedule?.let {
                     it.copy(
@@ -152,6 +157,32 @@ class RuleStore(context: Context) {
                     )
                 },
             )
+
+        private fun names(entries: List<String>): List<String> =
+            entries.take(Rule.MAX_NAMES).map { text(it, Rule.MAX_NAME_ENTRY) }
+
+        /**
+         * [value] without control characters (line breaks stay when [keepBreaks]) and without
+         * unpaired surrogates, cut to [max] without splitting an emoji.
+         */
+        internal fun text(value: String, max: Int, keepBreaks: Boolean = false): String {
+            val out = StringBuilder(minOf(value.length, max))
+            var i = 0
+            while (i < value.length && out.length < max) {
+                val c = value[i]
+                when {
+                    c.isHighSurrogate() && i + 1 < value.length && value[i + 1].isLowSurrogate() -> {
+                        if (out.length + 2 <= max) out.append(c).append(value[i + 1]) else break
+                        i++
+                    }
+                    c.isSurrogate() -> Unit
+                    c.isISOControl() && !(keepBreaks && (c == '\n' || c == '\r' || c == '\t')) -> Unit
+                    else -> out.append(c)
+                }
+                i++
+            }
+            return out.toString()
+        }
 
         private const val MINUTES_PER_DAY = 24 * 60
         // JSON can expand each UTF-16 code unit to a six-character escape.
