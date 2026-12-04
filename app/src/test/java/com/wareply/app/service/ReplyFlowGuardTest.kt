@@ -18,7 +18,10 @@ class ReplyFlowGuardTest {
         val store = source("rules/RuleStore.kt")
         assertTrue(store.contains("private val LOCK = Any()"))
         assertFalse("no per-instance lock", store.contains("@Synchronized"))
-        assertEquals(3, Regex("synchronized\\(LOCK\\)").findAll(store).count())
+        assertTrue(store.substringAfter("fun saveRules(").substringBefore("fun setEnabled(").contains("synchronized(LOCK)"))
+        assertTrue(store.substringAfter("fun setEnabled(").substringBefore("fun update(").contains("synchronized(LOCK)"))
+        val viewModel = source("ui/AppViewModel.kt")
+        assertTrue(viewModel.contains("store.saveRules(settings.rules)"))
     }
 
     @Test fun `a reply counts as answered only after it was handed over`() {

@@ -181,14 +181,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * writing (disabling them made the whole list blink grey on every toggle); the mutex keeps
      * writes in order, and a failed write puts back what is on disk.
      */
-    private fun persist(settings: RuleSettings, success: Notice? = null, after: (UiState) -> UiState = { it }) {
+    private fun persist(
+        settings: RuleSettings,
+        success: Notice? = null,
+        changeEnabled: Boolean = false,
+        after: (UiState) -> UiState = { it },
+    ) {
         saves.start()
         state.update { it.copy(settings = settings, saving = true) }
         viewModelScope.launch {
-            val saved = writes.withLock { withContext(Dispatchers.IO) { store.save(settings) } }
-            val rollback = saves.finish(settings, saved)
+            val committed = writes.withLock {
+                withContext(Dispatchers.IO) {
+                    if (changeEnabled) store.setEnabled(settings.enabled) else store.saveRules(settings.rules)
+                }
+            }
+            val rollback = saves.finish(committed ?: settings, committed != null)
             state.update {
-                if (saved) after(it.copy(saving = saves.saving, notice = success))
+                if (committed != null) after(it.copy(
+                    settings = if (saves.saving) it.settings else committed,
+                    saving = saves.saving,
+                    notice = success,
+                ))
                 else it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
             }
         }
@@ -203,7 +216,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setEnabled(enabled: Boolean) {
         val settings = state.value.settings
-        persist(settings.copy(enabled = enabled && settings.rules.isNotEmpty()))
+        persist(settings.copy(enabled = enabled && settings.rules.isNotEmpty()), changeEnabled = true)
     }
 
     fun setRuleEnabled(id: String, enabled: Boolean) {
