@@ -297,3 +297,31 @@ class RuleEngineTest {
         assertEquals(setOf(1), RuleStore.decode(RuleStore.encode(rules))[0].schedule?.days)
     }
 }
+
+class ReplyGapsTest {
+    private val rule = Rule(id = "r", replies = listOf("a", "b", "c"))
+
+    @Test fun `without a delay replies go out close together`() {
+        assertEquals(listOf(1_500L, 1_500L), RuleEngine.gaps(rule, 2, kotlin.random.Random(1)))
+    }
+
+    @Test fun `with a delay each reply waits its own time inside the range`() {
+        val d = rule.copy(delayMin = 10, delayMax = 20)
+        val gaps = RuleEngine.gaps(d, 5, kotlin.random.Random(7))
+        assertEquals(5, gaps.size)
+        assertTrue(gaps.all { it in 10_000L..20_000L })
+        assertTrue("gaps differ", gaps.toSet().size > 1)
+    }
+
+    @Test fun `a one second delay never goes below the pause between messages`() {
+        val d = rule.copy(delayMin = 1, delayMax = 1)
+        assertEquals(listOf(1_500L), RuleEngine.gaps(d, 1, kotlin.random.Random(1)))
+    }
+
+    @Test fun `the count is limited and odd delays are clamped`() {
+        assertEquals(Rule.MAX_REPLIES, RuleEngine.gaps(rule, 99, kotlin.random.Random(1)).size)
+        assertEquals(0, RuleEngine.gaps(rule, -3, kotlin.random.Random(1)).size)
+        val wild = rule.copy(delayMin = 9999, delayMax = 99999)
+        assertTrue(RuleEngine.gaps(wild, 3, kotlin.random.Random(1)).all { it == Rule.MAX_DELAY * 1000L })
+    }
+}

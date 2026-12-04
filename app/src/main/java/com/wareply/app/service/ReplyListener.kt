@@ -207,7 +207,7 @@ class ReplyListener : NotificationListenerService() {
                     if (session == generation && store.read().enabled) {
                         history.commit(hold)
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
-                        send(action, rule.id, texts, 0, worker, session)
+                        send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))
                         logReply(body, texts, chat, rule)
                         announce(chat, rule)
                     } else {
@@ -362,7 +362,7 @@ class ReplyListener : NotificationListenerService() {
         )
     }
 
-    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: Long) {
+    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: Long, gaps: List<Long>) {
         if (session != generation || index >= texts.size || !store.read().enabled) return
         try {
             val intent = Intent()
@@ -373,7 +373,7 @@ class ReplyListener : NotificationListenerService() {
             // One answer counts once, however many messages it sends.
             if (index == 0) stats.recordReplied(ruleId)
             if (index + 1 < texts.size && session == generation) {
-                worker.postDelayed({ send(action, ruleId, texts, index + 1, worker, session) }, REPLY_CALLBACK, BETWEEN_REPLIES_MS)
+                worker.postDelayed({ send(action, ruleId, texts, index + 1, worker, session, gaps) }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
             }
         } catch (_: PendingIntent.CanceledException) {
             // WhatsApp withdrew the action before the reply could be sent.
@@ -414,7 +414,6 @@ class ReplyListener : NotificationListenerService() {
         private const val CHAT_COOLDOWN_MS = 5_000L
         private const val RATE_WINDOW_MS = 60_000L
         private const val RATE_LIMIT = 20
-        private const val BETWEEN_REPLIES_MS = 1_500L
         private const val MAX_REMEMBERED = 256
         private const val MAX_PENDING_NOTIFICATIONS = 8
         private const val MAX_NOTIFICATION_MESSAGES = 25
