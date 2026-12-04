@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -231,6 +232,8 @@ private fun whatsappInstalled(packages: PackageManager): Boolean =
 @Composable
 private fun MessageTester(state: UiState) {
     val context = LocalContext.current
+    val locales = LocalConfiguration.current.locales
+    val locale = if (locales.isEmpty) java.util.Locale.ENGLISH else locales[0]
     var message by rememberSaveable { mutableStateOf("") }
     var sender by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf(false) }
@@ -294,7 +297,7 @@ private fun MessageTester(state: UiState) {
             }))
         }
         val preview = winner?.takeIf { !it.silent }?.let { won ->
-            ranChat?.let { RuleEngine.plan(won, it, message, LocalDateTime.now(), java.util.Locale.getDefault(), kotlin.random.Random.Default) }
+            ranChat?.let { RuleEngine.plan(won, it, message, LocalDateTime.now(), locale, kotlin.random.Random.Default) }
         }
         if (preview != null) {
             SectionHeader(stringResource(R.string.test_preview))
