@@ -82,7 +82,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Check
@@ -389,21 +388,24 @@ private fun ThemeRow(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit) {
         DisclosureIcon(expanded)
     }
     if (!expanded) return
-    Column(Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m).selectableGroup()) {
+    // Each choice spans the whole card, edge to edge; the card's own shape rounds it where needed.
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
         ThemeMode.entries.forEach { option ->
             val chosen = option == mode
             Row(
                 Modifier.fillMaxWidth()
-                    .heightIn(min = UiSize.touchTarget)
-                    .clip(MaterialTheme.shapes.medium)
+                    .heightIn(min = UiSize.listRowMinHeight)
                     .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .selectable(selected = chosen, role = Role.RadioButton) { changeTheme(option) }
-                    .padding(horizontal = Space.m, vertical = Space.s),
+                    .padding(horizontal = Space.l, vertical = Space.s),
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val tint = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(option.icon, contentDescription = null, tint = tint)
+                // Same width as the palette icon above, so icons and labels line up with the row's title.
+                Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
+                    Icon(option.icon, contentDescription = null, tint = tint)
+                }
                 Text(stringResource(option.label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
                     color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
                 if (chosen) Icon(Icons.Filled.Check, contentDescription = null, tint = tint)
