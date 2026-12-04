@@ -6,10 +6,20 @@
 
 **Automatically reply to WhatsApp and WhatsApp Business messages on Android.**
 
-[![Android 9+](https://img.shields.io/badge/Android-9%2B-17694B)](#requirements)
-[![License MIT](https://img.shields.io/badge/license-MIT-17694B)](LICENSE)
+[![Build](https://img.shields.io/github/actions/workflow/status/sudo-py-dev/WAReply/build.yml?branch=main&label=build&logo=github)](https://github.com/sudo-py-dev/WAReply/actions/workflows/build.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/sudo-py-dev/WAReply/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/sudo-py-dev/WAReply/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/sudo-py-dev/WAReply?include_prereleases&label=release&color=blue)](https://github.com/sudo-py-dev/WAReply/releases)
+[![Downloads](https://img.shields.io/github/downloads/sudo-py-dev/WAReply/total?color=blue)](https://github.com/sudo-py-dev/WAReply/releases)
+[![Last commit](https://img.shields.io/github/last-commit/sudo-py-dev/WAReply)](https://github.com/sudo-py-dev/WAReply/commits/main)
+[![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white)](#requirements)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack_Compose-7F52FF?logo=kotlin&logoColor=white)](DEVELOPMENT.md)
+[![License: MIT](https://img.shields.io/github/license/sudo-py-dev/WAReply)](LICENSE)
 
-[**Download APK**](https://github.com/sudo-py-dev/WAReply/releases) · [Get started](#get-started) · [Report a bug](https://github.com/sudo-py-dev/WAReply/issues/new)
+<a href="https://github.com/sudo-py-dev/WAReply/releases">
+  <img src="https://img.shields.io/badge/Download_APK-latest-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download the latest APK" height="44">
+</a>
+
+[Install](#install) · [Get started](#get-started) · [Report a bug](https://github.com/sudo-py-dev/WAReply/issues/new)
 
 <sub>Open source · No ads · No account · Replies work offline</sub>
 
@@ -34,9 +44,16 @@
 - WhatsApp or WhatsApp Business notifications that show the message text and offer a **Reply** action.
 - Notification access for WAReply so it can read incoming messages and use that action.
 
+## Install
+
+1. On your phone, open the [Releases page](https://github.com/sudo-py-dev/WAReply/releases) and pick the newest version. Releases are marked pre-release while WAReply is in alpha.
+2. Under **Assets**, download `WAReply-<version>.apk`. The `fdroid` and `play` files are for those stores, and each APK has a `.sha256` file to check the download.
+3. Open the downloaded file. If Android asks, allow your browser or file manager to install apps from this source.
+4. Open WAReply and follow the first-run steps. The GitHub build checks for new versions itself.
+
 ## Get started
 
-1. Open [GitHub Releases](https://github.com/sudo-py-dev/WAReply/releases) and download the APK under **Assets**. Open it on your phone and follow Android’s installation prompt.
+1. Open the [latest release](https://github.com/sudo-py-dev/WAReply/releases) and follow [Install](#install).
 2. In WAReply, follow the three first-run steps, then tap **New rule** or start from an example. Choose when it should answer and write a reply.
 3. Try a sample message, then save the rule.
 4. Grant notification access and turn on automatic replies at the top of the rule list.
