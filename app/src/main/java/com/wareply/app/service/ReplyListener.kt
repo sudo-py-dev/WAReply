@@ -327,9 +327,10 @@ class ReplyListener : NotificationListenerService() {
     /** Guards against reply loops with another bot and against flooding WhatsApp. */
     private fun allowed(chatKey: String): Guard {
         val elapsed = SystemClock.elapsedRealtime()
-        if (chatCooldown[chatKey]?.let { elapsed - it < CHAT_COOLDOWN_MS } == true) return Guard.COOLDOWN
+        val limits = prefs.loopLimits
+        if (chatCooldown[chatKey]?.let { elapsed - it < limits.cooldownMs } == true) return Guard.COOLDOWN
         while (recentSends.isNotEmpty() && elapsed - recentSends.first() > RATE_WINDOW_MS) recentSends.removeFirst()
-        return if (recentSends.size < RATE_LIMIT) Guard.OK else Guard.RATE_LIMIT
+        return if (recentSends.size < limits.perMinute) Guard.OK else Guard.RATE_LIMIT
     }
 
     /** Sends a copy of the reply to the user's own log address, when one is set. Never delays the reply. */
@@ -436,9 +437,7 @@ class ReplyListener : NotificationListenerService() {
         const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
         private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
         private const val TAG = "WAReply"
-        private const val CHAT_COOLDOWN_MS = 5_000L
         private const val RATE_WINDOW_MS = 60_000L
-        private const val RATE_LIMIT = 20
         private const val MAX_REMEMBERED = 256
         private const val MAX_PENDING_NOTIFICATIONS = 8
         private const val MAX_NOTIFICATION_MESSAGES = 25

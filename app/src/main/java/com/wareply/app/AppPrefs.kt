@@ -87,6 +87,20 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(OPTED_OUT, "").orEmpty()
         set(value) = preferences.edit { putString(OPTED_OUT, value.take(com.wareply.app.rules.OptOuts.MAX_STORED)) }
 
+    /** The pause between replies in one chat and the most replies per minute. Always within range. */
+    var loopLimits: com.wareply.app.rules.LoopLimits
+        get() = com.wareply.app.rules.LoopLimits.of(
+            preferences.getInt(LOOP_COOLDOWN, com.wareply.app.rules.LoopLimits.DEFAULT.cooldownSeconds),
+            preferences.getInt(LOOP_PER_MINUTE, com.wareply.app.rules.LoopLimits.DEFAULT.perMinute),
+        )
+        set(value) {
+            val safe = com.wareply.app.rules.LoopLimits.of(value.cooldownSeconds, value.perMinute)
+            preferences.edit {
+                putInt(LOOP_COOLDOWN, safe.cooldownSeconds)
+                putInt(LOOP_PER_MINUTE, safe.perMinute)
+            }
+        }
+
     /** Messages that fit one of these entries never get a reply. See NeverReply. */
     var neverReply: String
         get() = preferences.getString(NEVER_REPLY, "").orEmpty()
@@ -186,6 +200,8 @@ class AppPrefs(context: Context) {
         const val OPT_IN_WORD = "opt_in_word"
         const val OPTED_OUT = "opted_out_chats"
         const val NEVER_REPLY = "never_reply"
+        const val LOOP_COOLDOWN = "loop_cooldown_seconds"
+        const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val SETUP_FINISHED = "setup_finished"
         const val LOG_URL = "log_url"

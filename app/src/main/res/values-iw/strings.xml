@@ -606,6 +606,11 @@
     <string name="row_off">כבוי</string>
     <string name="never_reply_row">פריטים: %1$d</string>
     <string name="opt_out_row">מילת עצירה: %1$s</string>
+    <string name="loop_title">מגבלות תשובה</string>
+    <string name="loop_info">מונע לולאות תשובות עם בוטים אחרים ומגן על וואטסאפ מהצפה. תשובה שחורגת ממגבלה מדולגת ומופיעה ביומן.</string>
+    <string name="loop_cooldown">המתנה בין תשובות באותה שיחה: %1$d שנ׳</string>
+    <string name="loop_rate">מקסימום תשובות בדקה: %1$d</string>
+    <string name="loop_row">המתנה %1$d שנ׳, עד %2$d/דק׳</string>
     <string name="outcome_opted_out">ללא תשובה: הצ׳אט ביטל תשובות</string>
     <string name="paused_until">מושהה עד %1$s</string>
     <string name="pause_hour">השהיה לשעה</string>

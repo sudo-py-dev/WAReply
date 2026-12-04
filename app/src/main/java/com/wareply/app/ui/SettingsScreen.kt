@@ -37,6 +37,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -339,6 +340,12 @@ fun SettingsScreen(
         )
         RowGroup(
             listOf(
+                {
+                    val limits = prefs.loopLimits
+                    SettingRow(Icons.Outlined.Speed, stringResource(R.string.loop_title),
+                        stringResource(R.string.loop_row, limits.cooldownSeconds, limits.perMinute),
+                        onClick = { vm.openScreen(Page.LOOP) })
+                },
                 {
                     val entries = NeverReply.parse(prefs.neverReply).size
                     SettingRow(Icons.Outlined.Block, stringResource(R.string.never_reply_title),

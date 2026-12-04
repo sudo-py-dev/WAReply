@@ -645,6 +645,11 @@
     <string name="row_off">متوقف</string>
     <string name="never_reply_row">العناصر: %1$d</string>
     <string name="opt_out_row">كلمة الإيقاف: %1$s</string>
+    <string name="loop_title">حدود الرد</string>
+    <string name="loop_info">يمنع حلقات الردود مع البوتات الأخرى ويحمي واتساب من الإغراق. الرد الذي يتجاوز الحد يُتخطى ويظهر في السجل.</string>
+    <string name="loop_cooldown">الانتظار بين الردود في المحادثة الواحدة: %1$d ث</string>
+    <string name="loop_rate">أقصى عدد من الردود في الدقيقة: %1$d</string>
+    <string name="loop_row">انتظار %1$d ث، حتى %2$d/د</string>
     <string name="outcome_opted_out">لا رد: ألغت المحادثة الردود</string>
     <string name="paused_until">متوقفة مؤقتاً حتى %1$s</string>
     <string name="pause_hour">إيقاف لمدة ساعة</string>
