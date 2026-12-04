@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Autorenew
@@ -41,9 +42,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -70,7 +71,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -185,44 +188,65 @@ private fun SearchBar(
     onQuery: (String) -> Unit,
     onFilter: (RuleSearch.Filter) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            label = { Text(stringResource(R.string.search_rules)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            trailingIcon = {
+    var filterOpen by remember { mutableStateOf(false) }
+    val filterLabel = stringResource(filter.label())
+    val active = filter != RuleSearch.Filter.ALL
+    OutlinedTextField(
+        value = query,
+        onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        label = { Text(stringResource(R.string.search_rules)) },
+        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQuery("") }) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.clear_search))
                     }
                 }
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = MaterialTheme.shapes.extraLarge,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            RuleSearch.Filter.entries.forEach { option ->
-                FilterChip(
-                    selected = filter == option,
-                    onClick = { onFilter(option) },
-                    label = {
-                        Text(
-                            stringResource(
-                                when (option) {
-                                    RuleSearch.Filter.ALL -> R.string.filter_all
-                                    RuleSearch.Filter.ON -> R.string.filter_on
-                                    RuleSearch.Filter.OFF -> R.string.filter_off
+                Box {
+                    IconButton(
+                        onClick = { filterOpen = true },
+                        modifier = Modifier.semantics { stateDescription = filterLabel },
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                            contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    ) {
+                        Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.filter_rules))
+                    }
+                    DropdownMenu(expanded = filterOpen, onDismissRequest = { filterOpen = false }) {
+                        RuleSearch.Filter.entries.forEach { option ->
+                            val checked = filter == option
+                            DropdownMenuItem(
+                                text = { Text(stringResource(option.label())) },
+                                modifier = Modifier.semantics { selected = checked },
+                                leadingIcon = {
+                                    Box(Modifier.size(24.dp)) {
+                                        if (checked) Icon(Icons.Filled.Check, contentDescription = null)
+                                    }
                                 },
-                            ),
-                        )
-                    },
-                )
+                                onClick = {
+                                    onFilter(option)
+                                    filterOpen = false
+                                },
+                            )
+                        }
+                    }
+                }
             }
-        }
-    }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = MaterialTheme.shapes.extraLarge,
+    )
+}
+
+private fun RuleSearch.Filter.label(): Int = when (this) {
+    RuleSearch.Filter.ALL -> R.string.filter_all
+    RuleSearch.Filter.ON -> R.string.filter_on
+    RuleSearch.Filter.OFF -> R.string.filter_off
 }
 
 /** Statistics, back up and restore, behind the top bar's overflow button. */
