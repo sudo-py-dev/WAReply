@@ -9,7 +9,7 @@ import org.junit.Test
 // A real share link as users paste it. The normal tests are offline; the live test runs only when
 // WAREPLY_LIVE_SHEET=1 is set (never in CI).
 class SheetLinkFixtureTest {
-    private val id = "1Qipy3yYy5fiId57HGi_TGaABYiLM4yMUrqpLdEUX0-8"
+    private val id = "1b2qLORgj8O8ADKT7gOaOQlkatj0Zb1x6r1CP3dAS1kE"
     private val share = "https://docs.google.com/spreadsheets/d/$id/edit?usp=sharing"
     private val export = "https://docs.google.com/spreadsheets/d/$id/export?format=csv"
 
