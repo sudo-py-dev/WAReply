@@ -1,6 +1,7 @@
 // Version comparison and release selection for GitHub updates. Pure logic, no Android or network.
 package com.wareply.app.update
 
+import com.wareply.app.rules.boundedJson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -71,11 +72,15 @@ object Releases {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Matches the 2 MB the downloader reads at most. */
+    internal const val MAX_LIST_CHARS = 2 * 1024 * 1024
+
     /**
      * The newest release in a GitHub releases list that updates [installed], or null.
      * Pre-releases are offered only to people already running one, so a stable install stays stable.
      */
     fun newest(body: String, installed: Version): Release? {
+        if (!boundedJson(body, MAX_LIST_CHARS, 8, 50_000)) return null
         val entries = try {
             json.decodeFromString<List<Entry>>(body)
         } catch (_: SerializationException) {

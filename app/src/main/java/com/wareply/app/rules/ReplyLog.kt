@@ -41,6 +41,9 @@ object ReplyLog {
     const val MAX_ENTRIES = 100
     const val MAX_LABEL = 40
 
+    /** 100 entries with 40 character labels come to about 20,000 characters. */
+    internal const val MAX_JSON_CHARS = 128 * 1024
+
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
     /** A short label without line breaks or control characters. */
@@ -56,7 +59,7 @@ object ReplyLog {
 
     /** Stored data is untrusted: anything unreadable is dropped, and the result is newest first. */
     fun decode(encoded: String?): List<LogEntry> {
-        if (encoded.isNullOrBlank()) return emptyList()
+        if (encoded.isNullOrBlank() || !boundedJson(encoded, MAX_JSON_CHARS, 4, 2_000)) return emptyList()
         return try {
             json.decodeFromString<List<LogEntry>>(encoded)
                 .map(::clean)
