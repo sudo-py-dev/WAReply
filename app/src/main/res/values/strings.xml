@@ -576,4 +576,8 @@
     <string name="never_reply_info">Messages that match one of these never get a reply, even if a rule fits. Separate entries with commas or new lines. Use * for any text, for example Reacted* or *liked a message. The whole message must match.</string>
     <string name="never_reply_label">Messages to ignore</string>
     <string name="outcome_filtered">No reply: the never-reply list matched</string>
+    <string name="defaults_who">New rule: who</string>
+    <string name="defaults_who_info">Chats, senders and lists new rules start with</string>
+    <string name="defaults_delay">New rule: delay</string>
+    <string name="defaults_delay_info">Delay new rules start with</string>
 </resources>
