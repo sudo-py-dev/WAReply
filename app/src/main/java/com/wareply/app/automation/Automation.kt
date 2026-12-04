@@ -41,9 +41,10 @@ object Automation {
      * no token is set, the token is missing or wrong, or the action is unknown.
      */
     fun parse(action: String?, token: String?, expected: String, allowed: Boolean): Command? {
-        if (!allowed || token == null || token.length != expected.length || expected.isBlank()) return null
-        val same = MessageDigest.isEqual(token.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))
-        if (!same) return null
+        if (!allowed || token == null || expected.isBlank()) return null
+        // Hash both sides first so the comparison takes the same time whatever the token's length.
+        val sha = { text: String -> MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)) }
+        if (!MessageDigest.isEqual(sha(token), sha(expected))) return null
         return when (action) {
             ACTION_ENABLE -> Command.ENABLE
             ACTION_DISABLE -> Command.DISABLE
