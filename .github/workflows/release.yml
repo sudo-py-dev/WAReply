@@ -3,7 +3,7 @@ name: Release
 # Push a tag like v0.0.1 to build signed release APKs and publish them as a GitHub release:
 # WAReply-<version>.apk (github flavor, in-app updates) and WAReply-<version>-fdroid.apk
 # (the F-Droid build, signed with the same key for reproducible-build verification).
-# The tag must match versionName in app/build.gradle.kts.
+# The tag must match appVersion in app/build.gradle.kts (versionName and versionCode come from it).
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
 #   WAREPLY_KEYSTORE_BASE64    release.keystore, base64-encoded (key alias key0)
@@ -34,9 +34,9 @@ jobs:
       - name: Check tag matches versionName
         id: version
         run: |
-          version="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)"
+          version="$(grep -oP 'appVersion\s*=\s*"\K[^"]+' app/build.gradle.kts)"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version in app/build.gradle.kts"
+            echo "::error::Tag $GITHUB_REF_NAME does not match appVersion $version in app/build.gradle.kts"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
