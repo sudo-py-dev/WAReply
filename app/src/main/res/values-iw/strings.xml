@@ -597,7 +597,7 @@
     <string name="opt_out_stop">מילת עצירה</string>
     <string name="opt_out_resume">מילת חידוש</string>
     <string name="row_off">כבוי</string>
-    <string name="never_reply_row">%1$d פריטים</string>
+    <string name="never_reply_row">פריטים: %1$d</string>
     <string name="opt_out_row">מילת עצירה: %1$s</string>
     <string name="outcome_opted_out">ללא תשובה: הצ׳אט ביטל תשובות</string>
     <string name="paused_until">מושהה עד %1$s</string>
