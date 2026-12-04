@@ -29,6 +29,8 @@ val isolatedFakeChat = providers.gradleProperty("isolatedFakeChat").map(String::
 android {
     lint {
         warningsAsErrors = true
+        textReport = true
+        textOutput = file("stdout")
     }
     namespace = "com.wareply.app"
     compileSdk {
