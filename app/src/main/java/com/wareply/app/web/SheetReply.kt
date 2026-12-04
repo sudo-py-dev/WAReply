@@ -25,7 +25,7 @@ object SheetReply {
         }
     }
 
-    private val EDIT_LINK = Regex("^/spreadsheets/d/([A-Za-z0-9_-]+)/(?:edit|view|copy|htmlview)?/?$")
+    private val EDIT_LINK = Regex("^/spreadsheets/d/([A-Za-z0-9_-]+)(?:/(?:edit|view|copy|htmlview))?/?$")
 
     /**
      * The address to download. A normal share link (".../d/ID/edit?usp=sharing", optionally with
