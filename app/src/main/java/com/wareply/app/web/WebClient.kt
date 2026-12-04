@@ -49,6 +49,10 @@ internal object WebClient {
                 return@repeat
             }
             val body = result.body ?: return ""
+            val mediaType = result.contentType?.substringBefore(';')?.trim()
+            if (mediaType.equals("text/html", ignoreCase = true) ||
+                mediaType.equals("application/xhtml+xml", ignoreCase = true)
+            ) return ""
             return HttpCore.decode(body, result.contentType)
         }
         return ""
@@ -56,6 +60,7 @@ internal object WebClient {
 
     /** Blocking call to the user's AI provider. Never throws; the result says what happened. */
     fun probe(endpoint: String, key: String, body: String): AiReply.Probe {
+        if (!AiReply.validKey(key)) return AiReply.Probe(null, null, invalidKey = true)
         if (!WebReply.validUrl(endpoint)) return AiReply.Probe(null, null)
         val target = urlOf(endpoint) ?: return AiReply.Probe(null, null)
         val result = HttpCore.exchange(

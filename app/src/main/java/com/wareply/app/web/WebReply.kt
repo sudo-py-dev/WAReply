@@ -3,6 +3,7 @@
 package com.wareply.app.web
 
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.boundedRuleJson
 import java.net.URI
 import java.net.URISyntaxException
 import kotlinx.serialization.json.Json
@@ -18,13 +19,19 @@ object WebReply {
     const val MAX_URL = 512
     const val MAX_RESPONSE_BYTES = 16 * 1024
 
+    internal fun cleanReply(text: String): String? {
+        if (text.any { it.isISOControl() && it !in "\t\r\n" }) return null
+        return text.trim().take(Rule.MAX_REPLY).takeIf { it.isNotEmpty() }
+    }
+
     /** Only https addresses with a host and no embedded password are accepted. */
     fun validUrl(value: String): Boolean {
         val text = value.trim()
         if (text.isEmpty() || text.length > MAX_URL || text.any { it.isWhitespace() || it.isISOControl() }) return false
         return try {
             val uri = URI(text)
-            uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() && uri.userInfo == null
+            uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() &&
+                uri.userInfo == null && (uri.port == -1 || uri.port in 1..65535)
         } catch (_: URISyntaxException) {
             false
         }
@@ -34,10 +41,10 @@ object WebReply {
     fun payload(message: String, sender: String?, group: String?, number: String?, timeMillis: Long, rule: String = ""): String =
         buildJsonObject {
             put("message", message.take(Rule.MAX_MESSAGE))
-            put("sender", sender.orEmpty())
-            put("group", group.orEmpty())
+            put("sender", sender.orEmpty().take(Rule.MAX_NAME_ENTRY))
+            put("group", group.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("isGroup", group != null)
-            put("number", number.orEmpty())
+            put("number", number.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("rule", rule.take(Rule.MAX_NAME))
             put("time", timeMillis)
         }.toString()
@@ -47,10 +54,10 @@ object WebReply {
         buildJsonObject {
             put("message", message.take(Rule.MAX_MESSAGE))
             put("reply", reply.take(Rule.MAX_REPLY))
-            put("sender", sender.orEmpty())
-            put("group", group.orEmpty())
+            put("sender", sender.orEmpty().take(Rule.MAX_NAME_ENTRY))
+            put("group", group.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("isGroup", group != null)
-            put("number", number.orEmpty())
+            put("number", number.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("rule", rule.take(Rule.MAX_NAME))
             put("time", timeMillis)
         }.toString()
@@ -84,7 +91,7 @@ object WebReply {
      * long ones cut, and at most [Rule.MAX_REPLIES] are kept. Anything else gives an empty list.
      */
     fun parse(body: String): List<String> {
-        if (body.length > MAX_RESPONSE_BYTES) return emptyList()
+        if (!boundedRuleJson(body, MAX_RESPONSE_BYTES)) return emptyList()
         val root: JsonElement = try {
             Json.parseToJsonElement(body)
         } catch (_: IllegalArgumentException) {
@@ -101,7 +108,7 @@ object WebReply {
             is JsonArray -> replies.mapNotNull { text(it) }
             else -> listOfNotNull(text(root["reply"]))
         }
-        return texts.map { it.trim() }.filter { it.isNotEmpty() }.take(Rule.MAX_REPLIES).map { it.take(Rule.MAX_REPLY) }
+        return texts.asSequence().mapNotNull(::cleanReply).take(Rule.MAX_REPLIES).toList()
     }
 
     /** The web answer when there is one, otherwise the rule's own replies so a down server never means silence. */

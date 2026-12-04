@@ -43,8 +43,8 @@ class SheetReplyTest {
         assertEquals(2, SheetReply.parseCsv("a,b\nc,d").size)
     }
 
-    @Test fun `csv with an unclosed quote does not crash`() {
-        assertEquals(1, SheetReply.parseCsv("a,\"never closed\nstill").size)
+    @Test fun `csv drops an unfinished quoted row`() {
+        assertEquals(listOf(listOf("hours", "Nine")), SheetReply.parseCsv("hours,Nine\na,\"never closed\nstill"))
     }
 
     @Test fun `header row is skipped only when it looks like a header`() {

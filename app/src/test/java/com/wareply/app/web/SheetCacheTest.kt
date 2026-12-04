@@ -5,6 +5,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SheetCacheTest {
+    @Test fun `failed downloads have a bounded retry cache`() {
+        answer = ""
+        val cache = cache()
+        repeat(SheetCache.MAX_SHEETS + 1) { cache.rows("u$it") }
+        cache.rows("u${SheetCache.MAX_SHEETS}")
+        assertEquals(SheetCache.MAX_SHEETS + 1, calls)
+        cache.rows("u0")
+        assertEquals(SheetCache.MAX_SHEETS + 2, calls)
+    }
     private var now = 0L
     private var calls = 0
     private var answer = "price,Our prices are online"

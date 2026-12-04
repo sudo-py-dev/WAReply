@@ -28,7 +28,7 @@ object RuleDefaults {
 
     /** The saved defaults, or plain ones when nothing usable is stored. */
     fun decode(text: String?): Rule {
-        if (text.isNullOrBlank() || text.length > MAX_JSON) return clean(Rule(id = "defaults"))
+        if (text.isNullOrBlank() || !boundedRuleJson(text, MAX_JSON)) return clean(Rule(id = "defaults"))
         return try {
             clean(json.decodeFromString(Rule.serializer(), text))
         } catch (_: SerializationException) {
