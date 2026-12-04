@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.content.edit
 import com.wareply.app.automation.EventTarget
+import com.wareply.app.rules.NeverReply
 import com.wareply.app.secret.KeystoreKey
 import com.wareply.app.secret.SecretBox
 import com.wareply.app.web.AiKeyBinding
@@ -102,9 +103,10 @@ class AppPrefs(context: Context) {
         }
 
     /** Messages that fit one of these entries never get a reply. See NeverReply. */
-    var neverReply: String
-        get() = preferences.getString(NEVER_REPLY, "").orEmpty()
-        set(value) = preferences.edit { putString(NEVER_REPLY, value.take(com.wareply.app.rules.NeverReply.MAX_TEXT)) }
+    var neverReply: List<String>
+        get() = preferences.getString(NEVER_REPLY_ENTRIES, null)?.let(NeverReply::decode)
+            ?: NeverReply.parse(preferences.getString(NEVER_REPLY, "").orEmpty())
+        set(value) = preferences.edit { putString(NEVER_REPLY_ENTRIES, NeverReply.encode(value)) }
 
     /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
     var pendingNotifications: Boolean
@@ -200,6 +202,7 @@ class AppPrefs(context: Context) {
         const val OPT_IN_WORD = "opt_in_word"
         const val OPTED_OUT = "opted_out_chats"
         const val NEVER_REPLY = "never_reply"
+        const val NEVER_REPLY_ENTRIES = "never_reply_entries"
         const val LOOP_COOLDOWN = "loop_cooldown_seconds"
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"

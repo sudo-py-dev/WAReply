@@ -3,16 +3,19 @@ package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,28 +24,60 @@ import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptOuts
+import com.wareply.app.ui.theme.Space
+import kotlinx.coroutines.launch
 
 @Composable
 fun NeverReplyScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
-    var text by remember { mutableStateOf(prefs.neverReply) }
-    SubPage(stringResource(R.string.never_reply_title), vm::back) {
+    var entries by remember { mutableStateOf(prefs.neverReply) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removedMessage = stringResource(R.string.never_reply_removed)
+    val undo = stringResource(R.string.undo)
+    val full = entries.size >= NeverReply.MAX_ENTRIES
+
+    fun save(updated: List<String>) {
+        prefs.neverReply = updated
+        entries = updated
+    }
+
+    SubPage(stringResource(R.string.never_reply_title), vm::back, snackbar, spacing = Space.m) {
         Hint(stringResource(R.string.never_reply_info))
-        OutlinedTextField(
-            value = text,
-            onValueChange = {
-                if (it.length <= NeverReply.MAX_TEXT) {
-                    text = it
-                    prefs.neverReply = it
+        PhraseList(entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
+            onEdit = { editing = entries[it] }, onRemove = { index ->
+                val entry = entries[index]
+                save(entries.filterIndexed { position, _ -> position != index })
+                scope.launch {
+                    snackbar.currentSnackbarData?.dismiss()
+                    if (snackbar.showSnackbar(removedMessage, undo) == SnackbarResult.ActionPerformed &&
+                        entries.size < NeverReply.MAX_ENTRIES &&
+                        entries.none { NeverReply.matchingKey(it) == NeverReply.matchingKey(entry) }
+                    ) {
+                        save(entries.toMutableList().apply { add(index.coerceAtMost(size), entry) })
+                    }
+                }
+            })
+        if (full) Hint(stringResource(R.string.list_full))
+    }
+
+    editing?.let { original ->
+        PhraseDialog(
+            original, NeverReply.MAX_ENTRY, onDismiss = { editing = null },
+            errorFor = { phrase ->
+                val key = NeverReply.matchingKey(phrase)
+                when {
+                    key.isEmpty() -> R.string.phrase_required
+                    entries.any { it != original && NeverReply.matchingKey(it) == key } -> R.string.already_listed
+                    else -> null
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.never_reply_label)) },
-            leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
-            placeholder = { Text("Reacted*") },
-            minLines = 2,
-            maxLines = 6,
+            onSave = { phrase ->
+                save(if (original.isEmpty()) entries + phrase else entries.map { if (it == original) phrase else it })
+                editing = null
+            },
         )
     }
 }

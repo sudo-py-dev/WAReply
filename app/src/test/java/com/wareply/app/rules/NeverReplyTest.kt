@@ -22,6 +22,15 @@ class NeverReplyTest {
         assertFalse(NeverReply.matches(entries, "hello"))
     }
 
+    @Test fun `saved phrases preserve commas and display text while matching ignores case`() {
+        val entries = NeverReply.decode(NeverReply.encode(listOf("Thanks, Dana", "thanks, dana", "  OK  ")))
+        assertEquals(listOf("Thanks, Dana", "OK"), entries)
+        assertTrue(NeverReply.matches(entries, "THANKS, DANA"))
+        assertFalse(NeverReply.matches(entries, "Thanks"))
+        assertFalse(NeverReply.matches(entries, "Dana"))
+        assertEquals(emptyList<String>(), NeverReply.decode("invalid"))
+    }
+
     @Test fun `accents and case do not matter`() {
         assertTrue(NeverReply.matches(NeverReply.parse("caf\u00e9*"), "CAFE open?"))
     }
