@@ -61,6 +61,8 @@ import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.LogScreen
+import com.wareply.app.ui.NeverReplyScreen
+import com.wareply.app.ui.OptOutScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.LicensesScreen
