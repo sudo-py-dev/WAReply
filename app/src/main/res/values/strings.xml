@@ -440,10 +440,8 @@
     <string name="battery_guide_title">Battery setup</string>
     <string name="battery_guide_intro">Phones close background apps to save power, and then replies stop. Do these steps for your phone, in order.</string>
     <string name="battery_guide_note">Menu names differ between Android versions. Use the search in Settings if you cannot find one.</string>
-    <string name="battery_guide_phone">Your phone</string>
     <string name="battery_guide_ok">Battery use is unrestricted for WAReply.</string>
     <string name="battery_guide_bad">Battery use is still optimized for WAReply.</string>
-    <string name="app_info_open">Open app settings</string>
     <string name="brand_samsung">Samsung</string>
     <string name="brand_xiaomi">Xiaomi, Redmi, POCO</string>
     <string name="brand_huawei">Huawei, Honor</string>
@@ -462,7 +460,7 @@
     <string name="battery_guide_row">Steps for %1$s</string>
     <string name="battery_step_unrestricted_title">Allow unrestricted battery use</string>
     <string name="battery_open">Open battery settings</string>
-    <string name="battery_progress">%1$d of %2$d steps done</string>
+    <string name="battery_progress">Done %1$d/%2$d</string>
     <string name="battery_change_phone">Not your phone? Change</string>
     <string name="battery_step_autostart_title">Turn on autostart</string>
     <string name="battery_step_lock_recents_title">Lock in recent apps</string>

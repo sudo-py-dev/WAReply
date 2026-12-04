@@ -492,10 +492,8 @@
     <string name="battery_guide_title">إعداد البطارية</string>
     <string name="battery_guide_intro">تغلق الهواتف التطبيقات في الخلفية لتوفير الطاقة، وعندها تتوقف الردود. نفّذ هذه الخطوات لهاتفك بالترتيب.</string>
     <string name="battery_guide_note">تختلف أسماء القوائم بين إصدارات أندرويد. استخدم البحث في الإعدادات إذا لم تجد خيارًا.</string>
-    <string name="battery_guide_phone">هاتفك</string>
     <string name="battery_guide_ok">استخدام البطارية غير مقيّد لتطبيق WAReply.</string>
     <string name="battery_guide_bad">استخدام البطارية ما زال محسّنًا لتطبيق WAReply.</string>
-    <string name="app_info_open">فتح إعدادات التطبيق</string>
     <string name="brand_samsung">سامسونج</string>
     <string name="brand_xiaomi">شاومي، Redmi، POCO</string>
     <string name="brand_huawei">هواوي، Honor</string>
@@ -514,7 +512,7 @@
     <string name="battery_guide_row">خطوات لـ %1$s</string>
     <string name="battery_step_unrestricted_title">اسمح باستخدام البطارية دون قيود</string>
     <string name="battery_open">افتح إعدادات البطارية</string>
-    <string name="battery_progress">تم إنجاز %1$d من %2$d خطوات</string>
+    <string name="battery_progress">تم %1$d/%2$d</string>
     <string name="battery_change_phone">ليس هاتفك؟ غيّر</string>
     <string name="battery_step_autostart_title">فعّل التشغيل التلقائي</string>
     <string name="battery_step_lock_recents_title">ثبّت في التطبيقات الأخيرة</string>
