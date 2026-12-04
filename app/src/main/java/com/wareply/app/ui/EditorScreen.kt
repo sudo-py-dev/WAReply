@@ -56,6 +56,9 @@ import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebReply
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -305,11 +308,20 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                 if (rule.matchType == MatchType.SIMILAR) {
                     val similarityLabel = stringResource(R.string.similarity_value, rule.similarity)
                     Text(similarityLabel, style = MaterialTheme.typography.titleSmall)
-                    Slider(
+                    val slider = rememberSliderState(
                         value = rule.similarity.toFloat(),
-                        onValueChange = { value -> change { it.copy(similarity = value.roundToInt()) } },
-                        valueRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
                         steps = (Rule.MAX_SIMILARITY - Rule.MIN_SIMILARITY) / 5 - 1,
+                        valueRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
+                    )
+                    val current = rememberUpdatedState(rule.similarity)
+                    LaunchedEffect(slider) {
+                        snapshotFlow { slider.value.roundToInt() }.collect { value ->
+                            if (value != current.value) change { it.copy(similarity = value) }
+                        }
+                    }
+                    LaunchedEffect(rule.similarity) { slider.value = rule.similarity.toFloat() }
+                    Slider(
+                        state = slider,
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = similarityLabel },
                     )
                     Hint(stringResource(R.string.similarity_info))
