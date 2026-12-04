@@ -30,6 +30,7 @@ import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.web.AiReply
+import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
@@ -48,6 +49,7 @@ class ReplyListener : NotificationListenerService() {
     private val prefs by lazy { AppPrefs(applicationContext) }
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
+    private val network = SafeWorker()
     private val intake = Semaphore(MAX_PENDING_NOTIFICATIONS)
     private val answered = LinkedHashMap<String, Long>()
     private val logged = LinkedHashMap<String, Long>()
@@ -178,23 +180,18 @@ class ReplyListener : NotificationListenerService() {
         if (BuildConfig.WEB_REPLY && WebReply.validUrl(webUrl)) {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
-            Thread {
-                later(WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts))
-            }.start()
+            network.run(plan.texts, { WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
         } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
             val endpoint = prefs.aiEndpoint
             val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body)
-            Thread {
-                val answer = WebClient.ask(endpoint, key, request)
-                later(if (answer == null) plan.texts else listOf(answer))
-            }.start()
+            network.run(plan.texts, { WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
         } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
-            Thread {
-                val found = sheetRows(sheetUrl).let { SheetReply.find(it, body) }
-                later(if (found == null) plan.texts else listOf(RuleEngine.fill(found, chat, body, LocalDateTime.now(), locale)))
-            }.start()
+            network.run(plan.texts, {
+                SheetReply.find(sheetRows(sheetUrl), body)
+                    ?.let { listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)) } ?: plan.texts
+            }, later)
         } else {
             later(plan.texts)
         }
@@ -291,7 +288,7 @@ class ReplyListener : NotificationListenerService() {
         val payload = WebReply.logPayload(
             body, texts.joinToString("\n"), chat.sender, chat.title, chat.number, ruleLabel(rule), System.currentTimeMillis(),
         )
-        Thread { WebClient.post(url, payload) }.start()
+        network.run(Unit, { WebClient.post(url, payload) }, {})
     }
 
     /** The name shown in the log: the rule's own name, or its first keyword. */
