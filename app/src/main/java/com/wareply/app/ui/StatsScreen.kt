@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -108,8 +113,6 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
                     IconButton(onClick = { export.launch("wareply-stats-$today.csv") }, enabled = stats.since != null) {
                         Icon(Icons.Outlined.FileDownload, contentDescription = stringResource(R.string.stats_export))
                     }
-                    TextButton(onClick = { confirmReset = true }, enabled = stats.since != null,
-                        modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.stats_reset)) }
                 },
             )
         },
@@ -137,6 +140,18 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
                         }
                     }?.let { "$it ${stringResource(R.string.stats_privacy)}" } ?: stringResource(R.string.stats_privacy),
                 )
+                // At the end of the page, away from the export button, and in the error color.
+                OutlinedButton(
+                    onClick = { confirmReset = true },
+                    enabled = stats.since != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = UiSize.buttonPadding,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.stats_reset))
+                }
             }
         }
     }
