@@ -387,7 +387,8 @@
     <string name="privacy_control_title">خياراتك</string>
     <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android، أو امسح سجل الردود في WAReply. تؤدي إزالة التطبيق إلى حذف بياناته. تبقى النسخ المصدّرة في مكان حفظها.</string>
     <string name="crash_reports">تقارير الأعطال</string>
-    <string name="crash_instructions">1. راجع التقرير وانسخه.\n2. افتح بلاغًا في GitHub وألصق التقرير.\n3. صف ما حدث وما توقعته. احذف التفاصيل الخاصة.</string>
+    <string name="crash_saved_title">التقرير المحفوظ</string>
+    <string name="crash_instructions">راجع التقرير قبل مشاركته. قد تكون البلاغات على GitHub عامة.</string>
     <string name="crash_copy">نسخ التقرير</string>
     <string name="crash_open_github">فتح نموذج البلاغ على GitHub</string>
     <string name="crash_copied">تم نسخ التقرير. ألصقه في البلاغ على GitHub.</string>
@@ -395,7 +396,7 @@
     <string name="crash_browser_failed">تعذّر فتح متصفح. انتقل إلى sudo-py-dev/WAReply على GitHub وافتح بلاغًا جديدًا.</string>
     <string name="crash_continue">المتابعة إلى WAReply</string>
     <string name="crash_empty">لا يوجد تقرير أعطال محفوظ.</string>
-    <string name="crash_read_failed">تعذّرت قراءة التقرير المحفوظ. يمكنك حذفه أو إعادة فتح هذه الشاشة للمحاولة مجددًا.</string>
+    <string name="crash_read_failed">تعذّرت قراءة التقرير المحفوظ</string>
     <string name="crash_clear">حذف التقرير المحفوظ</string>
     <string name="crash_clear_info">هل تريد حذف تقرير العطل من هاتفك؟</string>
     <string name="crash_clear_failed">تعذّر حذف التقرير. حاول مجددًا.</string>

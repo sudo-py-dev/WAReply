@@ -335,7 +335,8 @@
     <string name="privacy_control_title">Your choices</string>
     <string name="privacy_control">Turn off notification access in Android settings. Clear the reply log in WAReply. Uninstalling clears app data. Exported backups stay where you saved them.</string>
     <string name="crash_reports">Crash reports</string>
-    <string name="crash_instructions">1. Review and copy the report.\n2. Open GitHub and paste it into an issue.\n3. Add what happened and what you expected. Leave out private details.</string>
+    <string name="crash_saved_title">Saved report</string>
+    <string name="crash_instructions">Review the report before sharing. GitHub issues may be public.</string>
     <string name="crash_copy">Copy report</string>
     <string name="crash_open_github">Open GitHub issue form</string>
     <string name="crash_copied">Report copied. Paste it into the GitHub issue.</string>
@@ -343,7 +344,7 @@
     <string name="crash_browser_failed">Could not open a browser. Visit sudo-py-dev/WAReply on GitHub and open a new issue.</string>
     <string name="crash_continue">Continue to WAReply</string>
     <string name="crash_empty">There is no saved crash report.</string>
-    <string name="crash_read_failed">Could not read the saved report. You can delete it or reopen this screen to retry.</string>
+    <string name="crash_read_failed">Could not read the saved report</string>
     <string name="crash_clear">Delete saved report</string>
     <string name="crash_clear_info">Delete this crash report from your phone?</string>
     <string name="crash_clear_failed">Could not delete the report. Try again.</string>

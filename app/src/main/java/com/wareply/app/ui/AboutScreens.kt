@@ -52,7 +52,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.BuildConfig
-import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.GitHubUpdates
@@ -79,7 +78,7 @@ fun AboutScreen(vm: AppViewModel) {
             { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
             {
                 SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                    onClick = { context.startActivity(CrashReportActivity.intent(context)) })
+                    onClick = { vm.openScreen(Page.CRASH_REPORT) })
             },
             {
                 SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code),

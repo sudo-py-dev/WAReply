@@ -348,7 +348,8 @@
     <string name="privacy_control_title">מה אפשר לשנות</string>
     <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android ולנקות את יומן התשובות ב־WAReply. הסרת האפליקציה מוחקת את הנתונים שלה. גיבויים שייצאת נשארים במקום שבו שמרת אותם.</string>
     <string name="crash_reports">דוחות קריסה</string>
-    <string name="crash_instructions">1. עיינו בדוח והעתיקו אותו.\n2. פתחו דיווח ב־GitHub והדביקו את הדוח.\n3. תארו מה קרה ומה ציפיתם שיקרה. השמיטו פרטים אישיים.</string>
+    <string name="crash_saved_title">דוח שמור</string>
+    <string name="crash_instructions">כדאי לעיין בדוח לפני השיתוף. דיווחים ב־GitHub עשויים להיות פומביים.</string>
     <string name="crash_copy">העתקת הדוח</string>
     <string name="crash_open_github">פתיחת טופס דיווח ב־GitHub</string>
     <string name="crash_copied">הדוח הועתק. הדביקו אותו בדיווח ב־GitHub.</string>
@@ -356,7 +357,7 @@
     <string name="crash_browser_failed">לא ניתן לפתוח דפדפן. עברו אל sudo-py-dev/WAReply ב־GitHub ופתחו דיווח חדש.</string>
     <string name="crash_continue">המשך ל־WAReply</string>
     <string name="crash_empty">אין דוח קריסה שמור.</string>
-    <string name="crash_read_failed">לא ניתן לקרוא את הדוח השמור. אפשר למחוק אותו או לפתוח את המסך שוב כדי לנסות מחדש.</string>
+    <string name="crash_read_failed">לא ניתן לקרוא את הדוח השמור</string>
     <string name="crash_clear">מחיקת הדוח השמור</string>
     <string name="crash_clear_info">למחוק את דוח הקריסה מהטלפון?</string>
     <string name="crash_clear_failed">לא ניתן למחוק את הדוח. נסו שוב.</string>

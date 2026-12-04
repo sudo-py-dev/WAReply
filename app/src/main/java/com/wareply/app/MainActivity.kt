@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
+import com.wareply.app.crash.CrashReportScreen
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import androidx.lifecycle.Lifecycle
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !intent.getBooleanExtra(SKIP_CRASH_REPORT, false) &&
             CrashGuard.hasReport(this)
         ) {
-            startActivity(CrashReportActivity.intent(this, recovery = true))
+            startActivity(CrashReportActivity.intent(this))
             finish()
             return
         }
@@ -162,6 +163,7 @@ class MainActivity : ComponentActivity() {
                 page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
+                page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
                 page == Page.LOG -> LogScreen(vm)
                 page == Page.CHECK -> CheckupScreen(state, phone, vm, ::openAccessSettings)

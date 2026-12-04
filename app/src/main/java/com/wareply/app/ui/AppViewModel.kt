@@ -47,6 +47,7 @@ enum class Page {
     BATTERY,
     AUTOMATION,
     ABOUT,
+    CRASH_REPORT,
     AI,
     PRIVACY,
     LICENSES,
@@ -276,7 +277,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun noticeShown() = state.update { it.copy(notice = null) }
 
-    /** Opens Settings, Privacy policy or Licenses on top of the current screen. */
+    /** Opens a screen on top of the current screen. */
     fun openScreen(page: Page) = state.update {
         if (it.stack.isEmpty() && it.screens.lastOrNull() != page) it.copy(screens = it.screens + page) else it
     }
