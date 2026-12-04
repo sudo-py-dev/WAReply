@@ -555,4 +555,6 @@
     <string name="web_test_ok">עובד. השרת שלך ענה.</string>
     <string name="web_test_none">אין תשובה שאפשר להשתמש בה. השרת צריך להחזיר {\"reply\": \"טקסט\"} ב-https.</string>
     <string name="web_test_message">היי, אתם פתוחים היום?</string>
+    <string name="saved_off">הכלל נשמר. האוטומציה כבויה, אז הוא עוד לא יענה.</string>
+    <string name="turn_on">להפעיל</string>
 </resources>

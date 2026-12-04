@@ -55,8 +55,12 @@ enum class Page {
     LICENSES,
 }
 
+/** The notice after a save: it points at the switch when automation is still off, so a saved rule is never silently idle. */
+fun savedNotice(automationOn: Boolean): Notice = if (automationOn) Notice.SAVED else Notice.SAVED_OFF
+
 enum class Notice {
     SAVED,
+    SAVED_OFF,
     SAVE_FAILED,
     DELETED,
     BACKED_UP,
@@ -295,7 +299,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val rule = validated() ?: return
         val settings = state.value.settings
         if (settings.rules.none { it.id == rule.id } && settings.rules.size >= Rule.MAX_RULES) return
-        persist(settings.copy(rules = upsert(settings.rules, rule)), Notice.SAVED) { s -> s.copy(stack = s.stack.dropLast(1)) }
+        persist(settings.copy(rules = upsert(settings.rules, rule)), savedNotice(settings.enabled)) { s -> s.copy(stack = s.stack.dropLast(1)) }
     }
 
     /**

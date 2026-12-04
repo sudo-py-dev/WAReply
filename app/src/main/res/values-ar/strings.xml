@@ -594,4 +594,6 @@
     <string name="web_test_ok">يعمل. ردّ خادمك.</string>
     <string name="web_test_none">لا يوجد رد صالح. يجب أن يعيد خادمك {\"reply\": \"نص\"} عبر https.</string>
     <string name="web_test_message">مرحبًا، هل أنتم مفتوحون اليوم؟</string>
+    <string name="saved_off">تم حفظ القاعدة. الأتمتة متوقفة، لذا لن يرد بعد.</string>
+    <string name="turn_on">تشغيل</string>
 </resources>
