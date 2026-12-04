@@ -29,6 +29,11 @@ class AppPrefs(context: Context) {
         get() = preferences.getBoolean(AUTO_UPDATE, true)
         @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(AUTO_UPDATE, value).apply()
 
+    /** The newest version the update dialog already opened for, so it opens once per version. */
+    var updatePrompted: String
+        get() = preferences.getString(UPDATE_PROMPTED, "").orEmpty()
+        set(value) = preferences.edit { putString(UPDATE_PROMPTED, value) }
+
     var lastUpdateCheck: Long
         get() = preferences.getLong(LAST_CHECK, 0L)
         @SuppressLint("UseKtx") set(value) = preferences.edit().putLong(LAST_CHECK, value).apply()
@@ -127,6 +132,7 @@ class AppPrefs(context: Context) {
 
         const val AUTO_UPDATE = "auto_update"
         const val LAST_CHECK = "last_update_check"
+        const val UPDATE_PROMPTED = "update_prompted"
         const val FAKE_ONLY = "fake_chat_only"
     }
 }

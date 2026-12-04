@@ -91,6 +91,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.outlined.SystemUpdate
+import com.wareply.app.update.Updates
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -167,6 +169,7 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
+                if (Updates.canInstall && Updates.release != null) item { UpdateBanner() }
                 // The checklist asks for access itself, so the banner would say it twice.
                 if (!accessGranted && !showSetup) item { AccessBanner(openAccessSettings) }
                 if (showSetup) {
@@ -393,6 +396,37 @@ private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
 }
 
 private const val BACKUP_TYPE = "application/json"
+
+/**
+ * Stays at the top of the rule list while a newer version is waiting, so closing the update dialog
+ * doesn't hide it. The button reopens that dialog, which downloads, checks and installs.
+ */
+@Composable
+private fun UpdateBanner() {
+    val release = Updates.release ?: return
+    val colors = MaterialTheme.colorScheme
+    val version = ltr(release.version.toString())
+    val ready = Updates.status == Updates.Status.READY
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Space.l, end = Space.m, top = Space.m, bottom = Space.m),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Outlined.SystemUpdate, contentDescription = null)
+            Text(
+                stringResource(if (ready) R.string.update_ready else R.string.update_available, version),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            FilledTonalButton(
+                onClick = Updates::showPrompt,
+                contentPadding = UiSize.buttonPadding,
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+            ) { Text(stringResource(if (ready) R.string.update_install else R.string.update_now)) }
+        }
+    }
+}
 
 @Composable
 private fun AccessBanner(openAccessSettings: () -> Unit) {

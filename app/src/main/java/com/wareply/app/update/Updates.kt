@@ -47,12 +47,19 @@ internal object Updates {
         if (release != null && canInstall) promptVisible = true
     }
 
-    /** The automatic check: release builds, at most once a day, when the person left it on. */
-    suspend fun checkOnLaunch(prefs: AppPrefs) {
-        if (!canInstall || !prefs.autoUpdate || status != Status.IDLE) return
-        val now = System.currentTimeMillis()
-        if (now - prefs.lastUpdateCheck in 0 until DAY_MS) return
-        if (check(prefs) && release != null) showPrompt()
+    /**
+     * The automatic check: release builds, when the person left it on. See [UpdateSchedule] for
+     * when it runs. The dialog opens once per version; the home banner stays until installed.
+     */
+    suspend fun checkIfDue(prefs: AppPrefs) {
+        if (!canInstall || !prefs.autoUpdate) return
+        if (!UpdateSchedule.due(System.currentTimeMillis(), prefs.lastUpdateCheck, status)) return
+        if (!check(prefs)) return
+        val found = release?.version
+        if (UpdateSchedule.shouldPrompt(found, Version.parse(prefs.updatePrompted))) {
+            prefs.updatePrompted = found.toString()
+            showPrompt()
+        }
     }
 
     /** Asks GitHub for a newer version. Returns false when the check failed. */
@@ -138,5 +145,4 @@ internal object Updates {
     }
 
     private const val APK_TYPE = "application/vnd.android.package-archive"
-    private const val DAY_MS = 24 * 60 * 60 * 1000L
 }
