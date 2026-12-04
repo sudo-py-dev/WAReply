@@ -57,7 +57,7 @@ object Backup {
         if (current.size + imported.size > Rule.MAX_RULES) return null
         val ids = imported.associate { it.id to newId() }
         return current + imported.map { rule ->
-            rule.copy(id = ids.getValue(rule.id), parentId = rule.parentId?.let(ids::get))
+            rule.copy(id = ids[rule.id] ?: newId(), parentId = rule.parentId?.let(ids::get))
         }
     }
 }

@@ -76,7 +76,7 @@ object RuleEngine {
         val compact = value.filterNot { it in " -.() ‎‏‪‬" }
         if (!compact.startsWith('+') || compact.length !in 3..16) return null
         val digits = compact.drop(1).map { it.digitToIntOrNull() ?: return null }
-        if (digits.first() == 0) return null
+        if (digits.firstOrNull() == 0) return null
         return digits.joinToString(separator = "", prefix = "+")
     }
 

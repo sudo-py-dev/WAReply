@@ -12,8 +12,8 @@ enum class EventTarget(val packageName: String?) {
     MACRODROID("com.arlosoft.macrodroid"),
 }
 
-/** What an event broadcast carries: where it goes, its action and its extras. */
-data class EventSpec(val action: String, val packageName: String, val extras: Map<String, Any>)
+/** What an event broadcast carries: where it goes, its action and its typed extras. */
+data class EventSpec(val action: String, val packageName: String, val rule: String, val group: Boolean, val timeMillis: Long)
 
 object Automation {
     const val ACTION_ENABLE = "com.wareply.app.action.ENABLE"
@@ -33,11 +33,7 @@ object Automation {
      */
     fun replied(target: EventTarget, rule: String, group: Boolean, atMillis: Long): EventSpec? {
         val packageName = target.packageName ?: return null
-        return EventSpec(
-            EVENT_REPLIED,
-            packageName,
-            mapOf(EXTRA_RULE to rule.take(MAX_RULE_NAME), EXTRA_GROUP to group, EXTRA_TIME to atMillis),
-        )
+        return EventSpec(EVENT_REPLIED, packageName, rule.take(MAX_RULE_NAME), group, atMillis)
     }
 
     /**

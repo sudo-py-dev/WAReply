@@ -66,13 +66,12 @@ class AutomationTest {
         assertEquals("net.dinglisch.android.taskerm", tasker.packageName)
         assertEquals("com.arlosoft.macrodroid", Automation.replied(EventTarget.MACRODROID, "Away", true, 42L)!!.packageName)
         assertEquals(Automation.EVENT_REPLIED, tasker.action)
-        assertEquals(setOf("rule", "group", "time"), tasker.extras.keys)
-        assertEquals("Away", tasker.extras["rule"])
-        assertEquals(true, tasker.extras["group"])
-        assertEquals(42L, tasker.extras["time"])
+        assertEquals("Away", tasker.rule)
+        assertEquals(true, tasker.group)
+        assertEquals(42L, tasker.timeMillis)
     }
 
     @Test fun `a long rule name is cut`() {
-        assertEquals(60, (Automation.replied(EventTarget.TASKER, "r".repeat(200), false, 1L)!!.extras["rule"] as String).length)
+        assertEquals(60, (Automation.replied(EventTarget.TASKER, "r".repeat(200), false, 1L)!!.rule).length)
     }
 }

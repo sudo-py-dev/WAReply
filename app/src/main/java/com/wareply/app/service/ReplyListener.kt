@@ -162,7 +162,8 @@ class ReplyListener : NotificationListenerService() {
             record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
             return
         }
-        val locale = withAppLanguage().resources.configuration.locales[0]
+        val locales = withAppLanguage().resources.configuration.locales
+        val locale = if (locales.isEmpty) java.util.Locale.getDefault() else locales.get(0)
         val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), locale, Random.Default)
         if (plan.texts.isEmpty()) return
 
@@ -311,9 +312,9 @@ class ReplyListener : NotificationListenerService() {
         val spec = Automation.replied(prefs.automationEvents, ruleLabel(rule), chat.group, System.currentTimeMillis()) ?: return
         try {
             val intent = Intent(spec.action).setPackage(spec.packageName)
-            intent.putExtra(Automation.EXTRA_RULE, spec.extras.getValue(Automation.EXTRA_RULE) as String)
-            intent.putExtra(Automation.EXTRA_GROUP, spec.extras.getValue(Automation.EXTRA_GROUP) as Boolean)
-            intent.putExtra(Automation.EXTRA_TIME, spec.extras.getValue(Automation.EXTRA_TIME) as Long)
+            intent.putExtra(Automation.EXTRA_RULE, spec.rule)
+            intent.putExtra(Automation.EXTRA_GROUP, spec.group)
+            intent.putExtra(Automation.EXTRA_TIME, spec.timeMillis)
             sendBroadcast(intent)
         } catch (_: RuntimeException) {
             // The chosen app is missing or refuses the broadcast; the reply was already sent.
@@ -403,7 +404,7 @@ class ReplyListener : NotificationListenerService() {
 
         private fun remember(map: LinkedHashMap<String, Long>, key: String, value: Long) {
             map[key] = value
-            if (map.size > MAX_REMEMBERED) map.remove(map.keys.first())
+            if (map.size > MAX_REMEMBERED) map.keys.firstOrNull()?.let(map::remove)
         }
     }
 }
