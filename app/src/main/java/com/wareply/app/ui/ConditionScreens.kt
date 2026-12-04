@@ -279,11 +279,11 @@ private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
             shape = CircleShape,
             color = if (bad) colors.errorContainer else colors.secondaryContainer,
             contentColor = if (bad) colors.onErrorContainer else colors.onSecondaryContainer,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(UiSize.avatar),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 val initial = ChatListView.initial(name)
-                if (initial == null) Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                if (initial == null) Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(UiSize.iconS))
                 else Text(initial, style = MaterialTheme.typography.labelLarge)
             }
         }
