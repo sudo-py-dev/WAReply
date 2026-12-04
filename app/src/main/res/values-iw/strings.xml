@@ -109,6 +109,7 @@
     <string name="ph_date">התאריך של היום</string>
     <string name="ph_day">היום בשבוע</string>
     <string name="ph_last_name">שם המשפחה של השולח</string>
+    <string name="ph_greeting">ברכה לפי השעה (בוקר טוב)</string>
     <string name="ph_hour">שעה (00 עד 23)</string>
     <string name="ph_minute">דקה</string>
     <string name="ph_day_of_month">היום בחודש</string>

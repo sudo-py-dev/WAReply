@@ -109,6 +109,7 @@
     <string name="ph_date">تاريخ اليوم</string>
     <string name="ph_day">يوم الأسبوع</string>
     <string name="ph_last_name">اسم عائلة المرسل</string>
+    <string name="ph_greeting">تحية حسب الساعة (صباح الخير)</string>
     <string name="ph_hour">الساعة (00 إلى 23)</string>
     <string name="ph_minute">الدقيقة</string>
     <string name="ph_day_of_month">يوم الشهر</string>
