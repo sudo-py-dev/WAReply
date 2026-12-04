@@ -541,4 +541,9 @@
     <string name="automation_events_title">לעדכן אפליקציה כשנשלחת תשובה</string>
     <string name="automation_events_info">בוחרים את האפליקציה. WAReply שולח לה את הפעולה com.wareply.app.event.REPLIED עם הנתונים rule, group ו-time. לעולם לא נשלחים שמות, מספרים או טקסט הודעות, ואפליקציה אחרת לא רואה זאת.</string>
     <string name="automation_events_off">כבוי</string>
+    <string name="setup_title">איך זה עובד</string>
+    <string name="setup_intro">WAReply קורא את התראות הוואטסאפ בטלפון הזה ועונה לפי הכללים שלך. שום דבר לא יוצא מהטלפון אלא אם כלל משתמש ב-AI או באינטרנט.</string>
+    <string name="setup_access">לאפשר גישה להתראות</string>
+    <string name="setup_rule">להוסיף את הכלל הראשון</string>
+    <string name="setup_on">להפעיל את האוטומציה</string>
 </resources>
