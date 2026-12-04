@@ -4,6 +4,7 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -44,9 +45,11 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -59,6 +62,35 @@ import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.Accent
+import com.wareply.app.ui.theme.accent
+import com.wareply.app.ui.theme.brandGradientStops
+import androidx.compose.ui.unit.dp
+
+/** A shared gradient with a neutral foreground that stays readable across both stops. */
+@Composable
+internal fun BrandPanel(content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val brush = remember(colors) { Brush.horizontalGradient(colors.brandGradientStops()) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colors.surface,
+        contentColor = colors.onSurface,
+    ) {
+        Box(Modifier.background(brush)) { content() }
+    }
+}
+
+@Composable
+internal fun AccentIcon(icon: ImageVector, role: Accent) {
+    val colors = MaterialTheme.colorScheme.accent(role)
+    Surface(shape = MaterialTheme.shapes.medium, color = colors.container, contentColor = colors.onContainer) {
+        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+    }
+}
 
 /** A labeled icon action for the trailing slot of a text field. */
 @Composable
@@ -76,16 +108,23 @@ internal fun FieldIconButton(icon: ImageVector, label: String, enabled: Boolean 
 
 /** A numbered section with an optional action or icon beside its heading. */
 @Composable
-fun StepCard(number: Int, title: String, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+fun StepCard(
+    number: Int,
+    title: String,
+    accent: Accent = Accent.ACTION,
+    action: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val numberStyle = MaterialTheme.typography.titleMedium
     val markerSize = with(LocalDensity.current) { numberStyle.lineHeight.toDp() } + Space.s
+    val marker = MaterialTheme.colorScheme.accent(accent)
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(markerSize)) {
+                Surface(shape = MaterialTheme.shapes.small, color = marker.container, modifier = Modifier.size(markerSize)) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.step_number, number), style = numberStyle,
-                            color = MaterialTheme.colorScheme.onPrimary)
+                            color = marker.onContainer)
                     }
                 }
                 Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
@@ -109,11 +148,11 @@ fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
 
 /** A tappable row that shows a condition and its current value. */
 @Composable
-fun ConditionRow(icon: ImageVector, title: String, value: String, onClick: () -> Unit) {
+fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent = Accent.ORGANIZE, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = { AccentIcon(icon, accent) },
         trailingContent = { Chevron() },
         supportingContent = { Text(value) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),

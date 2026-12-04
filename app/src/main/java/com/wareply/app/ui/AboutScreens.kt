@@ -54,6 +54,7 @@ import com.wareply.app.R
 import com.wareply.app.BuildConfig
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.update.GitHubUpdates
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +64,7 @@ import kotlinx.coroutines.withContext
 fun AboutScreen(vm: AppViewModel) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.about), vm::back) {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        BrandPanel {
             Row(Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(40.dp))
@@ -78,7 +79,7 @@ fun AboutScreen(vm: AppViewModel) {
             { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
             {
                 SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                    onClick = { vm.openScreen(Page.CRASH_REPORT) })
+                    onClick = { vm.openScreen(Page.CRASH_REPORT) }, accent = Accent.HIGHLIGHT)
             },
             {
                 SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code),
@@ -108,12 +109,12 @@ fun PrivacyScreen(onBack: () -> Unit) {
             action = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) }) {
             Hint(stringResource(R.string.privacy_read))
         }
-        StepCard(2, stringResource(R.string.privacy_stored_title),
+        StepCard(2, stringResource(R.string.privacy_stored_title), accent = Accent.ORGANIZE,
             action = { Icon(Icons.Outlined.Storage, contentDescription = null) }) {
             Hint(stringResource(R.string.privacy_stored, logLimit))
             PrivacyFact(stringResource(R.string.crash_reports), stringResource(R.string.crash_privacy))
         }
-        StepCard(3, stringResource(R.string.privacy_network_title),
+        StepCard(3, stringResource(R.string.privacy_network_title), accent = Accent.HIGHLIGHT,
             action = { Icon(Icons.Outlined.Language, contentDescription = null) }) {
             if (BuildConfig.WEB_REPLY) {
                 Hint(stringResource(R.string.privacy_network_github))

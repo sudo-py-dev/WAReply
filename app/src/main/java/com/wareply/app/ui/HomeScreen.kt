@@ -31,16 +31,21 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,8 +93,11 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
+import com.wareply.app.rules.TriggerKind
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.accent
 import java.time.LocalDate
 
 @Composable
@@ -143,7 +151,7 @@ fun HomeScreen(
                 if (!accessGranted) item { AccessBanner(openAccessSettings) }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
-                        RowGroup(listOf({
+                        BrandPanel {
                             SwitchRow(
                                 icon = Icons.Outlined.Autorenew,
                                 title = stringResource(R.string.automation),
@@ -156,7 +164,7 @@ fun HomeScreen(
                                 enabled = !state.saving,
                                 onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
                             )
-                        }))
+                        }
                     }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
@@ -349,7 +357,8 @@ private const val BACKUP_TYPE = "application/json"
 
 @Composable
 private fun AccessBanner(openAccessSettings: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.tertiaryContainer) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.tertiaryContainer) {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
@@ -359,6 +368,10 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
             FilledTonalButton(
                 shape = MaterialTheme.shapes.small,
                 contentPadding = UiSize.buttonPadding,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.tertiary,
+                    contentColor = colors.onTertiary,
+                ),
                 onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
         }
     }
@@ -366,22 +379,24 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
 
 @Composable
 private fun EmptyRules(onNewRule: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(top = Space.xl, start = Space.xl, end = Space.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Space.l),
-    ) {
-        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
-        Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
-            shape = MaterialTheme.shapes.small,
-            contentPadding = UiSize.buttonPadding,
-            onClick = onNewRule,
+    BrandPanel {
+        Column(
+            Modifier.fillMaxWidth().padding(Space.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.m),
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.new_rule), Modifier.padding(start = Space.s))
+            Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+            Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(
+                shape = MaterialTheme.shapes.small,
+                contentPadding = UiSize.buttonPadding,
+                onClick = onNewRule,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.new_rule), Modifier.padding(start = Space.s))
+            }
         }
     }
 }
@@ -410,6 +425,13 @@ fun RuleCard(
             R.string.match_elsewhere
         else -> null
     }
+    val (triggerIcon, triggerAccent) = when {
+        rule.silent -> Icons.Outlined.Block to Accent.HIGHLIGHT
+        rule.kind == TriggerKind.FIRST_MESSAGE -> Icons.Outlined.ChatBubbleOutline to Accent.HIGHLIGHT
+        rule.kind == TriggerKind.TEXT -> Icons.Outlined.TextFields to Accent.ORGANIZE
+        else -> Icons.Outlined.FlashOn to Accent.ACTION
+    }
+    val triggerColor = MaterialTheme.colorScheme.accent(triggerAccent).ink
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -417,8 +439,16 @@ fun RuleCard(
     ) {
         Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Text(triggerSummary(rule), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(16.dp))
+                    Text(
+                        triggerSummary(rule),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = triggerColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)

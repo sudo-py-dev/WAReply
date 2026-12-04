@@ -51,7 +51,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -85,6 +84,7 @@ import com.wareply.app.R
 import com.wareply.app.debug.DeveloperSection
 import com.wareply.app.update.Updates
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.launch
 
@@ -141,11 +141,13 @@ fun SettingRow(
     title: String,
     supporting: String? = null,
     onClick: (() -> Unit)? = null,
+    accent: Accent = Accent.ORGANIZE,
     trailing: @Composable () -> Unit = { if (onClick != null) Chevron() },
 ) {
     RowLayout(
         icon, title, supporting,
         if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+        accent,
         trailing,
     )
 }
@@ -156,6 +158,7 @@ private fun RowLayout(
     title: String,
     supporting: String?,
     modifier: Modifier = Modifier,
+    accent: Accent,
     trailing: @Composable () -> Unit,
 ) {
     Row(
@@ -163,10 +166,7 @@ private fun RowLayout(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Icon(icon, contentDescription = null, modifier = Modifier.padding(Space.s),
-                tint = MaterialTheme.colorScheme.primary)
-        }
+        AccentIcon(icon, accent)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
@@ -217,7 +217,8 @@ fun SwitchRow(
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
-    RowLayout(icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)) {
+    RowLayout(icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        accent = Accent.ACTION) {
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
@@ -243,6 +244,7 @@ fun SettingsScreen(
                         stringResource(R.string.notification_access),
                         stringResource(if (status.access) R.string.access_on else R.string.access_off),
                         onClick = openAccessSettings,
+                        accent = Accent.HIGHLIGHT,
                     )
                 },
                 {
@@ -251,6 +253,7 @@ fun SettingsScreen(
                         stringResource(R.string.battery),
                         stringResource(if (status.unrestrictedBattery) R.string.battery_on else R.string.battery_off),
                         onClick = { openBatterySettings(context) },
+                        accent = Accent.HIGHLIGHT,
                     )
                 },
                 {
@@ -274,7 +277,7 @@ fun SettingsScreen(
                 {
                     SettingRow(Icons.Outlined.Link, stringResource(R.string.automation_title),
                         stringResource(R.string.automation_row),
-                        onClick = { vm.openScreen(Page.AUTOMATION) })
+                        onClick = { vm.openScreen(Page.AUTOMATION) }, accent = Accent.ACTION)
                 },
                 {
                     SettingRow(Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),

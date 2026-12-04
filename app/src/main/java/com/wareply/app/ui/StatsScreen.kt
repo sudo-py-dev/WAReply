@@ -5,7 +5,6 @@ package com.wareply.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,11 +79,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
-/** Chart series colors, checked for color-blind separation and 3:1 contrast on each surface. */
+/** The received and replied series keep the same order as the labeled legend. */
 private data class SeriesColors(val received: Color, val replied: Color)
-
-private val LightSeries = SeriesColors(received = Color(0xFF5B8FC7), replied = Color(0xFF16855A))
-private val DarkSeries = SeriesColors(received = Color(0xFF5E9BE0), replied = Color(0xFF2FAE74))
 
 private const val CHART_DAYS = 7
 private const val TOP_RULES = 5
@@ -195,8 +191,7 @@ private fun StatTile(label: String, value: Int, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
-    // Follows the app theme, not only the system setting.
-    val series = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) DarkSeries else LightSeries
+    val series = SeriesColors(received = MaterialTheme.colorScheme.secondary, replied = MaterialTheme.colorScheme.primary)
     val grid = MaterialTheme.colorScheme.outlineVariant
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val locale = locale()

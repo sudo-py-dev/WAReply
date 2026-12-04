@@ -86,7 +86,9 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.Schedule
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.accent
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
@@ -158,13 +160,13 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
         RowGroup(listOf(
             {
                 ChatList(
-                    Icons.Outlined.FilterAlt, stringResource(R.string.only_these),
+                    Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
                     stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
                 ) { list -> change { it.copy(only = list) } }
             },
             {
                 ChatList(
-                    Icons.Outlined.Block, stringResource(R.string.never_these),
+                    Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
                     stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
                 ) { list -> change { it.copy(ignore = list) } }
             },
@@ -175,6 +177,7 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
 @Composable
 private fun ChatList(
     icon: ImageVector,
+    accent: Accent,
     title: String,
     hint: String,
     countLabel: Int,
@@ -196,7 +199,7 @@ private fun ChatList(
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.accent(accent).ink)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (names.isNotEmpty()) {

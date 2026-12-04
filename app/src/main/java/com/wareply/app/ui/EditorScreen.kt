@@ -84,6 +84,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
 
 @Composable
@@ -178,16 +179,16 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
                     }
                     add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
-                    add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time) { vm.open(Page.WHEN) } }
-                    add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay) { vm.open(Page.DELAY) } }
-                    add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause) { vm.open(Page.PAUSE) } }
+                    add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
+                    add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
+                    add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
                 })
                 if (state.depth < Rule.MAX_DEPTH) {
                     val count = state.followUps(rule.id).size
                     val value = if (count == 0) stringResource(R.string.none)
                         else pluralStringResource(R.plurals.follow_up_count, count, count)
                     RowGroup(listOf<@Composable () -> Unit>({
-                        ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value) { vm.open(Page.FOLLOW_UPS) }
+                        ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value, Accent.ACTION) { vm.open(Page.FOLLOW_UPS) }
                     }))
                 }
             }
@@ -295,7 +296,7 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
 private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
     var focused by remember { mutableIntStateOf(0) }
     var inserting by rememberSaveable { mutableStateOf(false) }
-    StepCard(2, stringResource(R.string.step_reply)) {
+    StepCard(2, stringResource(R.string.step_reply), accent = Accent.ORGANIZE) {
         SwitchRow(Icons.Outlined.Block, stringResource(R.string.silent_title), stringResource(R.string.silent_info), rule.silent) { on ->
             change { it.copy(silent = on) }
         }
