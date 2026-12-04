@@ -2,6 +2,7 @@
 package com.wareply.app.rules
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +40,29 @@ class BackupTest {
     @Test fun ignoresUnknownFields() {
         val text = """{"app":"WAReply","version":1,"extra":true,"rules":[{"id":"a","trigger":"hi","future":1}]}"""
         assertEquals(listOf(Rule(id = "a", trigger = "hi")), Backup.read(text))
+    }
+
+    @Test fun boundsNestedAndWideJsonBeforeDecoding() {
+        val nested = "[".repeat(100) + "0" + "]".repeat(100)
+        assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$nested}"""))
+        assertTrue(RuleStore.decode("""[{"id":"a","unknown":$nested}]""").isEmpty())
+        val wide = List(10_000) { "0" }.joinToString(",", "[", "]")
+        assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$wide}"""))
+    }
+
+    @Test fun acceptsJsonPunctuationInTextAndRejectsOversizedRuleIds() {
+        val rule = menu.copy(replies = listOf("[[[[ \\\" ]]]] ,,,,"))
+        assertEquals(listOf(rule), Backup.read(Backup.export(listOf(rule))))
+        val oversized = menu.copy(id = "x".repeat(Rule.MAX_NAME_ENTRY + 1))
+        assertNull(Backup.read(Backup.export(listOf(oversized))))
+    }
+
+    @Test fun headerSecretsNeverLeaveInABackup() {
+        val withToken = menu.copy(webUrl = "https://example.com/hook", webHeaders = "Authorization: Bearer secret")
+        val text = Backup.export(listOf(withToken))
+        assertFalse(text.contains("secret"))
+        assertEquals("", Backup.read(text)?.single()?.webHeaders)
+        assertEquals("", Backup.withoutNetwork(withToken).webHeaders)
     }
 
     @Test fun mergeGivesNewIdsAndKeepsFollowUpsAttached() {

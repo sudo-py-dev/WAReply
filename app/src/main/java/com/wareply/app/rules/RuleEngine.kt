@@ -37,6 +37,9 @@ interface ReplyHistory {
 
     /** The rule that answered this chat most recently, and when. */
     fun lastRule(chatKey: String): Pair<String, Long>?
+
+    /** True when a rule set to answer once per chat has already answered this chat. */
+    fun answeredOnce(ruleId: String, chatKey: String): Boolean = lastReply(ruleId, chatKey) != null
 }
 
 /** The result of checking one rule against one message, in the order the checks run. */
@@ -56,8 +59,17 @@ enum class Verdict {
 data class PlannedReply(val rule: Rule, val texts: List<String>, val delaySeconds: Int)
 
 object RuleEngine {
+    internal fun acceptsIncomingText(text: CharSequence): Boolean =
+        text.length in 1..Rule.MAX_MESSAGE && text.isNotBlank()
+
     /** Placeholders the reply text may use, in the order the editor offers them. */
-    val PLACEHOLDERS = listOf("{name}", "{first_name}", "{group}", "{message}", "{time}", "{date}", "{day}")
+    val PLACEHOLDERS = listOf(
+        "{name}", "{first_name}", "{last_name}", "{group}", "{message}",
+        "{time}", "{hour}", "{minute}", "{date}", "{day}", "{day_of_month}", "{month}", "{year}",
+    )
+
+    /** Placeholders for the text caught by a pattern rule's parentheses. */
+    val CAPTURE_PLACEHOLDERS = (1..Rule.MAX_CAPTURES).map { "{capture_$it}" }
 
     fun phoneNumber(value: String): String? {
         if (value.length > Rule.MAX_NAME_ENTRY) return null
@@ -82,10 +94,10 @@ object RuleEngine {
                     add(RuleProblem.TRIGGER_REQUIRED)
             }
         }
-        if (rule.replies.none { it.isNotBlank() } || rule.replies.any { it.length > Rule.MAX_REPLY }) {
+        if (!rule.silent && (rule.replies.none { it.isNotBlank() } || rule.replies.any { it.length > Rule.MAX_REPLY })) {
             add(RuleProblem.REPLY_REQUIRED)
         }
-        if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && phoneNumber(it) == null }) {
+        if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && '*' !in it && phoneNumber(it) == null }) {
             add(RuleProblem.NAME_INVALID)
         }
         if (rule.schedule?.days?.isEmpty() == true) add(RuleProblem.DAYS_REQUIRED)
@@ -121,10 +133,64 @@ object RuleEngine {
             when (rule.matchType) {
                 MatchType.EXACT -> text == word
                 MatchType.STARTS_WITH -> text.startsWith(word)
-                else -> text.contains(word)
+                MatchType.ENDS_WITH -> text.endsWith(word)
+                MatchType.WILDCARD -> wildcard(word, text)
+                MatchType.SIMILAR -> similarity(word, text) >= rule.similarity.coerceIn(Rule.MIN_SIMILARITY, Rule.MAX_SIMILARITY)
+                MatchType.CONTAINS, MatchType.REGEX -> text.contains(word)
             }
         }
         return if (hit) MatchResult.MATCH else MatchResult.NO_MATCH
+    }
+
+    /** Whether [text] fits [pattern] as a whole, where each * stands for any text, even none. */
+    internal fun wildcard(pattern: String, text: String): Boolean {
+        val parts = pattern.split('*')
+        if (parts.size == 1) return text == pattern
+        if (!text.startsWith(parts.first())) return false
+        var from = parts.first().length
+        for (part in parts.subList(1, parts.size - 1)) {
+            val at = text.indexOf(part, from)
+            if (at < 0) return false
+            from = at + part.length
+        }
+        val last = parts.last()
+        return text.length - last.length >= from && text.endsWith(last)
+    }
+
+    /**
+     * How alike two texts are, from 0 to 100: 100 minus the share of single-letter edits
+     * (Levenshtein distance) needed to turn one into the other.
+     */
+    internal fun similarity(a: String, b: String): Int {
+        val longest = maxOf(a.length, b.length)
+        if (longest == 0) return 100
+        // Each extra letter costs one edit, so very different lengths can skip the full count.
+        if (minOf(a.length, b.length) * 2 < longest) return 100 * minOf(a.length, b.length) / longest
+        var previous = IntArray(b.length + 1) { it }
+        var current = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            current[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                current[j] = minOf(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            }
+            val swap = previous
+            previous = current
+            current = swap
+        }
+        return 100 - (100 * previous[b.length] + longest - 1) / longest
+    }
+
+    /** Text caught by the parentheses of a pattern rule, for {capture_1} to {capture_9}. */
+    fun captures(rule: Rule, body: String): List<String> {
+        if (rule.kind != TriggerKind.TEXT || rule.matchType != MatchType.REGEX || body.length > Rule.MAX_MESSAGE) return emptyList()
+        return try {
+            val matcher = Pattern.compile(rule.trigger).matcher(body)
+            if (!matcher.find()) return emptyList()
+            (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+        } catch (_: PatternSyntaxException) {
+            emptyList()
+        }
     }
 
     fun inSchedule(schedule: Schedule?, now: LocalDateTime): Boolean {
@@ -149,11 +215,18 @@ object RuleEngine {
     fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
         val number = phoneNumber(entry)
         val name = normalize(entry)
+        // "Tim*" names everyone whose name starts with Tim; "+972*" every number from that country.
+        fun same(value: String?): Boolean =
+            if ('*' in name) wildcard(name, normalize(value.orEmpty())) else name == normalize(value.orEmpty())
         when {
             number != null -> number == chat.number || number == chat.sender?.let(::phoneNumber)
-            name.isEmpty() -> false
-            chat.group -> name == normalize(chat.title.orEmpty()) || name == normalize(chat.sender.orEmpty())
-            else -> name == normalize(chat.sender.orEmpty())
+            name.isEmpty() || name.all { it == '*' } -> false
+            name.startsWith('+') && '*' in name -> {
+                val digits = name.filterNot { it in " -.()" }
+                listOfNotNull(chat.number, chat.sender?.let(::phoneNumber)).any { wildcard(digits, it) }
+            }
+            chat.group -> same(chat.title) || same(chat.sender)
+            else -> same(chat.sender)
         }
     }
 
@@ -172,6 +245,7 @@ object RuleEngine {
     }
 
     private fun paused(rule: Rule, chat: Conversation, nowMillis: Long, history: ReplyHistory): Boolean {
+        if (rule.once) return history.answeredOnce(rule.id, chat.key)
         if (rule.pauseMinutes <= 0) return false
         val last = history.lastReply(rule.id, chat.key) ?: return false
         return nowMillis - last in 0 until rule.pauseMinutes * 60_000L
@@ -197,10 +271,27 @@ object RuleEngine {
         now: LocalDateTime,
         nowMillis: Long,
         history: ReplyHistory,
-    ): Rule? {
+    ): Rule? = decide(rules, chat, body, now, nowMillis, history).first
+
+    /** Selects a rule and, when nothing matches, keeps the furthest check reached in one pass. */
+    internal fun decide(
+        rules: List<Rule>,
+        chat: Conversation,
+        body: String,
+        now: LocalDateTime,
+        nowMillis: Long,
+        history: ReplyHistory,
+    ): Pair<Rule?, Verdict?> {
         val newChat = history.isNewChat(chat.key)
-        val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
-        return candidates.firstOrNull { verdict(it, chat, body, now, nowMillis, history, newChat) == Verdict.MATCH }
+        val candidates = activeFollowUps(rules, chat.key, nowMillis, history).asSequence() +
+            rules.asSequence().filter { !it.isFollowUp }
+        var closest: Verdict? = null
+        for (rule in candidates) {
+            val result = verdict(rule, chat, body, now, nowMillis, history, newChat)
+            if (result == Verdict.MATCH) return rule to null
+            if (closest == null || result.ordinal > closest.ordinal) closest = result
+        }
+        return null to closest
     }
 
     /** What happened to one rule for a message: the first check it failed, or [Verdict.MATCH]. */
@@ -246,34 +337,51 @@ object RuleEngine {
         val chosen = if (rule.replyMode == ReplyMode.RANDOM && usable.isNotEmpty()) listOf(usable.random(random)) else usable
         val low = rule.delayMin.coerceIn(0, Rule.MAX_DELAY)
         val high = rule.delayMax.coerceIn(low, Rule.MAX_DELAY)
-        return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale) }, random.nextInt(low, high + 1))
+        val caught = captures(rule, body)
+        return PlannedReply(rule, chosen.map { fill(it, chat, body, now, locale, caught) }, random.nextInt(low, high + 1))
     }
 
-    fun fill(template: String, chat: Conversation, message: String, now: LocalDateTime, locale: Locale): String {
+    fun fill(
+        template: String,
+        chat: Conversation,
+        message: String,
+        now: LocalDateTime,
+        locale: Locale,
+        captures: List<String> = emptyList(),
+    ): String {
         val name = chat.sender?.trim().orEmpty()
         val values = mapOf(
             "{name}" to name,
             "{first_name}" to name.substringBefore(' '),
+            "{last_name}" to name.substringAfter(' ', "").trim().substringAfterLast(' '),
             "{group}" to chat.title?.trim().orEmpty(),
             "{message}" to message.trim(),
             "{time}" to now.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
+            "{hour}" to now.format(DateTimeFormatter.ofPattern("HH", locale)),
+            "{minute}" to now.format(DateTimeFormatter.ofPattern("mm", locale)),
             "{date}" to now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)),
             "{day}" to now.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
-        )
+            "{day_of_month}" to now.format(DateTimeFormatter.ofPattern("d", locale)),
+            "{month}" to now.month.getDisplayName(TextStyle.FULL_STANDALONE, locale),
+            "{year}" to now.format(DateTimeFormatter.ofPattern("yyyy", locale)),
+        ) + CAPTURE_PLACEHOLDERS.mapIndexed { index, token -> token to captures.getOrElse(index) { "" } }
         // One pass, so text inserted by a placeholder is never expanded again.
         val out = StringBuilder()
         var index = 0
-        while (index < template.length) {
+        while (index < template.length && out.length < MAX_FILLED) {
             val key = values.keys.firstOrNull { template.startsWith(it, index) }
             if (key != null) {
-                out.append(values.getValue(key))
+                val value = values.getValue(key)
+                out.append(value, 0, minOf(value.length, MAX_FILLED - out.length))
                 index += key.length
             } else {
                 out.append(template[index])
                 index++
             }
         }
-        return out.toString().take(MAX_FILLED)
+        // Avoid cutting an emoji in the middle of its surrogate pair.
+        if (out.lastOrNull()?.isHighSurrogate() == true) out.setLength(out.length - 1)
+        return out.toString()
     }
 
     private const val MAX_FILLED = Rule.MAX_REPLY + Rule.MAX_MESSAGE

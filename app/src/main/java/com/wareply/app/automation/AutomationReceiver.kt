@@ -10,9 +10,15 @@ import com.wareply.app.rules.RuleStore
 class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prefs = AppPrefs(context)
+        if (!prefs.automationOn) return
+        val token = try {
+            intent.getStringExtra(Automation.EXTRA_TOKEN)
+        } catch (_: RuntimeException) {
+            return
+        }
         val command = Automation.parse(
             intent.action,
-            intent.getStringExtra(Automation.EXTRA_TOKEN),
+            token,
             prefs.automationToken,
             prefs.automationOn,
         ) ?: return

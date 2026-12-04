@@ -1,14 +1,26 @@
 <resources>
+    <string name="appearance">Appearance</string>
+    <string name="theme_mode">Theme</string>
+    <string name="app_language">App language</string>
+    <string name="follow_system">Follow device</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
+    <string name="pause_max_hours">Maximum: %d</string>
+    <string name="match_mode">Match type: %s</string>
+    <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">Automatic replies</string>
     <string name="status_on">Replying to new messages that match a rule.</string>
-    <string name="status_off">Automatic replies are off. Use the switch at the top to start.</string>
+    <string name="status_off">Off</string>
     <string name="access_title">Notification access is off</string>
     <string name="access_needed">WAReply reads incoming WhatsApp notifications and answers with their reply button. Everything stays on this phone.</string>
     <string name="access_allow">Allow access</string>
     <string name="rules_empty_title">No rules yet</string>
-    <string name="rules_empty">Tap New rule to choose which messages get an automatic reply and what it says.</string>
-    <string name="rule_limit">You have reached the limit of 50 rules.</string>
+    <string name="rules_empty">Choose which messages to answer and what to send back.</string>
+    <string name="rule_limit">Rule limit reached (%d).</string>
     <string name="rule_on">On</string>
     <string name="rule_off">Off</string>
     <string name="rule_actions">More actions for %1$s</string>
@@ -57,7 +69,15 @@
     <string name="match_exact_info">The whole message equals a keyword. Capitals, accents and extra spaces don\'t matter.</string>
     <string name="match_contains_info">The message includes a keyword anywhere. Separate keywords with commas.</string>
     <string name="match_starts_info">The message begins with a keyword. Separate keywords with commas.</string>
-    <string name="match_regex_info">For experts: an RE2 regular expression. Add (?i) to ignore capitals.</string>
+    <string name="match_regex_info">For experts: a regular expression. Add (?i) to ignore capitals. Text in parentheses can go in the reply as {capture_1}.</string>
+    <string name="match_ends">Ends with</string>
+    <string name="match_ends_info">The message ends with a keyword. Separate keywords with commas.</string>
+    <string name="match_wildcard">Wildcard</string>
+    <string name="match_wildcard_info">Use * for any text, such as price*today or *order*. The whole message must fit.</string>
+    <string name="match_similar">Similar</string>
+    <string name="match_similar_info">The message is close to a keyword, so small typos still match.</string>
+    <string name="similarity_value">How close: %1$d%%</string>
+    <string name="similarity_info">Lower values allow more typos. 75%% suits most keywords.</string>
     <string name="try_message">Try a message</string>
     <string name="matched">This message gets a reply.</string>
     <string name="no_match">This message does not match.</string>
@@ -80,6 +100,13 @@
     <string name="ph_time">Current time</string>
     <string name="ph_date">Today\'s date</string>
     <string name="ph_day">Day of the week</string>
+    <string name="ph_last_name">Sender\'s last name</string>
+    <string name="ph_hour">Hour (00 to 23)</string>
+    <string name="ph_minute">Minute</string>
+    <string name="ph_day_of_month">Day of the month</string>
+    <string name="ph_month">Month name</string>
+    <string name="ph_year">Year</string>
+    <string name="ph_capture">Caught text %1$d</string>
 
     <string name="only_if">Only if</string>
     <string name="optional">Optional</string>
@@ -102,7 +129,9 @@
     <string name="unknown_numbers">Unknown</string>
     <string name="senders_info">Saved means WhatsApp shows a name. Unknown means it shows only a phone number.</string>
     <string name="only_these">Only these chats</string>
-    <string name="only_these_info">Leave empty to answer everyone.</string>
+    <string name="only_these_info">Leave empty to use the chat and sender settings above.</string>
+    <string name="who_groups_and_saved">Groups and saved contacts</string>
+    <string name="who_groups_and_unknown">Groups and unknown numbers</string>
     <string name="never_these">Never these chats</string>
     <string name="never_these_info">These never get this rule\'s reply, even when listed above.</string>
     <string name="name_entry">Name, group or +number</string>
@@ -136,6 +165,17 @@
     <string name="delay_wait">Wait before replying</string>
     <string name="seconds_range">%1$d to %2$d s</string>
     <string name="delay_info">WAReply waits a random time in this range, so replies feel less automatic. The same value twice gives a fixed wait.</string>
+    <string name="cancel_pending_section">Other waiting replies</string>
+    <string name="cancel_pending_title">Cancel them for this chat</string>
+    <string name="cancel_pending_info">When this rule answers, replies from other rules that are still waiting for the same chat are not sent.</string>
+    <string name="replies_section">Replies</string>
+    <string name="pending_setting">Show waiting replies</string>
+    <string name="pending_setting_info">A notification for each delayed reply, with Send now and Cancel.</string>
+    <string name="pending_channel">Waiting replies</string>
+    <string name="pending_title">Reply to %1$s</string>
+    <string name="pending_in">Sends in %1$s</string>
+    <string name="pending_send_now">Send now</string>
+    <string name="pending_cancel">Cancel</string>
     <plurals name="seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
@@ -185,6 +225,9 @@
     <string name="restore_into_empty">The rules in the backup will be added to WAReply.</string>
     <string name="backup_saved">Rules backed up</string>
     <string name="backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="stats_export">Save as spreadsheet (CSV)</string>
+    <string name="stats_export_saved">Statistics saved</string>
+    <string name="stats_export_failed">Couldn\'t save the file. Try another folder.</string>
     <string name="restore_done">Rules restored</string>
     <string name="restore_invalid">This file isn\'t a WAReply backup, or it has no rules.</string>
     <plurals name="restore_too_many">
@@ -213,7 +256,7 @@
     <string name="stats_messages_today">Messages today</string>
     <string name="stats_replies_today">Replies today</string>
     <string name="stats_replies_total">Replies in total</string>
-    <string name="stats_last_days">Last 7 days</string>
+    <string name="stats_last_days">Last %s</string>
     <string name="stats_empty">Counts appear here once WAReply reads a WhatsApp message with automatic replies on.</string>
     <string name="stats_messages">Messages</string>
     <string name="stats_replies">Replies</string>
@@ -239,11 +282,11 @@
     <string name="settings">Settings</string>
     <string name="phone_setup">Phone setup</string>
     <string name="notification_access">Notification access</string>
-    <string name="access_on">Allowed. WAReply can read and answer WhatsApp messages.</string>
-    <string name="access_off">Not allowed. Tap to allow it, or no replies are sent.</string>
-    <string name="battery">Battery</string>
-    <string name="battery_on">Unrestricted. Android won\'t stop WAReply in the background.</string>
-    <string name="battery_off">Optimized. Android may stop replies in the background. Tap and choose \"Don\'t optimize\" for WAReply.</string>
+    <string name="access_on">Allowed</string>
+    <string name="access_off">Off. Turn it on to send replies.</string>
+    <string name="battery">Battery optimization</string>
+    <string name="battery_on">Unrestricted</string>
+    <string name="battery_off">Optimized. Tap to open app info, then Battery, and choose Unrestricted.</string>
     <string name="updates">Updates</string>
     <string name="auto_update">Check for updates automatically</string>
     <string name="auto_update_info">Once a day, WAReply asks GitHub whether a newer version exists. Nothing else is sent.</string>
@@ -263,7 +306,6 @@
     <string name="update_ready_info">The update is downloaded and checked. Android asks you to confirm the install.</string>
     <string name="later">Later</string>
     <string name="about">About</string>
-    <string name="version">Version</string>
     <string name="version_value">%1$s (%2$s)</string>
     <string name="flavor_github">GitHub</string>
     <string name="flavor_fdroid">F-Droid</string>
@@ -272,20 +314,18 @@
     <string name="licenses">Open-source licenses</string>
     <string name="licenses_info">WAReply is built with these open-source projects. Tap one to read its license.</string>
     <string name="source_code">Source code</string>
-    <string name="source_code_info">Open the project on GitHub</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary_title">In short</string>
     <string name="privacy_summary">WAReply works only on this phone. It has no account, no server, no ads and no tracking. Nobody, including the developer, sees your messages, contacts or rules.</string>
     <string name="privacy_read_title">What WAReply reads</string>
     <string name="privacy_read">With notification access, WAReply reads new WhatsApp and WhatsApp Business notifications: the sender\'s name or number, the group name and the message text. It uses them only to choose a rule and answer through the notification\'s reply button. Other apps\' notifications are ignored.</string>
     <string name="privacy_stored_title">What is saved</string>
-    <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups. The reply log keeps up to 100 recent messages as a time, the sender or group name and what happened, never the message text. You can clear it in Settings.</string>
+    <string name="privacy_stored">Your rules and settings are saved in WAReply\'s private storage. To pause chats and greet new ones, it keeps a short history made only of scrambled codes (hashes) and times, never names or messages. Statistics are counts only. Nothing is included in Android backups.\n\nFor up to %s, the reply log keeps the time, the sender or group name and what happened. It never keeps the message text. You can clear it in Settings.</string>
     <string name="privacy_network_title">Internet</string>
     <string name="privacy_network_github">This version can connect to github.com only to check for and download WAReply updates. You can turn off the automatic check in Settings. Your messages, contacts and rules are never sent. Only if you give a rule a web reply address, WAReply sends that rule\'s incoming message text and sender name to that address, and nowhere else. If you give a rule a Google Sheet link, WAReply downloads that sheet from Google (nothing about your messages is sent). If you add an AI key and give a rule AI instructions, WAReply sends that rule\'s incoming message text to the AI address you chose.</string>
     <string name="privacy_network_none">This version has no internet access at all. Your app store handles updates.</string>
     <string name="privacy_control_title">Your control</string>
-    <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling WAReply deletes everything it saved.</string>
+    <string name="privacy_control">Turn off notification access in Android settings at any time. Back up your rules to a file you choose. Uninstalling removes the app’s local data. Exported backups stay in the location you chose.</string>
     <string name="crash_reports">Crash reports</string>
     <string name="crash_instructions">Review and copy the report below. Open GitHub, sign in, and give the issue a short title. Paste the report into the issue. Add the steps that led to the crash and what you expected to happen. GitHub issues may be public, so leave out private details. Submit when ready.</string>
     <string name="crash_copy">Copy report</string>
@@ -313,7 +353,7 @@
     <string name="match_elsewhere">The match is in a field not shown here.</string>
 
     <!-- Help: reply log and checkup -->
-    <string name="help_section">Help</string>
+    <string name="help_section">Activity and automation</string>
     <string name="check_title">Doesn\'t work?</string>
     <string name="check_subtitle">Find out why replies are not sent.</string>
     <string name="log_title">Reply log</string>
@@ -355,7 +395,7 @@
     <string name="finding_no_button">WhatsApp showed no Reply button</string>
     <string name="finding_no_button_fix">In WhatsApp, turn on message notifications and make sure they show the message text.</string>
     <string name="finding_battery">Battery optimization may stop WAReply</string>
-    <string name="finding_battery_fix">Tap and choose \"Don\'t optimize\" for WAReply.</string>
+    <string name="finding_battery_fix">Tap to open WAReply\'s app info, then Battery, and choose Unrestricted.</string>
     <string name="test_title">Test a message</string>
     <string name="test_info">See which rule answers a message, and why the others do not.</string>
     <string name="test_message">Message</string>
@@ -363,6 +403,12 @@
     <string name="test_group">Group chat</string>
     <string name="test_run">Test</string>
     <string name="test_reply">This message gets a reply from %1$s.</string>
+    <string name="test_exception">%1$s catches this message, so it gets no reply.</string>
+    <string name="outcome_exception">No reply: a \"don\'t reply\" rule caught it</string>
+    <string name="silent_title">Don\'t reply</string>
+    <string name="silent_info">Use this as an exception. Matching messages get no reply, and no rule below this one answers them.</string>
+    <string name="silent_summary">No reply</string>
+    <string name="pause_once">Once per chat, never again</string>
     <string name="test_no_reply">No rule answers this message.</string>
     <string name="test_no_rules">You have no rules yet.</string>
     <string name="test_rules">Rule by rule</string>
@@ -375,7 +421,6 @@
     <string name="battery_guide_phone">Your phone</string>
     <string name="battery_guide_ok">Battery use is unrestricted for WAReply.</string>
     <string name="battery_guide_bad">Battery use is still optimized for WAReply.</string>
-    <string name="battery_open_settings">Open battery settings</string>
     <string name="app_info_open">Open app settings</string>
     <string name="brand_samsung">Samsung</string>
     <string name="brand_xiaomi">Xiaomi, Redmi, POCO</string>
@@ -386,7 +431,7 @@
     <string name="brand_realme">Realme</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">Other</string>
-    <string name="step_unrestricted">Set WAReply\'s battery use to Unrestricted, or choose \"Don\'t optimize\".</string>
+    <string name="step_unrestricted">Open WAReply\'s app info. Tap Battery (some phones say Power or App battery usage) and choose Unrestricted or No restrictions.</string>
     <string name="step_autostart">Turn on Autostart for WAReply. Some phones call it Auto-launch or Startup manager.</string>
     <string name="step_lock_recents">Open the recent apps screen and lock WAReply with the lock or pin icon, so cleaning does not close it.</string>
     <string name="step_samsung_sleep">In Settings, Battery, Background usage limits, remove WAReply from Sleeping apps and Deep sleeping apps, and turn off Put unused apps to sleep.</string>
@@ -416,4 +461,10 @@
     <string name="ai_endpoint_hint">Any chat completions address over https.</string>
     <string name="ai_reply_label">AI instructions (optional)</string>
     <string name="ai_reply_hint">For example: Answer as a bakery, short and friendly. Needs your AI key in Settings. If it fails, the replies above are used.</string>
+    <string name="web_headers_label">Extra headers (optional)</string>
+    <string name="web_headers_hint">One \"Name: value\" per line, such as a token for your server. Not saved in backups.</string>
+    <string name="web_headers_bad">Each line needs a name, a colon and a value. Up to 10 lines.</string>
+    <string name="log_webhook_title">Reply log</string>
+    <string name="log_webhook_info">Optional. After each reply, WAReply sends the message, the reply, the sender and the rule name to this address of yours. It never delays a reply.</string>
+    <string name="log_webhook_label">Log address</string>
 </resources>

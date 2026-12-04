@@ -56,5 +56,26 @@ fun AiSettingsScreen(vm: AppViewModel) {
             isError = bad,
             supportingText = { Text(stringResource(if (bad) R.string.web_reply_bad else R.string.ai_endpoint_hint)) },
         )
+
+        var logUrl by remember { mutableStateOf(prefs.logUrl) }
+        SectionHeader(stringResource(R.string.log_webhook_title))
+        Hint(stringResource(R.string.log_webhook_info))
+        val badLog = logUrl.isNotBlank() && !WebReply.validUrl(logUrl)
+        OutlinedTextField(
+            value = logUrl,
+            onValueChange = { text ->
+                if (text.length <= WebReply.MAX_URL) {
+                    logUrl = text
+                    // Save only a usable address, or clear it, so a half-typed one is never used.
+                    if (text.isBlank() || WebReply.validUrl(text)) prefs.logUrl = text
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.log_webhook_label)) },
+            placeholder = { Text("https://") },
+            singleLine = true,
+            isError = badLog,
+            supportingText = if (badLog) { { Text(stringResource(R.string.web_reply_bad)) } } else null,
+        )
     }
 }

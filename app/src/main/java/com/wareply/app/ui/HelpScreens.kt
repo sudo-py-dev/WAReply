@@ -60,6 +60,7 @@ private fun Outcome.label(): Int = when (this) {
     Outcome.RATE_LIMIT -> R.string.outcome_rate_limit
     Outcome.NO_RULE -> R.string.outcome_no_rule
     Outcome.NO_REPLY_BUTTON -> R.string.outcome_no_button
+    Outcome.EXCEPTION -> R.string.outcome_exception
 }
 
 private fun Verdict.label(): Int = when (this) {
@@ -251,6 +252,7 @@ private fun MessageTester(state: UiState) {
         Text(
             when {
                 state.settings.rules.isEmpty() -> stringResource(R.string.test_no_rules)
+                winner != null && winner.silent -> stringResource(R.string.test_exception, ruleTitle(winner))
                 winner != null -> stringResource(R.string.test_reply, ruleTitle(winner))
                 else -> stringResource(R.string.test_no_reply)
             },

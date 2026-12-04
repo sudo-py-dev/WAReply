@@ -1,0 +1,157 @@
+// Replies that wait for their delay, so the user can send one now or cancel it from a notification,
+// and so a rule can cancel the other replies still waiting for the same chat.
+package com.wareply.app.service
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.wareply.app.AppPrefs
+import com.wareply.app.R
+
+object PendingReplies {
+    private const val CHANNEL = "pending_replies"
+    private const val ACTION_SEND_NOW = "com.wareply.app.action.SEND_NOW"
+    private const val ACTION_CANCEL = "com.wareply.app.action.CANCEL_REPLY"
+    private const val EXTRA_ID = "id"
+    private const val MAX_PREVIEW = 120
+    /** Notification ids start here so they never clash with other notifications of the app. */
+    private const val FIRST_ID = 10_000
+
+    private class Entry(val chatKey: String, val handler: Handler, val token: Any, val run: Runnable)
+
+    private val entries = LinkedHashMap<Int, Entry>()
+    private var nextId = FIRST_ID
+
+    /**
+     * Sends [send] after [delayMillis] on [handler]. While it waits, a notification can send it now
+     * or cancel it, when the user turned that on.
+     */
+    fun schedule(
+        context: Context,
+        handler: Handler,
+        token: Any,
+        chatKey: String,
+        chatLabel: String,
+        preview: String,
+        delayMillis: Long,
+        send: () -> Unit,
+    ) {
+        if (delayMillis <= 0L) {
+            handler.postAtTime({ send() }, token, android.os.SystemClock.uptimeMillis())
+            return
+        }
+        val app = context.applicationContext
+        val id: Int
+        val runnable: Runnable
+        synchronized(entries) {
+            id = nextId
+            nextId = if (nextId == Int.MAX_VALUE) FIRST_ID else nextId + 1
+            runnable = Runnable {
+                if (take(id) != null) {
+                    dismiss(app, id)
+                    send()
+                }
+            }
+            entries[id] = Entry(chatKey, handler, token, runnable)
+        }
+        if (!handler.postDelayed(runnable, token, delayMillis)) {
+            take(id)
+            return
+        }
+        if (AppPrefs(app).pendingNotifications) show(app, id, chatLabel, preview, delayMillis)
+    }
+
+    /** Drops every reply still waiting for [chatKey]. */
+    fun cancelChat(context: Context, chatKey: String) {
+        val dropped = synchronized(entries) {
+            entries.filterValues { it.chatKey == chatKey }.keys.toList().mapNotNull { id -> take(id)?.let { id to it } }
+        }
+        dropped.forEach { (id, entry) ->
+            entry.handler.removeCallbacks(entry.run, entry.token)
+            dismiss(context.applicationContext, id)
+        }
+    }
+
+    /** Forgets every waiting reply, for example when Android disconnects the listener. */
+    fun clear(context: Context) {
+        val ids = synchronized(entries) { entries.keys.toList().also { entries.clear() } }
+        ids.forEach { dismiss(context.applicationContext, it) }
+    }
+
+    internal fun cancel(context: Context, id: Int) {
+        take(id)?.let { it.handler.removeCallbacks(it.run, it.token) }
+        dismiss(context.applicationContext, id)
+    }
+
+    internal fun sendNow(context: Context, id: Int) {
+        val entry = synchronized(entries) { entries[id] } ?: return dismiss(context.applicationContext, id)
+        entry.handler.removeCallbacks(entry.run, entry.token)
+        entry.handler.postAtTime(entry.run, entry.token, android.os.SystemClock.uptimeMillis())
+    }
+
+    private fun take(id: Int): Entry? = synchronized(entries) { entries.remove(id) }
+
+    private fun show(context: Context, id: Int, chatLabel: String, preview: String, delayMillis: Long) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(R.string.pending_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+        val seconds = ((delayMillis + 999) / 1000).toInt()
+        val notification = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_wareply_glyph)
+            .setContentTitle(context.getString(R.string.pending_title, chatLabel))
+            .setContentText(preview.take(MAX_PREVIEW))
+            .setSubText(context.getString(R.string.pending_in, context.resources.getQuantityString(R.plurals.seconds, seconds, seconds)))
+            .setWhen(System.currentTimeMillis() + delayMillis)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setTimeoutAfter(delayMillis + 5_000L)
+            .addAction(0, context.getString(R.string.pending_send_now), action(context, ACTION_SEND_NOW, id))
+            .addAction(0, context.getString(R.string.pending_cancel), action(context, ACTION_CANCEL, id))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(id, notification)
+        } catch (_: SecurityException) {
+            // The permission was taken back between the check and the call.
+        }
+    }
+
+    private fun dismiss(context: Context, id: Int) {
+        NotificationManagerCompat.from(context).cancel(id)
+    }
+
+    private fun action(context: Context, name: String, id: Int): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            id * 2 + if (name == ACTION_CANCEL) 1 else 0,
+            Intent(context, Receiver::class.java).setAction(name).putExtra(EXTRA_ID, id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /** Not exported: only the notification's own buttons reach it. */
+    class Receiver : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val id = intent.getIntExtra(EXTRA_ID, -1)
+            if (id < FIRST_ID) return
+            when (intent.action) {
+                ACTION_SEND_NOW -> sendNow(context, id)
+                ACTION_CANCEL -> cancel(context, id)
+            }
+        }
+    }
+}

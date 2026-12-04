@@ -3,7 +3,12 @@
 
 package com.wareply.app.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.os.Build
 import android.content.Intent
@@ -28,16 +33,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.AlertDialog
@@ -48,6 +51,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,16 +74,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
+import com.wareply.app.AppLanguage
+import com.wareply.app.ThemeMode
 import com.wareply.app.BuildConfig
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
-import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.debug.DeveloperSection
-import com.wareply.app.update.GitHubUpdates
 import com.wareply.app.update.Updates
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.launch
 
 /** What Android currently allows WAReply to do; read again whenever the app comes back. */
@@ -104,7 +111,7 @@ fun SubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
                 content = content,
@@ -152,12 +159,15 @@ private fun RowLayout(
     trailing: @Composable () -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.l, vertical = Space.m),
+        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = Space.l, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(Space.s),
+                tint = MaterialTheme.colorScheme.primary)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -172,18 +182,58 @@ fun Chevron() {
     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/**
+ * Turns on the notification for waiting replies. On Android 13 and later it asks for permission to
+ * post notifications first, and stays off when the user says no.
+ */
+@Composable
+private fun PendingNotificationsRow() {
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
+    fun granted() = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    var on by remember { mutableStateOf(prefs.pendingNotifications && granted()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        prefs.pendingNotifications = allowed
+        on = allowed
+    }
+    SwitchRow(Icons.Outlined.NotificationsActive, stringResource(R.string.pending_setting), stringResource(R.string.pending_setting_info), on) { wanted ->
+        if (wanted && Build.VERSION.SDK_INT >= 33 && !granted()) {
+            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            prefs.pendingNotifications = wanted
+            on = wanted
+        }
+    }
+}
+
 /** A row whose switch is the whole row, so the target is large and TalkBack reads one control. */
 @Composable
-fun SwitchRow(icon: ImageVector, title: String, supporting: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    RowLayout(icon, title, supporting, Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange)) {
-        Switch(checked = checked, onCheckedChange = null)
+fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    supporting: String?,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
+) {
+    RowLayout(icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)) {
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
 @Composable
-fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: () -> Unit) {
+fun SettingsScreen(
+    status: PhoneStatus,
+    vm: AppViewModel,
+    openAccessSettings: () -> Unit,
+    themeMode: ThemeMode,
+    changeTheme: (ThemeMode) -> Unit,
+    changeLanguage: (AppLanguage) -> Unit,
+) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.settings), vm::back) {
+        AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
         RowGroup(
             listOf(
@@ -203,21 +253,24 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
                         onClick = { openBatterySettings(context) },
                     )
                 },
-            ),
-        )
-
-        SectionHeader(stringResource(R.string.help_section))
-        RowGroup(
-            listOf(
+                {
+                    SettingRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
+                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
+                        onClick = { vm.openScreen(Page.BATTERY) })
+                },
                 {
                     SettingRow(Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
                         onClick = { vm.openScreen(Page.CHECK) })
                 },
-                {
-                    SettingRow(Icons.Outlined.BatteryChargingFull, stringResource(R.string.battery_guide_title),
-                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
-                        onClick = { vm.openScreen(Page.BATTERY) })
-                },
+            ),
+        )
+
+        SectionHeader(stringResource(R.string.replies_section))
+        RowGroup(listOf({ PendingNotificationsRow() }))
+
+        SectionHeader(stringResource(R.string.help_section))
+        RowGroup(
+            listOf(
                 {
                     SettingRow(Icons.Outlined.Link, stringResource(R.string.automation_title),
                         stringResource(R.string.automation_row),
@@ -247,30 +300,51 @@ fun SettingsScreen(status: PhoneStatus, vm: AppViewModel, openAccessSettings: ()
             UpdateRows()
         }
 
-        SectionHeader(stringResource(R.string.about))
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(Icons.Outlined.Info, stringResource(R.string.version),
-                        stringResource(R.string.version_value, ltr(BuildConfig.VERSION_NAME), stringResource(flavorName())))
-                },
-                { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
-                { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
-                {
-                    SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                        onClick = { context.startActivity(CrashReportActivity.intent(context)) })
-                },
-                {
-                    SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code), stringResource(R.string.source_code_info),
-                        onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") }) {
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-            ),
-        )
+        Box(Modifier.padding(top = Space.s)) {
+            RowGroup(listOf({
+                SettingRow(Icons.Outlined.Info, stringResource(R.string.about),
+                    stringResource(R.string.app_name), onClick = { vm.openScreen(Page.ABOUT) })
+            }))
+        }
 
         if (BuildConfig.FAKE_CHAT) DeveloperSection()
+    }
+}
+
+@Composable
+private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, changeLanguage: (AppLanguage) -> Unit) {
+    val language = AppLanguage.current(LocalContext.current)
+    var picker by rememberSaveable { mutableStateOf<Int?>(null) }
+    SectionHeader(stringResource(R.string.appearance))
+    RowGroup(listOf(
+        {
+            SettingRow(Icons.Outlined.Palette, stringResource(R.string.theme_mode), stringResource(mode.label),
+                onClick = { picker = R.string.theme_mode })
+        },
+        {
+            SettingRow(Icons.Outlined.Language, stringResource(R.string.app_language), stringResource(language.label),
+                onClick = { picker = R.string.app_language })
+        },
+    ))
+    picker?.let { title ->
+        val labels = if (title == R.string.theme_mode) ThemeMode.entries.map { it.label } else AppLanguage.entries.map { it.label }
+        val selected = if (title == R.string.theme_mode) mode.label else language.label
+        AlertDialog(
+            onDismissRequest = { picker = null },
+            title = { Text(stringResource(title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                    labels.forEachIndexed { index, label ->
+                        Choice(selected == label, stringResource(label)) {
+                            picker = null
+                            if (title == R.string.theme_mode) changeTheme(ThemeMode.entries[index])
+                            else changeLanguage(AppLanguage.entries[index])
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picker = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 
@@ -366,25 +440,25 @@ fun UpdateDialog() {
     )
 }
 
-private fun flavorName(): Int = when (BuildConfig.FLAVOR) {
+internal fun flavorName(): Int = when (BuildConfig.FLAVOR) {
     "fdroid" -> R.string.flavor_fdroid
     "play" -> R.string.flavor_play
     else -> R.string.flavor_github
 }
 
+/**
+ * Opens WAReply's own app info page, where every phone keeps the app's battery setting. Falls back
+ * to the list of all apps' battery optimization on phones without that page.
+ */
 internal fun openBatterySettings(context: Context) {
-    try {
-        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-    } catch (_: ActivityNotFoundException) {
-        openAppDetails(context)
-    }
-}
-
-private fun openAppDetails(context: Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
     } catch (_: ActivityNotFoundException) {
-        // Nothing to open on this device.
+        try {
+            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // Nothing to open on this device.
+        }
     }
 }
 

@@ -17,17 +17,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -42,7 +43,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -53,12 +59,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
@@ -67,6 +75,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.Schedule
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
@@ -88,13 +97,13 @@ fun ConditionPage(
                     }
                 },
                 title = { Text(title) },
-                actions = { Button(onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
+                actions = { FilledTonalButton(onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
             )
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.l),
             ) { content() }
@@ -142,49 +151,53 @@ fun WhoScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) 
 private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, onChange: (List<String>) -> Unit) {
     var entry by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
-    fun add() {
-        val value = entry.trim()
+    val full = names.size >= Rule.MAX_NAMES
+    fun add(candidate: String?): Boolean {
+        val value = candidate?.trim().orEmpty()
+        val phone = RuleEngine.phoneNumber(value)
+        val normalized = phone ?: value
         error = when {
-            value.isEmpty() -> null
-            value.startsWith('+') && RuleEngine.phoneNumber(value) == null -> R.string.number_invalid
-            names.any { it.equals(value, ignoreCase = true) } -> R.string.already_listed
-            names.size >= Rule.MAX_NAMES -> R.string.list_full
-            else -> {
-                onChange(names + (RuleEngine.phoneNumber(value) ?: value))
-                entry = ""
-                null
-            }
+            candidate == null -> R.string.contact_unreadable
+            value.startsWith('+') && phone == null -> R.string.number_invalid
+            names.any { (RuleEngine.phoneNumber(it) ?: it).equals(normalized, ignoreCase = true) } -> R.string.already_listed
+            full -> R.string.list_full
+            else -> null
         }
+        if (error != null || normalized.isEmpty()) return false
+        onChange(names + normalized)
+        return true
     }
+    fun addTyped() {
+        if (add(entry)) entry = ""
+    }
+
+    Hint(hint)
     OutlinedTextField(
         value = entry,
         onValueChange = { if (it.length <= Rule.MAX_NAME_ENTRY) { entry = it; error = null } },
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.name_entry)) },
+        enabled = !full,
         singleLine = true,
         isError = error != null,
-        supportingText = { Text(error?.let { stringResource(it) } ?: hint) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { add() }),
-        trailingIcon = {
-            IconButton(onClick = { add() }, enabled = entry.isNotBlank()) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add))
-            }
+        supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
+            { Text(stringResource(message)) }
         },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { addTyped() }),
     )
-    ContactPickerButton { picked ->
-        error = when {
-            picked == null -> R.string.contact_unreadable
-            names.any { it.equals(picked, ignoreCase = true) } -> R.string.already_listed
-            names.size >= Rule.MAX_NAMES -> R.string.list_full
-            else -> {
-                onChange(names + picked)
-                null
-            }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        FilledTonalButton(onClick = ::addTyped, enabled = entry.isNotBlank() && !full) {
+            Icon(Icons.Filled.Add, contentDescription = null)
+            Text(stringResource(R.string.add), Modifier.padding(start = Space.s))
         }
+        ContactPickerButton(enabled = !full) { add(it) }
     }
     if (names.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        if (showInvalid && names.any { it.startsWith('+') && RuleEngine.phoneNumber(it) == null }) {
+            Text(stringResource(R.string.number_invalid), color = MaterialTheme.colorScheme.error)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             names.forEach { name ->
                 val bad = showInvalid && name.startsWith('+') && RuleEngine.phoneNumber(name) == null
                 InputChip(
@@ -195,7 +208,7 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
                             textDirection = if (name.startsWith('+')) TextDirection.Ltr else TextDirection.Content))
                     },
                     trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
                     colors = if (bad) androidx.compose.material3.InputChipDefaults.inputChipColors(
                         labelColor = MaterialTheme.colorScheme.error) else androidx.compose.material3.InputChipDefaults.inputChipColors(),
                 )
@@ -205,7 +218,7 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
 }
 
 @Composable
-fun WhenScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
+fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val locale = locale()
     ConditionPage(stringResource(R.string.when_title), onDone) {
@@ -219,7 +232,7 @@ fun WhenScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule)
         val schedule = rule.schedule
         if (schedule != null) {
             SectionCard(stringResource(R.string.days)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     orderedDays(locale).forEach { day ->
                         val on = day.value in schedule.days
                         FilterChip(
@@ -228,20 +241,22 @@ fun WhenScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule)
                                 change { it.copy(schedule = schedule.copy(days = if (on) schedule.days - day.value else schedule.days + day.value)) }
                             },
                             label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics {
+                                contentDescription = day.getDisplayName(TextStyle.FULL, locale)
+                            },
                         )
                     }
                 }
-                if (RuleProblem.DAYS_REQUIRED in problems && schedule.days.isEmpty()) {
+                if (schedule.days.isEmpty()) {
                     Text(stringResource(R.string.days_required), color = MaterialTheme.colorScheme.error)
                 }
             }
             SectionCard(stringResource(R.string.hours)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                    OutlinedButton(onClick = { editing = true }, modifier = Modifier.weight(1f)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    OutlinedButton(onClick = { editing = true }) {
                         Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)))
                     }
-                    OutlinedButton(onClick = { editing = false }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { editing = false }) {
                         Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)))
                     }
                 }
@@ -260,12 +275,21 @@ fun WhenScreen(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule)
 @Composable
 private fun TimeDialog(minute: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     val picker = rememberTimePickerState(initialHour = minute / 60, initialMinute = minute % 60)
-    AlertDialog(
+    var useClock by rememberSaveable { mutableStateOf(true) }
+    val mode = if (useClock) TimePickerDisplayMode.Picker else TimePickerDisplayMode.Input
+    TimePickerDialog(
         onDismissRequest = onDismiss,
-        text = { TimePicker(picker) },
-        confirmButton = { TextButton(onClick = { onPick(picker.hour * 60 + picker.minute) }) { Text(stringResource(R.string.done)) } },
+        title = { TimePickerDialogDefaults.Title(displayMode = mode) },
+        modeToggleButton = { TimePickerDialogDefaults.DisplayModeToggle({ useClock = !useClock }, mode) },
+        confirmButton = {
+            TextButton(onClick = { onPick(picker.hour * 60 + picker.minute) }, enabled = picker.isInputValid) {
+                Text(stringResource(R.string.done))
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
+    ) {
+        if (useClock) TimePicker(picker) else TimeInput(picker)
+    }
 }
 
 @Composable
@@ -288,48 +312,73 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                     change { it.copy(delayMin = range.start.roundToInt(), delayMax = range.endInclusive.roundToInt()) }
                 },
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Hint(pluralStringResource(R.plurals.seconds, 0, 0))
+                Hint(pluralStringResource(R.plurals.seconds, Rule.MAX_DELAY, Rule.MAX_DELAY))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180).forEach { (low, high) ->
                     FilterChip(
                         selected = rule.delayMin == low && rule.delayMax == high,
                         onClick = { change { it.copy(delayMin = low, delayMax = high) } },
                         label = { Text(if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = UiSize.touchTarget),
                     )
                 }
             }
             Hint(stringResource(R.string.delay_info))
+        }
+        SectionCard(stringResource(R.string.cancel_pending_section)) {
+            SwitchRow(
+                Icons.Outlined.CancelScheduleSend,
+                stringResource(R.string.cancel_pending_title),
+                stringResource(R.string.cancel_pending_info),
+                rule.cancelPending,
+            ) { on -> change { it.copy(cancelPending = on) } }
         }
     }
 }
 
 @Composable
 fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
-    val presets = listOf(0, 60, 24 * 60, 7 * 24 * 60)
-    var custom by rememberSaveable { mutableStateOf(rule.pauseMinutes !in presets) }
-    var hours by rememberSaveable { mutableStateOf(if (rule.pauseMinutes > 0) (rule.pauseMinutes / 60).coerceAtLeast(1).toString() else "") }
+    val minutesPerHour = 60
+    val maxHours = Rule.MAX_PAUSE / minutesPerHour
+    val presets = listOf(0, minutesPerHour, 24 * minutesPerHour, Rule.MAX_PAUSE)
+    var custom by rememberSaveable { mutableStateOf(!rule.once && rule.pauseMinutes !in presets) }
+    var hours by rememberSaveable {
+        mutableStateOf(if (rule.pauseMinutes > 0) (rule.pauseMinutes / minutesPerHour).coerceAtLeast(1).toString() else "")
+    }
     ConditionPage(stringResource(R.string.pause), onDone) {
         SectionCard(stringResource(R.string.pause_title)) {
-            Column {
+            Column(Modifier.selectableGroup()) {
                 presets.forEach { minutes ->
-                    Choice(selected = !custom && rule.pauseMinutes == minutes, label = pauseSummary(minutes)) {
+                    Choice(selected = !custom && !rule.once && rule.pauseMinutes == minutes, label = pauseSummary(minutes)) {
                         custom = false
-                        change { it.copy(pauseMinutes = minutes) }
+                        change { it.copy(pauseMinutes = minutes, once = false) }
                     }
                 }
-                Choice(selected = custom, label = stringResource(R.string.custom)) { custom = true }
+                Choice(selected = rule.once, label = stringResource(R.string.pause_once)) {
+                    custom = false
+                    change { it.copy(pauseMinutes = 0, once = true) }
+                }
+                Choice(selected = custom, label = stringResource(R.string.custom)) {
+                    custom = true
+                    change { it.copy(once = false) }
+                }
             }
             if (custom) {
                 OutlinedTextField(
                     value = hours,
                     onValueChange = { text ->
-                        val digits = text.filter(Char::isDigit).take(3)
-                        hours = digits
-                        val value = digits.toIntOrNull()?.coerceIn(1, Rule.MAX_PAUSE / 60) ?: 0
-                        change { it.copy(pauseMinutes = value * 60) }
+                        if (text.length > maxHours.toString().length + 1) return@OutlinedTextField
+                        val digits = text.filter(Char::isDigit)
+                        val value = if (digits.isEmpty()) 0 else (digits.toIntOrNull() ?: maxHours).coerceAtMost(maxHours)
+                        hours = if (digits.isEmpty()) "" else value.toString()
+                        change { it.copy(pauseMinutes = value * minutesPerHour) }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.pause_hours)) },
+                    supportingText = { Text(stringResource(R.string.pause_max_hours, maxHours)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
@@ -342,7 +391,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 @Composable
 fun Choice(selected: Boolean, label: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {

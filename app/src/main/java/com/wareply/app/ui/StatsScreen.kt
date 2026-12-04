@@ -24,7 +24,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +73,7 @@ import com.wareply.app.R
 import com.wareply.app.stats.DayCount
 import com.wareply.app.stats.Stats
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -84,11 +90,16 @@ private const val CHART_DAYS = 7
 private const val TOP_RULES = 5
 
 @Composable
-fun StatsScreen(state: UiState, vm: AppViewModel) {
+fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     val stats = state.stats ?: Stats()
     val today = LocalDate.now()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    // The system picker chooses where the file goes, so an existing file is never overwritten silently.
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        uri?.let(vm::exportStats)
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -98,6 +109,9 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
                 },
                 title = { Text(stringResource(R.string.statistics)) },
                 actions = {
+                    IconButton(onClick = { export.launch("wareply-stats-$today.csv") }, enabled = stats.since != null) {
+                        Icon(Icons.Outlined.FileDownload, contentDescription = stringResource(R.string.stats_export))
+                    }
                     TextButton(onClick = { confirmReset = true }, enabled = stats.since != null,
                         modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.stats_reset)) }
                 },
@@ -106,13 +120,14 @@ fun StatsScreen(state: UiState, vm: AppViewModel) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.l),
             ) {
                 val day = stats.day(today)
                 StatSummary(day, stats.totalReplies)
-                SectionCard(stringResource(R.string.stats_last_days)) {
+                val chartPeriod = pluralStringResource(R.plurals.days, CHART_DAYS, CHART_DAYS)
+                SectionCard(stringResource(R.string.stats_last_days, chartPeriod)) {
                     if (stats.since == null) Hint(stringResource(R.string.stats_empty))
                     else WeekChart(stats.lastDays(today, CHART_DAYS))
                 }
@@ -307,7 +322,7 @@ private fun TopRules(stats: Stats, state: UiState) {
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l), color = MaterialTheme.colorScheme.outlineVariant)
                 val rule = state.settings.rules.firstOrNull { it.id == id }
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Space.l, vertical = Space.s),
+                    Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).padding(horizontal = Space.l, vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.l),
                 ) {

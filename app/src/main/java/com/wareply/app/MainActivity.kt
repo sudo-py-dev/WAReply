@@ -4,8 +4,10 @@ package com.wareply.app
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -17,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -24,6 +27,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +44,7 @@ import com.wareply.app.service.ReplyListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wareply.app.ui.AppViewModel
+import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
@@ -70,9 +75,14 @@ import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
     private var phone by mutableStateOf(PhoneStatus())
+    private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        migrateAppLanguage()
+        themeMode = AppPrefs(this).themeMode
         if (savedInstanceState == null && !intent.getBooleanExtra(SKIP_CRASH_REPORT, false) &&
             CrashGuard.hasReport(this)
         ) {
@@ -82,7 +92,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            AppTheme {
+            AppTheme(themeMode) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { App() }
             }
         }
@@ -92,6 +102,7 @@ class MainActivity : ComponentActivity() {
     private fun App() {
         val vm: AppViewModel = viewModel()
         val state by vm.ui.collectAsStateWithLifecycle()
+        val editorScroll = key(state.draft?.id) { rememberScrollState() }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
         val snackbar = remember { SnackbarHostState() }
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -105,6 +116,8 @@ class MainActivity : ComponentActivity() {
         val restored = stringResource(R.string.restore_done)
         val invalid = stringResource(R.string.restore_invalid)
         val tooMany = pluralStringResource(R.plurals.restore_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
+        val statsSaved = stringResource(R.string.stats_export_saved)
+        val statsFailed = stringResource(R.string.stats_export_failed)
         // Collected once, not keyed on the notice: clearing the notice would otherwise restart
         // the effect and cancel the snackbar it just started.
         LaunchedEffect(vm) {
@@ -125,6 +138,8 @@ class MainActivity : ComponentActivity() {
                         }
                     Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
                     Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
+                    Notice.STATS_SAVED -> snackbar.showSnackbar(statsSaved)
+                    Notice.STATS_FAILED -> snackbar.showSnackbar(statsFailed, duration = SnackbarDuration.Long)
                 }
             }
         }
@@ -142,19 +157,20 @@ class MainActivity : ComponentActivity() {
         ) { (page, _) ->
             val draft = state.draft
             when {
-                page == Page.STATS -> StatsScreen(state, vm)
-                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings)
+                page == Page.STATS -> StatsScreen(state, vm, snackbar)
+                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
                 page == Page.AI -> AiSettingsScreen(vm)
                 page == Page.AUTOMATION -> AutomationScreen(vm)
+                page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
                 page == Page.LOG -> LogScreen(vm)
                 page == Page.CHECK -> CheckupScreen(state, phone, vm, ::openAccessSettings)
                 page == Page.PRIVACY -> PrivacyScreen(vm::back)
                 page == Page.LICENSES -> LicensesScreen(vm::back)
                 page == Page.HOME || draft == null -> HomeScreen(state, phone.access, snackbar, vm, ::openAccessSettings)
-                page == Page.EDITOR -> EditorScreen(state, snackbar, vm, ::leave)
+                page == Page.EDITOR -> EditorScreen(state, snackbar, vm, editorScroll, ::leave)
                 page == Page.WHO -> WhoScreen(draft, state.problems, vm::change, vm::back)
-                page == Page.WHEN -> WhenScreen(draft, state.problems, vm::change, vm::back)
+                page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
                 page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
                 page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
                 page == Page.FOLLOW_UPS -> FollowUpsScreen(state, snackbar, vm)
@@ -169,6 +185,17 @@ class MainActivity : ComponentActivity() {
                 vm.back()
             }
         }
+    }
+
+    private fun changeTheme(mode: ThemeMode) {
+        AppPrefs(this).themeMode = mode
+        themeMode = mode
+    }
+
+    private fun changeLanguage(language: AppLanguage) {
+        if (AppLanguage.current(this) == language) return
+        language.apply(this)
+        if (Build.VERSION.SDK_INT < 33) recreate()
     }
 
     private fun openAccessSettings() {

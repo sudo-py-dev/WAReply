@@ -1,14 +1,26 @@
 <resources>
+    <string name="appearance">מראה</string>
+    <string name="theme_mode">ערכת נושא</string>
+    <string name="app_language">שפת האפליקציה</string>
+    <string name="follow_system">לפי הגדרות המכשיר</string>
+    <string name="theme_light">בהיר</string>
+    <string name="theme_dark">כהה</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
+    <string name="pause_max_hours">מקסימום: %d</string>
+    <string name="match_mode">סוג התאמה: %s</string>
+    <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">תשובות אוטומטיות</string>
     <string name="status_on">עונה להודעות חדשות שמתאימות לכלל.</string>
-    <string name="status_off">התשובות האוטומטיות כבויות. אפשר להפעיל אותן במתג למעלה.</string>
+    <string name="status_off">כבוי</string>
     <string name="access_title">הגישה להתראות כבויה</string>
     <string name="access_needed">WAReply קורא התראות נכנסות של WhatsApp ועונה דרך כפתור התשובה שלהן. הכול נשאר בטלפון הזה.</string>
     <string name="access_allow">מתן גישה</string>
     <string name="rules_empty_title">עדיין אין כללים</string>
-    <string name="rules_empty">אפשר להקיש על כלל חדש כדי לבחור אילו הודעות יקבלו תשובה אוטומטית ומה יהיה כתוב בה.</string>
-    <string name="rule_limit">הגעת למגבלה של 50 כללים.</string>
+    <string name="rules_empty">כאן בוחרים לאילו הודעות לענות ומה לשלוח בתשובה.</string>
+    <string name="rule_limit">הגעת למגבלת הכללים (%d).</string>
     <string name="rule_on">פועל</string>
     <string name="rule_off">כבוי</string>
     <string name="rule_actions">פעולות נוספות עבור %1$s</string>
@@ -57,7 +69,15 @@
     <string name="match_exact_info">כל ההודעה שווה למילת מפתח. אותיות גדולות, ניקוד ורווחים מיותרים לא משנים.</string>
     <string name="match_contains_info">ההודעה כוללת מילת מפתח במקום כלשהו. מפרידים בין מילות מפתח בפסיקים.</string>
     <string name="match_starts_info">ההודעה מתחילה במילת מפתח. מפרידים בין מילות מפתח בפסיקים.</string>
-    <string name="match_regex_info">למתקדמים: ביטוי רגולרי של RE2. מוסיפים (?i) כדי להתעלם מאותיות גדולות.</string>
+    <string name="match_regex_info">למתקדמים: ביטוי רגולרי. מוסיפים (?i) כדי להתעלם מאותיות גדולות. טקסט בסוגריים אפשר להכניס לתשובה בתור {capture_1}.</string>
+    <string name="match_ends">מסתיימת ב</string>
+    <string name="match_ends_info">ההודעה מסתיימת באחת ממילות המפתח. מפרידים מילות מפתח בפסיקים.</string>
+    <string name="match_wildcard">תו כללי</string>
+    <string name="match_wildcard_info">הסימן * מחליף כל טקסט, למשל price*today או *order*. כל ההודעה צריכה להתאים.</string>
+    <string name="match_similar">דומה</string>
+    <string name="match_similar_info">ההודעה קרובה לאחת ממילות המפתח, כך ששגיאות הקלדה קטנות עדיין מתאימות.</string>
+    <string name="similarity_value">רמת הדמיון: %1$d%%</string>
+    <string name="similarity_info">ערך נמוך יותר מאפשר יותר שגיאות הקלדה. 75%% מתאים לרוב מילות המפתח.</string>
     <string name="try_message">ניסיון עם הודעה</string>
     <string name="matched">ההודעה הזו תקבל תשובה.</string>
     <string name="no_match">ההודעה הזו לא מתאימה.</string>
@@ -80,6 +100,13 @@
     <string name="ph_time">השעה הנוכחית</string>
     <string name="ph_date">התאריך של היום</string>
     <string name="ph_day">היום בשבוע</string>
+    <string name="ph_last_name">שם המשפחה של השולח</string>
+    <string name="ph_hour">שעה (00 עד 23)</string>
+    <string name="ph_minute">דקה</string>
+    <string name="ph_day_of_month">היום בחודש</string>
+    <string name="ph_month">שם החודש</string>
+    <string name="ph_year">שנה</string>
+    <string name="ph_capture">טקסט שנתפס %1$d</string>
 
     <string name="only_if">רק אם</string>
     <string name="optional">לא חובה</string>
@@ -102,7 +129,9 @@
     <string name="unknown_numbers">לא מוכרים</string>
     <string name="senders_info">שמור פירושו ש־WhatsApp מציג שם. לא מוכר פירושו שמוצג רק מספר טלפון.</string>
     <string name="only_these">רק הצ׳אטים האלה</string>
-    <string name="only_these_info">אם הרשימה ריקה, כולם מקבלים תשובה.</string>
+    <string name="only_these_info">כשהרשימה ריקה, חלות הגדרות הצ׳אטים והשולחים שלמעלה.</string>
+    <string name="who_groups_and_saved">קבוצות ואנשי קשר שמורים</string>
+    <string name="who_groups_and_unknown">קבוצות ומספרים לא מוכרים</string>
     <string name="never_these">אף פעם לא לצ׳אטים האלה</string>
     <string name="never_these_info">הם אף פעם לא יקבלו תשובה מהכלל הזה, גם אם הם ברשימה למעלה.</string>
     <string name="name_entry">שם, קבוצה או +מספר</string>
@@ -138,6 +167,17 @@
     <string name="delay_wait">המתנה לפני התשובה</string>
     <string name="seconds_range">%1$d עד %2$d שנ׳</string>
     <string name="delay_info">WAReply ממתין זמן אקראי בטווח הזה, כך שהתשובות נראות פחות אוטומטיות. אותו ערך פעמיים נותן המתנה קבועה.</string>
+    <string name="cancel_pending_section">תשובות אחרות שממתינות</string>
+    <string name="cancel_pending_title">לבטל אותן בצ\'אט הזה</string>
+    <string name="cancel_pending_info">כשהכלל הזה עונה, תשובות מכללים אחרים שעדיין ממתינות לאותו צ\'אט לא יישלחו.</string>
+    <string name="replies_section">תשובות</string>
+    <string name="pending_setting">הצגת תשובות ממתינות</string>
+    <string name="pending_setting_info">התראה לכל תשובה מושהית, עם \"שליחה עכשיו\" ו\"ביטול\".</string>
+    <string name="pending_channel">תשובות ממתינות</string>
+    <string name="pending_title">תשובה אל %1$s</string>
+    <string name="pending_in">תישלח בעוד %1$s</string>
+    <string name="pending_send_now">שליחה עכשיו</string>
+    <string name="pending_cancel">ביטול</string>
     <plurals name="seconds">
         <item quantity="one">שנייה אחת</item>
         <item quantity="two">%d שניות</item>
@@ -192,6 +232,9 @@
     <string name="restore_into_empty">הכללים שבגיבוי יתווספו ל-WAReply.</string>
     <string name="backup_saved">הכללים גובו</string>
     <string name="backup_failed">לא ניתן לשמור את הגיבוי. אפשר לנסות תיקייה אחרת.</string>
+    <string name="stats_export">שמירה כגיליון (CSV)</string>
+    <string name="stats_export_saved">הסטטיסטיקה נשמרה</string>
+    <string name="stats_export_failed">לא ניתן לשמור את הקובץ. אפשר לנסות תיקייה אחרת.</string>
     <string name="restore_done">הכללים שוחזרו</string>
     <string name="restore_invalid">הקובץ הזה אינו גיבוי של WAReply, או שאין בו כללים.</string>
     <plurals name="restore_too_many">
@@ -224,7 +267,7 @@
     <string name="stats_messages_today">הודעות היום</string>
     <string name="stats_replies_today">תשובות היום</string>
     <string name="stats_replies_total">סך כל התשובות</string>
-    <string name="stats_last_days">7 הימים האחרונים</string>
+    <string name="stats_last_days">%s אחרונים</string>
     <string name="stats_empty">הספירות יופיעו כאן אחרי ש-WAReply יקרא הודעת WhatsApp כשהתשובות האוטומטיות פועלות.</string>
     <string name="stats_messages">הודעות</string>
     <string name="stats_replies">תשובות</string>
@@ -252,11 +295,11 @@
     <string name="settings">הגדרות</string>
     <string name="phone_setup">הגדרת הטלפון</string>
     <string name="notification_access">גישה להתראות</string>
-    <string name="access_on">מותרת. WAReply יכולה לקרוא הודעות WhatsApp ולענות עליהן.</string>
-    <string name="access_off">לא מותרת. יש להקיש כדי לאשר, אחרת לא יישלחו תשובות.</string>
-    <string name="battery">סוללה</string>
-    <string name="battery_on">ללא הגבלה. Android לא יעצור את WAReply ברקע.</string>
-    <string name="battery_off">עם אופטימיזציה. Android עלול לעצור תשובות ברקע. יש להקיש ולבחור \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="access_on">מותרת</string>
+    <string name="access_off">כבויה. יש להפעיל כדי לשלוח תשובות.</string>
+    <string name="battery">מיטוב סוללה</string>
+    <string name="battery_on">ללא הגבלה</string>
+    <string name="battery_off">עם אופטימיזציה. הקישו כדי לפתוח את פרטי האפליקציה, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
     <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
@@ -276,7 +319,6 @@
     <string name="update_ready_info">העדכון הורד ונבדק. Android יבקש ממך לאשר את ההתקנה.</string>
     <string name="later">אחר כך</string>
     <string name="about">אודות</string>
-    <string name="version">גרסה</string>
     <string name="version_value">%1$s (%2$s)</string>
     <string name="flavor_github">GitHub</string>
     <string name="flavor_fdroid">F-Droid</string>
@@ -285,20 +327,18 @@
     <string name="licenses">רישיונות קוד פתוח</string>
     <string name="licenses_info">WAReply בנויה בעזרת פרויקטי הקוד הפתוח האלה. יש להקיש על פרויקט כדי לקרוא את הרישיון שלו.</string>
     <string name="source_code">קוד מקור</string>
-    <string name="source_code_info">פתיחת הפרויקט ב-GitHub</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary_title">בקצרה</string>
     <string name="privacy_summary">WAReply פועלת רק בטלפון הזה. אין חשבון, אין שרת, אין פרסומות ואין מעקב. אף אחד, כולל המפתח, לא רואה את ההודעות, אנשי הקשר או הכללים שלך.</string>
     <string name="privacy_read_title">מה WAReply קוראת</string>
     <string name="privacy_read">עם גישה להתראות, WAReply קוראת התראות חדשות של WhatsApp ו-WhatsApp Business: שם השולח או המספר, שם הקבוצה ותוכן ההודעה. היא משתמשת בהם רק כדי לבחור כלל ולענות דרך כפתור התשובה של ההתראה. התראות של אפליקציות אחרות לא נקראות.</string>
     <string name="privacy_stored_title">מה נשמר</string>
-    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android. יומן התשובות שומר עד 100 הודעות אחרונות כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
+    <string name="privacy_stored">הכללים וההגדרות נשמרים באחסון הפרטי של WAReply. כדי להשהות צ\'אטים ולברך צ\'אטים חדשים נשמרת היסטוריה קצרה של קודים מעורבלים (גיבובים) וזמנים בלבד, אף פעם לא שמות או הודעות. הסטטיסטיקה כוללת ספירות בלבד. שום דבר לא נכלל בגיבויים של Android.\n\nיומן התשובות שומר עד %s כזמן, שם השולח או הקבוצה ומה קרה, אף פעם לא את טקסט ההודעה. אפשר לנקות אותו בהגדרות.</string>
     <string name="privacy_network_title">אינטרנט</string>
     <string name="privacy_network_github">הגרסה הזו מתחברת ל-github.com רק כדי לבדוק ולהוריד עדכונים של WAReply. אפשר לכבות את הבדיקה האוטומטית בהגדרות. ההודעות, אנשי הקשר והכללים שלך אף פעם לא נשלחים. רק אם תגדירו לכלל כתובת תשובה מהרשת, WAReply שולחת את טקסט ההודעה ושם השולח של אותו כלל לכתובת הזו, ולשום מקום אחר. אם תגדירו לכלל קישור לגיליון Google, WAReply מורידה את הגיליון מ-Google (שום מידע על ההודעות שלכם לא נשלח). אם תוסיפו מפתח AI ותתנו לכלל הוראות AI, WAReply שולחת את טקסט ההודעה הנכנסת של אותו כלל לכתובת ה-AI שבחרתם.</string>
     <string name="privacy_network_none">לגרסה הזו אין גישה לאינטרנט בכלל. חנות האפליקציות מטפלת בעדכונים.</string>
     <string name="privacy_control_title">השליטה בידיים שלך</string>
-    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את כל מה שנשמר.</string>
+    <string name="privacy_control">אפשר לכבות את הגישה להתראות בהגדרות Android בכל רגע. אפשר לגבות את הכללים לקובץ שבוחרים. הסרת WAReply מוחקת את נתוני האפליקציה מהמכשיר. גיבויים שייצאת נשארים במיקום שבחרת.</string>
     <string name="crash_reports">דוחות קריסה</string>
     <string name="crash_instructions">עיינו בדוח שלמטה והעתיקו אותו. פתחו את GitHub, התחברו ותנו לדיווח כותרת קצרה. הדביקו את הדוח והוסיפו את השלבים שהובילו לקריסה ומה ציפיתם שיקרה. דיווחים ב־GitHub עשויים להיות פומביים, לכן השמיטו פרטים אישיים. שלחו כשתהיו מוכנים.</string>
     <string name="crash_copy">העתקת הדוח</string>
@@ -326,7 +366,7 @@
     <string name="match_elsewhere">ההתאמה נמצאת בשדה שלא מוצג כאן.</string>
 
     <!-- Help: reply log and checkup -->
-    <string name="help_section">עזרה</string>
+    <string name="help_section">פעילות ואוטומציה</string>
     <string name="check_title">לא עובד?</string>
     <string name="check_subtitle">בדיקה למה תשובות לא נשלחות.</string>
     <string name="log_title">יומן תשובות</string>
@@ -368,7 +408,7 @@
     <string name="finding_no_button">וואטסאפ לא הציגה כפתור תשובה</string>
     <string name="finding_no_button_fix">בוואטסאפ, הפעילו התראות הודעות וודאו שהן מציגות את טקסט ההודעה.</string>
     <string name="finding_battery">אופטימיזציית סוללה עלולה לעצור את WAReply</string>
-    <string name="finding_battery_fix">הקישו ובחרו \"ללא אופטימיזציה\" עבור WAReply.</string>
+    <string name="finding_battery_fix">הקישו כדי לפתוח את פרטי האפליקציה של WAReply, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
     <string name="test_title">בדיקת הודעה</string>
     <string name="test_info">אפשר לראות איזה כלל עונה להודעה, ולמה האחרים לא.</string>
     <string name="test_message">הודעה</string>
@@ -376,6 +416,12 @@
     <string name="test_group">צ׳אט קבוצתי</string>
     <string name="test_run">בדיקה</string>
     <string name="test_reply">ההודעה הזו מקבלת תשובה מהכלל %1$s.</string>
+    <string name="test_exception">הכלל %1$s תופס את ההודעה הזו, ולכן היא לא מקבלת תשובה.</string>
+    <string name="outcome_exception">ללא תשובה: כלל \"לא לענות\" תפס אותה</string>
+    <string name="silent_title">לא לענות</string>
+    <string name="silent_info">משמש כחריג. הודעות שמתאימות לא מקבלות תשובה, ואף כלל שמתחתיו לא עונה להן.</string>
+    <string name="silent_summary">ללא תשובה</string>
+    <string name="pause_once">פעם אחת בכל צ\'אט, ולא יותר</string>
     <string name="test_no_reply">אף כלל לא עונה להודעה הזו.</string>
     <string name="test_no_rules">עדיין אין לכם כללים.</string>
     <string name="test_rules">כלל אחר כלל</string>
@@ -388,7 +434,6 @@
     <string name="battery_guide_phone">הטלפון שלכם</string>
     <string name="battery_guide_ok">השימוש בסוללה עבור WAReply לא מוגבל.</string>
     <string name="battery_guide_bad">השימוש בסוללה עבור WAReply עדיין עם אופטימיזציה.</string>
-    <string name="battery_open_settings">פתיחת הגדרות הסוללה</string>
     <string name="app_info_open">פתיחת הגדרות האפליקציה</string>
     <string name="brand_samsung">סמסונג</string>
     <string name="brand_xiaomi">שיאומי, Redmi, POCO</string>
@@ -399,7 +444,7 @@
     <string name="brand_realme">ריאלמי</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">אחר</string>
-    <string name="step_unrestricted">הגדירו את השימוש בסוללה של WAReply כ\"ללא הגבלה\", או בחרו \"ללא אופטימיזציה\".</string>
+    <string name="step_unrestricted">פתחו את פרטי האפליקציה של WAReply. הקישו על סוללה (בחלק מהטלפונים: חשמל או שימוש בסוללה) ובחרו \"ללא הגבלה\" או \"ללא הגבלות\".</string>
     <string name="step_autostart">הפעילו הפעלה אוטומטית עבור WAReply. בחלק מהטלפונים זה נקרא Auto-launch או מנהל הפעלה.</string>
     <string name="step_lock_recents">פתחו את מסך האפליקציות האחרונות ונעלו את WAReply בסמל המנעול או הסיכה, כדי שניקוי לא יסגור אותה.</string>
     <string name="step_samsung_sleep">בהגדרות, סוללה, מגבלות שימוש ברקע, הסירו את WAReply מרשימת האפליקציות בשינה ומרשימת השינה העמוקה, וכבו את האפשרות להרדים אפליקציות שאינן בשימוש.</string>
@@ -429,4 +474,10 @@
     <string name="ai_endpoint_hint">כל כתובת chat completions ב-https.</string>
     <string name="ai_reply_label">הוראות AI (לא חובה)</string>
     <string name="ai_reply_hint">לדוגמה: ענו כמו מאפייה, קצר וידידותי. דורש את מפתח ה-AI בהגדרות. אם זה נכשל, משתמשים בתשובות שלמעלה.</string>
+    <string name="web_headers_label">כותרות נוספות (לא חובה)</string>
+    <string name="web_headers_hint">\"שם: ערך\" אחד בכל שורה, למשל טוקן לשרת שלך. לא נשמר בגיבויים.</string>
+    <string name="web_headers_bad">כל שורה צריכה שם, נקודתיים וערך. עד 10 שורות.</string>
+    <string name="log_webhook_title">יומן תשובות</string>
+    <string name="log_webhook_info">לא חובה. אחרי כל תשובה, WAReply שולח לכתובת שלך את ההודעה, התשובה, השולח ושם הכלל. זה אף פעם לא מעכב תשובה.</string>
+    <string name="log_webhook_label">כתובת היומן</string>
 </resources>

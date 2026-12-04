@@ -23,12 +23,13 @@ object Backup {
         prettyPrint = true
     }
 
+    /** Web headers often hold a server token, so they never leave the phone in a backup file. */
     fun export(rules: List<Rule>): String =
-        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map(RuleStore::sanitize)))
+        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map { RuleStore.sanitize(it).copy(webHeaders = "") }))
 
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
     fun read(text: String): List<Rule>? {
-        if (text.length > MAX_BYTES) return null
+        if (!boundedRuleJson(text, MAX_BYTES)) return null
         val file = try {
             json.decodeFromString(BackupFile.serializer(), text)
         } catch (_: SerializationException) {
@@ -36,7 +37,7 @@ object Backup {
         } catch (_: IllegalArgumentException) {
             return null
         }
-        if (file.app != APP || file.version !in 1..VERSION) return null
+        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
         return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) })
     }
 
@@ -45,7 +46,7 @@ object Backup {
      * incoming messages somewhere the user never chose, so imports drop them and the user sets
      * them again on purpose.
      */
-    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", sheetUrl = "", aiPrompt = "")
+    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", sheetUrl = "", aiPrompt = "")
 
     /**
      * Adds imported rules after the current ones. Imported rules get new ids, so importing the

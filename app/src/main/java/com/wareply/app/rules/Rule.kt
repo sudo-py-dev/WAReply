@@ -20,6 +20,11 @@ enum class MatchType {
     EXACT,
     CONTAINS,
     STARTS_WITH,
+    ENDS_WITH,
+    /** Keywords may use * for any text, such as "price*today". The whole message must fit. */
+    WILDCARD,
+    /** The whole message is close to a keyword, so typos still match. See [Rule.similarity]. */
+    SIMILAR,
     REGEX,
 }
 
@@ -66,6 +71,8 @@ data class Rule(
     val matchType: MatchType = MatchType.CONTAINS,
     /** Comma-separated keywords, or a single RE2 pattern for [MatchType.REGEX]. */
     val trigger: String = "",
+    /** For [MatchType.SIMILAR]: how close, in percent, the message must be to a keyword. */
+    val similarity: Int = DEFAULT_SIMILARITY,
     val replies: List<String> = listOf(""),
     val replyMode: ReplyMode = ReplyMode.ALL,
     val chats: ChatScope = ChatScope.DIRECT,
@@ -76,8 +83,14 @@ data class Rule(
     val ignore: List<String> = emptyList(),
     val delayMin: Int = 0,
     val delayMax: Int = 0,
+    /** When this rule answers, drop the replies other rules still have waiting for the same chat. */
+    val cancelPending: Boolean = false,
     /** After replying in a chat, stay quiet there for this many minutes. 0 means off. */
     val pauseMinutes: Int = 0,
+    /** Answer each chat only once, ever. Takes the place of [pauseMinutes]. */
+    val once: Boolean = false,
+    /** An exception: matching messages get no reply, and no rule below this one answers them. */
+    val silent: Boolean = false,
     val schedule: Schedule? = null,
     /** Set for a follow-up: it answers only right after this parent rule replied in the chat. */
     val parentId: String? = null,
@@ -85,6 +98,8 @@ data class Rule(
     val followUpMinutes: Int = 10,
     /** Optional https address that picks the reply (github build only). The replies above are the fallback. */
     val webUrl: String = "",
+    /** Extra headers for [webUrl], one "Name: value" per line, such as a token for the user's server. */
+    val webHeaders: String = "",
     /** Optional published Google Sheet (CSV): keyword and reply rows that pick the reply (github build only). */
     val sheetUrl: String = "",
     /** Optional instructions for an AI reply, such as "Answer as a bakery." Needs the AI key in Settings (github build only). */
@@ -104,6 +119,10 @@ data class Rule(
         const val MAX_DELAY = 300
         const val MAX_PAUSE = 7 * 24 * 60
         const val MAX_MESSAGE = 2048
+        const val MIN_SIMILARITY = 50
+        const val DEFAULT_SIMILARITY = 75
+        const val MAX_SIMILARITY = 100
+        const val MAX_CAPTURES = 9
     }
 }
 

@@ -3,11 +3,23 @@ package com.wareply.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.core.content.edit
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.WebReply
 
 class AppPrefs(context: Context) {
     private val preferences = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+
+    var themeMode: ThemeMode
+        get() {
+            val saved = preferences.getString(THEME_MODE, null)
+            return ThemeMode.entries.firstOrNull { it.name == saved } ?: ThemeMode.SYSTEM
+        }
+        set(value) = preferences.edit { putString(THEME_MODE, value.name) }
+
+    internal var legacyLanguage: String
+        get() = preferences.getString(LANGUAGE, "").orEmpty()
+        set(value) = preferences.edit { putString(LANGUAGE, value) }
 
     /** Check GitHub for a newer version when the app opens (github flavor only). */
     var autoUpdate: Boolean
@@ -23,7 +35,7 @@ class AppPrefs(context: Context) {
      * person. Release builds always answer WhatsApp and ignore this setting.
      */
     var fakeChatOnly: Boolean
-        get() = BuildConfig.FAKE_CHAT && preferences.getBoolean(FAKE_ONLY, true)
+        get() = BuildConfig.FAKE_CHAT && (BuildConfig.ISOLATED_FAKE_CHAT || preferences.getBoolean(FAKE_ONLY, true))
         @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(FAKE_ONLY, value).apply()
 
     /** Lets Tasker, MacroDroid and similar apps switch auto-reply on or off. Off by default. */
@@ -35,6 +47,16 @@ class AppPrefs(context: Context) {
     var automationToken: String
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
         @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
+
+    /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
+    var pendingNotifications: Boolean
+        get() = preferences.getBoolean(PENDING_NOTIFICATIONS, false)
+        set(value) = preferences.edit { putBoolean(PENDING_NOTIFICATIONS, value) }
+
+    /** The user's own https address that gets a copy of each sent reply. Empty means off. Github build only. */
+    var logUrl: String
+        get() = preferences.getString(LOG_URL, "").orEmpty()
+        set(value) = preferences.edit { putString(LOG_URL, value.trim().take(WebReply.MAX_URL)) }
 
     /** The user's own AI provider key. Stays in private app storage and is never backed up or logged. */
     var aiKey: String
@@ -55,6 +77,10 @@ class AppPrefs(context: Context) {
     }
 
     private companion object {
+        const val THEME_MODE = "theme_mode"
+        const val LANGUAGE = "language"
+        const val PENDING_NOTIFICATIONS = "pending_notifications"
+        const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"
         const val AI_MODEL = "ai_model"
         const val AI_ENDPOINT = "ai_endpoint"
@@ -65,4 +91,10 @@ class AppPrefs(context: Context) {
         const val LAST_CHECK = "last_update_check"
         const val FAKE_ONLY = "fake_chat_only"
     }
+}
+
+enum class ThemeMode(val label: Int) {
+    SYSTEM(R.string.follow_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark),
 }

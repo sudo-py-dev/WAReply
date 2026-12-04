@@ -46,6 +46,7 @@ enum class Page {
     CHECK,
     BATTERY,
     AUTOMATION,
+    ABOUT,
     AI,
     PRIVACY,
     LICENSES,
@@ -60,12 +61,15 @@ enum class Notice {
     RESTORED,
     RESTORE_INVALID,
     RESTORE_TOO_MANY,
+    STATS_SAVED,
+    STATS_FAILED,
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
 data class Draft(
     val rule: Rule,
     val original: Rule?,
+    val initial: Rule = rule,
     val page: Page = Page.EDITOR,
     val problems: List<RuleProblem> = emptyList(),
 )
@@ -88,7 +92,7 @@ data class UiState(
     val draft: Rule? get() = top?.rule
     val problems: List<RuleProblem> get() = top?.problems.orEmpty()
     val isNew: Boolean get() = top?.original == null
-    val dirty: Boolean get() = top?.let { it.rule != it.original } == true
+    val dirty: Boolean get() = top?.let { it.rule != (it.original ?: it.initial) } == true
 
     /** The rule the open follow-up answers after, from the editor below it or saved rules. */
     val parent: Rule?
@@ -108,6 +112,7 @@ data class UiState(
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
+    private val imports = Mutex()
     private val state = MutableStateFlow(UiState())
     private val statsStore = StatsStore(application)
     private val resolver = application.contentResolver
@@ -290,6 +295,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Writes the statistics as CSV to a file the user picked, with rule names instead of ids. */
+    fun exportStats(uri: Uri) {
+        val names = state.value.settings.rules.associate { it.id to (it.name.ifBlank { RuleEngine.keywords(it.trigger).firstOrNull() }) }
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) { statsStore.read().toCsv { names[it] } }
+            val written = writeText(uri, text)
+            state.update { it.copy(notice = if (written) Notice.STATS_SAVED else Notice.STATS_FAILED) }
+        }
+    }
+
+    private suspend fun writeText(uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            // "wt" truncates, so a shorter file never leaves old bytes behind.
+            resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+    }
+
     /** Writes every rule to a file the user picked in the system file picker. */
     fun backUp(uri: Uri) {
         val text = Backup.export(state.value.settings.rules)
@@ -313,26 +341,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Reads a backup file; the rules wait in [UiState.pendingRestore] until the user decides. */
     fun readBackup(uri: Uri) {
         viewModelScope.launch {
-            val rules = withContext(Dispatchers.IO) {
-                try {
-                    resolver.openInputStream(uri)?.use { input ->
-                        // Read one byte past the limit to tell a full file from a cut-off one.
-                        val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
-                        if (bytes.size > Backup.MAX_BYTES) null else Backup.read(bytes.toString(Charsets.UTF_8))
-                    }
-                } catch (_: IOException) {
-                    null
-                } catch (_: SecurityException) {
-                    null
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
+            if (!imports.tryLock()) return@launch
+            try {
+                readBackupOnce(uri)
+            } finally {
+                imports.unlock()
             }
-            state.update {
-                when {
-                    rules.isNullOrEmpty() -> it.copy(notice = Notice.RESTORE_INVALID)
-                    else -> it.copy(pendingRestore = rules)
+        }
+    }
+
+    private suspend fun readBackupOnce(uri: Uri) {
+        val rules = withContext(Dispatchers.IO) {
+            try {
+                resolver.openInputStream(uri)?.use { input ->
+                    // Read one byte past the limit to tell a full file from a cut-off one.
+                    val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
+                    if (bytes.size > Backup.MAX_BYTES) null
+                    else Backup.read(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
                 }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        state.update {
+            when {
+                rules.isNullOrEmpty() -> it.copy(notice = Notice.RESTORE_INVALID)
+                else -> it.copy(pendingRestore = rules)
             }
         }
     }
@@ -368,6 +406,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             while (out.size() < limit) {
                 val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
                 if (read < 0) break
+                if (read == 0) throw IOException("Backup stream made no progress")
                 out.write(buffer, 0, read)
             }
             return out.toByteArray()

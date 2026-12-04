@@ -32,6 +32,9 @@ fun MatchType.label(): Int = when (this) {
     MatchType.EXACT -> R.string.match_exact
     MatchType.CONTAINS -> R.string.match_contains
     MatchType.STARTS_WITH -> R.string.match_starts
+    MatchType.ENDS_WITH -> R.string.match_ends
+    MatchType.WILDCARD -> R.string.match_wildcard
+    MatchType.SIMILAR -> R.string.match_similar
     MatchType.REGEX -> R.string.match_regex
 }
 
@@ -39,6 +42,9 @@ fun MatchType.description(): Int = when (this) {
     MatchType.EXACT -> R.string.match_exact_info
     MatchType.CONTAINS -> R.string.match_contains_info
     MatchType.STARTS_WITH -> R.string.match_starts_info
+    MatchType.ENDS_WITH -> R.string.match_ends_info
+    MatchType.WILDCARD -> R.string.match_wildcard_info
+    MatchType.SIMILAR -> R.string.match_similar_info
     MatchType.REGEX -> R.string.match_regex_info
 }
 
@@ -66,7 +72,7 @@ fun conditionsSummary(rule: Rule): String? {
             rule.only.isNotEmpty() || rule.ignore.isNotEmpty()) add(whoSummary(rule))
         if (rule.schedule != null) add(whenSummary(rule.schedule))
         if (rule.delayMax > 0) add(delaySummary(rule))
-        if (rule.pauseMinutes > 0) add(pauseSummary(rule.pauseMinutes))
+        if (rule.once || rule.pauseMinutes > 0) add(rulePauseSummary(rule))
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
@@ -80,7 +86,11 @@ fun whoSummary(rule: Rule): String {
             ContactFilter.UNKNOWN -> stringResource(R.string.who_unknown)
         }
         ChatScope.GROUPS -> stringResource(R.string.who_groups)
-        ChatScope.ALL -> stringResource(R.string.who_both)
+        ChatScope.ALL -> stringResource(when (rule.contacts) {
+            ContactFilter.EVERYONE -> R.string.who_both
+            ContactFilter.SAVED -> R.string.who_groups_and_saved
+            ContactFilter.UNKNOWN -> R.string.who_groups_and_unknown
+        })
     }
     val parts = mutableListOf(base)
     if (rule.only.isNotEmpty()) parts += pluralStringResource(R.plurals.only_count, rule.only.size, rule.only.size)
@@ -91,6 +101,7 @@ fun whoSummary(rule: Rule): String {
 @Composable
 fun whenSummary(schedule: Schedule?): String {
     if (schedule == null) return stringResource(R.string.when_always)
+    if (schedule.days.isEmpty()) return stringResource(R.string.days_required)
     val locale = locale()
     val days = when (schedule.days.size) {
         7 -> stringResource(R.string.every_day)
@@ -107,6 +118,10 @@ fun delaySummary(rule: Rule): String = when {
     rule.delayMin == rule.delayMax -> pluralStringResource(R.plurals.seconds, rule.delayMax, rule.delayMax)
     else -> stringResource(R.string.seconds_range, rule.delayMin, rule.delayMax)
 }
+
+@Composable
+fun rulePauseSummary(rule: Rule): String =
+    if (rule.once) stringResource(R.string.pause_once) else pauseSummary(rule.pauseMinutes)
 
 @Composable
 fun pauseSummary(minutes: Int): String = when {

@@ -1,14 +1,26 @@
 <resources>
+    <string name="appearance">المظهر</string>
+    <string name="theme_mode">السمة</string>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="follow_system">حسب إعدادات الجهاز</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="language_arabic">العربية</string>
+    <string name="pause_max_hours">الحد الأقصى: %d</string>
+    <string name="match_mode">نوع المطابقة: %s</string>
+    <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">الردود التلقائية</string>
     <string name="status_on">يرد على الرسائل الجديدة التي تطابق قاعدة.</string>
-    <string name="status_off">الردود التلقائية متوقفة. استخدم المفتاح في الأعلى للبدء.</string>
+    <string name="status_off">متوقفة</string>
     <string name="access_title">الوصول إلى الإشعارات متوقف</string>
     <string name="access_needed">يقرأ WAReply إشعارات WhatsApp الواردة ويرد عبر زر الرد فيها. يبقى كل شيء على هذا الهاتف.</string>
     <string name="access_allow">السماح بالوصول</string>
     <string name="rules_empty_title">لا توجد قواعد بعد</string>
-    <string name="rules_empty">اضغط على قاعدة جديدة لتختار الرسائل التي تحصل على رد تلقائي ومحتوى هذا الرد.</string>
-    <string name="rule_limit">وصلت إلى الحد الأقصى وهو 50 قاعدة.</string>
+    <string name="rules_empty">اختر الرسائل التي تريد الرد عليها وما تريد إرساله في الرد.</string>
+    <string name="rule_limit">بلغت الحد الأقصى لعدد القواعد (%d).</string>
     <string name="rule_on">مفعّلة</string>
     <string name="rule_off">متوقفة</string>
     <string name="rule_actions">إجراءات أخرى لـ %1$s</string>
@@ -57,7 +69,15 @@
     <string name="match_exact_info">الرسالة كلها تساوي كلمة مفتاحية. لا تهم الأحرف الكبيرة والتشكيل والمسافات الزائدة.</string>
     <string name="match_contains_info">الرسالة تتضمن كلمة مفتاحية في أي موضع. افصل بين الكلمات بفواصل.</string>
     <string name="match_starts_info">الرسالة تبدأ بكلمة مفتاحية. افصل بين الكلمات بفواصل.</string>
-    <string name="match_regex_info">للخبراء: تعبير نمطي بصيغة RE2. أضف (?i) لتجاهل الأحرف الكبيرة.</string>
+    <string name="match_regex_info">للخبراء: تعبير نمطي. أضف (?i) لتجاهل الأحرف الكبيرة. يمكن وضع النص الموجود بين الأقواس في الرد بصيغة {capture_1}.</string>
+    <string name="match_ends">ينتهي بـ</string>
+    <string name="match_ends_info">تنتهي الرسالة بإحدى الكلمات المفتاحية. افصل الكلمات بفواصل.</string>
+    <string name="match_wildcard">حرف بدل</string>
+    <string name="match_wildcard_info">استخدم * بدل أي نص، مثل price*today أو *order*. يجب أن تطابق الرسالة كلها.</string>
+    <string name="match_similar">مشابه</string>
+    <string name="match_similar_info">الرسالة قريبة من إحدى الكلمات المفتاحية، فتطابق رغم الأخطاء الإملائية البسيطة.</string>
+    <string name="similarity_value">درجة التشابه: %1$d%%</string>
+    <string name="similarity_info">القيمة الأقل تسمح بأخطاء إملائية أكثر. تناسب 75%% معظم الكلمات المفتاحية.</string>
     <string name="try_message">جرّب رسالة</string>
     <string name="matched">هذه الرسالة ستحصل على رد.</string>
     <string name="no_match">هذه الرسالة لا تطابق.</string>
@@ -80,6 +100,13 @@
     <string name="ph_time">الوقت الحالي</string>
     <string name="ph_date">تاريخ اليوم</string>
     <string name="ph_day">يوم الأسبوع</string>
+    <string name="ph_last_name">اسم عائلة المرسل</string>
+    <string name="ph_hour">الساعة (00 إلى 23)</string>
+    <string name="ph_minute">الدقيقة</string>
+    <string name="ph_day_of_month">يوم الشهر</string>
+    <string name="ph_month">اسم الشهر</string>
+    <string name="ph_year">السنة</string>
+    <string name="ph_capture">النص الملتقط %1$d</string>
 
     <string name="only_if">فقط إذا</string>
     <string name="optional">اختياري</string>
@@ -102,7 +129,9 @@
     <string name="unknown_numbers">غير معروف</string>
     <string name="senders_info">محفوظ يعني أن WhatsApp يعرض اسمًا. غير معروف يعني أنه يعرض رقم الهاتف فقط.</string>
     <string name="only_these">هذه المحادثات فقط</string>
-    <string name="only_these_info">اتركها فارغة للرد على الجميع.</string>
+    <string name="only_these_info">اترك القائمة فارغة لاستخدام إعدادات المحادثات والمرسلين أعلاه.</string>
+    <string name="who_groups_and_saved">المجموعات وجهات الاتصال المحفوظة</string>
+    <string name="who_groups_and_unknown">المجموعات والأرقام غير المعروفة</string>
     <string name="never_these">ليس هذه المحادثات أبدًا</string>
     <string name="never_these_info">لن تحصل هذه المحادثات على رد هذه القاعدة أبدًا، حتى لو كانت في القائمة أعلاه.</string>
     <string name="name_entry">اسم أو مجموعة أو +رقم</string>
@@ -144,6 +173,17 @@
     <string name="delay_wait">الانتظار قبل الرد</string>
     <string name="seconds_range">من %1$d إلى %2$d ث</string>
     <string name="delay_info">ينتظر WAReply وقتًا عشوائيًا ضمن هذا النطاق، فتبدو الردود أقل آلية. القيمة نفسها مرتين تعني انتظارًا ثابتًا.</string>
+    <string name="cancel_pending_section">ردود أخرى في الانتظار</string>
+    <string name="cancel_pending_title">إلغاؤها لهذه المحادثة</string>
+    <string name="cancel_pending_info">عندما ترد هذه القاعدة، لا تُرسل ردود القواعد الأخرى التي لا تزال تنتظر للمحادثة نفسها.</string>
+    <string name="replies_section">الردود</string>
+    <string name="pending_setting">إظهار الردود المنتظرة</string>
+    <string name="pending_setting_info">إشعار لكل رد مؤجل، مع \"إرسال الآن\" و\"إلغاء\".</string>
+    <string name="pending_channel">الردود المنتظرة</string>
+    <string name="pending_title">رد على %1$s</string>
+    <string name="pending_in">يُرسل بعد %1$s</string>
+    <string name="pending_send_now">إرسال الآن</string>
+    <string name="pending_cancel">إلغاء</string>
     <plurals name="seconds">
         <item quantity="zero">%d ثانية</item>
         <item quantity="one">ثانية واحدة</item>
@@ -213,6 +253,9 @@
     <string name="restore_into_empty">ستُضاف القواعد الموجودة في النسخة الاحتياطية إلى WAReply.</string>
     <string name="backup_saved">تم نسخ القواعد احتياطيًا</string>
     <string name="backup_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مجلدًا آخر.</string>
+    <string name="stats_export">حفظ كجدول بيانات (CSV)</string>
+    <string name="stats_export_saved">تم حفظ الإحصاءات</string>
+    <string name="stats_export_failed">تعذّر حفظ الملف. جرّب مجلدًا آخر.</string>
     <string name="restore_done">تمت استعادة القواعد</string>
     <string name="restore_invalid">هذا الملف ليس نسخة احتياطية من WAReply، أو لا يحتوي على قواعد.</string>
     <plurals name="restore_too_many">
@@ -257,7 +300,7 @@
     <string name="stats_messages_today">رسائل اليوم</string>
     <string name="stats_replies_today">ردود اليوم</string>
     <string name="stats_replies_total">إجمالي الردود</string>
-    <string name="stats_last_days">آخر 7 أيام</string>
+    <string name="stats_last_days">آخر %s</string>
     <string name="stats_empty">ستظهر الأعداد هنا بعد أن يقرأ WAReply رسالة WhatsApp أثناء تشغيل الردود التلقائية.</string>
     <string name="stats_messages">الرسائل</string>
     <string name="stats_replies">الردود</string>
@@ -291,11 +334,11 @@
     <string name="settings">الإعدادات</string>
     <string name="phone_setup">إعداد الهاتف</string>
     <string name="notification_access">الوصول إلى الإشعارات</string>
-    <string name="access_on">مسموح. يمكن لـ WAReply قراءة رسائل WhatsApp والرد عليها.</string>
-    <string name="access_off">غير مسموح. انقر للسماح، وإلا فلن تُرسل أي ردود.</string>
-    <string name="battery">البطارية</string>
-    <string name="battery_on">غير مقيّد. لن يوقف Android تطبيق WAReply في الخلفية.</string>
-    <string name="battery_off">محسّن. قد يوقف Android الردود في الخلفية. انقر واختر \"عدم التحسين\" لتطبيق WAReply.</string>
+    <string name="access_on">مسموح</string>
+    <string name="access_off">متوقف. فعّله لإرسال الردود.</string>
+    <string name="battery">تحسين البطارية</string>
+    <string name="battery_on">غير مقيّد</string>
+    <string name="battery_off">محسّن. اضغط لفتح معلومات التطبيق، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="updates">التحديثات</string>
     <string name="auto_update">التحقق من التحديثات تلقائيًا</string>
     <string name="auto_update_info">مرة واحدة يوميًا يسأل WAReply موقع GitHub عن وجود إصدار أحدث. لا يُرسل أي شيء آخر.</string>
@@ -315,7 +358,6 @@
     <string name="update_ready_info">تم تنزيل التحديث والتحقق منه. سيطلب Android منك تأكيد التثبيت.</string>
     <string name="later">لاحقًا</string>
     <string name="about">حول</string>
-    <string name="version">الإصدار</string>
     <string name="version_value">%1$s (%2$s)</string>
     <string name="flavor_github">GitHub</string>
     <string name="flavor_fdroid">F-Droid</string>
@@ -324,20 +366,18 @@
     <string name="licenses">تراخيص المصادر المفتوحة</string>
     <string name="licenses_info">بُني WAReply بهذه المشاريع مفتوحة المصدر. انقر على أحدها لقراءة ترخيصه.</string>
     <string name="source_code">الشيفرة المصدرية</string>
-    <string name="source_code_info">فتح المشروع على GitHub</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_summary_title">باختصار</string>
     <string name="privacy_summary">يعمل WAReply على هذا الهاتف فقط. لا حساب ولا خادم ولا إعلانات ولا تتبّع. لا أحد، بما في ذلك المطوّر، يرى رسائلك أو جهات اتصالك أو قواعدك.</string>
     <string name="privacy_read_title">ما يقرؤه WAReply</string>
     <string name="privacy_read">مع الوصول إلى الإشعارات، يقرأ WAReply إشعارات WhatsApp وWhatsApp Business الجديدة: اسم المرسل أو رقمه، واسم المجموعة، ونص الرسالة. يستخدمها فقط لاختيار قاعدة والرد عبر زر الرد في الإشعار. يتجاهل إشعارات التطبيقات الأخرى.</string>
     <string name="privacy_stored_title">ما يُحفظ</string>
-    <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية. يحتفظ سجل الردود بما يصل إلى 100 رسالة أخيرة على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
+    <string name="privacy_stored">تُحفظ قواعدك وإعداداتك في التخزين الخاص بـ WAReply. لإيقاف الردود مؤقتًا في محادثة والترحيب بالمحادثات الجديدة، يحتفظ بسجل قصير من رموز مشفّرة (تجزئات) وأوقات فقط، وليس أسماء أو رسائل أبدًا. الإحصاءات أعداد فقط. لا يُضمَّن أي شيء في نسخ Android الاحتياطية.\n\nيحتفظ سجل الردود بما يصل إلى %s على شكل وقت واسم المرسل أو المجموعة وما حدث، دون نص الرسالة أبدًا. يمكنك مسحه من الإعدادات.</string>
     <string name="privacy_network_title">الإنترنت</string>
     <string name="privacy_network_github">يتصل هذا الإصدار بموقع github.com فقط للتحقق من تحديثات WAReply وتنزيلها. يمكنك إيقاف التحقق التلقائي من الإعدادات. لا تُرسل رسائلك أو جهات اتصالك أو قواعدك أبدًا. فقط إذا أعطيت قاعدة عنوان رد من الويب، يرسل WAReply نص الرسالة الواردة واسم المرسل لتلك القاعدة إلى هذا العنوان فقط. إذا أعطيت قاعدة رابط جدول Google، ينزّل WAReply ذلك الجدول من Google (لا يُرسل أي شيء عن رسائلك). إذا أضفت مفتاح ذكاء اصطناعي وأعطيت قاعدة تعليمات، يرسل WAReply نص الرسالة الواردة لتلك القاعدة إلى عنوان الذكاء الاصطناعي الذي اخترته.</string>
     <string name="privacy_network_none">لا يملك هذا الإصدار أي وصول إلى الإنترنت. يتولى متجر التطبيقات التحديثات.</string>
     <string name="privacy_control_title">التحكم بيدك</string>
-    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. إلغاء تثبيت WAReply يحذف كل ما حفظه.</string>
+    <string name="privacy_control">أوقف الوصول إلى الإشعارات من إعدادات Android في أي وقت. انسخ قواعدك احتياطيًا إلى ملف تختاره. تؤدي إزالة WAReply إلى حذف بيانات التطبيق المحلية. تبقى النسخ الاحتياطية المصدّرة في المكان الذي اخترته.</string>
     <string name="crash_reports">تقارير الأعطال</string>
     <string name="crash_instructions">راجع التقرير أدناه وانسخه. افتح GitHub وسجّل الدخول واكتب عنوانًا قصيرًا للبلاغ. ألصق التقرير وأضف الخطوات التي أدت إلى العطل وما توقعت حدوثه. قد تكون البلاغات على GitHub عامة، لذا تجنّب التفاصيل الخاصة. أرسل البلاغ عندما تكون جاهزًا.</string>
     <string name="crash_copy">نسخ التقرير</string>
@@ -365,7 +405,7 @@
     <string name="match_elsewhere">التطابق موجود في حقل غير ظاهر هنا.</string>
 
     <!-- Help: reply log and checkup -->
-    <string name="help_section">مساعدة</string>
+    <string name="help_section">النشاط والأتمتة</string>
     <string name="check_title">لا يعمل؟</string>
     <string name="check_subtitle">اعرف لماذا لا تُرسل الردود.</string>
     <string name="log_title">سجل الردود</string>
@@ -407,7 +447,7 @@
     <string name="finding_no_button">لم يعرض واتساب زر الرد</string>
     <string name="finding_no_button_fix">في واتساب، فعّل إشعارات الرسائل وتأكد من أنها تعرض نص الرسالة.</string>
     <string name="finding_battery">تحسين البطارية قد يوقف WAReply</string>
-    <string name="finding_battery_fix">اضغط واختر \"عدم التحسين\" لتطبيق WAReply.</string>
+    <string name="finding_battery_fix">اضغط لفتح معلومات تطبيق WAReply، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="test_title">اختبار رسالة</string>
     <string name="test_info">اعرف أي قاعدة تردّ على الرسالة ولماذا لا تردّ القواعد الأخرى.</string>
     <string name="test_message">الرسالة</string>
@@ -415,6 +455,12 @@
     <string name="test_group">محادثة جماعية</string>
     <string name="test_run">اختبار</string>
     <string name="test_reply">تحصل هذه الرسالة على رد من القاعدة %1$s.</string>
+    <string name="test_exception">القاعدة %1$s تلتقط هذه الرسالة، لذلك لا تحصل على رد.</string>
+    <string name="outcome_exception">بلا رد: التقطتها قاعدة \"عدم الرد\"</string>
+    <string name="silent_title">عدم الرد</string>
+    <string name="silent_info">استخدمها كاستثناء. الرسائل المطابقة لا تحصل على رد، ولا تجيب عنها أي قاعدة أسفل هذه القاعدة.</string>
+    <string name="silent_summary">بلا رد</string>
+    <string name="pause_once">مرة واحدة لكل محادثة، ولا تتكرر</string>
     <string name="test_no_reply">لا توجد قاعدة تردّ على هذه الرسالة.</string>
     <string name="test_no_rules">ليست لديك قواعد بعد.</string>
     <string name="test_rules">قاعدة بعد قاعدة</string>
@@ -427,7 +473,6 @@
     <string name="battery_guide_phone">هاتفك</string>
     <string name="battery_guide_ok">استخدام البطارية غير مقيّد لتطبيق WAReply.</string>
     <string name="battery_guide_bad">استخدام البطارية ما زال محسّنًا لتطبيق WAReply.</string>
-    <string name="battery_open_settings">فتح إعدادات البطارية</string>
     <string name="app_info_open">فتح إعدادات التطبيق</string>
     <string name="brand_samsung">سامسونج</string>
     <string name="brand_xiaomi">شاومي، Redmi، POCO</string>
@@ -438,7 +483,7 @@
     <string name="brand_realme">ريلمي</string>
     <string name="brand_google">Google Pixel</string>
     <string name="brand_other">أخرى</string>
-    <string name="step_unrestricted">اضبط استخدام البطارية لتطبيق WAReply على \"غير مقيّد\"، أو اختر \"عدم التحسين\".</string>
+    <string name="step_unrestricted">افتح معلومات تطبيق WAReply. اضغط على البطارية (في بعض الهواتف: الطاقة أو استخدام البطارية) واختر \"غير مقيّد\" أو \"بلا قيود\".</string>
     <string name="step_autostart">فعّل التشغيل التلقائي لتطبيق WAReply. تسميه بعض الهواتف Auto-launch أو مدير بدء التشغيل.</string>
     <string name="step_lock_recents">افتح شاشة التطبيقات الأخيرة وثبّت WAReply بأيقونة القفل أو الدبوس حتى لا يغلقه التنظيف.</string>
     <string name="step_samsung_sleep">في الإعدادات ثم البطارية ثم حدود الاستخدام في الخلفية، أزل WAReply من التطبيقات النائمة والنائمة بعمق، وأوقف خيار إسكات التطبيقات غير المستخدمة.</string>
@@ -468,4 +513,10 @@
     <string name="ai_endpoint_hint">أي عنوان chat completions عبر https.</string>
     <string name="ai_reply_label">تعليمات الذكاء الاصطناعي (اختياري)</string>
     <string name="ai_reply_hint">مثال: أجب كمخبز، باختصار وود. يحتاج مفتاحك في الإعدادات. إذا فشل تُستخدم الردود أعلاه.</string>
+    <string name="web_headers_label">ترويسات إضافية (اختياري)</string>
+    <string name="web_headers_hint">\"الاسم: القيمة\" في كل سطر، مثل رمز لخادمك. لا تُحفظ في النسخ الاحتياطية.</string>
+    <string name="web_headers_bad">يحتاج كل سطر إلى اسم ونقطتين وقيمة. حتى 10 أسطر.</string>
+    <string name="log_webhook_title">سجل الردود</string>
+    <string name="log_webhook_info">اختياري. بعد كل رد، يرسل WAReply الرسالة والرد والمرسل واسم القاعدة إلى عنوانك هذا. لا يؤخر أي رد.</string>
+    <string name="log_webhook_label">عنوان السجل</string>
 </resources>

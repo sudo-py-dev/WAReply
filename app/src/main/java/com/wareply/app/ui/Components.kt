@@ -6,6 +6,7 @@ package com.wareply.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -19,13 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -39,24 +41,31 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 
 /** A numbered card for one of the two required steps of a rule. */
 @Composable
 fun StepCard(number: Int, title: String, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    val numberStyle = MaterialTheme.typography.titleMedium
+    val markerSize = with(LocalDensity.current) { numberStyle.lineHeight.toDp() } + Space.s
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(markerSize)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("$number", style = MaterialTheme.typography.titleMedium,
+                        Text(stringResource(R.string.step_number, number), style = numberStyle,
                             color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
@@ -82,20 +91,14 @@ fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
 /** A tappable row that shows a condition and its current value. */
 @Composable
 fun ConditionRow(icon: ImageVector, title: String, value: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = Space.l, vertical = Space.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.l),
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        // Values sit at the end of the row, so every chevron lines up.
-        Text(value, Modifier.weight(0.8f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    ListItem(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        trailingContent = { Chevron() },
+        supportingContent = { Text(value) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
+    ) { Text(title, style = MaterialTheme.typography.titleMedium) }
 }
 
 /** Rows grouped on one rounded surface, separated by thin dividers. */
@@ -114,17 +117,37 @@ fun RowGroup(rows: List<@Composable () -> Unit>) {
 /** Equal-width segmented choice, for two to three short options. */
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    // Equal heights even when one label wraps; no check icon, so long labels keep their room.
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        options.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                icon = {},
-                modifier = Modifier.fillMaxHeight(),
-                label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
-            )
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val padding = SegmentedButtonDefaults.ContentPadding
+    val direction = LocalLayoutDirection.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val labelWidth = with(LocalDensity.current) {
+            (maxWidth / options.size - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction)).roundToPx()
+        }
+        val needsRows = options.any { (_, label) ->
+            label.split(' ').any { word -> measurer.measure(word, style = style, maxLines = 1).size.width > labelWidth }
+        }
+        if (needsRows) {
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
+                options.forEach { (value, label) ->
+                    Choice(selected = value == selected, label = label) { onSelect(value) }
+                }
+            }
+        } else {
+            // Match segment heights when a multiword label wraps.
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                options.forEachIndexed { index, (value, label) ->
+                    SegmentedButton(
+                        selected = value == selected,
+                        onClick = { onSelect(value) },
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        icon = {},
+                        modifier = Modifier.fillMaxHeight(),
+                        label = { Text(label, style = style, textAlign = TextAlign.Center) },
+                    )
+                }
+            }
         }
     }
 }
@@ -140,20 +163,25 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
             Text(title, Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge)
-            options.forEach { option ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .selectable(selected = option.value == selected, role = Role.RadioButton) { onSelect(option.value) }
-                        .padding(horizontal = Space.xl, vertical = Space.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Space.l),
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(option.title, style = MaterialTheme.typography.titleMedium)
-                        Text(option.description, style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(if (selected == null) Modifier else Modifier.selectableGroup()) {
+                options.forEach { option ->
+                    val choose = { onSelect(option.value) }
+                    val action = if (selected == null) Modifier.clickable(role = Role.Button, onClick = choose)
+                        else Modifier.selectable(selected = option.value == selected, role = Role.RadioButton, onClick = choose)
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = UiSize.touchTarget).then(action)
+                            .padding(horizontal = Space.xl, vertical = Space.m),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
+                            Text(option.title, style = MaterialTheme.typography.titleMedium)
+                            Text(option.description, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (selected != null) RadioButton(selected = option.value == selected, onClick = null)
                     }
-                    RadioButton(selected = option.value == selected, onClick = null)
                 }
             }
         }

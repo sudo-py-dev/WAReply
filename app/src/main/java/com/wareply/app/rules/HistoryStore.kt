@@ -23,14 +23,23 @@ class HistoryStore(context: Context) : ReplyHistory {
         parseTurn(preferences.getString(TURN + hash(chatKey), null))
     }
 
-    /** Records a sent reply and drops entries older than the longest possible pause. */
+    override fun answeredOnce(ruleId: String, chatKey: String): Boolean = synchronized(lock) {
+        val chat = hash(chatKey)
+        preferences.contains(ONCE + ruleId + ":" + chat) || preferences.contains(LAST + ruleId + ":" + chat)
+    }
+
+    /**
+     * Records a sent reply and drops entries older than the longest possible pause. A rule that
+     * answers [once] per chat keeps its mark until the history is cleared.
+     */
     @SuppressLint("UseKtx")
-    fun record(ruleId: String, chatKey: String, nowMillis: Long) = synchronized(lock) {
+    fun record(ruleId: String, chatKey: String, nowMillis: Long, once: Boolean = false) = synchronized(lock) {
         val chat = hash(chatKey)
         val editor = preferences.edit()
             .putLong(SEEN + chat, nowMillis)
             .putLong(LAST + ruleId + ":" + chat, nowMillis)
             .putString(TURN + chat, "$ruleId|$nowMillis")
+        if (once) editor.putLong(ONCE + ruleId + ":" + chat, nowMillis)
         val oldest = nowMillis - Rule.MAX_PAUSE * 60_000L
         val stamps = preferences.all.mapNotNull { (key, value) ->
             when (value) {
@@ -39,7 +48,7 @@ class HistoryStore(context: Context) : ReplyHistory {
                 else -> null
             }
         }
-        stamps.filter { (key, at) -> !key.startsWith(SEEN) && at < oldest }.forEach { editor.remove(it.first) }
+        stamps.filter { (key, at) -> !key.startsWith(SEEN) && !key.startsWith(ONCE) && at < oldest }.forEach { editor.remove(it.first) }
         // Keep the store bounded even on very busy phones.
         if (stamps.size > MAX_ENTRIES) {
             stamps.sortedBy { it.second }.take(stamps.size - MAX_ENTRIES).forEach { editor.remove(it.first) }
@@ -54,6 +63,7 @@ class HistoryStore(context: Context) : ReplyHistory {
         const val SEEN = "seen:"
         const val LAST = "last:"
         const val TURN = "turn:"
+        const val ONCE = "once:"
         const val MAX_ENTRIES = 2000
 
         fun parseTurn(value: String?): Pair<String, Long>? {

@@ -26,10 +26,34 @@ class WebReplyTest {
         assertFalse(WebReply.validUrl("https://example.com/" + "a".repeat(WebReply.MAX_URL)))
     }
 
+    @Test fun `answers in the message-object form are read too`() {
+        assertEquals(listOf("a", "b"), WebReply.parse("""{"replies":[{"message":"a","delay":3},{"message":"b"},{"x":1},7]}"""))
+        assertEquals(listOf("c"), WebReply.parse("""{"reply":{"message":"c"}}"""))
+    }
+
+    @Test fun `headers need one name and value per line`() {
+        assertEquals(emptyList<Pair<String, String>>(), WebReply.headers(" \n "))
+        assertEquals(listOf("Authorization" to "Bearer abc", "X-Shop" to "7"), WebReply.headers("Authorization: Bearer abc\n\nX-Shop:7"))
+        assertEquals(null, WebReply.headers("no colon"))
+        assertEquals(null, WebReply.headers("Host: evil.example"))
+        assertEquals(null, WebReply.headers("Content-Type: text/plain"))
+        assertEquals(null, WebReply.headers("Bad Name: x"))
+        assertEquals(null, WebReply.headers("X-Empty:"))
+        assertEquals(null, WebReply.headers("X-Tab: a\u0007b"))
+        assertEquals(null, WebReply.headers((1..11).joinToString("\n") { "X-$it: v" }))
+    }
+
+    @Test fun `log payload carries the reply`() {
+        val json = WebReply.logPayload("hi", "hello", "Dana", null, "+972500000000", "Greeting", 9L)
+        assertTrue(json.contains("\"reply\":\"hello\""))
+        assertTrue(json.contains("\"rule\":\"Greeting\""))
+        assertTrue(json.contains("\"isGroup\":false"))
+    }
+
     @Test fun `payload carries the message and sender only`() {
-        val json = WebReply.payload("hi \"there\"", "Dana", null, "+972500000000", 5L)
+        val json = WebReply.payload("hi \"there\"", "Dana", null, "+972500000000", 5L, "Prices")
         assertEquals(
-            """{"message":"hi \"there\"","sender":"Dana","group":"","number":"+972500000000","time":5}""",
+            """{"message":"hi \"there\"","sender":"Dana","group":"","isGroup":false,"number":"+972500000000","rule":"Prices","time":5}""",
             json,
         )
     }

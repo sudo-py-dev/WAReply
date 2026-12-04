@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -38,6 +40,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +57,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
@@ -61,6 +65,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +81,7 @@ import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.time.LocalDate
 
 @Composable
@@ -90,28 +97,23 @@ fun HomeScreen(
     var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
     val searching = query.isNotBlank() || filter != RuleSearch.Filter.ALL
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    val automation = stringResource(R.string.automation)
+    val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
+    var fabHeight by remember { mutableIntStateOf(0) }
+    val fabClearance = if (showFab) with(LocalDensity.current) { fabHeight.toDp() } else 0.dp
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 scrollBehavior = scroll,
-                actions = {
-                    HomeMenu(state, vm)
-                    Switch(
-                        checked = state.settings.enabled,
-                        onCheckedChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
-                        enabled = state.loaded && !state.saving && (state.settings.enabled || rules.isNotEmpty()),
-                        modifier = Modifier.padding(end = Space.m).semantics { contentDescription = automation },
-                    )
-                },
+                actions = { HomeMenu(state, vm) },
             )
         },
         floatingActionButton = {
-            if (state.loaded && rules.size < Rule.MAX_RULES) {
+            if (showFab) {
                 ExtendedFloatingActionButton(
                     onClick = vm::newRule,
+                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_rule)) },
                 )
@@ -121,24 +123,36 @@ fun HomeScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
-                contentPadding = PaddingValues(start = Space.l, end = Space.l, top = Space.s, bottom = 96.dp),
+                modifier = Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = Space.l, end = Space.l, top = Space.s,
+                    bottom = fabClearance + Space.xl,
+                ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (!accessGranted) item { AccessBanner(openAccessSettings) }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
-                        Text(
-                            stringResource(if (state.settings.enabled) R.string.status_on else R.string.status_off),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        RowGroup(listOf({
+                            SwitchRow(
+                                icon = Icons.Outlined.Autorenew,
+                                title = stringResource(R.string.automation),
+                                supporting = when {
+                                    !accessGranted && state.settings.enabled -> stringResource(R.string.access_title)
+                                    state.settings.enabled -> stringResource(R.string.status_on)
+                                    else -> stringResource(R.string.status_off)
+                                },
+                                checked = state.settings.enabled,
+                                enabled = !state.saving,
+                                onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
+                            )
+                        }))
                     }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
                 }
-                if (state.loaded && rules.isEmpty()) item { EmptyRules() }
+                if (state.loaded && rules.isEmpty()) item { EmptyRules(vm::newRule) }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
@@ -157,7 +171,7 @@ fun HomeScreen(
                         state.followUps(rule.id).size,
                         canDuplicate = rules.size < Rule.MAX_RULES, enabled = !state.saving, vm = vm, query = query)
                 }
-                if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit)) }
+                if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES)) }
             }
         }
     }
@@ -177,7 +191,7 @@ private fun SearchBar(
             onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.search_rules)) },
+            label = { Text(stringResource(R.string.search_rules)) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
@@ -189,7 +203,7 @@ private fun SearchBar(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             shape = MaterialTheme.shapes.extraLarge,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             RuleSearch.Filter.entries.forEach { option ->
                 FilterChip(
                     selected = filter == option,
@@ -298,22 +312,23 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
                 Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+            FilledTonalButton(onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
         }
     }
 }
 
 @Composable
-private fun EmptyRules() {
+private fun EmptyRules(onNewRule: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 96.dp, start = Space.xl, end = Space.xl),
+        Modifier.fillMaxWidth().padding(top = Space.xl, start = Space.xl, end = Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(96.dp))
+        Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
         Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick = onNewRule) { Text(stringResource(R.string.new_rule)) }
     }
 }
 
@@ -333,7 +348,7 @@ fun RuleCard(
     val title = ruleTitle(rule)
     val on = stringResource(R.string.rule_on)
     val off = stringResource(R.string.rule_off)
-    val firstReply = rule.replies.firstOrNull { it.isNotBlank() }.orEmpty()
+    val firstReply = if (rule.silent) stringResource(R.string.silent_summary) else rule.replies.firstOrNull { it.isNotBlank() }.orEmpty()
     val hint = when {
         query.isBlank() -> null
         !RuleSearch.matches(rule, query) -> R.string.match_in_follow_up
