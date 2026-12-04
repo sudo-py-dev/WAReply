@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -41,6 +42,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
+import androidx.compose.ui.res.pluralStringResource
+import com.wareply.app.rules.AppFilters
+import com.wareply.app.rules.AppFilter
 import com.wareply.app.check.Checkup
 import com.wareply.app.check.Finding
 import com.wareply.app.check.PhoneFacts
@@ -228,10 +232,13 @@ private fun whatsappInstalled(packages: PackageManager): Boolean =
 @Composable
 private fun MessageTester(state: UiState) {
     val context = LocalContext.current
+    val locales = LocalConfiguration.current.locales
+    val locale = if (locales.isEmpty) java.util.Locale.ENGLISH else locales[0]
     var message by rememberSaveable { mutableStateOf("") }
     var sender by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf(false) }
     var result by remember { mutableStateOf<List<Pair<Rule, Verdict>>?>(null) }
+    var ranChat by remember { mutableStateOf<Conversation?>(null) }
     SectionHeader(stringResource(R.string.test_title))
     Hint(stringResource(R.string.test_info))
     OutlinedTextField(
@@ -263,6 +270,7 @@ private fun MessageTester(state: UiState) {
                 sender = name ?: "Test",
                 number = name?.let(RuleEngine::phoneNumber),
             )
+            ranChat = chat
             result = RuleEngine.explain(
                 state.settings.rules, chat, message, LocalDateTime.now(), System.currentTimeMillis(),
                 HistoryStore(context.applicationContext),
@@ -280,6 +288,22 @@ private fun MessageTester(state: UiState) {
             },
             style = MaterialTheme.typography.titleMedium,
         )
+        val appPrefs = remember { AppPrefs(context.applicationContext) }
+        AppFilters.check(appPrefs.neverReply, appPrefs.optOutWord, appPrefs.optInWord, message)?.let { filter ->
+            Hint(stringResource(when (filter) {
+                AppFilter.NEVER_REPLY -> R.string.test_never_reply
+                AppFilter.STOP -> R.string.test_opt_out_stop
+                AppFilter.RESUME -> R.string.test_opt_out_resume
+            }))
+        }
+        val preview = winner?.takeIf { !it.silent }?.let { won ->
+            ranChat?.let { RuleEngine.plan(won, it, message, LocalDateTime.now(), locale, kotlin.random.Random.Default) }
+        }
+        if (preview != null) {
+            SectionHeader(stringResource(R.string.test_preview))
+            preview.texts.filter { it.isNotBlank() }.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = Space.xs)) }
+            if (preview.delaySeconds > 0) Hint(pluralStringResource(R.plurals.seconds, preview.delaySeconds, preview.delaySeconds))
+        }
         if (explained.isNotEmpty()) {
             SectionHeader(stringResource(R.string.test_rules))
             explained.forEach { (rule, verdict) ->

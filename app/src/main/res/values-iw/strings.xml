@@ -438,6 +438,10 @@
     <string name="test_sender">שם השולח או מספר עם +</string>
     <string name="test_group">צ׳אט קבוצתי</string>
     <string name="test_run">בדיקה</string>
+    <string name="test_preview">תצוגה מקדימה של התשובה</string>
+    <string name="test_never_reply">ההודעה הזו ברשימת אל-תענה שלכם, ולכן אף כלל לא יענה עליה.</string>
+    <string name="test_opt_out_stop">זו מילת העצירה שלכם. היא מכבה תשובות בשיחה הזו.</string>
+    <string name="test_opt_out_resume">זו מילת ההמשך שלכם. היא מחזירה תשובות בשיחה הזו.</string>
     <string name="test_reply">ההודעה הזו מקבלת תשובה מהכלל %1$s.</string>
     <string name="test_exception">הכלל %1$s תופס את ההודעה הזו, ולכן היא לא מקבלת תשובה.</string>
     <string name="outcome_exception">ללא תשובה: כלל \"לא לענות\" תפס אותה</string>

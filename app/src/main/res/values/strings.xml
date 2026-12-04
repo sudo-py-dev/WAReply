@@ -425,6 +425,10 @@
     <string name="test_sender">Sender name or +number</string>
     <string name="test_group">Group chat</string>
     <string name="test_run">Test</string>
+    <string name="test_preview">Reply preview</string>
+    <string name="test_never_reply">This message is on your never-reply list, so no rule will answer it.</string>
+    <string name="test_opt_out_stop">This is your stop word. It switches replies off for this chat.</string>
+    <string name="test_opt_out_resume">This is your resume word. It switches replies back on for this chat.</string>
     <string name="test_reply">This message gets a reply from %1$s.</string>
     <string name="test_exception">%1$s catches this message, so it gets no reply.</string>
     <string name="outcome_exception">No reply: a \"don\'t reply\" rule caught it</string>
