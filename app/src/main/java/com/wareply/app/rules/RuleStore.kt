@@ -14,8 +14,9 @@ class RuleStore(context: Context) {
     private var cachedSource: String? = null
     private var cached = Decoded(emptyList(), lost = false)
 
-    @Synchronized
-    fun read(): RuleSettings {
+    fun read(): RuleSettings = synchronized(LOCK) { readLocked() }
+
+    private fun readLocked(): RuleSettings {
         val source = preferences.getString(KEY_RULES, null)
         if (source != cachedSource) {
             cached = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
@@ -31,9 +32,16 @@ class RuleStore(context: Context) {
      */
     // The KTX helper discards the commit result needed to show a save failure.
     @SuppressLint("UseKtx", "ApplySharedPref")
-    @Synchronized
-    fun save(settings: RuleSettings): Boolean {
-        read()
+    fun save(settings: RuleSettings): Boolean = synchronized(LOCK) { saveLocked(settings) }
+
+    /**
+     * Reads the settings, changes them and writes them back as one step, so another writer in the
+     * app (the screens, an automation command) cannot slip in between and be overwritten.
+     */
+    fun update(change: (RuleSettings) -> RuleSettings): Boolean = synchronized(LOCK) { saveLocked(change(readLocked())) }
+
+    private fun saveLocked(settings: RuleSettings): Boolean {
+        readLocked()
         val editor = preferences.edit()
         toKeep(cachedSource, cached, alreadyKept = preferences.contains(KEY_KEPT))?.let { editor.putString(KEY_KEPT, it) }
         return editor
@@ -47,6 +55,9 @@ class RuleStore(context: Context) {
     internal data class Decoded(val rules: List<Rule>, val lost: Boolean)
 
     companion object {
+        /** One lock for every RuleStore, because each screen and receiver makes its own. */
+        private val LOCK = Any()
+
         /**
          * The stored text to set aside before a save replaces it: only when part of it never
          * loaded, and never over an earlier copy, which holds the oldest rules not yet recovered.
