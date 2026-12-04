@@ -197,7 +197,7 @@ class ReplyListener : NotificationListenerService() {
         } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
             val endpoint = prefs.aiEndpoint
-            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body)
+            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body, endpoint)
             network.run(plan.texts, { WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
         } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()

@@ -478,11 +478,11 @@
     <string name="ai_section">AI replies</string>
     <string name="ai_title">AI replies</string>
     <string name="ai_row">Use your own AI key</string>
-    <string name="ai_privacy">When a rule has AI instructions and a key, WAReply sends the message, instructions and key to the provider below.</string>
+    <string name="ai_privacy">The message, your instructions and your key are sent only to the company you pick. If it fails, the rule’s own replies are sent.</string>
     <string name="ai_key">API key</string>
     <string name="ai_model">Model</string>
     <string name="ai_endpoint">Address</string>
-    <string name="ai_endpoint_hint">Any chat completions address over https.</string>
+    <string name="ai_endpoint_hint">The chat address from the company, over https.</string>
     <string name="ai_reply_label">AI instructions (optional)</string>
     <string name="ai_reply_hint">Add an AI key in Settings. Describe how to answer.</string>
     <string name="ai_reply_example">Answer briefly and kindly, in the sender’s language.</string>
@@ -492,4 +492,23 @@
     <string name="log_webhook_title">Reply log</string>
     <string name="log_webhook_info">Send the message, planned reply, chat details and rule label to your log address. Replies can still send if logging fails.</string>
     <string name="log_webhook_label">Log address</string>
+    <string name="ai_how_title">How it works</string>
+    <string name="ai_how_provider">Pick your AI company below.</string>
+    <string name="ai_how_key">Create a key in that company’s console and paste it here. Usage may cost money.</string>
+    <string name="ai_how_rule">In a rule, add AI instructions. The AI then writes the reply.</string>
+    <string name="ai_provider">AI company</string>
+    <string name="ai_custom">Other</string>
+    <string name="ai_key_hint">Stored encrypted on this phone.</string>
+    <string name="ai_show_key">Show key</string>
+    <string name="ai_hide_key">Hide key</string>
+    <string name="ai_model_hint">Model names change. If Test fails, check the company’s model list.</string>
+    <string name="ai_test">Test connection</string>
+    <string name="ai_testing">Testing…</string>
+    <string name="ai_test_ok">Works. AI replies are ready.</string>
+    <string name="ai_test_key">The key was not accepted. Check that it is complete and active.</string>
+    <string name="ai_test_model">The model or address was not accepted. Check the model name.</string>
+    <string name="ai_test_limit">Too many requests or no credit left. Try again later.</string>
+    <string name="ai_test_server">The company’s server had a problem. Try again later.</string>
+    <string name="ai_test_offline">No answer. Check your internet connection.</string>
+    <string name="ai_test_answer">It answered, but WAReply could not read the answer.</string>
 </resources>

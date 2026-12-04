@@ -33,7 +33,7 @@ class AiReplyTest {
     @Test fun `request has the guard, the instructions and the message in separate roles`() {
         val root = Json.parseToJsonElement(AiReply.requestBody(" m1 ", " Be brief ", "hello \"x\"")).jsonObject
         assertEquals("m1", root["model"]!!.jsonPrimitive.content)
-        assertEquals(AiReply.MAX_TOKENS, root["max_tokens"]!!.jsonPrimitive.content.toInt())
+        assertEquals(AiReply.MAX_TOKENS, root["max_completion_tokens"]!!.jsonPrimitive.content.toInt())
         val messages = root["messages"]!!.jsonArray.map { it.jsonObject }
         assertEquals(listOf("system", "user"), messages.map { it["role"]!!.jsonPrimitive.content })
         val system = messages[0]["content"]!!.jsonPrimitive.content
