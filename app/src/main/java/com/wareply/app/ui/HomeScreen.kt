@@ -90,6 +90,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.AccessTime
+import java.util.UUID
+import com.wareply.app.rules.RuleTemplate
+import com.wareply.app.rules.RuleTemplates
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
 import com.wareply.app.rules.TriggerKind
@@ -170,6 +177,7 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isEmpty()) item { EmptyRules(vm::newRule) }
+                if (state.loaded && rules.isEmpty()) item { TemplateList(vm) }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
@@ -378,6 +386,35 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
                     contentColor = colors.onTertiary,
                 ),
                 onClick = openAccessSettings) { Text(stringResource(R.string.access_allow)) }
+        }
+    }
+}
+
+/** One-tap starting points for a first rule. Each opens the editor with the rule filled in. */
+@Composable
+private fun TemplateList(vm: AppViewModel) {
+    val resources = LocalContext.current.resources
+    fun open(template: RuleTemplate, name: Int, reply: Int, keywords: Int? = null) = vm.newRule(
+        RuleTemplates.build(
+            template, UUID.randomUUID().toString(), resources.getString(name), resources.getString(reply),
+            keywords?.let(resources::getString).orEmpty(),
+        ),
+    )
+    CardSurface {
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+            Text(
+                stringResource(R.string.tpl_title),
+                Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            SettingRow(Icons.Outlined.NotificationsOff, stringResource(R.string.tpl_away_name), stringResource(R.string.tpl_away_desc),
+                onClick = { open(RuleTemplate.AWAY, R.string.tpl_away_name, R.string.tpl_away_reply) })
+            SettingRow(Icons.Outlined.AccessTime, stringResource(R.string.tpl_closed_name), stringResource(R.string.tpl_closed_desc),
+                onClick = { open(RuleTemplate.CLOSED, R.string.tpl_closed_name, R.string.tpl_closed_reply) })
+            SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.tpl_welcome_name), stringResource(R.string.tpl_welcome_desc),
+                onClick = { open(RuleTemplate.WELCOME, R.string.tpl_welcome_name, R.string.tpl_welcome_reply) })
+            SettingRow(Icons.Outlined.Info, stringResource(R.string.tpl_question_name), stringResource(R.string.tpl_question_desc),
+                onClick = { open(RuleTemplate.QUESTION, R.string.tpl_question_name, R.string.tpl_question_reply, R.string.tpl_question_keywords) })
         }
     }
 }

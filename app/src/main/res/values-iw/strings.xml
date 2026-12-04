@@ -505,4 +505,18 @@
     <string name="log_webhook_title">יומן תשובות</string>
     <string name="log_webhook_info">ההודעה, התשובה המתוכננת, פרטי הצ׳אט ותווית הכלל נשלחים לכתובת היומן. גם אם השליחה ליומן נכשלת, אפשר עדיין לשלוח את התשובה.</string>
     <string name="log_webhook_label">כתובת היומן</string>
+    <string name="tpl_title">להתחיל מדוגמה</string>
+    <string name="tpl_away_name">לא זמין</string>
+    <string name="tpl_away_desc">לומר לכולם שאתם עסוקים.</string>
+    <string name="tpl_away_reply">היי, אני לא זמין כרגע. אחזור אליך בהקדם.</string>
+    <string name="tpl_closed_name">מחוץ לשעות הפעילות</string>
+    <string name="tpl_closed_desc">מענה בלילה, 18:00 עד 9:00.</string>
+    <string name="tpl_closed_reply">תודה על ההודעה. אנחנו סגורים כעת ונחזור אליך כשנפתח.</string>
+    <string name="tpl_welcome_name">ברוכים הבאים</string>
+    <string name="tpl_welcome_desc">ברכה חד־פעמית לשיחה חדשה.</string>
+    <string name="tpl_welcome_reply">היי {first_name}, תודה שפנית! איך אפשר לעזור?</string>
+    <string name="tpl_question_name">שעות פעילות</string>
+    <string name="tpl_question_desc">מענה לשאלה נפוצה. כדאי לערוך את הטקסט קודם.</string>
+    <string name="tpl_question_reply">שעות הפעילות שלנו הן 9:00 עד 18:00.</string>
+    <string name="tpl_question_keywords">שעות, פתוח, פתיחה</string>
 </resources>

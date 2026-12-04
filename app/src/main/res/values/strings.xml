@@ -492,4 +492,18 @@
     <string name="log_webhook_title">Reply log</string>
     <string name="log_webhook_info">Send the message, planned reply, chat details and rule label to your log address. Replies can still send if logging fails.</string>
     <string name="log_webhook_label">Log address</string>
+    <string name="tpl_title">Start with an example</string>
+    <string name="tpl_away_name">Away</string>
+    <string name="tpl_away_desc">Tell everyone you are busy.</string>
+    <string name="tpl_away_reply">Hi, I’m away right now. I’ll reply as soon as I can.</string>
+    <string name="tpl_closed_name">After hours</string>
+    <string name="tpl_closed_desc">Answer at night, 18:00 to 9:00.</string>
+    <string name="tpl_closed_reply">Thanks for your message. We’re closed now and will reply when we open.</string>
+    <string name="tpl_welcome_name">Welcome</string>
+    <string name="tpl_welcome_desc">Greet a new chat once.</string>
+    <string name="tpl_welcome_reply">Hi {first_name}, thanks for writing! How can I help?</string>
+    <string name="tpl_question_name">Opening hours</string>
+    <string name="tpl_question_desc">Answer a common question. Edit the text first.</string>
+    <string name="tpl_question_reply">Our opening hours are 9:00 to 18:00.</string>
+    <string name="tpl_question_keywords">hours, open, opening</string>
 </resources>
