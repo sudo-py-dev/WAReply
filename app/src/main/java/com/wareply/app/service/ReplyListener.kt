@@ -2,6 +2,7 @@
 package com.wareply.app.service
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.ComponentName
@@ -46,6 +47,8 @@ import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
 import java.time.LocalDateTime
 import java.util.concurrent.Semaphore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlin.random.Random
 
 class ReplyListener : NotificationListenerService() {
@@ -65,8 +68,7 @@ class ReplyListener : NotificationListenerService() {
     private val logged = LinkedHashMap<String, Long>()
     private val chatCooldown = LinkedHashMap<String, Long>()
     private val recentSends = ArrayDeque<Long>()
-    @Volatile private var connectedAt = Long.MAX_VALUE
-    @Volatile private var generation = 0L
+    @Volatile private var session: ListenerSession? = null
 
     override fun onListenerConnected() {
         if (handler == null) {
@@ -74,24 +76,27 @@ class ReplyListener : NotificationListenerService() {
             thread = worker
             handler = Handler(worker.looper)
         }
-        generation++
-        connectedAt = System.currentTimeMillis()
-        connected = true
+        session = ListenerSession(System.currentTimeMillis())
+        connectionState.value = true
         if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "listener connected")
     }
 
     override fun onListenerDisconnected() {
-        connectedAt = Long.MAX_VALUE
-        generation++
-        connected = false
+        session = null
+        connectionState.value = false
         handler?.removeCallbacksAndMessages(REPLY_CALLBACK)
-        PendingReplies.clear(this)
-        history.releaseAll()
+        // Serialize cleanup with an in-flight send and any work from the next connection.
+        handler?.let { worker ->
+            worker.post {
+                PendingReplies.clear(this, worker)
+                history.releaseAll()
+            }
+        }
     }
 
     override fun onDestroy() {
         onListenerDisconnected()
-        thread?.quit()
+        thread?.quitSafely()
         thread = null
         handler = null
         super.onDestroy()
@@ -101,8 +106,7 @@ class ReplyListener : NotificationListenerService() {
         if (!fromChat(event.packageName)) return
         if (event.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         val worker = handler ?: return
-        val session = generation
-        if (!connected) return
+        val session = session ?: return
         if (!intake.tryAcquire()) {
             if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "busy, skipped a notification")
             return
@@ -111,7 +115,7 @@ class ReplyListener : NotificationListenerService() {
         val posted = worker.post {
             val started = SystemClock.elapsedRealtimeNanos()
             try {
-                if (session == generation) process(event, worker, session)
+                if (hasAccess(session)) process(event, worker, session)
             } catch (error: RuntimeException) {
                 // A notification shaped in a way nobody foresaw, or a storage error, must cost one
                 // message, not the whole process: an uncaught throw here would stop every later reply.
@@ -128,14 +132,14 @@ class ReplyListener : NotificationListenerService() {
         if (!posted) intake.release()
     }
 
-    private fun process(event: StatusBarNotification, worker: Handler, session: Long) {
+    private fun process(event: StatusBarNotification, worker: Handler, session: ListenerSession) {
         val notification = event.notification
         if (event.key.length > MAX_EVENT_KEY) return
         val incoming = read(event.packageName, notification) ?: return
         val (message, chat) = incoming
 
         val now = System.currentTimeMillis()
-        if (message.timestamp < connectedAt || now - message.timestamp !in 0L..FRESH_MS) return
+        if (!session.accepts(message.timestamp, now)) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val text = message.text ?: return
         if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "received length for ${chat.key}: ${text.length}")
@@ -199,9 +203,9 @@ class ReplyListener : NotificationListenerService() {
         val hold = history.hold(rule.id, chat.key, now, rule.once)
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
-        val live = { session == generation && store.read().enabled }
+        val live = { hasAccess(session) && store.read().enabled }
         val later = { texts: List<String> ->
-            if (texts.isEmpty()) {
+            if (texts.isEmpty() || !live()) {
                 history.release(hold)
             } else {
                 PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L, onDrop = { history.release(hold) }) {
@@ -213,15 +217,20 @@ class ReplyListener : NotificationListenerService() {
                         announce(chat, rule)
                     } else {
                         history.release(hold)
+                        if (live()) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
                     }
                 }
             }
+        }
+        // Return to the listener worker before scheduling, so late results see the current session.
+        val deliver = { texts: List<String> ->
+            if (!worker.post { later(texts) }) history.release(hold)
         }
         val webUrl = rule.webUrl
         if (WebReply.validUrl(webUrl)) {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
-            network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
+            network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, deliver)
             return
         }
         val ai = if (rule.aiPrompt.isNotBlank()) prefs.aiConfig() else null
@@ -229,14 +238,14 @@ class ReplyListener : NotificationListenerService() {
             val request = AiReply.requestBody(ai.model, rule.aiPrompt, body, ai.endpoint)
             network.run(plan.texts, {
                 if (!live()) plan.texts else WebClient.ask(ai.endpoint, ai.key, request)?.let(::listOf) ?: plan.texts
-            }, later)
+            }, deliver)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
             network.run(plan.texts, {
                 if (!live()) return@run plan.texts
                 SheetReply.find(sheetRows(sheetUrl), body)
                     ?.let { listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)) } ?: plan.texts
-            }, later)
+            }, deliver)
         } else {
             later(plan.texts)
         }
@@ -368,8 +377,8 @@ class ReplyListener : NotificationListenerService() {
     }
 
     /** Hands one reply to WhatsApp and schedules the rest. False when it could not be handed over. */
-    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: Long, gaps: List<Long>): Boolean {
-        if (session != generation || index >= texts.size || !store.read().enabled) return false
+    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: ListenerSession, gaps: List<Long>): Boolean {
+        if (index >= texts.size || !hasAccess(session) || !store.read().enabled) return false
         try {
             val intent = Intent()
             val results = Bundle().apply { putCharSequence(action.input.resultKey, texts[index]) }
@@ -378,7 +387,7 @@ class ReplyListener : NotificationListenerService() {
             action.target.send(this, 0, intent)
             // One answer counts once, however many messages it sends.
             if (index == 0) stats.recordReplied(ruleId)
-            if (index + 1 < texts.size && session == generation) {
+            if (index + 1 < texts.size && session === this.session) {
                 worker.postDelayed({ send(action, ruleId, texts, index + 1, worker, session, gaps) }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
             }
             return true
@@ -394,11 +403,16 @@ class ReplyListener : NotificationListenerService() {
 
     private class ReplyAction(val target: PendingIntent, val input: RemoteInput)
 
+    private fun hasAccess(session: ListenerSession): Boolean =
+        session === this.session && accessGranted(this)
+
     companion object {
-        /** Whether Android has this listener connected in this process right now. */
-        @Volatile
-        var connected = false
-            private set
+        private val connectionState = MutableStateFlow(false)
+        val connection = connectionState.asStateFlow()
+
+        fun accessGranted(context: Context): Boolean =
+            context.getSystemService(NotificationManager::class.java)
+                ?.isNotificationListenerAccessGranted(ComponentName(context, ReplyListener::class.java)) == true
 
         /**
          * Some phones keep notification access granted after an update or a force stop but never
@@ -406,18 +420,21 @@ class ReplyListener : NotificationListenerService() {
          * Android bind it again; asking politely first covers the phones that honor a rebind.
          */
         fun reconnect(context: Context) {
-            if (connected) return
+            if (connection.value || !accessGranted(context)) return
             val component = ComponentName(context, ReplyListener::class.java)
-            requestRebind(component)
             val packages = context.packageManager
-            packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-            packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            try {
+                requestRebind(component)
+                packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Listener reconnect failed: ${error.javaClass.simpleName}")
+            }
         }
 
         /** Marks a notification posted by the debug fake chat. */
         const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
         private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
-        private const val FRESH_MS = 60_000L
         private const val TAG = "WAReply"
         private const val CHAT_COOLDOWN_MS = 5_000L
         private const val RATE_WINDOW_MS = 60_000L

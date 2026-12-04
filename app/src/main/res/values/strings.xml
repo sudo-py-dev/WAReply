@@ -393,7 +393,7 @@
     <string name="outcome_cooldown">No reply: this chat was answered a moment ago</string>
     <string name="outcome_rate_limit">No reply: too many replies in the last minute</string>
     <string name="outcome_no_rule">No reply: no rule matched</string>
-    <string name="outcome_no_button">No reply: WhatsApp showed no Reply button</string>
+    <string name="outcome_no_button">No reply: WhatsApp’s Reply action was unavailable</string>
     <string name="verdict_match">Matches</string>
     <string name="verdict_disabled">The rule is switched off</string>
     <string name="verdict_invalid">The rule is incomplete</string>
@@ -415,7 +415,7 @@
     <string name="finding_automation_off_fix">Use the switch at the top of the rule list.</string>
     <string name="finding_no_rules">No rule is switched on</string>
     <string name="finding_no_rules_fix">Create a rule or switch one on.</string>
-    <string name="finding_no_button">WhatsApp showed no Reply button</string>
+    <string name="finding_no_button">WhatsApp’s Reply action was unavailable</string>
     <string name="finding_no_button_fix">In WhatsApp, turn on message notifications and make sure they show the message text.</string>
     <string name="finding_battery">Battery optimization may stop WAReply</string>
     <string name="finding_battery_fix">Tap to open WAReply\'s app info, then Battery, and choose Unrestricted.</string>
@@ -590,4 +590,7 @@
     <string name="pause_week">Pause for 1 week</string>
     <string name="resume_rule">Resume rule</string>
     <string name="verdict_snoozed">Paused until a set time</string>
+    <string name="pending_alerts_blocked">Delayed-reply alerts are blocked</string>
+    <string name="pending_alerts_blocked_info">Tap to open Android notification settings. Automatic replies can still run while notification access is on.</string>
+    <string name="check_whatsapp_notifications">Check that WhatsApp or WhatsApp Business shows a new message notification with a Reply button. If no notification appears, check Android notification settings and the chat’s notification settings.</string>
 </resources>

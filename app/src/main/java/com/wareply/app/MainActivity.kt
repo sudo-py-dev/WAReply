@@ -1,9 +1,7 @@
 // Hosts the rule list, the rule editor and its condition pages, Settings and the update dialog.
 package com.wareply.app
 
-import android.app.NotificationManager
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -45,6 +43,7 @@ import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.crash.CrashReportScreen
 import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.PendingReplies
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -247,11 +246,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val listener = ComponentName(this, ReplyListener::class.java)
-        val access = getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(listener)
+        val access = ReplyListener.accessGranted(this)
         phone = PhoneStatus(
             access = access,
             unrestrictedBattery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+            replyAlertsAvailable = PendingReplies.alertsAvailable(this),
         )
         // Give Android a moment to connect the listener on its own before forcing a reconnect.
         window.decorView.removeCallbacks(reconnect)

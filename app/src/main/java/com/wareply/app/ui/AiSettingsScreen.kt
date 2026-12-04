@@ -2,8 +2,6 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +10,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -25,13 +25,19 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -71,7 +77,6 @@ private sealed interface AiTest {
     data class Done(val problem: AiReply.Problem?) : AiTest
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiSettingsScreen(vm: AppViewModel) {
     val prefs = AppPrefs(LocalContext.current)
@@ -100,30 +105,18 @@ fun AiSettingsScreen(vm: AppViewModel) {
             InfoRow(Icons.Outlined.EditNote, stringResource(R.string.ai_how_rule))
             InfoRow(Icons.Outlined.Lock, stringResource(R.string.ai_privacy))
         }
-        SectionHeader(stringResource(R.string.ai_provider))
-        FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = Space.l),
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            AiProvider.choices.forEach { choice ->
-                FilterChip(
-                    selected = provider == choice,
-                    onClick = {
-                        provider = choice
-                        test = AiTest.Idle
-                        if (choice != AiProvider.CUSTOM) {
-                            endpoint = choice.endpoint
-                            prefs.aiEndpoint = choice.endpoint
-                            // A key is kept only for the host it was entered for.
-                            key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
-                            if (choice.model.isNotEmpty()) {
-                                model = choice.model
-                                prefs.aiModel = choice.model
-                            }
-                        }
-                    },
-                    label = { Text(choice.title.ifEmpty { stringResource(R.string.ai_custom) }) },
-                )
+        ProviderPicker(provider) { choice ->
+            provider = choice
+            test = AiTest.Idle
+            if (choice != AiProvider.CUSTOM) {
+                endpoint = choice.endpoint
+                prefs.aiEndpoint = choice.endpoint
+                // A key is kept only for the host it was entered for.
+                key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
+                if (choice.model.isNotEmpty()) {
+                    model = choice.model
+                    prefs.aiModel = choice.model
+                }
             }
         }
         OutlinedSecureTextField(
@@ -230,6 +223,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.log_webhook_label)) },
+            leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
             placeholder = { Text("https://") },
             singleLine = true,
             isError = badLog,
@@ -237,6 +231,47 @@ fun AiSettingsScreen(vm: AppViewModel) {
         )
     }
     info?.let { InfoTopicSheet(it, onDismiss = { info = null }, provider = provider) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProviderPicker(provider: AiProvider, onSelect: (AiProvider) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val customLabel = stringResource(R.string.ai_custom)
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = provider.title.ifEmpty { customLabel },
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            readOnly = true,
+            singleLine = true,
+            label = { Text(stringResource(R.string.ai_provider)) },
+            leadingIcon = {
+                Icon(if (provider == AiProvider.CUSTOM) Icons.Outlined.Build else Icons.Outlined.Hub, contentDescription = null)
+            },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            AiProvider.choices.forEach { choice ->
+                val chosen = choice == provider
+                DropdownMenuItem(
+                    text = { Text(choice.title.ifEmpty { customLabel }) },
+                    onClick = {
+                        expanded = false
+                        if (!chosen) onSelect(choice)
+                    },
+                    modifier = Modifier.semantics { selected = chosen },
+                    leadingIcon = if (choice == AiProvider.CUSTOM) {
+                        { Icon(Icons.Outlined.Build, contentDescription = null) }
+                    } else null,
+                    trailingIcon = if (chosen) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null) }
+                    } else null,
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
+            }
+        }
+    }
 }
 
 @Composable

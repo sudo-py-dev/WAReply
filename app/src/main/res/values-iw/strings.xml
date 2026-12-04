@@ -406,7 +406,7 @@
     <string name="outcome_cooldown">ללא תשובה: הצ׳אט הזה נענה לפני רגע</string>
     <string name="outcome_rate_limit">ללא תשובה: יותר מדי תשובות בדקה האחרונה</string>
     <string name="outcome_no_rule">ללא תשובה: אף כלל לא התאים</string>
-    <string name="outcome_no_button">ללא תשובה: וואטסאפ לא הציגה כפתור תשובה</string>
+    <string name="outcome_no_button">ללא תשובה: פעולת התשובה של וואטסאפ לא הייתה זמינה</string>
     <string name="verdict_match">מתאים</string>
     <string name="verdict_disabled">הכלל כבוי</string>
     <string name="verdict_invalid">הכלל לא מלא</string>
@@ -428,7 +428,7 @@
     <string name="finding_automation_off_fix">השתמשו במתג שבראש רשימת הכללים.</string>
     <string name="finding_no_rules">אין כלל פעיל</string>
     <string name="finding_no_rules_fix">צרו כלל או הפעילו כלל קיים.</string>
-    <string name="finding_no_button">וואטסאפ לא הציגה כפתור תשובה</string>
+    <string name="finding_no_button">פעולת התשובה של וואטסאפ לא הייתה זמינה</string>
     <string name="finding_no_button_fix">בוואטסאפ, הפעילו התראות הודעות וודאו שהן מציגות את טקסט ההודעה.</string>
     <string name="finding_battery">אופטימיזציית סוללה עלולה לעצור את WAReply</string>
     <string name="finding_battery_fix">הקישו כדי לפתוח את פרטי האפליקציה של WAReply, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
@@ -603,4 +603,7 @@
     <string name="pause_week">השהיה לשבוע</string>
     <string name="resume_rule">חידוש הכלל</string>
     <string name="verdict_snoozed">מושהה עד זמן מסוים</string>
+    <string name="pending_alerts_blocked">התראות על תשובות מושהות חסומות</string>
+    <string name="pending_alerts_blocked_info">הקישו לפתיחת הגדרות ההתראות של Android. תשובות אוטומטיות עדיין יכולות להישלח כל עוד הגישה להתראות מופעלת.</string>
+    <string name="check_whatsapp_notifications">בדקו שבוואטסאפ או בוואטסאפ ביזנס מופיעה התראה על הודעה חדשה עם כפתור תשובה. אם אין התראה, בדקו את הגדרות ההתראות של Android ושל הצ׳אט.</string>
 </resources>

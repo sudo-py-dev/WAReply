@@ -283,7 +283,7 @@ fun <T> Segmented(
 }
 
 /** One choice in an [OptionSheet]: a title and a short line on what it does. */
-data class SheetOption<T>(val value: T, val title: String, val description: String)
+data class SheetOption<T>(val value: T, val title: String, val description: String, val icon: ImageVector)
 
 /** A bottom sheet that asks one question and explains each answer. */
 @Composable
@@ -305,6 +305,7 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Space.l),
                     ) {
+                        Icon(option.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
                             Text(option.title, style = MaterialTheme.typography.titleMedium)
                             Text(option.description, style = MaterialTheme.typography.bodyMedium,

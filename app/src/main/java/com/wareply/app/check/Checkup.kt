@@ -13,6 +13,7 @@ enum class Finding {
     NO_ACTIVE_RULES,
     NO_REPLY_BUTTON,
     BATTERY_RESTRICTED,
+    REPLY_ALERTS_BLOCKED,
 }
 
 data class PhoneFacts(
@@ -24,6 +25,7 @@ data class PhoneFacts(
     val whatsappInstalled: Boolean,
     /** Recent log, newest first. */
     val recent: List<LogEntry> = emptyList(),
+    val replyAlertsBlocked: Boolean = false,
 )
 
 object Checkup {
@@ -40,6 +42,7 @@ object Checkup {
         if (facts.activeRules == 0) add(Finding.NO_ACTIVE_RULES)
         if (noReplyButton(facts.recent)) add(Finding.NO_REPLY_BUTTON)
         if (!facts.unrestrictedBattery) add(Finding.BATTERY_RESTRICTED)
+        if (facts.replyAlertsBlocked) add(Finding.REPLY_ALERTS_BLOCKED)
     }
 
     /**

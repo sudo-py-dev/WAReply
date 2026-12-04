@@ -445,7 +445,7 @@
     <string name="outcome_cooldown">بلا رد: تم الرد على هذه المحادثة قبل لحظات</string>
     <string name="outcome_rate_limit">بلا رد: ردود كثيرة جدًا في الدقيقة الأخيرة</string>
     <string name="outcome_no_rule">بلا رد: لا توجد قاعدة مطابقة</string>
-    <string name="outcome_no_button">بلا رد: لم يعرض واتساب زر الرد</string>
+    <string name="outcome_no_button">بلا رد: إجراء الرد في واتساب غير متاح</string>
     <string name="verdict_match">مطابقة</string>
     <string name="verdict_disabled">القاعدة متوقفة</string>
     <string name="verdict_invalid">القاعدة غير مكتملة</string>
@@ -467,7 +467,7 @@
     <string name="finding_automation_off_fix">استخدم المفتاح في أعلى قائمة القواعد.</string>
     <string name="finding_no_rules">لا توجد قاعدة مفعّلة</string>
     <string name="finding_no_rules_fix">أنشئ قاعدة أو فعّل قاعدة موجودة.</string>
-    <string name="finding_no_button">لم يعرض واتساب زر الرد</string>
+    <string name="finding_no_button">إجراء الرد في واتساب غير متاح</string>
     <string name="finding_no_button_fix">في واتساب، فعّل إشعارات الرسائل وتأكد من أنها تعرض نص الرسالة.</string>
     <string name="finding_battery">تحسين البطارية قد يوقف WAReply</string>
     <string name="finding_battery_fix">اضغط لفتح معلومات تطبيق WAReply، ثم البطارية، واختر \"غير مقيّد\".</string>
@@ -642,4 +642,7 @@
     <string name="pause_week">إيقاف لمدة أسبوع</string>
     <string name="resume_rule">استئناف القاعدة</string>
     <string name="verdict_snoozed">متوقفة مؤقتاً حتى وقت محدد</string>
+    <string name="pending_alerts_blocked">تنبيهات الردود المؤجلة محظورة</string>
+    <string name="pending_alerts_blocked_info">اضغط لفتح إعدادات إشعارات Android. يمكن أن تستمر الردود التلقائية ما دام الوصول إلى الإشعارات مفعّلًا.</string>
+    <string name="check_whatsapp_notifications">تحقّق من ظهور إشعار رسالة جديدة في واتساب أو واتساب للأعمال مع زر الرد. إذا لم يظهر إشعار، فتحقّق من إعدادات إشعارات Android وإعدادات المحادثة.</string>
 </resources>
