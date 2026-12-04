@@ -69,6 +69,7 @@ private fun Outcome.label(): Int = when (this) {
 private fun Verdict.label(): Int = when (this) {
     Verdict.MATCH -> R.string.verdict_match
     Verdict.DISABLED -> R.string.verdict_disabled
+    Verdict.SNOOZED -> R.string.verdict_snoozed
     Verdict.INVALID -> R.string.verdict_invalid
     Verdict.NOT_NEW_CHAT -> R.string.verdict_not_new
     Verdict.OUTSIDE_SCHEDULE -> R.string.verdict_schedule

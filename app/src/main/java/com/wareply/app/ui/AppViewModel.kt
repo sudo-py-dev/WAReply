@@ -211,6 +211,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         persist(settings.copy(rules = settings.rules.map { if (it.id == id) it.copy(enabled = enabled) else it }))
     }
 
+    /** Pauses a rule for [millis] from now, or resumes it when [millis] is 0. */
+    fun snooze(id: String, millis: Long) {
+        val until = if (millis <= 0) 0L else System.currentTimeMillis() + millis.coerceAtMost(Rule.MAX_SNOOZE_MS)
+        val settings = state.value.settings
+        persist(settings.copy(rules = settings.rules.map { if (it.id == id) it.copy(snoozedUntil = until) else it }))
+    }
+
     fun move(id: String, offset: Int) {
         val settings = state.value.settings
         persist(settings.copy(rules = RuleTree.move(settings.rules, id, offset)))

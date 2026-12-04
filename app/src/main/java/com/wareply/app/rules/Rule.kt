@@ -92,6 +92,8 @@ data class Rule(
     /** An exception: matching messages get no reply, and no rule below this one answers them. */
     val silent: Boolean = false,
     val schedule: Schedule? = null,
+    /** The rule stays quiet until this time (epoch milliseconds). 0 means not paused. */
+    val snoozedUntil: Long = 0L,
     /** Set for a follow-up: it answers only right after this parent rule replied in the chat. */
     val parentId: String? = null,
     /** How long after the parent's reply a follow-up still answers, like a menu that expires. */
@@ -123,6 +125,8 @@ data class Rule(
         const val DEFAULT_SIMILARITY = 75
         const val MAX_SIMILARITY = 100
         const val MAX_CAPTURES = 9
+        /** The longest a rule can be paused for. */
+        const val MAX_SNOOZE_MS = 31L * 24 * 60 * 60 * 1000
     }
 }
 

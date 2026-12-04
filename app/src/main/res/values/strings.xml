@@ -585,4 +585,10 @@
     <string name="opt_out_stop">Stop word</string>
     <string name="opt_out_resume">Resume word</string>
     <string name="outcome_opted_out">No reply: this chat opted out</string>
+    <string name="paused_until">Paused until %1$s</string>
+    <string name="pause_hour">Pause for 1 hour</string>
+    <string name="pause_day">Pause for 1 day</string>
+    <string name="pause_week">Pause for 1 week</string>
+    <string name="resume_rule">Resume rule</string>
+    <string name="verdict_snoozed">Paused until a set time</string>
 </resources>

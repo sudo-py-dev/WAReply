@@ -102,6 +102,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material.icons.outlined.Info
@@ -630,6 +631,15 @@ fun RuleCard(
                     Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                if (RuleEngine.snoozed(rule, System.currentTimeMillis())) {
+                    Text(
+                        stringResource(R.string.paused_until, android.text.format.DateUtils.formatDateTime(
+                            LocalContext.current, rule.snoozedUntil,
+                            android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME or
+                                android.text.format.DateUtils.FORMAT_ABBREV_ALL)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 conditionsSummary(rule)?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -667,6 +677,17 @@ fun RuleCard(
                     if (canDuplicate && !rule.isFollowUp) DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) },
                         leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                         onClick = { menu = false; vm.duplicate(rule.id) })
+                    if (RuleEngine.snoozed(rule, System.currentTimeMillis())) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.resume_rule)) },
+                            leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
+                            onClick = { menu = false; vm.snooze(rule.id, 0) })
+                    } else {
+                        listOf(R.string.pause_hour to 60L, R.string.pause_day to 24 * 60L, R.string.pause_week to 7 * 24 * 60L).forEach { (label, minutes) ->
+                            DropdownMenuItem(text = { Text(stringResource(label)) },
+                                leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
+                                onClick = { menu = false; vm.snooze(rule.id, minutes * 60_000L) })
+                        }
+                    }
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
                         leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
                         onClick = { menu = false; vm.delete(rule.id) })
