@@ -91,7 +91,7 @@ internal object GitHubUpdates {
         var url = URL(address)
         repeat(5) {
             if (url.protocol != "https" || url.host !in allowedHosts) throw IOException("Unexpected update host")
-            val connection = url.openConnection() as HttpsURLConnection
+            val connection = url.openConnection() as? HttpsURLConnection ?: throw IOException("Not an HTTPS connection")
             connection.instanceFollowRedirects = false
             connection.connectTimeout = 10_000
             connection.readTimeout = 15_000

@@ -12,7 +12,7 @@ internal object WebClient {
     fun fetch(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): List<String> {
         if (!WebReply.validUrl(url)) return emptyList()
         return try {
-            val connection = URL(url.trim()).openConnection() as HttpURLConnection
+            val connection = URL(url.trim()).openConnection() as? HttpURLConnection ?: return emptyList()
             try {
                 connection.requestMethod = "POST"
                 connection.connectTimeout = TIMEOUT_MS
@@ -39,7 +39,7 @@ internal object WebClient {
     fun post(url: String, payload: String) {
         if (!WebReply.validUrl(url)) return
         try {
-            val connection = URL(url.trim()).openConnection() as HttpURLConnection
+            val connection = URL(url.trim()).openConnection() as? HttpURLConnection ?: return
             try {
                 connection.requestMethod = "POST"
                 connection.connectTimeout = TIMEOUT_MS
@@ -66,7 +66,7 @@ internal object WebClient {
             if (!SheetReply.validUrl(current) && it == 0) return ""
             if (it > 0 && !(WebReply.validUrl(current) && SheetReply.allowedRedirect(URL(current).host))) return ""
             try {
-                val connection = URL(current).openConnection() as HttpURLConnection
+                val connection = URL(current).openConnection() as? HttpURLConnection ?: return ""
                 try {
                     connection.connectTimeout = TIMEOUT_MS
                     connection.readTimeout = TIMEOUT_MS
@@ -95,7 +95,7 @@ internal object WebClient {
     fun probe(endpoint: String, key: String, body: String): AiReply.Probe {
         if (!WebReply.validUrl(endpoint)) return AiReply.Probe(null, null)
         return try {
-            val connection = URL(endpoint.trim()).openConnection() as HttpURLConnection
+            val connection = URL(endpoint.trim()).openConnection() as? HttpURLConnection ?: return AiReply.Probe(null, null)
             try {
                 connection.requestMethod = "POST"
                 connection.connectTimeout = TIMEOUT_MS
