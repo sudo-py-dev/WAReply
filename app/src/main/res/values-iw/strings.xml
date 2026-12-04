@@ -546,4 +546,6 @@
     <string name="setup_access">לאפשר גישה להתראות</string>
     <string name="setup_rule">להוסיף את הכלל הראשון</string>
     <string name="setup_on">להפעיל את האוטומציה</string>
+    <string name="setup_step_done">בוצע</string>
+    <string name="setup_step_todo">עוד לא בוצע</string>
 </resources>

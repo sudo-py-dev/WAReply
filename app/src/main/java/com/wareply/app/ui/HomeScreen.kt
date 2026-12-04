@@ -87,6 +87,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -128,6 +132,10 @@ fun HomeScreen(
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
     var fabHeight by remember { mutableIntStateOf(0) }
     val fabClearance = if (showFab) with(LocalDensity.current) { fabHeight.toDp() } else 0.dp
+    val setupDone = SetupSteps.pending(accessGranted, rules.size, state.settings.enabled).isEmpty()
+    // The checklist stays until every step is done once, so the last two steps can show as done too.
+    val showSetup = state.loaded && !state.setupFinished && !setupDone
+    LaunchedEffect(state.loaded, setupDone) { if (state.loaded && setupDone) vm.finishSetup() }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
@@ -159,7 +167,19 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                if (!accessGranted) item { AccessBanner(openAccessSettings) }
+                // The checklist asks for access itself, so the banner would say it twice.
+                if (!accessGranted && !showSetup) item { AccessBanner(openAccessSettings) }
+                if (showSetup) {
+                    item {
+                        SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
+                            when (step) {
+                                SetupStep.ACCESS -> openAccessSettings()
+                                SetupStep.RULE -> vm.newRule()
+                                SetupStep.TURN_ON -> if (accessGranted) vm.setEnabled(true) else openAccessSettings()
+                            }
+                        }
+                    }
+                }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
                         TonalPanel {
@@ -180,8 +200,8 @@ fun HomeScreen(
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
                 }
-                if (state.loaded && rules.isEmpty()) item { SetupCard(accessGranted, rules.size, state.settings.enabled) }
-                if (state.loaded && rules.isEmpty()) item { EmptyRules(vm::newRule) }
+                // The checklist already offers "Add your first rule", so the empty panel is only for later.
+                if (state.loaded && rules.isEmpty() && !showSetup) item { EmptyRules(vm::newRule) }
                 if (state.loaded && rules.isEmpty()) item { TemplateList(vm) }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
@@ -395,28 +415,50 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
     }
 }
 
-/** What the app does, in one line, and the first-run steps with a check on each one that is done. */
+/**
+ * What the app does, in one line, and the first-run steps. Each step that is not done yet can be
+ * tapped to do it; turning on waits for the first rule.
+ */
 @Composable
-private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean) {
+private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, onStep: (SetupStep) -> Unit) {
     val steps = listOf(
         SetupStep.ACCESS to R.string.setup_access,
         SetupStep.RULE to R.string.setup_rule,
         SetupStep.TURN_ON to R.string.setup_on,
     )
+    val colors = MaterialTheme.colorScheme
+    val doneLabel = stringResource(R.string.setup_step_done)
+    val todoLabel = stringResource(R.string.setup_step_todo)
     CardSurface {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Text(stringResource(R.string.setup_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+            Column(Modifier.padding(horizontal = Space.l, vertical = Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                Text(stringResource(R.string.setup_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
             steps.forEach { (step, label) ->
                 val done = SetupSteps.isDone(step, accessGranted, ruleCount, enabled)
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
+                val active = SetupSteps.canStart(step, accessGranted, ruleCount, enabled)
+                Row(
+                    Modifier.fillMaxWidth()
+                        .then(if (active) Modifier.clickable(role = Role.Button) { onStep(step) } else Modifier)
+                        .heightIn(min = UiSize.touchTarget)
+                        .padding(horizontal = Space.l, vertical = Space.s)
+                        .semantics(mergeDescendants = true) { stateDescription = if (done) doneLabel else todoLabel },
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(
                         if (done) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                         contentDescription = null,
-                        tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                        tint = if (done) colors.primary else colors.outline,
                     )
-                    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(label),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                    )
+                    if (active) Chevron()
                 }
             }
         }

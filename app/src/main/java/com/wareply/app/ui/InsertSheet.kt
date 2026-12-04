@@ -122,7 +122,7 @@ private fun InsertRow(icon: ImageVector, label: String, token: String, onClick: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(UiSize.listGlyphSize))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(UiSize.iconL))
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         // The token is what lands in the reply, so show it as written; tokens are Latin, so always left to right.
         Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {

@@ -20,4 +20,23 @@ class SetupStepsTest {
         assertTrue(SetupSteps.isDone(SetupStep.ACCESS, true, 0, false))
         assertFalse(SetupSteps.isDone(SetupStep.RULE, true, 0, false))
     }
+
+    @Test fun `turning on waits for the first rule`() {
+        assertFalse(SetupSteps.canStart(SetupStep.TURN_ON, true, 0, false))
+        assertTrue(SetupSteps.canStart(SetupStep.TURN_ON, true, 1, false))
+        assertTrue(SetupSteps.canStart(SetupStep.TURN_ON, false, 1, false))
+    }
+
+    @Test fun `a step that is done cannot be tapped`() {
+        assertFalse(SetupSteps.canStart(SetupStep.ACCESS, true, 0, false))
+        assertFalse(SetupSteps.canStart(SetupStep.RULE, true, 1, false))
+        assertTrue(SetupSteps.canStart(SetupStep.RULE, false, 0, false))
+    }
+
+    @Test fun `older installs with rules skip the checklist`() {
+        assertTrue(SetupSteps.finished(null, 3))
+        assertFalse(SetupSteps.finished(null, 0))
+        assertFalse(SetupSteps.finished(false, 3))
+        assertTrue(SetupSteps.finished(true, 0))
+    }
 }
