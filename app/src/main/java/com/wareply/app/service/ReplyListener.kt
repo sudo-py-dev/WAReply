@@ -27,6 +27,7 @@ import com.wareply.app.rules.Outcome
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
+import com.wareply.app.rules.PendingHistory
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.web.AiReply
@@ -43,7 +44,10 @@ import kotlin.random.Random
 
 class ReplyListener : NotificationListenerService() {
     private val store by lazy { RuleStore(applicationContext) }
-    private val history by lazy { HistoryStore(applicationContext) }
+    private val history by lazy {
+        val saved = HistoryStore(applicationContext)
+        PendingHistory(saved, { rule, chat, at, once -> saved.record(rule, chat, at, once) })
+    }
     private val stats by lazy { StatsStore(applicationContext) }
     private val log by lazy { ReplyLogStore(applicationContext) }
     private val prefs by lazy { AppPrefs(applicationContext) }
@@ -76,6 +80,7 @@ class ReplyListener : NotificationListenerService() {
         connected = false
         handler?.removeCallbacksAndMessages(REPLY_CALLBACK)
         PendingReplies.clear(this)
+        history.releaseAll()
     }
 
     override fun onDestroy() {
@@ -163,16 +168,24 @@ class ReplyListener : NotificationListenerService() {
         remember(answered, event.key, message.timestamp)
         remember(chatCooldown, chat.key, SystemClock.elapsedRealtime())
         recentSends.addLast(SystemClock.elapsedRealtime())
-        // A rule that is paused or answers first messages only must not fire twice while delayed.
-        history.record(rule.id, chat.key, now, rule.once)
-        log.add(LogEntry(now, ReplyLog.label(chat.title ?: chat.sender), chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
+        // Counts as answered while it waits, so a delayed rule cannot fire twice. It is stored for
+        // good only when the reply is really sent.
+        val hold = history.hold(rule.id, chat.key, now, rule.once)
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
         val later = { texts: List<String> ->
-            if (texts.isNotEmpty()) {
+            if (texts.isEmpty()) {
+                history.release(hold)
+            } else {
                 PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L) {
-                    send(action, rule.id, texts, 0, worker, session)
-                    logReply(body, texts, chat, rule)
+                    if (session == generation && store.read().enabled) {
+                        history.commit(hold)
+                        log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
+                        send(action, rule.id, texts, 0, worker, session)
+                        logReply(body, texts, chat, rule)
+                    } else {
+                        history.release(hold)
+                    }
                 }
             }
         }
