@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +103,7 @@ fun LogScreen(vm: AppViewModel) {
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
+            icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
             title = { Text(stringResource(R.string.log_clear_title)) },
             text = { Text(stringResource(R.string.log_clear_message)) },
             confirmButton = {
