@@ -56,4 +56,23 @@ class AutomationTest {
         assertEquals("00", Automation.tokenFrom(byteArrayOf(0)))
         assertEquals("ff", Automation.tokenFrom(byteArrayOf(-1)))
     }
+
+    @Test fun `no event when no app is chosen`() {
+        assertNull(Automation.replied(EventTarget.OFF, "Away", false, 1L))
+    }
+
+    @Test fun `event goes to the chosen app only and carries no chat details`() {
+        val tasker = Automation.replied(EventTarget.TASKER, "Away", true, 42L)!!
+        assertEquals("net.dinglisch.android.taskerm", tasker.packageName)
+        assertEquals("com.arlosoft.macrodroid", Automation.replied(EventTarget.MACRODROID, "Away", true, 42L)!!.packageName)
+        assertEquals(Automation.EVENT_REPLIED, tasker.action)
+        assertEquals(setOf("rule", "group", "time"), tasker.extras.keys)
+        assertEquals("Away", tasker.extras["rule"])
+        assertEquals(true, tasker.extras["group"])
+        assertEquals(42L, tasker.extras["time"])
+    }
+
+    @Test fun `a long rule name is cut`() {
+        assertEquals(60, (Automation.replied(EventTarget.TASKER, "r".repeat(200), false, 1L)!!.extras["rule"] as String).length)
+    }
 }
