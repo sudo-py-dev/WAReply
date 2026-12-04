@@ -230,6 +230,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         state.update { it.copy(stack = listOf(Draft(Rule(id = UUID.randomUUID().toString()), null)), notice = null) }
     }
 
+    /** Opens the editor on a new rule that starts from [rule], such as a template. It is saved only when the user saves it. */
+    fun newRule(rule: Rule) {
+        if (state.value.settings.rules.size >= Rule.MAX_RULES) return
+        state.update { it.copy(stack = listOf(Draft(rule, null)), notice = null) }
+    }
+
     fun edit(id: String) {
         val rule = state.value.settings.rules.firstOrNull { it.id == id } ?: return
         state.update { s ->
