@@ -71,6 +71,21 @@ class AppPrefs(context: Context) {
         get() = com.wareply.app.rules.RuleDefaults.decode(preferences.getString(RULE_DEFAULTS, null))
         set(value) = preferences.edit { putString(RULE_DEFAULTS, com.wareply.app.rules.RuleDefaults.encode(value)) }
 
+    /** A message that switches replies off for the chat it comes from. Empty means off. */
+    var optOutWord: String
+        get() = preferences.getString(OPT_OUT_WORD, "").orEmpty()
+        set(value) = preferences.edit { putString(OPT_OUT_WORD, value.trim().take(com.wareply.app.rules.OptOuts.MAX_WORD)) }
+
+    /** A message that switches replies back on for the chat it comes from. */
+    var optInWord: String
+        get() = preferences.getString(OPT_IN_WORD, "").orEmpty()
+        set(value) = preferences.edit { putString(OPT_IN_WORD, value.trim().take(com.wareply.app.rules.OptOuts.MAX_WORD)) }
+
+    /** Chats that switched replies off. Kept on this phone only. */
+    var optedOutChats: String
+        get() = preferences.getString(OPTED_OUT, "").orEmpty()
+        set(value) = preferences.edit { putString(OPTED_OUT, value.take(com.wareply.app.rules.OptOuts.MAX_STORED)) }
+
     /** Messages that fit one of these entries never get a reply. See NeverReply. */
     var neverReply: String
         get() = preferences.getString(NEVER_REPLY, "").orEmpty()
@@ -130,6 +145,9 @@ class AppPrefs(context: Context) {
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
         const val RULE_DEFAULTS = "rule_defaults"
+        const val OPT_OUT_WORD = "opt_out_word"
+        const val OPT_IN_WORD = "opt_in_word"
+        const val OPTED_OUT = "opted_out_chats"
         const val NEVER_REPLY = "never_reply"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val SETUP_FINISHED = "setup_finished"

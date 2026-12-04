@@ -593,4 +593,9 @@
     <string name="defaults_who_info">צ׳אטים, שולחים ורשימות שכלל חדש מתחיל איתם</string>
     <string name="defaults_delay">כלל חדש: השהיה</string>
     <string name="defaults_delay_info">השהיה שכלל חדש מתחיל איתה</string>
+    <string name="opt_out_title">לאפשר לאנשי קשר לבטל</string>
+    <string name="opt_out_info">איש קשר יכול לכבות תשובות בצ׳אט שלו בשליחת מילת העצירה, ולהפעיל שוב בשליחת מילת החידוש. ההודעה כולה צריכה להיות המילה. אם השדה ריק, האפשרות כבויה. על הודעת העצירה עצמה עדיין אפשר לענות בתשובה אחרונה לפי כלל. הצ׳אטים שביטלו נשמרים בטלפון הזה בלבד.</string>
+    <string name="opt_out_stop">מילת עצירה</string>
+    <string name="opt_out_resume">מילת חידוש</string>
+    <string name="outcome_opted_out">ללא תשובה: הצ׳אט ביטל תשובות</string>
 </resources>

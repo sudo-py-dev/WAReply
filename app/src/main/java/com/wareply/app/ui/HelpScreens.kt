@@ -63,6 +63,7 @@ private fun Outcome.label(): Int = when (this) {
     Outcome.NO_REPLY_BUTTON -> R.string.outcome_no_button
     Outcome.EXCEPTION -> R.string.outcome_exception
     Outcome.FILTERED -> R.string.outcome_filtered
+    Outcome.OPTED_OUT -> R.string.outcome_opted_out
 }
 
 private fun Verdict.label(): Int = when (this) {
