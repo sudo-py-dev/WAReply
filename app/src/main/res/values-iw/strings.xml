@@ -524,4 +524,7 @@
     <string name="ai_test_server">בשרת של החברה הייתה תקלה. נסו שוב מאוחר יותר.</string>
     <string name="ai_test_offline">אין תשובה. בדקו את החיבור לאינטרנט.</string>
     <string name="ai_test_answer">התקבלה תשובה, אבל WAReply לא הצליח לקרוא אותה.</string>
+    <string name="automation_events_title">לעדכן אפליקציה כשנשלחת תשובה</string>
+    <string name="automation_events_info">בוחרים את האפליקציה. WAReply שולח לה את הפעולה com.wareply.app.event.REPLIED עם הנתונים rule, group ו-time. לעולם לא נשלחים שמות, מספרים או טקסט הודעות, ואפליקציה אחרת לא רואה זאת.</string>
+    <string name="automation_events_off">כבוי</string>
 </resources>

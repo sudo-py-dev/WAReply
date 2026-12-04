@@ -563,4 +563,7 @@
     <string name="ai_test_server">حدثت مشكلة في خادم الشركة. حاول لاحقاً.</string>
     <string name="ai_test_offline">لا توجد إجابة. تحقق من اتصال الإنترنت.</string>
     <string name="ai_test_answer">وصلت إجابة لكن WAReply لم يتمكن من قراءتها.</string>
+    <string name="automation_events_title">إبلاغ تطبيق عند إرسال رد</string>
+    <string name="automation_events_info">اختر التطبيق. يرسل WAReply إليه الإجراء com.wareply.app.event.REPLIED مع البيانات rule وgroup وtime. لا يرسل أبداً أسماء أو أرقاماً أو نص الرسائل، ولا يستطيع تطبيق آخر رؤيته.</string>
+    <string name="automation_events_off">متوقف</string>
 </resources>

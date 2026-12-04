@@ -511,4 +511,7 @@
     <string name="ai_test_server">The company’s server had a problem. Try again later.</string>
     <string name="ai_test_offline">No answer. Check your internet connection.</string>
     <string name="ai_test_answer">It answered, but WAReply could not read the answer.</string>
+    <string name="automation_events_title">Tell an app when a reply is sent</string>
+    <string name="automation_events_info">Pick the app. WAReply sends it the action com.wareply.app.event.REPLIED with the extras rule, group and time. It never sends names, numbers or message text, and no other app can see it.</string>
+    <string name="automation_events_off">Off</string>
 </resources>

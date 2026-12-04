@@ -4,6 +4,7 @@ package com.wareply.app
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.content.edit
+import com.wareply.app.automation.EventTarget
 import com.wareply.app.secret.KeystoreKey
 import com.wareply.app.secret.SecretBox
 import com.wareply.app.web.AiReply
@@ -49,6 +50,11 @@ class AppPrefs(context: Context) {
     var automationToken: String
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
         @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
+
+    /** The app that gets a broadcast after each sent reply. Off by default. */
+    var automationEvents: EventTarget
+        get() = EventTarget.entries.firstOrNull { it.name == preferences.getString(AUTOMATION_EVENTS, null) } ?: EventTarget.OFF
+        set(value) = preferences.edit { putString(AUTOMATION_EVENTS, value.name) }
 
     /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
     var pendingNotifications: Boolean
@@ -111,6 +117,7 @@ class AppPrefs(context: Context) {
         const val AI_ENDPOINT = "ai_endpoint"
         const val AUTOMATION_ON = "automation_on"
         const val AUTOMATION_TOKEN = "automation_token"
+        const val AUTOMATION_EVENTS = "automation_events"
 
         const val AUTO_UPDATE = "auto_update"
         const val LAST_CHECK = "last_update_check"
