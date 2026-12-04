@@ -23,7 +23,6 @@ class AutomationReceiver : BroadcastReceiver() {
             prefs.automationOn,
         ) ?: return
         val store = RuleStore(context)
-        val settings = store.read()
-        store.save(settings.copy(enabled = Automation.apply(settings.enabled, command)))
+        store.update { it.copy(enabled = Automation.apply(it.enabled, command)) }
     }
 }
