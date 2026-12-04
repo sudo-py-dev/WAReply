@@ -34,6 +34,16 @@ class RuleStore(context: Context) {
     @SuppressLint("UseKtx", "ApplySharedPref")
     fun save(settings: RuleSettings): Boolean = synchronized(LOCK) { saveLocked(settings) }
 
+    fun saveRules(rules: List<Rule>): RuleSettings? = synchronized(LOCK) {
+        val settings = RuleSettings(rules, readLocked().enabled && rules.isNotEmpty())
+        settings.takeIf(::saveLocked)
+    }
+
+    fun setEnabled(enabled: Boolean): RuleSettings? = synchronized(LOCK) {
+        val current = readLocked()
+        current.copy(enabled = enabled && current.rules.isNotEmpty()).takeIf(::saveLocked)
+    }
+
     /**
      * Reads the settings, changes them and writes them back as one step, so another writer in the
      * app (the screens, an automation command) cannot slip in between and be overwritten.

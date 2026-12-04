@@ -222,11 +222,14 @@ class ReplyListener : NotificationListenerService() {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
             network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
-        } else if (AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
-            val key = prefs.aiKey
-            val endpoint = prefs.aiEndpoint
-            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body, endpoint)
-            network.run(plan.texts, { if (!live()) plan.texts else WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
+            return
+        }
+        val ai = if (rule.aiPrompt.isNotBlank()) prefs.aiConfig() else null
+        if (ai != null && AiReply.ready(ai.key, ai.endpoint, ai.model, rule.aiPrompt)) {
+            val request = AiReply.requestBody(ai.model, rule.aiPrompt, body, ai.endpoint)
+            network.run(plan.texts, {
+                if (!live()) plan.texts else WebClient.ask(ai.endpoint, ai.key, request)?.let(::listOf) ?: plan.texts
+            }, later)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
             network.run(plan.texts, {

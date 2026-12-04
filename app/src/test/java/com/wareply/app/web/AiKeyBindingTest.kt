@@ -6,6 +6,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AiKeyBindingTest {
+    @Test fun `a different HTTPS port requires its own key`() {
+        val default = "https://api.openai.com/v1"
+        val explicitDefault = "https://api.openai.com:443/v1"
+        val alternate = "https://api.openai.com:8443/v1"
+
+        assertFalse(AiKeyBinding.dropsKey(default, explicitDefault))
+        assertTrue(AiKeyBinding.dropsKey(default, alternate))
+        assertFalse(AiKeyBinding.usable(AiKeyBinding.originKey(default), alternate))
+        assertTrue(AiKeyBinding.usable(AiKeyBinding.originKey(alternate), alternate))
+    }
+
     @Test fun `a key is usable only on the host it was entered for`() {
         assertTrue(AiKeyBinding.usable("api.openai.com", "https://api.openai.com/v1/chat/completions"))
         assertTrue(AiKeyBinding.usable("api.openai.com", "https://API.OPENAI.COM/other"))

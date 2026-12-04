@@ -107,14 +107,20 @@ class AppPrefs(context: Context) {
      * never backed up or logged. A key saved by an older version is sealed the first time it is
      * read. When the Keystore is unusable the key is not stored at all, never stored in the clear.
      */
+    internal data class AiConfig(val endpoint: String, val key: String, val model: String)
+
+    internal fun aiConfig(): AiConfig = synchronized(aiLock) {
+        AiConfig(aiEndpoint, aiKey, aiModel)
+    }
+
     var aiKey: String
-        get() {
+        get() = synchronized(aiLock) {
             val key = KeystoreKey.get()
             val sealed = preferences.getString(AI_KEY_SEALED, null)
             val plain = if (sealed != null) {
                 key?.let { SecretBox.open(it, sealed) }.orEmpty()
             } else {
-                val legacy = preferences.getString(AI_KEY, null) ?: return ""
+                val legacy = preferences.getString(AI_KEY, null) ?: return@synchronized ""
                 val moved = key?.let { SecretBox.seal(it, legacy) }
                 preferences.edit {
                     remove(AI_KEY)
@@ -122,13 +128,13 @@ class AppPrefs(context: Context) {
                 }
                 if (moved != null) legacy else ""
             }
-            if (plain.isEmpty()) return ""
+            if (plain.isEmpty()) return@synchronized ""
             // A key saved before keys were bound to a host belongs to the address in use now.
             val bound = preferences.getString(AI_KEY_HOST, null)
                 ?: AiKeyBinding.hostOf(aiEndpoint).also { preferences.edit { putString(AI_KEY_HOST, it) } }
-            return if (AiKeyBinding.usable(bound, aiEndpoint)) plain else ""
+            if (AiKeyBinding.usable(bound, aiEndpoint)) plain else ""
         }
-        set(value) {
+        set(value) = synchronized(aiLock) {
             val plain = value.trim().take(AiReply.MAX_KEY)
             val sealed = if (plain.isEmpty()) null else KeystoreKey.get()?.let { SecretBox.seal(it, plain) }
             preferences.edit {
@@ -138,18 +144,20 @@ class AppPrefs(context: Context) {
                     remove(AI_KEY_HOST)
                 } else {
                     putString(AI_KEY_SEALED, sealed)
-                    putString(AI_KEY_HOST, AiKeyBinding.hostOf(aiEndpoint))
+                    putString(AI_KEY_HOST, AiKeyBinding.originKey(aiEndpoint))
                 }
             }
         }
 
     var aiModel: String
         get() = preferences.getString(AI_MODEL, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_MODEL
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_MODEL, value.trim().take(AiReply.MAX_MODEL)).apply()
+        set(value) = synchronized(aiLock) {
+            preferences.edit { putString(AI_MODEL, value.trim().take(AiReply.MAX_MODEL)) }
+        }
 
     var aiEndpoint: String
         get() = preferences.getString(AI_ENDPOINT, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_ENDPOINT
-        set(value) {
+        set(value) = synchronized(aiLock) {
             val next = value.trim().take(WebReply.MAX_URL)
             // The key was entered for one host. Another host never receives it.
             val drop = AiKeyBinding.dropsKey(aiEndpoint, next)
@@ -169,6 +177,7 @@ class AppPrefs(context: Context) {
     }
 
     private companion object {
+        val aiLock = Any()
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
         const val AI_KEY_HOST = "ai_key_host"
