@@ -82,7 +82,7 @@ fun InfoSheet(
             }
             if (link != null) {
                 FilledTonalButton(
-                    onClick = { runCatching { uriHandler.openUri(link.url) } },
+                    onClick = { try { uriHandler.openUri(link.url) } catch (_: IllegalArgumentException) { } },
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = UiSize.buttonPadding,
                 ) {
