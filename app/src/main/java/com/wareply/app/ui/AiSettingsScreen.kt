@@ -43,7 +43,7 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.LaunchedEffect
@@ -142,7 +142,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                     }
                 }
             },
-            inputTransformation = InputTransformation.maxLength(AiReply.MAX_KEY),
+            inputTransformation = InputTransformation.maxLengthReject(AiReply.MAX_KEY),
             textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
