@@ -445,6 +445,9 @@
     <string name="automation_token">Secret code</string>
     <string name="automation_new_token">Make a new code</string>
     <string name="automation_howto">Send one of these broadcast actions with the extra \"token\" set to your secret code: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE or com.wareply.app.action.TOGGLE. Replies turn on only when you have at least one rule. A new code stops the old one from working.</string>
+    <string name="show_online_replies">Show online reply options</string>
+    <string name="hide_online_replies">Hide online reply options</string>
+    <string name="online_reply_order">WAReply uses the first available source in this order: web server, AI, then Google Sheets. If that source has no answer, WAReply uses your written replies.</string>
     <string name="web_reply_label">Web reply address (optional)</string>
     <string name="web_reply_hint">Your server gets the message and answers with {\"reply\": \"text\"}. If it fails, the replies above are used. Message and sender name are sent to this address.</string>
     <string name="web_reply_bad">Use an https address.</string>

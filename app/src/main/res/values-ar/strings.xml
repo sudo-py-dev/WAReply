@@ -498,6 +498,9 @@
     <string name="automation_new_token">إنشاء رمز جديد</string>
     <string name="automation_howto">أرسل أحد إجراءات البث هذه مع الإضافة \"token\" وقيمتها رمزك السري: com.wareply.app.action.ENABLE أو com.wareply.app.action.DISABLE أو com.wareply.app.action.TOGGLE. تعمل الردود فقط إذا كانت لديك قاعدة واحدة على الأقل. الرمز الجديد يوقف القديم.</string>
     <string name="web_reply_label">عنوان الرد من الويب (اختياري)</string>
+    <string name="show_online_replies">إظهار خيارات الرد عبر الإنترنت</string>
+    <string name="hide_online_replies">إخفاء خيارات الرد عبر الإنترنت</string>
+    <string name="online_reply_order">يستخدم WAReply أول مصدر متاح بهذا الترتيب: خادم الويب، ثم الذكاء الاصطناعي، ثم جداول بيانات Google. إذا لم يقدم المصدر إجابة، يستخدم التطبيق الردود التي كتبتها.</string>
     <string name="web_reply_hint">يستلم خادمك الرسالة ويرد بـ {\"reply\": \"نص\"}. إذا فشل، تُستخدم الردود أعلاه. تُرسل الرسالة واسم المرسل إلى هذا العنوان.</string>
     <string name="web_reply_bad">استخدم عنوان https.</string>
     <string name="sheet_reply_label">ردود من جدول Google (اختياري)</string>

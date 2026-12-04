@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Block
@@ -40,6 +41,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.wareply.app.BuildConfig
 import com.wareply.app.web.AiReply
@@ -319,52 +321,6 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                     } else null,
                 )
             }
-            if (BuildConfig.WEB_REPLY) {
-                val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
-                OutlinedTextField(
-                    value = rule.webUrl,
-                    onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.web_reply_label)) },
-                    placeholder = { Text("https://") },
-                    singleLine = true,
-                    isError = badUrl,
-                    supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
-                )
-                if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
-                    val badHeaders = WebReply.headers(rule.webHeaders) == null
-                    OutlinedTextField(
-                        value = rule.webHeaders,
-                        onValueChange = { text -> if (text.length <= WebReply.MAX_HEADERS_TEXT) change { it.copy(webHeaders = text) } },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.web_headers_label)) },
-                        placeholder = { Text("Authorization: Bearer …") },
-                        isError = badHeaders,
-                        supportingText = { Text(stringResource(if (badHeaders) R.string.web_headers_bad else R.string.web_headers_hint)) },
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                        minLines = 1,
-                    )
-                }
-                OutlinedTextField(
-                    value = rule.aiPrompt,
-                    onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.ai_reply_label)) },
-                    supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
-                    minLines = 2,
-                )
-                val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
-                OutlinedTextField(
-                    value = rule.sheetUrl,
-                    onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.sheet_reply_label)) },
-                    placeholder = { Text("https://docs.google.com/spreadsheets/") },
-                    singleLine = true,
-                    isError = badSheet,
-                    supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
-                )
-            }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 TextButton(onClick = { inserting = true }) {
                     Icon(Icons.Outlined.DataObject, contentDescription = null)
@@ -383,6 +339,7 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                     rule.replyMode,
                 ) { mode -> change { it.copy(replyMode = mode) } }
             }
+            if (BuildConfig.WEB_REPLY) OnlineReplyOptions(rule, change)
         }
     }
     if (inserting) {
@@ -410,6 +367,67 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
             }
             inserting = false
         }
+    }
+}
+
+@Composable
+private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    var expanded by rememberSaveable(rule.id) {
+        mutableStateOf(listOf(rule.webUrl, rule.webHeaders, rule.aiPrompt, rule.sheetUrl).any { it.isNotBlank() })
+    }
+    OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(if (expanded) R.string.hide_online_replies else R.string.show_online_replies),
+            Modifier.weight(1f).padding(end = Space.s),
+        )
+        Icon(if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown, contentDescription = null)
+    }
+    if (expanded) {
+        Hint(stringResource(R.string.online_reply_order))
+        val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
+        OutlinedTextField(
+            value = rule.webUrl,
+            onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(webUrl = text) } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.web_reply_label)) },
+            placeholder = { Text("https://") },
+            singleLine = true,
+            isError = badUrl,
+            supportingText = { Text(stringResource(if (badUrl) R.string.web_reply_bad else R.string.web_reply_hint)) },
+        )
+        if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
+            val badHeaders = WebReply.headers(rule.webHeaders) == null
+            OutlinedTextField(
+                value = rule.webHeaders,
+                onValueChange = { text -> if (text.length <= WebReply.MAX_HEADERS_TEXT) change { it.copy(webHeaders = text) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.web_headers_label)) },
+                placeholder = { Text("Authorization: Bearer …") },
+                isError = badHeaders,
+                supportingText = { Text(stringResource(if (badHeaders) R.string.web_headers_bad else R.string.web_headers_hint)) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                minLines = 1,
+            )
+        }
+        OutlinedTextField(
+            value = rule.aiPrompt,
+            onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.ai_reply_label)) },
+            supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
+            minLines = 2,
+        )
+        val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
+        OutlinedTextField(
+            value = rule.sheetUrl,
+            onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.sheet_reply_label)) },
+            placeholder = { Text("https://docs.google.com/spreadsheets/") },
+            singleLine = true,
+            isError = badSheet,
+            supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
+        )
     }
 }
 

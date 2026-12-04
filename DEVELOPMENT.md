@@ -23,6 +23,9 @@ has an empty string or uses different placeholders than English.
 
 ## Testing with fake messages
 
+The [AutoResponder parity checklist](docs/autoresponder-parity.md) maps the reference features
+to WAReply behavior and lists the scenarios that need device verification.
+
 On a personal phone, use a separate debug installation for the full reply suite.
 The test app has its own storage and accepts only synthetic chats. The script temporarily
 grants this app notification access, seeds its rules, and revokes access on exit.

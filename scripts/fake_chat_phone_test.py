@@ -234,14 +234,14 @@ def press_pending_button(action, timeout=8):
 
 
 def parity():
-    once = RUN + "Once"
     install_rules([
         rule("except", "price", silent=True, replies=[""]),
         rule("ends", "please", matchType="ENDS_WITH"),
         rule("wild", "order*ready", matchType="WILDCARD"),
         rule("similar", "opening hours", matchType="SIMILAR", similarity=75),
         rule("capture", "(?i)code (\\d+)", ["got {capture_1}"], matchType="REGEX"),
-        rule("once", "onetime", once=True, only=[once]),
+        rule("once", "onetime", once=True),
+        rule("once-fallback", "onetime"),
         rule("vip", "vip", only=[RUN + "Tim*"]),
         rule("slow", "slow", delayMin=30, delayMax=30),
         rule("fast", "fast", cancelPending=True),
@@ -258,7 +258,8 @@ def parity():
     expect("catch-all still answers other text", send("Fallback", "hello there"), [RUN + "catchall"])
     expect("once-per-chat answers first", send("Once", "onetime"), [RUN + "once"])
     time.sleep(5.3)  # Past the chat cooldown, so only the rule can stop the second reply.
-    expect("once-per-chat never answers again", send("Once", "onetime again"))
+    expect("a spent once-per-chat rule falls through", send("Once", "onetime again"), [RUN + "once-fallback"])
+    expect("once-per-chat history stays scoped to its chat", send("Another", "onetime"), [RUN + "once"])
     expect("name wildcard in only list", send("Timothy", "vip"), [RUN + "vip"])
     expect("name wildcard rejects others", send("Dana", "vip"))
 

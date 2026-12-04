@@ -459,6 +459,9 @@
     <string name="automation_new_token">ליצור קוד חדש</string>
     <string name="automation_howto">שלחו אחת מפעולות השידור האלה עם התוספת \"token\" שערכה הקוד הסודי שלך: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE או com.wareply.app.action.TOGGLE. התשובות מופעלות רק כשיש לפחות כלל אחד. קוד חדש מבטל את הישן.</string>
     <string name="web_reply_label">כתובת תשובה מהרשת (לא חובה)</string>
+    <string name="show_online_replies">הצגת אפשרויות למענה מקוון</string>
+    <string name="hide_online_replies">הסתרת אפשרויות למענה מקוון</string>
+    <string name="online_reply_order">WAReply משתמשת במקור הזמין הראשון לפי הסדר הזה: שרת אינטרנט, בינה מלאכותית ואז Google Sheets. אם אין תשובה מהמקור, האפליקציה משתמשת בתשובות שכתבת.</string>
     <string name="web_reply_hint">השרת שלך מקבל את ההודעה ועונה עם {\"reply\": \"טקסט\"}. אם הוא נכשל, משתמשים בתשובות שלמעלה. ההודעה ושם השולח נשלחים לכתובת הזו.</string>
     <string name="web_reply_bad">יש להשתמש בכתובת https.</string>
     <string name="sheet_reply_label">תשובות מגיליון Google (לא חובה)</string>

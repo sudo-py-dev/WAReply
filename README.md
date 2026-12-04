@@ -51,7 +51,7 @@ Check **Settings → Phone setup** and make sure WhatsApp shows both the message
 
 ## Privacy and crash reports
 
-WAReply processes notifications on your phone. Statistics store counts, and your messages, contacts, and rules stay on your device. Only the GitHub build connects to the internet, to check for and download updates. See the [privacy policy](PRIVACY.md).
+WAReply processes notifications on your phone by default and stores statistics as counts. The GitHub build can also check for updates and use the online reply and logging services you configure. See the [privacy policy](PRIVACY.md) for what each service receives.
 
 If WAReply crashes, go to **Settings → About → Crash reports** to review and copy the latest report. Open a [GitHub issue](https://github.com/sudo-py-dev/WAReply/issues/new), paste the report, and describe what you were doing when the crash happened. Leave out names, phone numbers, and message text before posting.
 
