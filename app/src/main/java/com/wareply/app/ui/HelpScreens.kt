@@ -62,6 +62,7 @@ private fun Outcome.label(): Int = when (this) {
     Outcome.NO_RULE -> R.string.outcome_no_rule
     Outcome.NO_REPLY_BUTTON -> R.string.outcome_no_button
     Outcome.EXCEPTION -> R.string.outcome_exception
+    Outcome.FILTERED -> R.string.outcome_filtered
 }
 
 private fun Verdict.label(): Int = when (this) {

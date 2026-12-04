@@ -624,4 +624,8 @@
     <string name="web_test_notfound">يقول الخادم إن هذا العنوان غير موجود. تحقق من العنوان.</string>
     <string name="web_test_limit">يقول الخادم إن الطلبات كانت كثيرة. حاول بعد دقيقة.</string>
     <string name="web_test_server">واجه الخادم مشكلة. حاول لاحقًا.</string>
+    <string name="never_reply_title">عدم الرد</string>
+    <string name="never_reply_info">الرسائل التي تطابق أحد هذه الإدخالات لا تحصل على رد، حتى لو وُجدت قاعدة مناسبة. افصل الإدخالات بفاصلة أو سطر جديد. يمثل * أي نص، مثل Reacted* أو *liked a message. يجب أن تتطابق الرسالة كاملة.</string>
+    <string name="never_reply_label">رسائل يتم تجاهلها</string>
+    <string name="outcome_filtered">لا رد: الرسالة تطابق قائمة عدم الرد</string>
 </resources>

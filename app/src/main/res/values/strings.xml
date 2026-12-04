@@ -572,4 +572,8 @@
     <string name="web_test_notfound">The server says this address does not exist. Check the address.</string>
     <string name="web_test_limit">The server says there were too many requests. Try again in a minute.</string>
     <string name="web_test_server">The server had a problem. Try again later.</string>
+    <string name="never_reply_title">Never reply to</string>
+    <string name="never_reply_info">Messages that match one of these never get a reply, even if a rule fits. Separate entries with commas or new lines. Use * for any text, for example Reacted* or *liked a message. The whole message must match.</string>
+    <string name="never_reply_label">Messages to ignore</string>
+    <string name="outcome_filtered">No reply: the never-reply list matched</string>
 </resources>
