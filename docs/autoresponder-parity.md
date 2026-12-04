@@ -29,7 +29,7 @@ The reference is AutoResponder for WA. The checklist uses the vendor’s public 
 ## 3. Verify the editor
 
 - [ ] Create a basic local rule with online options collapsed. Add and remove replies, insert a placeholder, choose send mode, and save.
-- [ ] Reopen a configured online rule. Check that its fields are visible and keep their draft values when collapsed and reopened. Verify a silent rule hides the reply controls and the offline flavors omit online options.
+- [ ] Reopen a configured online rule. Check that its fields are visible and keep their draft values when collapsed and reopened. Verify a silent rule hides the reply controls and every flavor shows the online options.
 - [ ] Repeat in light and dark themes, Hebrew and Arabic, and with large font and the keyboard open. Check that labels wrap and Save remains reachable.
 
 Run the isolated phone suite and JVM tests using [the development guide](../DEVELOPMENT.md). Record live comparison results separately from tests that exercise WAReply alone.

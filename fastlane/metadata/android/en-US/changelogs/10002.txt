@@ -1,3 +1,3 @@
-- First F-Droid build.
+- First F-Droid build, with web, AI and Google Sheets replies. The internet is used only for these, once you set one up.
 - First-run checklist on the home screen. Each step can be tapped, and the list goes away once all three are done.
 - Smaller, cleaner APK: no library version lists or unused Kotlin files.

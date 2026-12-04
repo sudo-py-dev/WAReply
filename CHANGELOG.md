@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## 0.1.0-alpha.2
 
+### Added
+- Web, AI and Google Sheets replies and the reply log address in the F-Droid and Play builds too. The internet is used only for these, once you set one up, and in the GitHub build for update checks.
+
 ### Changed
 - Release APKs no longer carry library version lists, unused Kotlin files or a git commit file. The F-Droid build reproduces from source.
 - Store listing and F-Droid build recipe added.
