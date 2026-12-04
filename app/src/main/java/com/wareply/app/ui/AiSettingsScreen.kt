@@ -143,7 +143,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 }
             },
             inputTransformation = InputTransformation.maxLengthReject(AiReply.MAX_KEY),
-            textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+            textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
         OutlinedTextField(
