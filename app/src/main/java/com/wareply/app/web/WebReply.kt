@@ -93,7 +93,7 @@ object WebReply {
         if (root !is JsonObject) return emptyList()
         fun text(element: JsonElement?): String? = when (element) {
             is JsonPrimitive -> element.takeIf { it.isString }?.contentOrNull
-            // Servers written for other auto-reply apps answer {"replies": [{"message": "..."}]}.
+            // A server may also answer {"replies": [{"message": "..."}]}.
             is JsonObject -> text(element["message"]) ?: text(element["reply"])
             else -> null
         }

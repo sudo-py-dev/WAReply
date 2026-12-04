@@ -91,9 +91,9 @@ internal object WebClient {
         return ""
     }
 
-    /** Blocking chat-completions call with the user's key. Null on any failure, redirect or odd answer. */
-    fun ask(endpoint: String, key: String, body: String): String? {
-        if (!WebReply.validUrl(endpoint)) return null
+    /** Blocking call to the user's AI provider. Never throws; the result says what happened. */
+    fun probe(endpoint: String, key: String, body: String): AiReply.Probe {
+        if (!WebReply.validUrl(endpoint)) return AiReply.Probe(null, null)
         return try {
             val connection = URL(endpoint.trim()).openConnection() as HttpURLConnection
             try {
@@ -103,20 +103,26 @@ internal object WebClient {
                 connection.instanceFollowRedirects = false
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.setRequestProperty("Authorization", "Bearer " + key.trim())
+                AiReply.headers(endpoint, key).forEach { (name, value) -> connection.setRequestProperty(name, value) }
                 connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+                val code = connection.responseCode
+                if (code != HttpURLConnection.HTTP_OK) return AiReply.Probe(code, null)
                 val bytes = connection.inputStream.use { readBounded(it, AiReply.MAX_RESPONSE_BYTES) }
-                if (bytes.size > AiReply.MAX_RESPONSE_BYTES) null else AiReply.parse(String(bytes, Charsets.UTF_8))
+                AiReply.Probe(code, if (bytes.size > AiReply.MAX_RESPONSE_BYTES) null else AiReply.parse(String(bytes, Charsets.UTF_8), endpoint))
             } finally {
                 connection.disconnect()
             }
         } catch (_: java.io.IOException) {
-            null
+            AiReply.Probe(null, null)
         } catch (_: SecurityException) {
-            null
+            AiReply.Probe(null, null)
+        } catch (_: IllegalArgumentException) {
+            AiReply.Probe(null, null)
         }
     }
+
+    /** The reply text, or null on any failure, redirect or odd answer. */
+    fun ask(endpoint: String, key: String, body: String): String? = probe(endpoint, key, body).text
 
     private fun readBounded(input: java.io.InputStream, limit: Int = WebReply.MAX_RESPONSE_BYTES): ByteArray {
         val out = java.io.ByteArrayOutputStream()

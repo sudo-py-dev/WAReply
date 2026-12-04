@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
+import com.wareply.app.automation.Automation
 import com.wareply.app.withAppLanguage
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.LogEntry
@@ -183,6 +184,7 @@ class ReplyListener : NotificationListenerService() {
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
                         send(action, rule.id, texts, 0, worker, session)
                         logReply(body, texts, chat, rule)
+                        announce(chat, rule)
                     } else {
                         history.release(hold)
                     }
@@ -197,7 +199,7 @@ class ReplyListener : NotificationListenerService() {
         } else if (BuildConfig.WEB_REPLY && AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
             val endpoint = prefs.aiEndpoint
-            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body)
+            val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body, endpoint)
             network.run(plan.texts, { WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
         } else if (BuildConfig.WEB_REPLY && SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
@@ -302,6 +304,20 @@ class ReplyListener : NotificationListenerService() {
             body, texts.joinToString("\n"), chat.sender, chat.title, chat.number, ruleLabel(rule), System.currentTimeMillis(),
         )
         network.run(Unit, { WebClient.post(url, payload) }, {})
+    }
+
+    /** Tells the app the user chose, if any, that a reply went out. Never carries names or text. */
+    private fun announce(chat: Conversation, rule: Rule) {
+        val spec = Automation.replied(prefs.automationEvents, ruleLabel(rule), chat.group, System.currentTimeMillis()) ?: return
+        try {
+            val intent = Intent(spec.action).setPackage(spec.packageName)
+            intent.putExtra(Automation.EXTRA_RULE, spec.extras.getValue(Automation.EXTRA_RULE) as String)
+            intent.putExtra(Automation.EXTRA_GROUP, spec.extras.getValue(Automation.EXTRA_GROUP) as Boolean)
+            intent.putExtra(Automation.EXTRA_TIME, spec.extras.getValue(Automation.EXTRA_TIME) as Long)
+            sendBroadcast(intent)
+        } catch (_: RuntimeException) {
+            // The chosen app is missing or refuses the broadcast; the reply was already sent.
+        }
     }
 
     /** The name shown in the log: the rule's own name, or its first keyword. */
