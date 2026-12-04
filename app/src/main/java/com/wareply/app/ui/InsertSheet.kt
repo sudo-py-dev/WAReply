@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
@@ -68,6 +69,7 @@ private val GROUPS = listOf(
         Placeholder("{message}", R.string.ph_message, Icons.Outlined.ChatBubbleOutline),
     )),
     PlaceholderGroup(R.string.insert_section_time, listOf(
+        Placeholder("{greeting}", R.string.ph_greeting, Icons.Outlined.WbSunny),
         Placeholder("{time}", R.string.ph_time, Icons.Outlined.Schedule),
         Placeholder("{hour}", R.string.ph_hour, Icons.Outlined.AccessTime),
         Placeholder("{minute}", R.string.ph_minute, Icons.Outlined.Timer),

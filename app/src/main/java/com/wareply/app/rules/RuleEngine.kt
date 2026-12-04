@@ -65,7 +65,7 @@ object RuleEngine {
     /** Placeholders the reply text may use, in the order the editor offers them. */
     val PLACEHOLDERS = listOf(
         "{name}", "{first_name}", "{last_name}", "{group}", "{message}",
-        "{time}", "{hour}", "{minute}", "{date}", "{day}", "{day_of_month}", "{month}", "{year}",
+        "{greeting}", "{time}", "{hour}", "{minute}", "{date}", "{day}", "{day_of_month}", "{month}", "{year}",
     )
 
     /** Placeholders for the text caught by a pattern rule's parentheses. */
@@ -402,6 +402,7 @@ object RuleEngine {
             "{last_name}" to name.substringAfter(' ', "").trim().substringAfterLast(' '),
             "{group}" to chat.title?.trim().orEmpty(),
             "{message}" to message.trim(),
+            "{greeting}" to Greeting.forHour(now.hour, locale),
             "{time}" to now.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
             "{hour}" to now.format(DateTimeFormatter.ofPattern("HH", locale)),
             "{minute}" to now.format(DateTimeFormatter.ofPattern("mm", locale)),
