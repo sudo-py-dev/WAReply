@@ -122,6 +122,7 @@ class RuleStore(context: Context) {
                 replies = rule.replies.take(Rule.MAX_REPLIES).map { it.take(Rule.MAX_REPLY) }.ifEmpty { listOf("") },
                 only = rule.only.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },
                 ignore = rule.ignore.take(Rule.MAX_NAMES).map { it.take(Rule.MAX_NAME_ENTRY) },
+                snoozedUntil = rule.snoozedUntil.coerceAtLeast(0L),
                 delayMin = rule.delayMin.coerceIn(0, Rule.MAX_DELAY),
                 delayMax = rule.delayMax.coerceIn(rule.delayMin.coerceIn(0, Rule.MAX_DELAY), Rule.MAX_DELAY),
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),

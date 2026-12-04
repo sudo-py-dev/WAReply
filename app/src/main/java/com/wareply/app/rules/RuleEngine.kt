@@ -46,6 +46,7 @@ interface ReplyHistory {
 @Serializable
 enum class Verdict {
     DISABLED,
+    SNOOZED,
     INVALID,
     NOT_NEW_CHAT,
     OUTSIDE_SCHEDULE,
@@ -340,6 +341,10 @@ object RuleEngine {
         return null to closest
     }
 
+    /** Whether the rule is paused until a set time. A time further away than the longest pause is ignored. */
+    fun snoozed(rule: Rule, nowMillis: Long): Boolean =
+        rule.snoozedUntil > nowMillis && rule.snoozedUntil - nowMillis <= Rule.MAX_SNOOZE_MS
+
     /** What happened to one rule for a message: the first check it failed, or [Verdict.MATCH]. */
     fun verdict(
         rule: Rule,
@@ -351,6 +356,7 @@ object RuleEngine {
         newChat: Boolean = history.isNewChat(chat.key),
     ): Verdict = when {
         !rule.enabled -> Verdict.DISABLED
+        snoozed(rule, nowMillis) -> Verdict.SNOOZED
         problems(rule).isNotEmpty() -> Verdict.INVALID
         rule.kind == TriggerKind.FIRST_MESSAGE && !newChat -> Verdict.NOT_NEW_CHAT
         !inSchedule(rule.schedule, now) -> Verdict.OUTSIDE_SCHEDULE

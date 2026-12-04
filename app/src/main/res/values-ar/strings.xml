@@ -637,4 +637,10 @@
     <string name="opt_out_stop">كلمة الإيقاف</string>
     <string name="opt_out_resume">كلمة الاستئناف</string>
     <string name="outcome_opted_out">لا رد: ألغت المحادثة الردود</string>
+    <string name="paused_until">متوقفة مؤقتاً حتى %1$s</string>
+    <string name="pause_hour">إيقاف لمدة ساعة</string>
+    <string name="pause_day">إيقاف لمدة يوم</string>
+    <string name="pause_week">إيقاف لمدة أسبوع</string>
+    <string name="resume_rule">استئناف القاعدة</string>
+    <string name="verdict_snoozed">متوقفة مؤقتاً حتى وقت محدد</string>
 </resources>
