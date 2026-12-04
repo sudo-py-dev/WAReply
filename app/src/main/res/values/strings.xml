@@ -542,4 +542,6 @@
     <string name="web_test_ok">Works. Your server answered.</string>
     <string name="web_test_none">No usable answer. Your server must return {\"reply\": \"text\"} over https.</string>
     <string name="web_test_message">Hi, are you open today?</string>
+    <string name="saved_off">Rule saved. Automation is off, so it will not reply yet.</string>
+    <string name="turn_on">Turn on</string>
 </resources>

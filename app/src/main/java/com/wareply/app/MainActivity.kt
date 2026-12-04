@@ -112,6 +112,8 @@ class MainActivity : ComponentActivity() {
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
         val saved = stringResource(R.string.saved)
+        val savedOff = stringResource(R.string.saved_off)
+        val turnOn = stringResource(R.string.turn_on)
         val failed = stringResource(R.string.save_failed)
         val deleted = stringResource(R.string.rule_deleted)
         val undo = stringResource(R.string.undo)
@@ -129,6 +131,10 @@ class MainActivity : ComponentActivity() {
                 vm.noticeShown()
                 when (notice) {
                     Notice.SAVED -> snackbar.showSnackbar(saved)
+                    Notice.SAVED_OFF ->
+                        if (snackbar.showSnackbar(savedOff, turnOn, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            if (phone.access) vm.setEnabled(true) else openAccessSettings()
+                        }
                     Notice.SAVE_FAILED -> snackbar.showSnackbar(failed, duration = SnackbarDuration.Long)
                     Notice.DELETED ->
                         if (snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
