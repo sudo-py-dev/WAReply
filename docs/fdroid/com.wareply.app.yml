@@ -15,7 +15,7 @@ Binaries: https://github.com/sudo-py-dev/WAReply/releases/download/v%v/WAReply-%
 Builds:
   - versionName: 0.1.0-alpha.2
     versionCode: 10002
-    commit: FULL_COMMIT_HASH_OF_v0.1.0-alpha.2
+    commit: 7eec74b23a3346b39c80eedee2446c90ac938d80
     subdir: app
     sudo:
       - apt-get update
