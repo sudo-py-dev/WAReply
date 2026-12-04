@@ -113,6 +113,7 @@ import com.wareply.app.rules.RuleTemplates
 import com.wareply.app.rules.SetupStep
 import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleSearch
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Accent
