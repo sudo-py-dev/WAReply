@@ -13,7 +13,7 @@
     <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">الردود التلقائية</string>
-    <string name="status_on">يرد على الرسائل الجديدة التي تطابق قاعدة.</string>
+    <string name="status_on">يرد على الرسائل المطابقة</string>
     <string name="status_off">متوقفة</string>
     <string name="access_title">الوصول إلى الإشعارات متوقف</string>
     <string name="access_needed">اسمح بالوصول إلى الإشعارات ليتمكن WAReply من الرد على رسائل WhatsApp.</string>
@@ -178,8 +178,8 @@
     <string name="cancel_pending_title">إلغاؤها لهذه المحادثة</string>
     <string name="cancel_pending_info">عندما ترد هذه القاعدة، ألغِ الردود الأخرى المنتظرة في هذه المحادثة.</string>
     <string name="replies_section">الردود</string>
-    <string name="pending_setting">إظهار الردود المنتظرة</string>
-    <string name="pending_setting_info">إشعار لكل رد مؤجل، مع \"إرسال الآن\" و\"إلغاء\".</string>
+    <string name="pending_setting">تنبيهات الردود المنتظرة</string>
+    <string name="pending_setting_info">الإرسال الآن أو الإلغاء</string>
     <string name="pending_channel">الردود المنتظرة</string>
     <string name="pending_title">رد على %1$s</string>
     <string name="pending_in">يُرسل بعد %1$s</string>
@@ -339,12 +339,11 @@
     <string name="access_off">متوقف. فعّله لإرسال الردود.</string>
     <string name="battery">تحسين البطارية</string>
     <string name="battery_on">غير مقيّد</string>
-    <string name="battery_off">محسّن. اضغط لفتح معلومات التطبيق، ثم البطارية، واختر \"غير مقيّد\".</string>
+    <string name="battery_off">محسّن</string>
     <string name="updates">التحديثات</string>
     <string name="auto_update">التحقق من التحديثات تلقائيًا</string>
-    <string name="auto_update_info">مرة واحدة يوميًا يسأل WAReply موقع GitHub عن وجود إصدار أحدث. لا يُرسل أي شيء آخر.</string>
+    <string name="auto_update_info">يتحقق من GitHub يوميًا</string>
     <string name="check_updates">التحقق من التحديثات</string>
-    <string name="update_idle">انقر للبحث عن إصدار أحدث على GitHub.</string>
     <string name="update_checking">جارٍ التحقق من GitHub…</string>
     <string name="update_latest">لديك أحدث إصدار.</string>
     <string name="update_available">الإصدار %1$s متاح.</string>
@@ -419,9 +418,9 @@
     <!-- Help: reply log and checkup -->
     <string name="help_section">النشاط والأتمتة</string>
     <string name="check_title">لا يعمل؟</string>
-    <string name="check_subtitle">اعرف لماذا لا تُرسل الردود.</string>
+    <string name="check_subtitle">فحص إعدادات الرد</string>
     <string name="log_title">سجل الردود</string>
-    <string name="log_subtitle">الرسائل الأخيرة وما حدث مع كل منها.</string>
+    <string name="log_subtitle">نشاط الردود الأخير</string>
     <string name="log_info">يعرض WAReply رسائل واتساب الأخيرة وما فعله بها. لا يُحفظ نص الرسائل. تبقى القائمة على هذا الهاتف.</string>
     <string name="log_empty">لا يوجد شيء بعد. ستظهر الرسائل هنا بعد تفعيل الردود التلقائية.</string>
     <string name="log_unknown_chat">محادثة غير معروفة</string>
@@ -470,7 +469,7 @@
     <string name="test_exception">القاعدة %1$s تلتقط هذه الرسالة، لذلك لا تحصل على رد.</string>
     <string name="outcome_exception">بلا رد: التقطتها قاعدة \"عدم الرد\"</string>
     <string name="silent_title">عدم الرد</string>
-    <string name="silent_info">تجاهل الرسائل المطابقة حتى إذا طابقت قاعدة أدنى في القائمة.</string>
+    <string name="silent_info">لن ترد القواعد التالية أيضًا.</string>
     <string name="silent_summary">بلا رد</string>
     <string name="pause_once">مرة واحدة لكل محادثة، ولا تتكرر</string>
     <string name="test_no_reply">لا توجد قاعدة تردّ على هذه الرسالة.</string>
@@ -503,7 +502,7 @@
     <string name="step_saver">أبقِ موفّر البطارية متوقفًا ما دمت تحتاج إلى الردود.</string>
     <string name="battery_guide_row">خطوات لـ %1$s</string>
     <string name="automation_title">تطبيقات الأتمتة</string>
-    <string name="automation_row">Tasker وMacroDroid وما شابههما</string>
+    <string name="automation_row">Tasker وMacroDroid</string>
     <string name="automation_switch">السماح لتطبيقات أخرى بتشغيل الردود وإيقافها</string>
     <string name="automation_switch_info">متوقف افتراضيا. تُقبل فقط البثوث التي تحمل رمزك السري.</string>
     <string name="automation_token">الرمز السري</string>

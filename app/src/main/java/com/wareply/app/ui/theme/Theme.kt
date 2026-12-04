@@ -15,16 +15,19 @@ import com.wareply.app.ThemeMode
 
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(10.dp),
-    extraLarge = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
 /** Shared dimensions for screen content and controls. */
 object UiSize {
     val contentMaxWidth = 640.dp
     val listRowMinHeight = 56.dp
+    val listIconSize = 40.dp
+    val listGlyphSize = 24.dp
+    val listTextInset = Space.l + listIconSize + Space.m
     val touchTarget = 48.dp
     val emptyStateIcon = 64.dp
     val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)

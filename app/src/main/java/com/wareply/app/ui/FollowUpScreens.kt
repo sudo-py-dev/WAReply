@@ -51,7 +51,6 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
         val room = state.settings.rules.size + (if (state.isNew) 2 else 1) <= Rule.MAX_RULES
         if (room) {
             FilledTonalButton(
-                shape = MaterialTheme.shapes.small,
                 contentPadding = UiSize.buttonPadding,
                 onClick = vm::addFollowUp, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Add, contentDescription = null)

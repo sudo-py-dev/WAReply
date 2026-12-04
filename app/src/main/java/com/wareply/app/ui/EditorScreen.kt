@@ -127,7 +127,6 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 actions = {
                     // Without the overflow menu after it, keep the button off the screen edge.
                     Button(
-                        shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = vm::save, enabled = !state.saving,
                         modifier = Modifier.padding(end = if (state.isNew) Space.s else 0.dp)) {
@@ -334,7 +333,6 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                 }
                 if (rule.replies.size < Rule.MAX_REPLIES) {
                     FilledTonalButton(
-                        shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = { change { it.copy(replies = it.replies + "") } }) {
                         Icon(Icons.Filled.Add, contentDescription = null)
@@ -385,7 +383,6 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         mutableStateOf(listOf(rule.webUrl, rule.webHeaders, rule.aiPrompt, rule.sheetUrl).any { it.isNotBlank() })
     }
     OutlinedButton(
-        shape = MaterialTheme.shapes.small,
         contentPadding = UiSize.buttonPadding,
         onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
         Text(

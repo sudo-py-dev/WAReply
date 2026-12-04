@@ -88,7 +88,6 @@ import com.wareply.app.rules.Schedule
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
-import com.wareply.app.ui.theme.accent
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
@@ -111,7 +110,6 @@ fun ConditionPage(
                 },
                 title = { Text(title) },
                 actions = { FilledTonalButton(
-                    shape = MaterialTheme.shapes.small,
                     contentPadding = UiSize.buttonPadding,
                     onClick = onDone, modifier = Modifier.padding(end = Space.s)) { Text(stringResource(R.string.done)) } },
             )
@@ -195,11 +193,11 @@ private fun ChatList(
             .heightIn(min = UiSize.listRowMinHeight)
             .clickable(role = Role.Button, onClick = { expanded = !expanded })
             .semantics { stateDescription = expandState }
-            .padding(Space.m),
+            .padding(horizontal = Space.l, vertical = Space.s),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.accent(accent).ink)
+        AccentIcon(icon, accent)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (names.isNotEmpty()) {
@@ -231,7 +229,7 @@ private fun ChatList(
     }
 
     Column(
-        Modifier.fillMaxWidth().padding(start = Space.m, end = Space.m, bottom = Space.m),
+        Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m),
         verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Hint(hint)
@@ -328,14 +326,12 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     OutlinedButton(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = { editing = true }) {
                         Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = { editing = false }) {
                         Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)

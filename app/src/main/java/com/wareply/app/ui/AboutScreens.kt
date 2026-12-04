@@ -64,7 +64,7 @@ import kotlinx.coroutines.withContext
 fun AboutScreen(vm: AppViewModel) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.about), vm::back) {
-        BrandPanel {
+        TonalPanel {
             Row(Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(40.dp))

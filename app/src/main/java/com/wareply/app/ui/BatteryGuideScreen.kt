@@ -75,7 +75,6 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
             }
         }
         Button(
-            shape = MaterialTheme.shapes.small,
             contentPadding = UiSize.buttonPadding,
             onClick = { openBatterySettings(context) }) { Text(stringResource(R.string.app_info_open)) }
         Hint(stringResource(R.string.battery_guide_note), Modifier.padding(top = Space.s))

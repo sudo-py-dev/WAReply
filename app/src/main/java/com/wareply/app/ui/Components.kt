@@ -4,7 +4,6 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,8 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PlainTooltip
@@ -45,11 +42,8 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -64,30 +58,27 @@ import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.accent
-import com.wareply.app.ui.theme.brandGradientStops
 import androidx.compose.ui.unit.dp
 
-/** A shared gradient with a neutral foreground that stays readable across both stops. */
+/** A prominent panel using the Material primary container and its paired foreground. */
 @Composable
-internal fun BrandPanel(content: @Composable () -> Unit) {
+internal fun TonalPanel(content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val brush = remember(colors) { Brush.horizontalGradient(colors.brandGradientStops()) }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = colors.surface,
-        contentColor = colors.onSurface,
-    ) {
-        Box(Modifier.background(brush)) { content() }
-    }
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        content = content,
+    )
 }
 
 @Composable
 internal fun AccentIcon(icon: ImageVector, role: Accent) {
     val colors = MaterialTheme.colorScheme.accent(role)
     Surface(shape = MaterialTheme.shapes.medium, color = colors.container, contentColor = colors.onContainer) {
-        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.listGlyphSize))
         }
     }
 }
@@ -149,14 +140,7 @@ fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
 /** A tappable row that shows a condition and its current value. */
 @Composable
 fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent = Accent.ORGANIZE, onClick: () -> Unit) {
-    ListItem(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        leadingContent = { AccentIcon(icon, accent) },
-        trailingContent = { Chevron() },
-        supportingContent = { Text(value) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
-    ) { Text(title, style = MaterialTheme.typography.titleMedium) }
+    SettingRow(icon, title, value, onClick = onClick, accent = accent)
 }
 
 /** Rows grouped on one rounded surface, separated by thin dividers. */
@@ -165,7 +149,10 @@ fun RowGroup(rows: List<@Composable () -> Unit>) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
             rows.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l), color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) HorizontalDivider(
+                    Modifier.padding(start = UiSize.listTextInset, end = Space.l),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
                 row()
             }
         }
@@ -199,7 +186,11 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                     SegmentedButton(
                         selected = value == selected,
                         onClick = { onSelect(value) },
-                        shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.small),
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.extraLarge),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                         icon = {},
                         modifier = Modifier.fillMaxHeight(),
                         label = { Text(label, style = style, textAlign = TextAlign.Center) },

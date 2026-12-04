@@ -130,7 +130,7 @@ fun HomeScreen(
             if (showFab) {
                 ExtendedFloatingActionButton(
                     onClick = vm::newRule,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.onSizeChanged { fabHeight = it.height },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_rule)) },
@@ -151,7 +151,7 @@ fun HomeScreen(
                 if (!accessGranted) item { AccessBanner(openAccessSettings) }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
-                        BrandPanel {
+                        TonalPanel {
                             SwitchRow(
                                 icon = Icons.Outlined.Autorenew,
                                 title = stringResource(R.string.automation),
@@ -265,7 +265,7 @@ private fun SearchBar(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.extraLarge,
     )
 }
 
@@ -366,7 +366,6 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
             }
             Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
             FilledTonalButton(
-                shape = MaterialTheme.shapes.small,
                 contentPadding = UiSize.buttonPadding,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = colors.tertiary,
@@ -379,7 +378,7 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
 
 @Composable
 private fun EmptyRules(onNewRule: () -> Unit) {
-    BrandPanel {
+    TonalPanel {
         Column(
             Modifier.fillMaxWidth().padding(Space.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -390,7 +389,6 @@ private fun EmptyRules(onNewRule: () -> Unit) {
             Text(stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(
-                shape = MaterialTheme.shapes.small,
                 contentPadding = UiSize.buttonPadding,
                 onClick = onNewRule,
             ) {
@@ -451,7 +449,7 @@ fun RuleCard(
                 }
                 Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 hint?.let {
                     Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)

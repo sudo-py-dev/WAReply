@@ -13,7 +13,7 @@
     <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">Automatic replies</string>
-    <string name="status_on">Replying to new messages that match a rule.</string>
+    <string name="status_on">Replies to matching messages</string>
     <string name="status_off">Off</string>
     <string name="access_title">Notification access is off</string>
     <string name="access_needed">Allow access so WAReply can answer WhatsApp messages.</string>
@@ -170,8 +170,8 @@
     <string name="cancel_pending_title">Cancel them for this chat</string>
     <string name="cancel_pending_info">When this rule replies, cancel other replies waiting in this chat.</string>
     <string name="replies_section">Replies</string>
-    <string name="pending_setting">Show waiting replies</string>
-    <string name="pending_setting_info">A notification for each delayed reply, with Send now and Cancel.</string>
+    <string name="pending_setting">Waiting reply alerts</string>
+    <string name="pending_setting_info">Send now or cancel</string>
     <string name="pending_channel">Waiting replies</string>
     <string name="pending_title">Reply to %1$s</string>
     <string name="pending_in">Sends in %1$s</string>
@@ -287,12 +287,11 @@
     <string name="access_off">Off. Turn it on to send replies.</string>
     <string name="battery">Battery optimization</string>
     <string name="battery_on">Unrestricted</string>
-    <string name="battery_off">Optimized. Tap to open app info, then Battery, and choose Unrestricted.</string>
+    <string name="battery_off">Optimized</string>
     <string name="updates">Updates</string>
     <string name="auto_update">Check for updates automatically</string>
-    <string name="auto_update_info">Once a day, WAReply asks GitHub whether a newer version exists. Nothing else is sent.</string>
+    <string name="auto_update_info">Checks GitHub daily</string>
     <string name="check_updates">Check for updates</string>
-    <string name="update_idle">Tap to look for a newer version on GitHub.</string>
     <string name="update_checking">Checking GitHub…</string>
     <string name="update_latest">You have the latest version.</string>
     <string name="update_available">Version %1$s is available.</string>
@@ -367,9 +366,9 @@
     <!-- Help: reply log and checkup -->
     <string name="help_section">Activity and automation</string>
     <string name="check_title">Doesn\'t work?</string>
-    <string name="check_subtitle">Find out why replies are not sent.</string>
+    <string name="check_subtitle">Check reply setup</string>
     <string name="log_title">Reply log</string>
-    <string name="log_subtitle">Recent messages and what happened to each.</string>
+    <string name="log_subtitle">Recent reply activity</string>
     <string name="log_info">WAReply lists recent WhatsApp messages and what it did with them. Message text is never stored. The list stays on this phone.</string>
     <string name="log_empty">Nothing yet. Messages show up here after you turn on automatic replies.</string>
     <string name="log_unknown_chat">Unknown chat</string>
@@ -418,7 +417,7 @@
     <string name="test_exception">%1$s catches this message, so it gets no reply.</string>
     <string name="outcome_exception">No reply: a \"don\'t reply\" rule caught it</string>
     <string name="silent_title">Don\'t reply</string>
-    <string name="silent_info">Skip matching messages, even if a rule below matches.</string>
+    <string name="silent_info">Later rules won’t reply either.</string>
     <string name="silent_summary">No reply</string>
     <string name="pause_once">Once per chat, never again</string>
     <string name="test_no_reply">No rule answers this message.</string>
@@ -451,7 +450,7 @@
     <string name="step_saver">Keep Battery saver off while you need replies.</string>
     <string name="battery_guide_row">Steps for %1$s</string>
     <string name="automation_title">Automation apps</string>
-    <string name="automation_row">Tasker, MacroDroid and similar</string>
+    <string name="automation_row">Tasker and MacroDroid</string>
     <string name="automation_switch">Allow other apps to switch replies</string>
     <string name="automation_switch_info">Off by default. Only broadcasts that carry your secret code are accepted.</string>
     <string name="automation_token">Secret code</string>

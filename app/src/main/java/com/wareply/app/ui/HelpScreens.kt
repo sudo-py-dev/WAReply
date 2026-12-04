@@ -180,7 +180,6 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
             )
         }
         OutlinedButton(
-            shape = MaterialTheme.shapes.small,
             contentPadding = UiSize.buttonPadding,
             onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
         MessageTester(state)
@@ -236,7 +235,6 @@ private fun MessageTester(state: UiState) {
         Text(stringResource(R.string.test_group))
     }
     Button(
-        shape = MaterialTheme.shapes.small,
         contentPadding = UiSize.buttonPadding,
         enabled = message.isNotBlank(),
         onClick = {

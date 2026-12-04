@@ -1,14 +1,12 @@
-// Checks the text, icon and gradient colors used by the light and dark themes.
+// Checks the text, icon and tonal panel colors used by the light and dark themes.
 package com.wareply.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.DarkPalette
 import com.wareply.app.ui.theme.LightPalette
 import com.wareply.app.ui.theme.accent
-import com.wareply.app.ui.theme.brandGradientStops
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,17 +28,11 @@ class PaletteContrastTest {
     }
 
     @Test
-    fun gradientKeepsTextAndActiveSwitchReadable() {
+    fun tonalPanelKeepsTextAndActiveSwitchReadable() {
         for ((mode, colors) in palettes) {
-            val stops = colors.brandGradientStops()
-            for ((start, end) in stops.zipWithNext()) {
-                for (step in 0..20) {
-                    val background = lerp(start, end, step / 20f)
-                    assertContrast("$mode gradient title", colors.onSurface, background, 4.5)
-                    assertContrast("$mode gradient supporting text", colors.onSurfaceVariant, background, 4.5)
-                    assertContrast("$mode gradient switch", colors.primary, background, 3.0)
-                }
-            }
+            assertContrast("$mode tonal title", colors.onPrimaryContainer, colors.primaryContainer, 4.5)
+            assertContrast("$mode tonal supporting text", colors.onSurfaceVariant, colors.primaryContainer, 4.5)
+            assertContrast("$mode tonal switch", colors.primary, colors.primaryContainer, 3.0)
         }
     }
 

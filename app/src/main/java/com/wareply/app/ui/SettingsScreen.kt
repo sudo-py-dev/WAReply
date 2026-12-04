@@ -162,7 +162,7 @@ private fun RowLayout(
     trailing: @Composable () -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = Space.m, vertical = Space.s),
+        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = Space.l, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
@@ -305,8 +305,7 @@ fun SettingsScreen(
 
         Box(Modifier.padding(top = Space.s)) {
             RowGroup(listOf({
-                SettingRow(Icons.Outlined.Info, stringResource(R.string.about),
-                    stringResource(R.string.app_name), onClick = { vm.openScreen(Page.ABOUT) })
+                SettingRow(Icons.Outlined.Info, stringResource(R.string.about), onClick = { vm.openScreen(Page.ABOUT) })
             }))
         }
 
@@ -379,7 +378,7 @@ private fun UpdateRows() {
                         else -> R.string.check_updates
                     }),
                     when (Updates.status) {
-                        Updates.Status.IDLE -> stringResource(R.string.update_idle)
+                        Updates.Status.IDLE -> null
                         Updates.Status.CHECKING -> stringResource(R.string.update_checking)
                         Updates.Status.UP_TO_DATE -> stringResource(R.string.update_latest)
                         Updates.Status.AVAILABLE ->

@@ -87,7 +87,6 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
         if (onContinue != null) {
             Button(
                 onClick = onContinue,
-                shape = MaterialTheme.shapes.small,
                 contentPadding = UiSize.buttonPadding,
             ) { Text(stringResource(R.string.crash_continue)) }
         }
@@ -127,7 +126,6 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         Button(
                             onClick = { feedback = copyReport(context, current.text) },
-                            shape = MaterialTheme.shapes.small,
                             contentPadding = UiSize.buttonPadding,
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null)
@@ -135,7 +133,6 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                         }
                         OutlinedButton(
                             onClick = { feedback = openIssue(context) },
-                            shape = MaterialTheme.shapes.small,
                             contentPadding = UiSize.buttonPadding,
                         ) {
                             Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)

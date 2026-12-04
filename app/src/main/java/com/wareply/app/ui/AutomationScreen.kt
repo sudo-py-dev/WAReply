@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +37,6 @@ fun AutomationScreen(vm: AppViewModel) {
         }
         SettingRow(Icons.Outlined.Lock, stringResource(R.string.automation_token), token)
         OutlinedButton(
-            shape = MaterialTheme.shapes.small,
             contentPadding = UiSize.buttonPadding,
             onClick = { token = prefs.newToken() }) { Text(stringResource(R.string.automation_new_token)) }
         Hint(stringResource(R.string.automation_howto), Modifier.padding(top = Space.s))

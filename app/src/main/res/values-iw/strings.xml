@@ -13,7 +13,7 @@
     <string name="step_number">%d</string>
     <string name="app_name">WAReply</string>
     <string name="automation">תשובות אוטומטיות</string>
-    <string name="status_on">עונה להודעות חדשות שמתאימות לכלל.</string>
+    <string name="status_on">מענה להודעות מתאימות</string>
     <string name="status_off">כבוי</string>
     <string name="access_title">הגישה להתראות כבויה</string>
     <string name="access_needed">כדי ש-WAReply תוכל לענות להודעות WhatsApp, יש לאפשר גישה להתראות.</string>
@@ -172,8 +172,8 @@
     <string name="cancel_pending_title">לבטל אותן בצ\'אט הזה</string>
     <string name="cancel_pending_info">כשהכלל הזה עונה, מבטלים תשובות אחרות שממתינות בצ׳אט הזה.</string>
     <string name="replies_section">תשובות</string>
-    <string name="pending_setting">הצגת תשובות ממתינות</string>
-    <string name="pending_setting_info">התראה לכל תשובה מושהית, עם \"שליחה עכשיו\" ו\"ביטול\".</string>
+    <string name="pending_setting">התראות על תשובות ממתינות</string>
+    <string name="pending_setting_info">שליחה מיידית או ביטול</string>
     <string name="pending_channel">תשובות ממתינות</string>
     <string name="pending_title">תשובה אל %1$s</string>
     <string name="pending_in">תישלח בעוד %1$s</string>
@@ -300,12 +300,11 @@
     <string name="access_off">כבויה. יש להפעיל כדי לשלוח תשובות.</string>
     <string name="battery">מיטוב סוללה</string>
     <string name="battery_on">ללא הגבלה</string>
-    <string name="battery_off">עם אופטימיזציה. הקישו כדי לפתוח את פרטי האפליקציה, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
+    <string name="battery_off">עם אופטימיזציה</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
-    <string name="auto_update_info">פעם ביום WAReply שואלת את GitHub אם יש גרסה חדשה יותר. שום דבר אחר לא נשלח.</string>
+    <string name="auto_update_info">בדיקה יומית ב־GitHub</string>
     <string name="check_updates">בדיקת עדכונים</string>
-    <string name="update_idle">יש להקיש כדי לחפש גרסה חדשה יותר ב-GitHub.</string>
     <string name="update_checking">בודקים ב-GitHub…</string>
     <string name="update_latest">מותקנת הגרסה העדכנית ביותר.</string>
     <string name="update_available">גרסה %1$s זמינה.</string>
@@ -380,9 +379,9 @@
     <!-- Help: reply log and checkup -->
     <string name="help_section">פעילות ואוטומציה</string>
     <string name="check_title">לא עובד?</string>
-    <string name="check_subtitle">בדיקה למה תשובות לא נשלחות.</string>
+    <string name="check_subtitle">בדיקת הגדרות המענה</string>
     <string name="log_title">יומן תשובות</string>
-    <string name="log_subtitle">הודעות אחרונות ומה קרה עם כל אחת.</string>
+    <string name="log_subtitle">פעילות מענה אחרונה</string>
     <string name="log_info">WAReply מציגה הודעות וואטסאפ אחרונות ומה היא עשתה איתן. טקסט ההודעות לא נשמר. הרשימה נשארת בטלפון הזה.</string>
     <string name="log_empty">עדיין אין כלום. הודעות יופיעו כאן אחרי שתפעילו תשובות אוטומטיות.</string>
     <string name="log_unknown_chat">צ׳אט לא מוכר</string>
@@ -431,7 +430,7 @@
     <string name="test_exception">הכלל %1$s תופס את ההודעה הזו, ולכן היא לא מקבלת תשובה.</string>
     <string name="outcome_exception">ללא תשובה: כלל \"לא לענות\" תפס אותה</string>
     <string name="silent_title">לא לענות</string>
-    <string name="silent_info">דילוג על הודעות מתאימות, גם אם כלל בהמשך הרשימה מתאים.</string>
+    <string name="silent_info">גם כללים בהמשך לא יענו.</string>
     <string name="silent_summary">ללא תשובה</string>
     <string name="pause_once">פעם אחת בכל צ\'אט, ולא יותר</string>
     <string name="test_no_reply">אף כלל לא עונה להודעה הזו.</string>
@@ -464,7 +463,7 @@
     <string name="step_saver">השאירו את חיסכון הסוללה כבוי כל עוד אתם צריכים תשובות.</string>
     <string name="battery_guide_row">שלבים עבור %1$s</string>
     <string name="automation_title">אפליקציות אוטומציה</string>
-    <string name="automation_row">Tasker, MacroDroid ודומותיהן</string>
+    <string name="automation_row">Tasker ו־MacroDroid</string>
     <string name="automation_switch">לאפשר לאפליקציות אחרות להפעיל ולכבות תשובות</string>
     <string name="automation_switch_info">כבוי כברירת מחדל. רק שידורים עם הקוד הסודי שלך מתקבלים.</string>
     <string name="automation_token">קוד סודי</string>
