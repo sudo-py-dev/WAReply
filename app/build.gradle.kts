@@ -4,6 +4,26 @@ plugins {
     alias(libs.plugins.serialization)
 }
 
+/**
+ * The Android version code, derived from the version name so every release is higher than the last
+ * and the updater never sees an equal code. Keep in step with VersionCode.of in the app; a unit
+ * test fails when they differ. Format: major * 1000000 + minor * 10000 + patch * 100 + stage, where
+ * stage is 99 for a release, or alpha 0, beta 33, rc 66 plus the pre-release number (up to 32).
+ */
+fun versionCodeOf(name: String): Int {
+    val match = Regex("""(\d{1,3})\.(\d{1,2})\.(\d{1,2})(?:-([A-Za-z]+)(?:\.(\d{1,2}))?)?""").matchEntire(name)
+        ?: error("Unsupported versionName $name")
+    val (major, minor, patch, stage, number) = match.destructured
+    val offset = when (stage) {
+        "" -> 99
+        "alpha" -> 0
+        "beta" -> 33
+        "rc" -> 66
+        else -> error("Unsupported pre-release stage $stage in $name")
+    } + if (stage.isEmpty()) 0 else (number.toIntOrNull() ?: 0).coerceAtMost(32)
+    return major.toInt() * 1_000_000 + minor.toInt() * 10_000 + patch.toInt() * 100 + offset
+}
+
 val isolatedFakeChat = providers.gradleProperty("isolatedFakeChat").map(String::toBoolean).orElse(false)
 
 android {
@@ -15,8 +35,9 @@ android {
         applicationId = "com.wareply.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0-alpha.1"
+        val appVersion = "0.1.0-alpha.1"
+        versionName = appVersion
+        versionCode = versionCodeOf(appVersion)
         buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "false")
         manifestPlaceholders["appLabel"] = "@string/app_name"
     }
