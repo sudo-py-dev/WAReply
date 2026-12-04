@@ -127,13 +127,13 @@
     <string name="everyone">Everyone</string>
     <string name="saved_contacts">Saved</string>
     <string name="unknown_numbers">Unknown</string>
-    <string name="senders_info">Saved means WhatsApp shows a name. Unknown means it shows only a phone number.</string>
+    <string name="senders_info">WhatsApp shows a name for saved contacts and only a number for unknown ones.</string>
     <string name="only_these">Only these chats</string>
-    <string name="only_these_info">Leave empty to use the chat and sender settings above.</string>
+    <string name="only_these_info">Leave empty to use the settings above.</string>
     <string name="who_groups_and_saved">Groups and saved contacts</string>
     <string name="who_groups_and_unknown">Groups and unknown numbers</string>
     <string name="never_these">Never these chats</string>
-    <string name="never_these_info">These never get this rule\'s reply, even when listed above.</string>
+    <string name="never_these_info">Skip these chats, even if listed above.</string>
     <string name="name_entry">Name, group or +number</string>
     <string name="number_invalid">Enter the number with + and the country code.</string>
     <string name="already_listed">Already in the list.</string>
@@ -151,7 +151,6 @@
     <string name="active">Active</string>
     <string name="when_always">Always</string>
     <string name="when_set">Set times</string>
-    <string name="when_always_info">The rule can answer at any time of day.</string>
     <string name="days">Days</string>
     <string name="days_required">Choose at least one day.</string>
     <string name="every_day">Every day</string>
@@ -160,14 +159,14 @@
     <string name="hours">Hours</string>
     <string name="from_time">From %1$s</string>
     <string name="to_time">To %1$s</string>
-    <string name="hours_info">Same start and end means all day. An end before the start runs past midnight.</string>
+    <string name="hours_info">Same time means all day. An earlier end goes past midnight.</string>
 
     <string name="delay_wait">Wait before replying</string>
     <string name="seconds_range">%1$d to %2$d s</string>
-    <string name="delay_info">WAReply waits a random time in this range, so replies feel less automatic. The same value twice gives a fixed wait.</string>
+    <string name="delay_info">Pick a range for a random wait, or use the same time for a fixed wait.</string>
     <string name="cancel_pending_section">Other waiting replies</string>
     <string name="cancel_pending_title">Cancel them for this chat</string>
-    <string name="cancel_pending_info">When this rule answers, replies from other rules that are still waiting for the same chat are not sent.</string>
+    <string name="cancel_pending_info">When this rule replies, cancel other replies waiting in this chat.</string>
     <string name="replies_section">Replies</string>
     <string name="pending_setting">Show waiting replies</string>
     <string name="pending_setting_info">A notification for each delayed reply, with Send now and Cancel.</string>
@@ -184,7 +183,7 @@
     <string name="pause_title">Stay quiet in a chat</string>
     <string name="custom">Custom</string>
     <string name="pause_hours">Hours</string>
-    <string name="pause_info">After this rule replies in a chat, it stays quiet in that chat for this long.</string>
+    <string name="pause_info">Wait this long before this rule replies in the same chat again.</string>
     <plurals name="minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
@@ -206,12 +205,12 @@
     <string name="follow_ups_how">How follow-ups work</string>
     <string name="follow_ups_info">Follow-ups answer in the same chat after this rule replies. They take priority during the time limit.</string>
     <string name="this_rule_replies">This rule replies</string>
-    <string name="follow_ups_empty">No follow-ups yet. For a menu, list numbered options in this rule\'s reply, then add a follow-up for each number.</string>
+    <string name="follow_ups_empty">For a menu, add a follow-up for each numbered choice.</string>
     <string name="add_follow_up">Add follow-up</string>
     <string name="add_follow_up_saves">Adding a follow-up saves this rule first.</string>
     <string name="time_limit">Time limit</string>
     <string name="time_limit_title">Answer within</string>
-    <string name="time_limit_info">After this long, the previous rule\'s reply counts as expired and this follow-up stops answering, like a menu that closes.</string>
+    <string name="time_limit_info">The timer starts when the previous rule replies.</string>
     <plurals name="follow_up_count">
         <item quantity="one">%d follow-up</item>
         <item quantity="other">%d follow-ups</item>

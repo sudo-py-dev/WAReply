@@ -10,18 +10,12 @@ import android.net.Uri
 import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wareply.app.R
@@ -46,27 +40,28 @@ private class PickPhone : ActivityResultContract<Unit, Uri?>() {
  * [onPicked] gets null when the contact could not be read.
  */
 @Composable
-fun ContactPickerButton(enabled: Boolean, onPicked: (String?) -> Unit) {
+fun ContactPickerIconButton(enabled: Boolean, onPicked: (String?) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val onResult by rememberUpdatedState(onPicked)
     val picker = rememberLauncherForActivityResult(PickPhone()) { uri ->
-        if (uri != null) scope.launch { onPicked(withContext(Dispatchers.IO) { readContact(context, uri) }) }
+        if (uri != null) scope.launch {
+            val contact = withContext(Dispatchers.IO) { readContact(context, uri) }
+            onResult(contact)
+        }
     }
-    OutlinedButton(
-        shape = MaterialTheme.shapes.small,
+    FieldIconButton(
+        icon = Icons.Outlined.Contacts,
+        label = stringResource(R.string.choose_contact),
         onClick = {
             try {
                 picker.launch(Unit)
             } catch (_: ActivityNotFoundException) {
-                onPicked(null)
+                onResult(null)
             }
         },
         enabled = enabled,
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-    ) {
-        Icon(Icons.Outlined.Contacts, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Text(stringResource(R.string.choose_contact), Modifier.padding(start = ButtonDefaults.IconSpacing))
-    }
+    )
 }
 
 private fun readContact(context: Context, uri: Uri): String? = try {

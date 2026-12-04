@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -67,6 +70,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
@@ -108,7 +112,7 @@ fun ConditionPage(
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.l),
+                verticalArrangement = Arrangement.spacedBy(Space.m),
             ) { content() }
         }
     }
@@ -182,6 +186,14 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         label = { Text(stringResource(R.string.name_entry)) },
         enabled = !full,
         singleLine = true,
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (entry.isNotBlank() && !full) {
+                    FieldIconButton(Icons.Filled.Add, stringResource(R.string.add), onClick = ::addTyped)
+                }
+                ContactPickerIconButton(enabled = !full) { add(it) }
+            }
+        },
         isError = error != null,
         supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
             { Text(stringResource(message)) }
@@ -189,16 +201,6 @@ private fun NameList(names: List<String>, hint: String, showInvalid: Boolean, on
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { addTyped() }),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        FilledTonalButton(
-            shape = MaterialTheme.shapes.small,
-            contentPadding = UiSize.buttonPadding,
-            onClick = ::addTyped, enabled = entry.isNotBlank() && !full) {
-            Icon(Icons.Filled.Add, contentDescription = null)
-            Text(stringResource(R.string.add), Modifier.padding(start = Space.s))
-        }
-        ContactPickerButton(enabled = !full) { add(it) }
-    }
     if (names.isNotEmpty()) {
         if (showInvalid && names.any { it.startsWith('+') && RuleEngine.phoneNumber(it) == null }) {
             Text(stringResource(R.string.number_invalid), color = MaterialTheme.colorScheme.error)
@@ -233,7 +235,6 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 listOf(false to stringResource(R.string.when_always), true to stringResource(R.string.when_set)),
                 rule.schedule != null,
             ) { set -> change { it.copy(schedule = if (set) it.schedule ?: Schedule() else null) } }
-            if (rule.schedule == null) Hint(stringResource(R.string.when_always_info))
         }
         val schedule = rule.schedule
         if (schedule != null) {
@@ -258,18 +259,20 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 }
             }
             SectionCard(stringResource(R.string.hours)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     OutlinedButton(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = { editing = true }) {
-                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)))
+                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         shape = MaterialTheme.shapes.small,
                         contentPadding = UiSize.buttonPadding,
                         onClick = { editing = false }) {
-                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)))
+                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
                     }
                 }
                 Hint(stringResource(R.string.hours_info))
