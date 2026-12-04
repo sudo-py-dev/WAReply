@@ -22,7 +22,7 @@ enum class AiProvider(val title: String, val endpoint: String, val model: String
     CUSTOM("", "", "", AiProtocol.OPENAI, "");
 
     companion object {
-        /** The chips shown in the picker, in order. */
+        /** The providers shown in the picker, in order. */
         val choices: List<AiProvider> get() = entries
 
         internal fun host(endpoint: String): String? =

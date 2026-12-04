@@ -21,17 +21,25 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.LastPage
+import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Adjust
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DataObject
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.FindInPage
+import androidx.compose.material.icons.outlined.Functions
+import androidx.compose.material.icons.outlined.Spellcheck
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.PauseCircle
@@ -74,6 +82,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -162,6 +171,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                                 shape = MaterialTheme.shapes.small,
                                 expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                                    leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
                                     onClick = { menu = false; vm.delete(rule.id) })
                             }
                         }
@@ -266,12 +276,13 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     RuleProblem.TRIGGER_INVALID in problems -> R.string.trigger_invalid
                     else -> null
                 }
-                TextButton(onClick = { picking = true }) {
+                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(rule.matchType.icon(), contentDescription = null, modifier = Modifier.size(UiSize.iconS))
                     Text(
                         stringResource(R.string.match_mode, stringResource(rule.matchType.label())),
-                        Modifier.weight(1f, fill = false),
+                        Modifier.weight(1f).padding(horizontal = Space.s),
                     )
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                    Icon(Icons.Outlined.ExpandMore, contentDescription = null)
                 }
                 OutlinedTextField(
                     value = rule.trigger,
@@ -320,7 +331,9 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
     if (picking) {
         OptionSheet(
             title = stringResource(R.string.match_question),
-            options = MatchType.entries.map { SheetOption(it, stringResource(it.label()), stringResource(it.description())) },
+            options = MatchType.entries.map { type ->
+                SheetOption(type, stringResource(type.label()), stringResource(type.description()), type.icon())
+            },
             selected = rule.matchType,
             onDismiss = { picking = false },
         ) { type ->
@@ -328,6 +341,16 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
             picking = false
         }
     }
+}
+
+private fun MatchType.icon(): ImageVector = when (this) {
+    MatchType.EXACT -> Icons.Outlined.Adjust
+    MatchType.CONTAINS -> Icons.Outlined.FindInPage
+    MatchType.STARTS_WITH -> Icons.AutoMirrored.Outlined.ShortText
+    MatchType.ENDS_WITH -> Icons.AutoMirrored.Outlined.LastPage
+    MatchType.WILDCARD -> Icons.Outlined.StarOutline
+    MatchType.SIMILAR -> Icons.Outlined.Spellcheck
+    MatchType.REGEX -> Icons.Outlined.Functions
 }
 
 /** A scratch message checked live against the rule's keywords; nothing typed here is saved. */
