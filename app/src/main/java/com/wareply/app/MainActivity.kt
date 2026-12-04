@@ -183,6 +183,8 @@ class MainActivity : ComponentActivity() {
                 page == Page.AUTOMATION -> AutomationScreen(vm)
                 page == Page.DEFAULT_WHO -> DefaultsScreen(vm, delay = false)
                 page == Page.DEFAULT_DELAY -> DefaultsScreen(vm, delay = true)
+                page == Page.NEVER_REPLY -> NeverReplyScreen(vm)
+                page == Page.OPT_OUT -> OptOutScreen(vm)
                 page == Page.ABOUT -> AboutScreen(vm)
                 page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)

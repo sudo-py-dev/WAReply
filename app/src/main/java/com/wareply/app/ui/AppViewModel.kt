@@ -42,6 +42,8 @@ enum class Page {
     DELAY,
     DEFAULT_WHO,
     DEFAULT_DELAY,
+    NEVER_REPLY,
+    OPT_OUT,
     PAUSE,
     FOLLOW_UPS,
     TIME_LIMIT,
