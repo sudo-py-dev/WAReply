@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
@@ -94,7 +95,7 @@ fun LogScreen(vm: AppViewModel) {
     SubPage(stringResource(R.string.log_title), vm::back) {
         Hint(stringResource(R.string.log_info), Modifier.padding(bottom = Space.s))
         val list = entries
-        if (list != null && list.isEmpty()) Hint(stringResource(R.string.log_empty))
+        if (list != null && list.isEmpty()) EmptyNote(Icons.Outlined.History, stringResource(R.string.log_empty))
         list?.forEach { LogRow(it) }
         if (!list.isNullOrEmpty()) {
             TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.log_clear)) }

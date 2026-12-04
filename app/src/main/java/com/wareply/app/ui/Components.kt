@@ -324,3 +324,12 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
 fun Hint(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+/** A quiet empty state inside a list screen: an icon next to a short explanation. */
+@Composable
+fun EmptyNote(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+        AccentIcon(icon, Accent.ORGANIZE)
+        Hint(text, Modifier.weight(1f))
+    }
+}
