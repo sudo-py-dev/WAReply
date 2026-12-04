@@ -313,7 +313,7 @@
     <string name="battery_off">עם אופטימיזציה</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
-    <string name="auto_update_info">בדיקה יומית ב־GitHub</string>
+    <string name="auto_update_info">בדיקה ב־GitHub כשפותחים את WAReply, עד פעם בשעה</string>
     <string name="check_updates">בדיקת עדכונים</string>
     <string name="update_checking">בודקים ב-GitHub…</string>
     <string name="update_latest">מותקנת הגרסה העדכנית ביותר.</string>
@@ -324,6 +324,7 @@
     <string name="update_failed">אין חיבור ל-GitHub. כדאי לבדוק את החיבור ולנסות שוב.</string>
     <string name="update_download">הורדה</string>
     <string name="update_install">התקנה</string>
+    <string name="update_now">עדכון</string>
     <string name="update_title">WAReply %1$s זמינה</string>
     <string name="update_info">להוריד אותה עכשיו מ-GitHub? WAReply בודקת את הקובץ לפני ש-Android מתקין אותו, והכללים שלך נשמרים.</string>
     <string name="update_ready_info">העדכון הורד ונבדק. Android יבקש ממך לאשר את ההתקנה.</string>

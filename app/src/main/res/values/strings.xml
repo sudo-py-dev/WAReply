@@ -300,7 +300,7 @@
     <string name="battery_off">Optimized</string>
     <string name="updates">Updates</string>
     <string name="auto_update">Check for updates automatically</string>
-    <string name="auto_update_info">Checks GitHub daily</string>
+    <string name="auto_update_info">Checks GitHub when you open WAReply, at most once an hour</string>
     <string name="check_updates">Check for updates</string>
     <string name="update_checking">Checking GitHub…</string>
     <string name="update_latest">You have the latest version.</string>
@@ -311,6 +311,7 @@
     <string name="update_failed">Couldn\'t reach GitHub. Check your connection and try again.</string>
     <string name="update_download">Download</string>
     <string name="update_install">Install</string>
+    <string name="update_now">Update</string>
     <string name="update_title">WAReply %1$s is available</string>
     <string name="update_info">Download it from GitHub now? WAReply checks the file before Android installs it, and your rules stay as they are.</string>
     <string name="update_ready_info">The update is downloaded and checked. Android asks you to confirm the install.</string>

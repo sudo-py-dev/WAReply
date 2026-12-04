@@ -47,6 +47,8 @@ import com.wareply.app.rules.Rule
 import com.wareply.app.service.ReplyListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.DelayScreen
@@ -194,7 +196,12 @@ class MainActivity : ComponentActivity() {
             }
         }
         UpdateDialog()
-        LaunchedEffect(Unit) { Updates.checkOnLaunch(AppPrefs(applicationContext)) }
+        // Each time WAReply comes to the front, not only when it starts; the schedule limits it to once an hour.
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(lifecycle) {
+            val prefs = AppPrefs(applicationContext)
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Updates.checkIfDue(prefs) }
+        }
         if (confirmDiscard) {
             DiscardDialog(onKeep = { confirmDiscard = false }) {
                 confirmDiscard = false
