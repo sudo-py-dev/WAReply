@@ -36,6 +36,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -158,6 +159,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
+            icon = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.stats_reset_title)) },
             text = { Text(stringResource(R.string.stats_reset_text)) },
             confirmButton = {

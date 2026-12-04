@@ -666,6 +666,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
     var name by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text(stringResource(R.string.rename)) },
         text = {
             OutlinedTextField(
@@ -686,6 +687,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
 fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
     AlertDialog(
         onDismissRequest = onKeep,
+        icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
         title = { Text(stringResource(R.string.discard_title)) },
         confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) } },
         dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.keep_editing)) } },

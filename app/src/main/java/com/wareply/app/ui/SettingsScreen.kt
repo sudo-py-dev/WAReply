@@ -379,6 +379,7 @@ private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, ch
     if (picking) {
         AlertDialog(
             onDismissRequest = { picking = false },
+            icon = { Icon(Icons.Outlined.Language, contentDescription = null) },
             title = { Text(stringResource(R.string.app_language)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
