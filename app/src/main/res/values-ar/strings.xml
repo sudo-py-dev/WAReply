@@ -70,11 +70,11 @@
     <string name="match_exact_info">يطابق الرسالة كاملة مع تجاهل حالة الأحرف والتشكيل والمسافات الزائدة.</string>
     <string name="match_contains_info">كلمة مفتاحية في أي مكان في الرسالة. افصل الكلمات بفاصلة (,).</string>
     <string name="match_starts_info">كلمة مفتاحية في بداية الرسالة. افصل الكلمات بفاصلة (,).</string>
-    <string name="match_regex_info">استخدم تعبيرًا نمطيًا. أضف ‎(?i)‎ لتجاهل حالة الأحرف.</string>
+    <string name="match_regex_info">استخدم تعبيرًا نمطيًا. أضف &#x200E;(?i)&#x200E; لتجاهل حالة الأحرف.</string>
     <string name="match_ends">ينتهي بـ</string>
     <string name="match_ends_info">كلمة مفتاحية في نهاية الرسالة. افصل الكلمات بفاصلة (,).</string>
     <string name="match_wildcard">حرف بدل</string>
-    <string name="match_wildcard_info">استخدم * لأي نص، مثل ‎*طلب*‎.</string>
+    <string name="match_wildcard_info">استخدم * لأي نص، مثل &#x200E;*طلب*&#x200E;.</string>
     <string name="match_similar">مشابه</string>
     <string name="match_similar_info">يسمح بأخطاء كتابية بسيطة.</string>
     <string name="similarity_value">درجة التشابه: %1$d%%</string>

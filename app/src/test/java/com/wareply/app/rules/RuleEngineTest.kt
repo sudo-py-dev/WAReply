@@ -279,6 +279,7 @@ class RuleEngineTest {
 
     @Test fun acceptsOnlyInternationalPhoneNumbers() {
         assertEquals("+12025550100", RuleEngine.phoneNumber("+1 (202) 555-0100"))
+        assertEquals("+12025550100", RuleEngine.phoneNumber("\u202A+1\u00A0202\u200E 555\u200F-0100\u202C"))
         assertEquals("+12025550100", RuleEngine.phoneNumber("+١ (٢٠٢) ٥٥٥-٠١٠٠"))
         assertNull(RuleEngine.phoneNumber("2025550100"))
         assertNull(RuleEngine.phoneNumber("+02025550100"))
