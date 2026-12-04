@@ -1,62 +1,38 @@
-// Sends one message to the user's own address. Only builds with the INTERNET permission may call this.
+// Calls the user's own addresses. Only builds with the INTERNET permission may call this. The checks
+// (https only, size, time) live in WebReply and HttpCore; this file only joins them to each feature.
 package com.wareply.app.web
 
-import java.net.HttpURLConnection
+import java.net.MalformedURLException
 import java.net.URL
 
 internal object WebClient {
-    private const val TIMEOUT_MS = 8_000
-    private const val AI_TIMEOUT_MS = 20_000
+    private const val AI_READ_MS = 20_000
+    private const val AI_TOTAL_MS = 30_000L
+
+    private fun urlOf(text: String): URL? =
+        try { URL(text.trim()) } catch (_: MalformedURLException) { null }
+
+    /** What the web server answered, for a test: the status and the replies it contained. */
+    class WebAnswer(val code: Int?, val replies: List<String>)
+
+    /** Blocking. The status and parsed replies. Replies are empty on any failure, redirect or odd answer. */
+    fun fetchAnswer(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): WebAnswer {
+        if (!WebReply.validUrl(url)) return WebAnswer(null, emptyList())
+        val target = urlOf(url) ?: return WebAnswer(null, emptyList())
+        val result = HttpCore.exchange(target, payload.toByteArray(Charsets.UTF_8), headers)
+        val body = result.body ?: return WebAnswer(result.code, emptyList())
+        return WebAnswer(result.code, WebReply.parse(HttpCore.decode(body, result.contentType)))
+    }
 
     /** Blocking. Returns the parsed replies, or an empty list on any failure, redirect or odd answer. */
-    fun fetch(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): List<String> {
-        if (!WebReply.validUrl(url)) return emptyList()
-        return try {
-            val connection = URL(url.trim()).openConnection() as? HttpURLConnection ?: return emptyList()
-            try {
-                connection.requestMethod = "POST"
-                connection.connectTimeout = TIMEOUT_MS
-                connection.readTimeout = TIMEOUT_MS
-                connection.instanceFollowRedirects = false
-                connection.doOutput = true
-                headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) return emptyList()
-                val bytes = connection.inputStream.use { readBounded(it) }
-                WebReply.parse(String(bytes, Charsets.UTF_8))
-            } finally {
-                connection.disconnect()
-            }
-        } catch (_: java.io.IOException) {
-            emptyList()
-        } catch (_: SecurityException) {
-            emptyList()
-        }
-    }
+    fun fetch(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): List<String> =
+        fetchAnswer(url, payload, headers).replies
 
     /** Blocking POST whose answer is ignored, for the reply log. Fails quietly. */
     fun post(url: String, payload: String) {
         if (!WebReply.validUrl(url)) return
-        try {
-            val connection = URL(url.trim()).openConnection() as? HttpURLConnection ?: return
-            try {
-                connection.requestMethod = "POST"
-                connection.connectTimeout = TIMEOUT_MS
-                connection.readTimeout = TIMEOUT_MS
-                connection.instanceFollowRedirects = false
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
-                connection.responseCode
-            } finally {
-                connection.disconnect()
-            }
-        } catch (_: java.io.IOException) {
-            // The log is best effort and never holds up a reply.
-        } catch (_: SecurityException) {
-            // Same as above.
-        }
+        val target = urlOf(url) ?: return
+        HttpCore.exchange(target, payload.toByteArray(Charsets.UTF_8), maxBytes = 1024)
     }
 
     /** Blocking GET of a published sheet. Follows up to 3 redirects, only to Google hosts. Empty on any failure. */
@@ -65,28 +41,15 @@ internal object WebClient {
         repeat(4) {
             if (!SheetReply.validUrl(current) && it == 0) return ""
             if (it > 0 && !SheetReply.redirectAllowed(current)) return ""
-            try {
-                val connection = URL(current).openConnection() as? HttpURLConnection ?: return ""
-                try {
-                    connection.connectTimeout = TIMEOUT_MS
-                    connection.readTimeout = TIMEOUT_MS
-                    connection.instanceFollowRedirects = false
-                    val code = connection.responseCode
-                    if (code in 301..308 && code != 304) {
-                        current = connection.getHeaderField("Location") ?: return ""
-                        return@repeat
-                    }
-                    if (code != HttpURLConnection.HTTP_OK) return ""
-                    val bytes = connection.inputStream.use { readBounded(it, SheetReply.MAX_BYTES) }
-                    return if (bytes.size > SheetReply.MAX_BYTES) "" else String(bytes, Charsets.UTF_8)
-                } finally {
-                    connection.disconnect()
-                }
-            } catch (_: java.io.IOException) {
-                return ""
-            } catch (_: SecurityException) {
-                return ""
+            val target = urlOf(current) ?: return ""
+            val result = HttpCore.exchange(target, null, maxBytes = SheetReply.MAX_BYTES)
+            val code = result.code ?: return ""
+            if (code in 301..308 && code != 304) {
+                current = result.location ?: return ""
+                return@repeat
             }
+            val body = result.body ?: return ""
+            return HttpCore.decode(body, result.contentType)
         }
         return ""
     }
@@ -94,44 +57,15 @@ internal object WebClient {
     /** Blocking call to the user's AI provider. Never throws; the result says what happened. */
     fun probe(endpoint: String, key: String, body: String): AiReply.Probe {
         if (!WebReply.validUrl(endpoint)) return AiReply.Probe(null, null)
-        return try {
-            val connection = URL(endpoint.trim()).openConnection() as? HttpURLConnection ?: return AiReply.Probe(null, null)
-            try {
-                connection.requestMethod = "POST"
-                connection.connectTimeout = TIMEOUT_MS
-                connection.readTimeout = AI_TIMEOUT_MS
-                connection.instanceFollowRedirects = false
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                AiReply.headers(endpoint, key).forEach { (name, value) -> connection.setRequestProperty(name, value) }
-                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-                val code = connection.responseCode
-                if (code != HttpURLConnection.HTTP_OK) return AiReply.Probe(code, null)
-                val bytes = connection.inputStream.use { readBounded(it, AiReply.MAX_RESPONSE_BYTES) }
-                AiReply.Probe(code, if (bytes.size > AiReply.MAX_RESPONSE_BYTES) null else AiReply.parse(String(bytes, Charsets.UTF_8), endpoint))
-            } finally {
-                connection.disconnect()
-            }
-        } catch (_: java.io.IOException) {
-            AiReply.Probe(null, null)
-        } catch (_: SecurityException) {
-            AiReply.Probe(null, null)
-        } catch (_: IllegalArgumentException) {
-            AiReply.Probe(null, null)
-        }
+        val target = urlOf(endpoint) ?: return AiReply.Probe(null, null)
+        val result = HttpCore.exchange(
+            target, body.toByteArray(Charsets.UTF_8), AiReply.headers(endpoint, key),
+            maxBytes = AiReply.MAX_RESPONSE_BYTES, readMs = AI_READ_MS, totalMs = AI_TOTAL_MS,
+        )
+        val bytes = result.body
+        return AiReply.Probe(result.code, bytes?.let { AiReply.parse(HttpCore.decode(it, result.contentType), endpoint) })
     }
 
     /** The reply text, or null on any failure, redirect or odd answer. */
     fun ask(endpoint: String, key: String, body: String): String? = probe(endpoint, key, body).text
-
-    private fun readBounded(input: java.io.InputStream, limit: Int = WebReply.MAX_RESPONSE_BYTES): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(2048)
-        while (out.size() <= limit) {
-            val count = input.read(buffer)
-            if (count < 0) break
-            out.write(buffer, 0, count)
-        }
-        return out.toByteArray()
-    }
 }

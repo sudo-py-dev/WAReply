@@ -580,4 +580,9 @@
     <string name="info_model_example">התחלה טובה עבור %1$s היא:</string>
     <string name="info_model_pick">מעתיקים שם מודל מרשימת המודלים של החברה.</string>
     <string name="info_model_fail">אם הבדיקה אומרת שהמודל לא התקבל, בוחרים שם אחר מאותה רשימה.</string>
+    <string name="web_test_offline">אין תשובה. בדקו את החיבור לאינטרנט ואת הכתובת.</string>
+    <string name="web_test_rejected">השרת סירב לבקשה. בדקו את הכותרות הנוספות, כמו אסימון.</string>
+    <string name="web_test_notfound">השרת אומר שהכתובת הזאת לא קיימת. בדקו את הכתובת.</string>
+    <string name="web_test_limit">השרת אומר שהיו יותר מדי בקשות. נסו שוב בעוד דקה.</string>
+    <string name="web_test_server">לשרת הייתה תקלה. נסו שוב מאוחר יותר.</string>
 </resources>

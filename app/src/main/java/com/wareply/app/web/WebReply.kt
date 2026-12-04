@@ -119,13 +119,23 @@ object WebReply {
     }
 
     /** What the Test button found. */
-    enum class Check { BAD_ADDRESS, BAD_HEADERS, NO_ANSWER, OK }
+    enum class Check { BAD_ADDRESS, BAD_HEADERS, OFFLINE, REJECTED, NOT_FOUND, LIMIT, SERVER, NO_ANSWER, OK }
 
     /** A problem found before any request is sent, or null when the settings look usable. */
     fun precheck(url: String, headersText: String): Check? = when {
         !validUrl(url) -> Check.BAD_ADDRESS
         headers(headersText) == null -> Check.BAD_HEADERS
         else -> null
+    }
+
+    /** Why a test call failed, in terms the user can act on, from the status code and the replies it contained. */
+    fun diagnose(code: Int?, answer: List<String>): Check = when {
+        code == null -> Check.OFFLINE
+        code == 401 || code == 403 -> Check.REJECTED
+        code == 404 || code == 410 -> Check.NOT_FOUND
+        code == 429 -> Check.LIMIT
+        code >= 500 -> Check.SERVER
+        else -> verdict(answer)
     }
 
     /** The outcome of a test call, given the replies the server returned. */

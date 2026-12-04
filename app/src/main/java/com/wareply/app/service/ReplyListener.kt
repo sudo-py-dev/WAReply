@@ -33,6 +33,7 @@ import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
+import com.wareply.app.web.SheetCache
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
@@ -214,20 +215,9 @@ class ReplyListener : NotificationListenerService() {
         }
     }
 
-    private val sheetCache = HashMap<String, Pair<Long, List<SheetReply.Row>>>()
+    private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
 
-    /** Rows of a sheet, downloaded at most every few minutes. A failed download keeps the older rows. */
-    @Synchronized
-    private fun sheetRows(url: String): List<SheetReply.Row> {
-        val cached = sheetCache[url]
-        val now = SystemClock.elapsedRealtime()
-        if (cached != null && now - cached.first < SheetReply.CACHE_MS) return cached.second
-        val text = WebClient.download(url)
-        val rows = if (text.isEmpty()) null else SheetReply.rows(text)
-        if (rows == null) return cached?.second.orEmpty()
-        sheetCache[url] = now to rows
-        return rows
-    }
+    private fun sheetRows(url: String): List<SheetReply.Row> = sheets.rows(url)
 
     /**
      * WhatsApp chats, or in debug builds the built-in fake chat. While "fake chat only" is on, a

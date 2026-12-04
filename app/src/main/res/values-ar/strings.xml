@@ -619,4 +619,9 @@
     <string name="info_model_example">بداية جيدة لـ %1$s هي:</string>
     <string name="info_model_pick">انسخ اسم نموذج من قائمة نماذج الشركة.</string>
     <string name="info_model_fail">إذا قال الاختبار إن النموذج غير مقبول، اختر اسمًا آخر من تلك القائمة.</string>
+    <string name="web_test_offline">لا يوجد رد. تحقق من اتصال الإنترنت والعنوان.</string>
+    <string name="web_test_rejected">رفض الخادم الطلب. تحقق من الرؤوس الإضافية مثل الرمز.</string>
+    <string name="web_test_notfound">يقول الخادم إن هذا العنوان غير موجود. تحقق من العنوان.</string>
+    <string name="web_test_limit">يقول الخادم إن الطلبات كانت كثيرة. حاول بعد دقيقة.</string>
+    <string name="web_test_server">واجه الخادم مشكلة. حاول لاحقًا.</string>
 </resources>
