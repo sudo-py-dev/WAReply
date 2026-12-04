@@ -37,7 +37,7 @@ class SecretBoxTest {
     }
 
     @Test fun foreignOrBrokenTextIsRefused() {
-        listOf("", "secret", "v2:a:b", "v1:a", "v1:!!!:???", "v1::", "v1:AAAA:AAAA").forEach {
+        listOf("", "secret", "v2:a:b", "v1:a", "v1:!!!:???", "v1::", "v1:AAAA:AAAA", "v1:AAAAAAAAAAAAAAAA:AAAA").forEach {
             assertNull(it, SecretBox.open(key, it))
         }
         assertNotNull(SecretBox.seal(key, ""))
