@@ -35,7 +35,7 @@ android {
         applicationId = "com.wareply.app"
         minSdk = 28
         targetSdk = 37
-        val appVersion = "0.1.0-alpha.1"
+        val appVersion = "0.1.0-alpha.2"
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
         buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "false")
@@ -51,23 +51,20 @@ android {
     }
     flavorDimensions += "distribution"
     productFlavors {
-        // GitHub releases: the only build with internet access, used to check GitHub for updates.
+        // Every build has online replies. Only the GitHub build checks GitHub for updates and installs
+        // them; F-Droid and Play leave updates to their store.
         create("github") {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "IN_APP_UPDATES", "true")
-            buildConfigField("boolean", "WEB_REPLY", "true")
         }
-        // F-Droid and Play: no internet access; the store handles updates.
         create("fdroid") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
-            buildConfigField("boolean", "WEB_REPLY", "false")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
-            buildConfigField("boolean", "WEB_REPLY", "false")
         }
     }
     val keystorePassword =
@@ -100,6 +97,24 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("boolean", "FAKE_CHAT", "false")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // No git commit file in the APK: it adds nothing for users and F-Droid rebuilds from source anyway.
+            vcsInfo.include = false
+        }
+    }
+    packaging {
+        // Stripping this prebuilt AndroidX library depends on whether the machine has an NDK, so F-Droid's
+        // build could differ from ours. Ship it as supplied, like AnyRemote, to keep builds reproducible.
+        jniLibs.keepDebugSymbols += "**/libandroidx.graphics.path.so"
+        resources {
+            // Library version lists, Kotlin reflection data (no kotlin-reflect here) and the coroutine
+            // debug agent are not used at runtime. Library license texts stay.
+            excludes += listOf(
+                "/META-INF/*.version",
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/kotlin/**",
+                "/DebugProbesKt.bin",
+                "/kotlin-tooling-metadata.json",
+            )
         }
     }
     dependenciesInfo {

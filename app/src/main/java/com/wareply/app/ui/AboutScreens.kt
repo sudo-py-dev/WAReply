@@ -57,6 +57,7 @@ import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates
+import com.wareply.app.update.Updates
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -117,15 +118,12 @@ fun PrivacyScreen(onBack: () -> Unit) {
         }
         StepCard(3, stringResource(R.string.privacy_network_title), accent = Accent.HIGHLIGHT,
             action = { Icon(Icons.Outlined.Language, contentDescription = null) }) {
-            if (BuildConfig.WEB_REPLY) {
-                Hint(stringResource(R.string.privacy_network_github))
-                PrivacyFact(stringResource(R.string.privacy_web_title), stringResource(R.string.privacy_web))
-                PrivacyFact(stringResource(R.string.privacy_ai_title), stringResource(R.string.privacy_ai))
-                PrivacyFact(stringResource(R.string.privacy_sheets_title), stringResource(R.string.privacy_sheets))
-                PrivacyFact(stringResource(R.string.privacy_webhook_title), stringResource(R.string.privacy_webhook))
-            } else {
-                Hint(stringResource(R.string.privacy_network_none))
-            }
+            // Internet is only for the services below and, in the GitHub build, update checks.
+            Hint(stringResource(if (Updates.enabled) R.string.privacy_network_github else R.string.privacy_network_store))
+            PrivacyFact(stringResource(R.string.privacy_web_title), stringResource(R.string.privacy_web))
+            PrivacyFact(stringResource(R.string.privacy_ai_title), stringResource(R.string.privacy_ai))
+            PrivacyFact(stringResource(R.string.privacy_sheets_title), stringResource(R.string.privacy_sheets))
+            PrivacyFact(stringResource(R.string.privacy_webhook_title), stringResource(R.string.privacy_webhook))
         }
         StepCard(4, stringResource(R.string.privacy_control_title),
             action = { Icon(Icons.Outlined.Tune, contentDescription = null) }) {

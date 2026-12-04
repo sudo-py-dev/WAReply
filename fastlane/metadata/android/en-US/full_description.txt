@@ -1,0 +1,22 @@
+<p>WAReply answers WhatsApp and WhatsApp Business messages for you. It reads the message notifications on your phone and replies with the rules you set, using the Reply button in the notification.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li>Reply to any message, to keywords or patterns, or only to the first message in a chat</li>
+<li>Choose who gets a reply, set active hours, add a delay, or pause replies in a chat for a while</li>
+<li>Numbered menus: answer each choice with its own follow-up rule</li>
+<li>Starter rules for away, closed hours, welcome and common questions</li>
+<li>Optional online replies: answer from your own web server, an AI provider you choose, or a Google Sheet</li>
+<li>Test a sample message before you save a rule</li>
+<li>A reply log, battery setup steps for each phone brand, and a check that explains why a reply was not sent</li>
+<li>Backups, statistics, and switches for Tasker and MacroDroid</li>
+<li>Light and dark themes in English, Hebrew and Arabic, with right-to-left layouts</li>
+</ul>
+
+<p><b>Privacy</b></p>
+<p>Replies are made on your phone, with no ads, trackers or account. WAReply uses the internet only for the online replies and reply log you set up yourself; nothing is sent until you do. Statistics are stored as counts, not messages.</p>
+
+<p><b>Requirements</b></p>
+<p>Android 9 or later. WhatsApp must show the message text and a Reply action in its notifications, and WAReply needs notification access.</p>
+
+<p>WAReply is not affiliated with WhatsApp or Meta.</p>

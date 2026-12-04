@@ -20,9 +20,10 @@ version information, exception types and code locations. Exception messages and
 notification contents are excluded. In Settings → About → Crash reports, you can
 review, copy or delete the report. Posting it to GitHub is your choice.
 
-**Internet.** The GitHub build can check for updates on GitHub. You can turn off the automatic
-check in Settings. The F-Droid and Google Play builds have no internet access. The GitHub build
-also supports these optional connections:
+**Internet.** WAReply uses the internet only for the optional connections below, and only after
+you set one up. The GitHub build also checks GitHub for new versions; you can turn that check off
+in Settings. The F-Droid and Google Play builds leave updates to their store. The optional
+connections, in every build:
 
 - **Web replies.** WAReply sends the incoming message, available sender and group details,
   rule label, and timestamp to the address you enter, with any headers you configure.

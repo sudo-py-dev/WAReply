@@ -7,8 +7,8 @@ pins the build tool. Set `ANDROID_HOME` or configure the SDK in Android Studio.
 ./gradlew :app:testGithubDebugUnitTest :app:lintGithubDebug :app:assembleGithubDebug
 ```
 
-There are three flavors: `github` (internet access for in-app updates from GitHub releases),
-`fdroid` and `play` (no internet permission). Task names include the flavor, for example
+There are three flavors with the same features, including online replies: `github` (also
+in-app updates from GitHub releases), `fdroid` and `play` (updates come from the store). Task names include the flavor, for example
 `assembleFdroidRelease`. Release builds are signed when `WAREPLY_KEYSTORE_PASSWORD` or an
 untracked `keystore.password` file and `release.keystore` exist; never commit either.
 Push a tag `v<versionName>` to run the release workflow, which publishes

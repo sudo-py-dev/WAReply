@@ -4,11 +4,12 @@ WAReply uses Android notification access and the reply action supplied by WhatsA
 It filters for the WhatsApp package before reading notification text and checks that
 the action belongs to WhatsApp before sending. Automatic replies start disabled.
 Only user-authored rules, their targets and replies, and the enable setting are saved in private storage. Android
-backup is disabled. Only the `github` flavor has the internet permission, used solely to
-check GitHub releases over HTTPS: hosts are allow-listed, responses are size-limited, the
-APK must match the release's SHA-256 file, its package and version, and it is handed only
-to the system installer, which also enforces the signing key. The `fdroid` and `play`
-flavors have no internet permission. The most recent answered
+backup is disabled. Every flavor has the internet permission, used only for the online
+replies and reply log address the user sets up; nothing goes online by default. Only the
+`github` flavor also checks GitHub releases over HTTPS and installs updates: hosts are
+allow-listed, responses are size-limited, the APK must match the release's SHA-256 file, its
+package and version, and it is handed only to the system installer, which also enforces the
+signing key. The `fdroid` and `play` flavors have no updater and no install permission. The most recent answered
 timestamps are held in memory for duplicate suppression.
 
 RE2/J bounds regex running time against backtracking blowups. Pattern, sample, and reply

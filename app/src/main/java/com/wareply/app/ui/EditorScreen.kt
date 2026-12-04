@@ -51,7 +51,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import com.wareply.app.BuildConfig
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebReply
@@ -441,7 +440,7 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                     rule.replyMode,
                 ) { mode -> change { it.copy(replyMode = mode) } }
             }
-            if (BuildConfig.WEB_REPLY) OnlineReplyOptions(rule, change)
+            OnlineReplyOptions(rule, change)
         }
     }
     if (inserting) {
