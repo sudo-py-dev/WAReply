@@ -579,8 +579,10 @@
     <string name="web_test_limit">The server says there were too many requests. Try again in a minute.</string>
     <string name="web_test_server">The server had a problem. Try again later.</string>
     <string name="never_reply_title">Never reply to</string>
-    <string name="never_reply_info">Messages that match one of these never get a reply, even if a rule fits. Separate entries with commas or new lines. Use * for any text, for example Reacted* or *liked a message. The whole message must match.</string>
+    <string name="never_reply_info">Matching messages are skipped, even when a reply rule applies.</string>
     <string name="never_reply_label">Messages to ignore</string>
+    <string name="never_reply_format_title">How matching works</string>
+    <string name="never_reply_format">Separate entries with a comma or a new line. Each entry matches the whole message. Use * to match any text.</string>
     <string name="outcome_filtered">No reply: the never-reply list matched</string>
     <string name="defaults_who">New rule: who</string>
     <string name="defaults_who_info">Chats, senders and lists new rules start with</string>

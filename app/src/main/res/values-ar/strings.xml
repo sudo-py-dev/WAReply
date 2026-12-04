@@ -631,8 +631,10 @@
     <string name="web_test_limit">يقول الخادم إن الطلبات كانت كثيرة. حاول بعد دقيقة.</string>
     <string name="web_test_server">واجه الخادم مشكلة. حاول لاحقًا.</string>
     <string name="never_reply_title">عدم الرد</string>
-    <string name="never_reply_info">الرسائل التي تطابق أحد هذه الإدخالات لا تحصل على رد، حتى لو وُجدت قاعدة مناسبة. افصل الإدخالات بفاصلة أو سطر جديد. يمثل * أي نص، مثل Reacted* أو *liked a message. يجب أن تتطابق الرسالة كاملة.</string>
+    <string name="never_reply_info">يتم تجاهل الرسائل المطابقة حتى عند انطباق قاعدة رد عليها.</string>
     <string name="never_reply_label">رسائل يتم تجاهلها</string>
+    <string name="never_reply_format_title">كيفية المطابقة</string>
+    <string name="never_reply_format">افصل بين الإدخالات بفاصلة أو سطر جديد. يجب أن يطابق كل إدخال الرسالة كاملة. استخدم النجمة (*) لمطابقة أي نص.</string>
     <string name="outcome_filtered">لا رد: الرسالة تطابق قائمة عدم الرد</string>
     <string name="defaults_who">قاعدة جديدة: من</string>
     <string name="defaults_who_info">الدردشات والمرسلون والقوائم التي تبدأ بها القواعد الجديدة</string>

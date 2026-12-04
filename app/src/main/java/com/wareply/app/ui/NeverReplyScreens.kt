@@ -3,10 +3,10 @@ package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,17 +17,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptOuts
+import com.wareply.app.ui.theme.Space
 
 @Composable
 fun NeverReplyScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var text by remember { mutableStateOf(prefs.neverReply) }
-    SubPage(stringResource(R.string.never_reply_title), vm::back) {
+    val entryCount = remember(text) { NeverReply.parse(text).size }
+    SubPage(stringResource(R.string.never_reply_title), vm::back, spacing = Space.m) {
         Hint(stringResource(R.string.never_reply_info))
         OutlinedTextField(
             value = text,
@@ -39,11 +43,21 @@ fun NeverReplyScreen(vm: AppViewModel) {
             },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.never_reply_label)) },
-            leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
-            placeholder = { Text("Reacted*") },
-            minLines = 2,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+            supportingText = { Text(stringResource(R.string.never_reply_row, entryCount)) },
+            minLines = 3,
             maxLines = 6,
         )
+        SectionCard(stringResource(R.string.never_reply_format_title)) {
+            Hint(stringResource(R.string.never_reply_format))
+            Text(
+                "Reacted*\n*liked a message",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    textDirection = TextDirection.Ltr,
+                ),
+            )
+        }
     }
 }
 
