@@ -1,6 +1,8 @@
 package com.wareply.app
 
 import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,5 +13,29 @@ class ManifestTest {
         val manifest = File("src/main/AndroidManifest.xml").readText()
         val main = manifest.substringAfter("android:name=\".MainActivity\"").substringBefore(">")
         assertTrue(main.contains("android:windowSoftInputMode=\"adjustResize\""))
+    }
+
+    private val manifest get() = File("src/main/AndroidManifest.xml").readText()
+
+    @Test fun `cleartext traffic is off in the manifest and the network config`() {
+        assertTrue(manifest.contains("android:usesCleartextTraffic=\"false\""))
+        assertTrue(manifest.contains("android:networkSecurityConfig=\"@xml/network_security_config\""))
+        val config = File("src/main/res/xml/network_security_config.xml").readText()
+        assertTrue(config.contains("cleartextTrafficPermitted=\"false\""))
+        assertFalse(config.contains("cleartextTrafficPermitted=\"true\""))
+        assertFalse(config.contains("<domain-config"))
+        assertFalse(config.contains("src=\"user\""))
+    }
+
+    @Test fun `the app asks for no more than two permissions and does not back up`() {
+        val permissions = Regex("<uses-permission android:name=\"([^\"]+)\"").findAll(manifest).map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET"), permissions)
+        assertTrue(manifest.contains("android:allowBackup=\"false\""))
+    }
+
+    @Test fun `only the launcher activity and the token checked receiver are exported`() {
+        val exported = Regex("<(activity|service|receiver|provider) android:name=\"([^\"]+)\"[^>]*android:exported=\"true\"")
+            .findAll(manifest).map { it.groupValues[2] }.toSet()
+        assertEquals(setOf(".MainActivity", ".automation.AutomationReceiver"), exported)
     }
 }
