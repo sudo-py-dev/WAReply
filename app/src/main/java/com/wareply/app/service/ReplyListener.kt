@@ -199,15 +199,16 @@ class ReplyListener : NotificationListenerService() {
         val hold = history.hold(rule.id, chat.key, now, rule.once)
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
+        val live = { session == generation && store.read().enabled }
         val later = { texts: List<String> ->
             if (texts.isEmpty()) {
                 history.release(hold)
             } else {
-                PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L) {
-                    if (session == generation && store.read().enabled) {
+                PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L, onDrop = { history.release(hold) }) {
+                    // Counted as answered only when the reply was really handed to WhatsApp.
+                    if (live() && send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))) {
                         history.commit(hold)
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
-                        send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))
                         logReply(body, texts, chat, rule)
                         announce(chat, rule)
                     } else {
@@ -220,15 +221,16 @@ class ReplyListener : NotificationListenerService() {
         if (WebReply.validUrl(webUrl)) {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
-            network.run(plan.texts, { WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
+            network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, later)
         } else if (AiReply.ready(prefs.aiKey, prefs.aiEndpoint, prefs.aiModel, rule.aiPrompt)) {
             val key = prefs.aiKey
             val endpoint = prefs.aiEndpoint
             val request = AiReply.requestBody(prefs.aiModel, rule.aiPrompt, body, endpoint)
-            network.run(plan.texts, { WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
+            network.run(plan.texts, { if (!live()) plan.texts else WebClient.ask(endpoint, key, request)?.let(::listOf) ?: plan.texts }, later)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
             network.run(plan.texts, {
+                if (!live()) return@run plan.texts
                 SheetReply.find(sheetRows(sheetUrl), body)
                     ?.let { listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)) } ?: plan.texts
             }, later)
@@ -362,8 +364,9 @@ class ReplyListener : NotificationListenerService() {
         )
     }
 
-    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: Long, gaps: List<Long>) {
-        if (session != generation || index >= texts.size || !store.read().enabled) return
+    /** Hands one reply to WhatsApp and schedules the rest. False when it could not be handed over. */
+    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: Long, gaps: List<Long>): Boolean {
+        if (session != generation || index >= texts.size || !store.read().enabled) return false
         try {
             val intent = Intent()
             val results = Bundle().apply { putCharSequence(action.input.resultKey, texts[index]) }
@@ -375,6 +378,7 @@ class ReplyListener : NotificationListenerService() {
             if (index + 1 < texts.size && session == generation) {
                 worker.postDelayed({ send(action, ruleId, texts, index + 1, worker, session, gaps) }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
             }
+            return true
         } catch (_: PendingIntent.CanceledException) {
             // WhatsApp withdrew the action before the reply could be sent.
         } catch (_: SecurityException) {
@@ -382,6 +386,7 @@ class ReplyListener : NotificationListenerService() {
         } catch (_: IllegalArgumentException) {
             // A malformed remote input cannot receive a reply.
         }
+        return false
     }
 
     private class ReplyAction(val target: PendingIntent, val input: RemoteInput)

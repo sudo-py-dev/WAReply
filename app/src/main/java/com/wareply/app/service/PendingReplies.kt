@@ -27,7 +27,7 @@ object PendingReplies {
     /** Notification ids start here so they never clash with other notifications of the app. */
     private const val FIRST_ID = 10_000
 
-    private class Entry(val chatKey: String, val handler: Handler, val token: Any, val run: Runnable)
+    private class Entry(val chatKey: String, val handler: Handler, val token: Any, val run: Runnable, val onDrop: () -> Unit)
 
     private val entries = LinkedHashMap<Int, Entry>()
     private var nextId = FIRST_ID
@@ -44,6 +44,7 @@ object PendingReplies {
         chatLabel: String,
         preview: String,
         delayMillis: Long,
+        onDrop: () -> Unit = {},
         send: () -> Unit,
     ) {
         if (delayMillis <= 0L) {
@@ -62,13 +63,17 @@ object PendingReplies {
                     send()
                 }
             }
-            entries[id] = Entry(chatKey, handler, token, runnable)
+            entries[id] = Entry(chatKey, handler, token, runnable, onDrop)
         }
         if (!handler.postDelayed(runnable, token, delayMillis)) {
-            take(id)
+            take(id)?.onDrop?.invoke()
             return
         }
-        if (AppPrefs(app).pendingNotifications) show(app, id, chatLabel, preview, delayMillis)
+        if (AppPrefs(app).pendingNotifications) {
+            show(app, id, chatLabel, preview, delayMillis)
+            // A cancel or clear that ran before the notification was published could not remove it.
+            if (synchronized(entries) { id !in entries }) dismiss(app, id)
+        }
     }
 
     /** Drops every reply still waiting for [chatKey]. */
@@ -78,18 +83,25 @@ object PendingReplies {
         }
         dropped.forEach { (id, entry) ->
             entry.handler.removeCallbacks(entry.run, entry.token)
+            entry.onDrop()
             dismiss(context.applicationContext, id)
         }
     }
 
     /** Forgets every waiting reply, for example when Android disconnects the listener. */
     fun clear(context: Context) {
-        val ids = synchronized(entries) { entries.keys.toList().also { entries.clear() } }
-        ids.forEach { dismiss(context.applicationContext, it) }
+        val dropped = synchronized(entries) { entries.toList().also { entries.clear() } }
+        dropped.forEach { (id, entry) ->
+            entry.onDrop()
+            dismiss(context.applicationContext, id)
+        }
     }
 
     internal fun cancel(context: Context, id: Int) {
-        take(id)?.let { it.handler.removeCallbacks(it.run, it.token) }
+        take(id)?.let {
+            it.handler.removeCallbacks(it.run, it.token)
+            it.onDrop()
+        }
         dismiss(context.applicationContext, id)
     }
 

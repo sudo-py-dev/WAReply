@@ -7,6 +7,7 @@ import androidx.core.content.edit
 import com.wareply.app.automation.EventTarget
 import com.wareply.app.secret.KeystoreKey
 import com.wareply.app.secret.SecretBox
+import com.wareply.app.web.AiKeyBinding
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.WebReply
 
@@ -110,21 +111,35 @@ class AppPrefs(context: Context) {
         get() {
             val key = KeystoreKey.get()
             val sealed = preferences.getString(AI_KEY_SEALED, null)
-            if (sealed != null) return key?.let { SecretBox.open(it, sealed) }.orEmpty()
-            val legacy = preferences.getString(AI_KEY, null) ?: return ""
-            val moved = key?.let { SecretBox.seal(it, legacy) }
-            preferences.edit {
-                remove(AI_KEY)
-                if (moved != null) putString(AI_KEY_SEALED, moved)
+            val plain = if (sealed != null) {
+                key?.let { SecretBox.open(it, sealed) }.orEmpty()
+            } else {
+                val legacy = preferences.getString(AI_KEY, null) ?: return ""
+                val moved = key?.let { SecretBox.seal(it, legacy) }
+                preferences.edit {
+                    remove(AI_KEY)
+                    if (moved != null) putString(AI_KEY_SEALED, moved)
+                }
+                if (moved != null) legacy else ""
             }
-            return if (moved != null) legacy else ""
+            if (plain.isEmpty()) return ""
+            // A key saved before keys were bound to a host belongs to the address in use now.
+            val bound = preferences.getString(AI_KEY_HOST, null)
+                ?: AiKeyBinding.hostOf(aiEndpoint).also { preferences.edit { putString(AI_KEY_HOST, it) } }
+            return if (AiKeyBinding.usable(bound, aiEndpoint)) plain else ""
         }
         set(value) {
             val plain = value.trim().take(AiReply.MAX_KEY)
             val sealed = if (plain.isEmpty()) null else KeystoreKey.get()?.let { SecretBox.seal(it, plain) }
             preferences.edit {
                 remove(AI_KEY)
-                if (sealed == null) remove(AI_KEY_SEALED) else putString(AI_KEY_SEALED, sealed)
+                if (sealed == null) {
+                    remove(AI_KEY_SEALED)
+                    remove(AI_KEY_HOST)
+                } else {
+                    putString(AI_KEY_SEALED, sealed)
+                    putString(AI_KEY_HOST, AiKeyBinding.hostOf(aiEndpoint))
+                }
             }
         }
 
@@ -134,7 +149,19 @@ class AppPrefs(context: Context) {
 
     var aiEndpoint: String
         get() = preferences.getString(AI_ENDPOINT, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_ENDPOINT
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AI_ENDPOINT, value.trim().take(WebReply.MAX_URL)).apply()
+        set(value) {
+            val next = value.trim().take(WebReply.MAX_URL)
+            // The key was entered for one host. Another host never receives it.
+            val drop = AiKeyBinding.dropsKey(aiEndpoint, next)
+            preferences.edit {
+                putString(AI_ENDPOINT, next)
+                if (drop) {
+                    remove(AI_KEY)
+                    remove(AI_KEY_SEALED)
+                    remove(AI_KEY_HOST)
+                }
+            }
+        }
 
     fun newToken(): String {
         val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
@@ -144,6 +171,7 @@ class AppPrefs(context: Context) {
     private companion object {
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
+        const val AI_KEY_HOST = "ai_key_host"
         const val RULE_DEFAULTS = "rule_defaults"
         const val OPT_OUT_WORD = "opt_out_word"
         const val OPT_IN_WORD = "opt_in_word"

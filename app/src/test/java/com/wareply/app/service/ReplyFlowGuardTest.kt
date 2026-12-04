@@ -1,0 +1,44 @@
+package com.wareply.app.service
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// These parts run on a phone (shared preferences, handlers, notifications) and the unit tests have
+// no device, so these tests read the sources and pin the ordering that keeps replies correct.
+class ReplyFlowGuardTest {
+    private fun source(path: String) = File("src/main/java/com/wareply/app/$path").readText()
+
+    @Test fun `automation changes the switch in one atomic update`() {
+        val receiver = source("automation/AutomationReceiver.kt")
+        assertTrue(receiver.contains("store.update {"))
+        assertFalse("no separate read then save", receiver.contains("store.save("))
+        val store = source("rules/RuleStore.kt")
+        assertTrue(store.contains("private val LOCK = Any()"))
+        assertFalse("no per-instance lock", store.contains("@Synchronized"))
+        assertEquals(3, Regex("synchronized\\(LOCK\\)").findAll(store).count())
+    }
+
+    @Test fun `a reply counts as answered only after it was handed over`() {
+        val listener = source("service/ReplyListener.kt")
+        val callback = listener.substringAfter("PendingReplies.schedule(").substringBefore("val webUrl")
+        val sendAt = callback.indexOf("send(action")
+        val commitAt = callback.indexOf("history.commit(hold)")
+        assertTrue(sendAt in 0 until commitAt)
+        assertTrue(callback.contains("onDrop = { history.release(hold) }"))
+        assertTrue(listener.contains("worker: Handler, session: Long, gaps: List<Long>): Boolean"))
+    }
+
+    @Test fun `queued network jobs check that replies are still on before calling out`() {
+        val listener = source("service/ReplyListener.kt")
+        assertEquals(3, Regex("if \\(!live\\(\\)\\)").findAll(listener).count())
+    }
+
+    @Test fun `cancelling a waiting reply releases its hold and a late notification is removed`() {
+        val pending = source("service/PendingReplies.kt")
+        assertEquals(4, Regex("onDrop\\(\\)|onDrop\\?\\.invoke\\(\\)|it\\.onDrop\\(\\)").findAll(pending).count())
+        assertTrue(pending.contains("id !in entries"))
+    }
+}

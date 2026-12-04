@@ -25,7 +25,7 @@ enum class AiProvider(val title: String, val endpoint: String, val model: String
         /** The chips shown in the picker, in order. */
         val choices: List<AiProvider> get() = entries
 
-        private fun host(endpoint: String): String? =
+        internal fun host(endpoint: String): String? =
             try {
                 URI(endpoint.trim()).host?.lowercase()
             } catch (_: URISyntaxException) {
