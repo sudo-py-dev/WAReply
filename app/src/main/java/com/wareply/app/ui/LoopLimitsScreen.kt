@@ -1,4 +1,4 @@
-// Settings page for the reply limits: how long to wait in one chat and how many replies per minute.
+// Controls for the per-chat cooldown and the overall replies per minute.
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,7 @@ import com.wareply.app.ui.theme.Space
 import kotlin.math.roundToInt
 
 @Composable
-fun LoopLimitsScreen(vm: AppViewModel) {
+internal fun LoopLimitsOptions() {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var limits by remember { mutableStateOf(prefs.loopLimits) }
@@ -34,19 +34,17 @@ fun LoopLimitsScreen(vm: AppViewModel) {
         prefs.loopLimits = next
         limits = prefs.loopLimits
     }
-    SubPage(stringResource(R.string.loop_title), vm::back) {
-        Hint(stringResource(R.string.loop_info))
-        LimitSlider(
-            label = stringResource(R.string.loop_cooldown, limits.cooldownSeconds),
-            value = limits.cooldownSeconds,
-            range = LoopLimits.MIN_COOLDOWN..LoopLimits.MAX_COOLDOWN,
-        ) { change(limits.copy(cooldownSeconds = it)) }
-        LimitSlider(
-            label = stringResource(R.string.loop_rate, limits.perMinute),
-            value = limits.perMinute,
-            range = LoopLimits.MIN_PER_MINUTE..LoopLimits.MAX_PER_MINUTE,
-        ) { change(limits.copy(perMinute = it)) }
-    }
+    Hint(stringResource(R.string.loop_info))
+    LimitSlider(
+        label = stringResource(R.string.loop_cooldown, limits.cooldownSeconds),
+        value = limits.cooldownSeconds,
+        range = LoopLimits.MIN_COOLDOWN..LoopLimits.MAX_COOLDOWN,
+    ) { change(limits.copy(cooldownSeconds = it)) }
+    LimitSlider(
+        label = stringResource(R.string.loop_rate, limits.perMinute),
+        value = limits.perMinute,
+        range = LoopLimits.MIN_PER_MINUTE..LoopLimits.MAX_PER_MINUTE,
+    ) { change(limits.copy(perMinute = it)) }
 }
 
 @Composable

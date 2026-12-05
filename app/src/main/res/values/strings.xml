@@ -586,8 +586,6 @@
     <string name="never_reply_empty">No phrases yet</string>
     <string name="never_reply_removed">Phrase removed</string>
     <string name="outcome_filtered">No reply: the never-reply list matched</string>
-    <string name="defaults_who">Who new rules reply to</string>
-    <string name="defaults_who_info">Choose which chats and contacts new rules can reply to.</string>
     <string name="phrase_required">Enter a word or phrase.</string>
     <string name="rule_phrases_empty">Add a word or phrase to match.</string>
     <string name="rule_phrase_comma">Rule phrases can’t contain commas.</string>
@@ -595,20 +593,14 @@
     <string name="chat_type">Chat type</string>
     <string name="who_info">Choose which chats and contacts can get a reply.</string>
     <string name="add_chat">Add chat</string>
-    <string name="defaults_delay">New rule: delay</string>
-    <string name="defaults_delay_info">Delay new rules start with</string>
     <string name="opt_out_title">Let contacts opt out</string>
     <string name="opt_out_info">A contact can switch replies off for their own chat by sending the stop word, and back on with the resume word. The whole message must be the word. Leave empty to turn this off. The stop message itself can still get a last reply from a rule. Opted-out chats are kept on this phone only.</string>
     <string name="opt_out_stop">Stop word</string>
     <string name="opt_out_resume">Resume word</string>
-    <string name="row_off">Off</string>
-    <string name="never_reply_row">Entries: %1$d</string>
-    <string name="opt_out_row">Stop word: %1$s</string>
     <string name="loop_title">Reply limits</string>
     <string name="loop_info">Stops reply loops with other bots and keeps WhatsApp from being flooded. A reply over a limit is skipped and shows in the log.</string>
     <string name="loop_cooldown">Wait between replies in one chat: %1$ds</string>
     <string name="loop_rate">Most replies per minute: %1$d</string>
-    <string name="loop_row">Wait %1$ds, max %2$d/min</string>
     <string name="outcome_opted_out">No reply: this chat opted out</string>
     <string name="paused_until">Paused until %1$s</string>
     <string name="pause_hour">Pause for 1 hour</string>
@@ -619,4 +611,8 @@
     <string name="pending_alerts_blocked">Delayed-reply alerts are blocked</string>
     <string name="pending_alerts_blocked_info">Tap to open Android notification settings. Automatic replies can still run while notification access is on.</string>
     <string name="check_whatsapp_notifications">Check that WhatsApp or WhatsApp Business shows a new message notification with a Reply button. If no notification appears, check Android notification settings and the chat’s notification settings.</string>
+    <string name="rule_defaults_title">New rule defaults</string>
+    <string name="rule_defaults_summary">Recipients and delay for new rules</string>
+    <string name="reply_safeguards_title">Reply safeguards</string>
+    <string name="reply_safeguards_summary">Rate limits, contact opt-out, and never-reply list</string>
 </resources>

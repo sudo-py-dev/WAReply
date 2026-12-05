@@ -1,4 +1,4 @@
-// The app-wide "never reply" list and the contact opt-out words, each on its own screen.
+// App-wide limits, contact opt-out words and the never-reply list.
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,12 +28,22 @@ import com.wareply.app.ui.theme.Space
 import kotlinx.coroutines.launch
 
 @Composable
-fun NeverReplyScreen(vm: AppViewModel) {
+fun ReplySafeguardsScreen(vm: AppViewModel) {
+    val snackbar = remember { SnackbarHostState() }
+    SubPage(stringResource(R.string.reply_safeguards_title), vm::back, snackbar, spacing = Space.m) {
+        SectionCard(stringResource(R.string.loop_title)) { LoopLimitsOptions() }
+        SectionCard(stringResource(R.string.opt_out_title)) { OptOutOptions() }
+        SectionHeader(stringResource(R.string.never_reply_title))
+        NeverReplyOptions(snackbar)
+    }
+}
+
+@Composable
+private fun NeverReplyOptions(snackbar: SnackbarHostState) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var entries by remember { mutableStateOf(prefs.neverReply) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val removedMessage = stringResource(R.string.never_reply_removed)
     val undo = stringResource(R.string.undo)
@@ -44,9 +54,8 @@ fun NeverReplyScreen(vm: AppViewModel) {
         entries = updated
     }
 
-    SubPage(stringResource(R.string.never_reply_title), vm::back, snackbar, spacing = Space.m) {
-        Hint(stringResource(R.string.never_reply_info))
-        PhraseList(entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
+    Hint(stringResource(R.string.never_reply_info))
+    PhraseList(entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
             onEdit = { editing = entries[it] }, onRemove = { index ->
                 val entry = entries[index]
                 save(entries.filterIndexed { position, _ -> position != index })
@@ -60,8 +69,7 @@ fun NeverReplyScreen(vm: AppViewModel) {
                     }
                 }
             })
-        if (full) Hint(stringResource(R.string.list_full))
-    }
+    if (full) Hint(stringResource(R.string.list_full))
 
     editing?.let { original ->
         PhraseDialog(
@@ -83,28 +91,26 @@ fun NeverReplyScreen(vm: AppViewModel) {
 }
 
 @Composable
-fun OptOutScreen(vm: AppViewModel) {
+private fun OptOutOptions() {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var stop by remember { mutableStateOf(prefs.optOutWord) }
     var resume by remember { mutableStateOf(prefs.optInWord) }
-    SubPage(stringResource(R.string.opt_out_title), vm::back) {
-        Hint(stringResource(R.string.opt_out_info))
-        OutlinedTextField(
-            value = stop,
-            onValueChange = { if (it.length <= OptOuts.MAX_WORD) { stop = it; prefs.optOutWord = it } },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.opt_out_stop)) },
-            leadingIcon = { Icon(Icons.Outlined.PauseCircleOutline, contentDescription = null) },
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = resume,
-            onValueChange = { if (it.length <= OptOuts.MAX_WORD) { resume = it; prefs.optInWord = it } },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.opt_out_resume)) },
-            leadingIcon = { Icon(Icons.Outlined.PlayCircleOutline, contentDescription = null) },
-            singleLine = true,
-        )
-    }
+    Hint(stringResource(R.string.opt_out_info))
+    OutlinedTextField(
+        value = stop,
+        onValueChange = { if (it.length <= OptOuts.MAX_WORD) { stop = it; prefs.optOutWord = it } },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.opt_out_stop)) },
+        leadingIcon = { Icon(Icons.Outlined.PauseCircleOutline, contentDescription = null) },
+        singleLine = true,
+    )
+    OutlinedTextField(
+        value = resume,
+        onValueChange = { if (it.length <= OptOuts.MAX_WORD) { resume = it; prefs.optInWord = it } },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.opt_out_resume)) },
+        leadingIcon = { Icon(Icons.Outlined.PlayCircleOutline, contentDescription = null) },
+        singleLine = true,
+    )
 }

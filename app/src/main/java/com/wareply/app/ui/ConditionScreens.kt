@@ -113,54 +113,58 @@ fun WhoScreen(
     problems: List<RuleProblem>,
     change: ((Rule) -> Rule) -> Unit,
     onDone: () -> Unit,
-    defaults: Boolean = false,
 ) {
-    ConditionPage(stringResource(if (defaults) R.string.defaults_who else R.string.who), onDone) {
-        Hint(stringResource(if (defaults) R.string.defaults_who_info else R.string.who_info))
-        SectionCard(stringResource(R.string.chat_type)) {
+    ConditionPage(stringResource(R.string.who), onDone) {
+        Hint(stringResource(R.string.who_info))
+        RecipientOptions(rule, problems, change)
+    }
+}
+
+@Composable
+internal fun RecipientOptions(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
+    SectionCard(stringResource(R.string.chat_type)) {
+        Segmented(
+            listOf(
+                ChatScope.DIRECT to stringResource(R.string.who_individuals),
+                ChatScope.GROUPS to stringResource(R.string.who_groups),
+                ChatScope.ALL to stringResource(R.string.who_both_short),
+            ),
+            rule.chats,
+        ) { scope -> change { it.copy(chats = scope) } }
+        if (rule.chats != ChatScope.GROUPS) {
+            Text(
+                stringResource(R.string.senders),
+                modifier = Modifier.padding(top = Space.xs),
+                style = MaterialTheme.typography.titleSmall,
+            )
             Segmented(
                 listOf(
-                    ChatScope.DIRECT to stringResource(R.string.who_individuals),
-                    ChatScope.GROUPS to stringResource(R.string.who_groups),
-                    ChatScope.ALL to stringResource(R.string.who_both_short),
+                    ContactFilter.EVERYONE to stringResource(R.string.everyone),
+                    ContactFilter.SAVED to stringResource(R.string.saved_contacts),
+                    ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
                 ),
-                rule.chats,
-            ) { scope -> change { it.copy(chats = scope) } }
-            if (rule.chats != ChatScope.GROUPS) {
-                Text(
-                    stringResource(R.string.senders),
-                    modifier = Modifier.padding(top = Space.xs),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Segmented(
-                    listOf(
-                        ContactFilter.EVERYONE to stringResource(R.string.everyone),
-                        ContactFilter.SAVED to stringResource(R.string.saved_contacts),
-                        ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
-                    ),
-                    rule.contacts,
-                ) { filter -> change { it.copy(contacts = filter) } }
-            }
+                rule.contacts,
+            ) { filter -> change { it.copy(contacts = filter) } }
         }
-        val invalid = RuleProblem.NAME_INVALID in problems
-        RowGroup(listOf(
-            {
-                ChatList(
-                    Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
-                    stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
-                ) { list -> change { it.copy(only = list) } }
-            },
-            {
-                ChatList(
-                    Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
-                    stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
-                ) { list -> change { it.copy(ignore = list) } }
-            },
-        ), modifier = Modifier.animateContentSize(
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            alignment = Alignment.TopStart,
-        ))
     }
+    val invalid = RuleProblem.NAME_INVALID in problems
+    RowGroup(listOf(
+        {
+            ChatList(
+                Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
+                stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
+            ) { list -> change { it.copy(only = list) } }
+        },
+        {
+            ChatList(
+                Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
+                stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
+            ) { list -> change { it.copy(ignore = list) } }
+        },
+    ), modifier = Modifier.animateContentSize(
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        alignment = Alignment.TopStart,
+    ))
 }
 
 @Composable
@@ -392,47 +396,52 @@ private fun TimeDialog(minute: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit
 @Composable
 fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
     ConditionPage(stringResource(R.string.delay), onDone) {
-        SectionCard(stringResource(R.string.delay_wait)) {
-            Text(delaySummary(rule), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            val slider = rememberRangeSliderState(rule.delayMin.toFloat(), rule.delayMax.toFloat(),
-                trackRange = 0f..Rule.MAX_DELAY.toFloat())
-            // Presets change the rule directly, so keep the slider in step with it.
-            LaunchedEffect(rule.delayMin, rule.delayMax) {
-                slider.startValue = rule.delayMin.toFloat()
-                slider.endValue = rule.delayMax.toFloat()
-            }
-            RangeSlider(
-                state = slider,
-                onValueChange = { range ->
-                    slider.startValue = range.start
-                    slider.endValue = range.endInclusive
-                    change { it.copy(delayMin = range.start.roundToInt(), delayMax = range.endInclusive.roundToInt()) }
-                },
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Hint(pluralStringResource(R.plurals.seconds, 0, 0))
-                Hint(pluralStringResource(R.plurals.seconds, Rule.MAX_DELAY, Rule.MAX_DELAY))
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180).forEach { (low, high) ->
-                    FilterChip(
-                        selected = rule.delayMin == low && rule.delayMax == high,
-                        onClick = { change { it.copy(delayMin = low, delayMax = high) } },
-                        label = { Text(if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)) },
-                        modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                    )
-                }
-            }
-            Hint(stringResource(R.string.delay_info))
+        DelayOptions(rule, change)
+    }
+}
+
+@Composable
+internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    SectionCard(stringResource(R.string.delay_wait)) {
+        Text(delaySummary(rule), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+        val slider = rememberRangeSliderState(rule.delayMin.toFloat(), rule.delayMax.toFloat(),
+            trackRange = 0f..Rule.MAX_DELAY.toFloat())
+        // Presets change the rule directly, so keep the slider in step with it.
+        LaunchedEffect(rule.delayMin, rule.delayMax) {
+            slider.startValue = rule.delayMin.toFloat()
+            slider.endValue = rule.delayMax.toFloat()
         }
-        SectionCard(stringResource(R.string.cancel_pending_section)) {
-            SwitchRow(
-                Icons.Outlined.CancelScheduleSend,
-                stringResource(R.string.cancel_pending_title),
-                stringResource(R.string.cancel_pending_info),
-                rule.cancelPending,
-            ) { on -> change { it.copy(cancelPending = on) } }
+        RangeSlider(
+            state = slider,
+            onValueChange = { range ->
+                slider.startValue = range.start
+                slider.endValue = range.endInclusive
+                change { it.copy(delayMin = range.start.roundToInt(), delayMax = range.endInclusive.roundToInt()) }
+            },
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Hint(pluralStringResource(R.plurals.seconds, 0, 0))
+            Hint(pluralStringResource(R.plurals.seconds, Rule.MAX_DELAY, Rule.MAX_DELAY))
         }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180).forEach { (low, high) ->
+                FilterChip(
+                    selected = rule.delayMin == low && rule.delayMax == high,
+                    onClick = { change { it.copy(delayMin = low, delayMax = high) } },
+                    label = { Text(if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)) },
+                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
+                )
+            }
+        }
+        Hint(stringResource(R.string.delay_info))
+    }
+    SectionCard(stringResource(R.string.cancel_pending_section)) {
+        SwitchRow(
+            Icons.Outlined.CancelScheduleSend,
+            stringResource(R.string.cancel_pending_title),
+            stringResource(R.string.cancel_pending_info),
+            rule.cancelPending,
+        ) { on -> change { it.copy(cancelPending = on) } }
     }
 }
 

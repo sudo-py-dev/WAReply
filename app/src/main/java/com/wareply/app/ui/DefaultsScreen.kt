@@ -1,4 +1,4 @@
-// Settings pages for what a new rule starts with. They reuse the rule editor's own screens.
+// New-rule defaults reuse the rule editor's recipient and delay controls.
 package com.wareply.app.ui
 
 import androidx.compose.runtime.Composable
@@ -7,17 +7,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.wareply.app.AppPrefs
+import com.wareply.app.R
 import com.wareply.app.rules.Rule
+import com.wareply.app.ui.theme.Space
 
 @Composable
-fun DefaultsScreen(vm: AppViewModel, delay: Boolean) {
-    val prefs = AppPrefs(LocalContext.current.applicationContext)
+fun DefaultsScreen(vm: AppViewModel) {
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
     var rule by remember { mutableStateOf(prefs.ruleDefaults) }
     val change: ((Rule) -> Rule) -> Unit = { edit ->
-        rule = edit(rule)
-        prefs.ruleDefaults = rule
+        prefs.ruleDefaults = edit(rule)
         rule = prefs.ruleDefaults
     }
-    if (delay) DelayScreen(rule, change, vm::back) else WhoScreen(rule, emptyList(), change, vm::back, defaults = true)
+    SubPage(stringResource(R.string.rule_defaults_title), vm::back, spacing = Space.m) {
+        SectionHeader(stringResource(R.string.who))
+        RecipientOptions(rule, emptyList(), change)
+        SectionHeader(stringResource(R.string.delay))
+        DelayOptions(rule, change)
+    }
 }

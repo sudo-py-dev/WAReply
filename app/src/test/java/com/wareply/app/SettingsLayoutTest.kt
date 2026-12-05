@@ -1,4 +1,4 @@
-// Guards the shape of the main Settings page: rows that open screens, never inputs.
+// Guards the grouped settings navigation and the placement of its inputs.
 package com.wareply.app
 
 import java.io.File
@@ -21,13 +21,16 @@ class SettingsLayoutTest {
         }
     }
 
-    @Test fun settingsRowsAreKeptToOneLine() {
-        assertTrue(source("SettingsScreen.kt").contains("LocalSingleLineRows provides true"))
-    }
-
-    @Test fun theMovedInputsLiveOnTheirOwnScreens() {
-        val screens = source("NeverReplyScreens.kt")
-        assertTrue(screens.contains("fun NeverReplyScreen("))
-        assertTrue(screens.contains("fun OptOutScreen("))
+    @Test fun relatedReplyOptionsHaveOneEntryPointPerScope() {
+        val root = source("SettingsScreen.kt")
+        listOf("RULE_DEFAULTS", "REPLY_SAFEGUARDS").forEach { page ->
+            assertTrue(root.contains("vm.openScreen(Page.$page)"))
+        }
+        val defaults = source("DefaultsScreen.kt").substringAfter("SubPage(")
+        listOf("RecipientOptions(", "DelayOptions(").forEach { assertTrue(defaults.contains(it)) }
+        val safeguards = source("NeverReplyScreens.kt").substringAfter("SubPage(").substringBefore("@Composable")
+        listOf("LoopLimitsOptions(", "OptOutOptions(", "NeverReplyOptions(").forEach {
+            assertTrue(safeguards.contains(it))
+        }
     }
 }

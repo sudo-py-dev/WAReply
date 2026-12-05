@@ -31,11 +31,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -68,7 +63,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -184,9 +178,6 @@ fun SettingRow(
     )
 }
 
-/** On the main Settings page every row is one line: longer summaries are cut with an ellipsis. */
-internal val LocalSingleLineRows = compositionLocalOf { false }
-
 @Composable
 private fun RowLayout(
     icon: ImageVector,
@@ -206,10 +197,8 @@ private fun RowLayout(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
-                val single = LocalSingleLineRows.current
                 Text(
                     it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (single) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -274,8 +263,6 @@ fun SettingsScreen(
     changeLanguage: (AppLanguage) -> Unit,
 ) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
-    CompositionLocalProvider(LocalSingleLineRows provides true) {
     SubPage(stringResource(R.string.settings), vm::back) {
         AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
@@ -328,34 +315,12 @@ fun SettingsScreen(
         RowGroup(
             listOf(
                 {
-                    SettingRow(Icons.Outlined.FilterAlt, stringResource(R.string.defaults_who), stringResource(R.string.defaults_who_info),
-                        onClick = { vm.openScreen(Page.DEFAULT_WHO) })
+                    SettingRow(Icons.Outlined.Schedule, stringResource(R.string.rule_defaults_title),
+                        stringResource(R.string.rule_defaults_summary), onClick = { vm.openScreen(Page.RULE_DEFAULTS) })
                 },
                 {
-                    SettingRow(Icons.Outlined.Schedule, stringResource(R.string.defaults_delay), stringResource(R.string.defaults_delay_info),
-                        onClick = { vm.openScreen(Page.DEFAULT_DELAY) })
-                },
-            ),
-        )
-        RowGroup(
-            listOf(
-                {
-                    val limits = prefs.loopLimits
-                    SettingRow(Icons.Outlined.Speed, stringResource(R.string.loop_title),
-                        stringResource(R.string.loop_row, limits.cooldownSeconds, limits.perMinute),
-                        onClick = { vm.openScreen(Page.LOOP) })
-                },
-                {
-                    val entries = prefs.neverReply.size
-                    SettingRow(Icons.Outlined.Block, stringResource(R.string.never_reply_title),
-                        if (entries == 0) stringResource(R.string.row_off) else stringResource(R.string.never_reply_row, entries),
-                        onClick = { vm.openScreen(Page.NEVER_REPLY) })
-                },
-                {
-                    val word = prefs.optOutWord.trim()
-                    SettingRow(Icons.Outlined.PauseCircleOutline, stringResource(R.string.opt_out_title),
-                        if (word.isEmpty()) stringResource(R.string.row_off) else stringResource(R.string.opt_out_row, word),
-                        onClick = { vm.openScreen(Page.OPT_OUT) })
+                    SettingRow(Icons.Outlined.Speed, stringResource(R.string.reply_safeguards_title),
+                        stringResource(R.string.reply_safeguards_summary), onClick = { vm.openScreen(Page.REPLY_SAFEGUARDS) })
                 },
             ),
         )
@@ -397,7 +362,6 @@ fun SettingsScreen(
         }
 
         if (BuildConfig.FAKE_CHAT) DeveloperSection()
-    }
     }
 }
 
