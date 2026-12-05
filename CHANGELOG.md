@@ -2,6 +2,18 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.0-alpha.3
+
+### Added
+- Settings are now two pages: Rule defaults (who gets replies and the delay) and Reply safeguards (loop limits, opt-out words and the never-reply list), plus the WhatsApp apps page.
+- A ktlint style check runs in CI, so the code stays in one style.
+
+### Changed
+- The main Settings page is shorter and keeps one-line rows.
+- A reply job that gets interrupted now keeps the interrupt flag and still falls back to the plain reply.
+- Internal cleanup with no change in behavior: the disk dispatcher is injected, and the home, settings, editor and reply listener code is split into smaller pieces.
+- More tests: all combinations of the WhatsApp app switches, odd stored values, and checks that guard the project layout.
+
 ## 0.1.0-alpha.2
 
 ### Added
