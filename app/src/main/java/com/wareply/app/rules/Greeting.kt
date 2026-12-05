@@ -19,10 +19,12 @@ object Greeting {
             Part.AFTERNOON -> "צהריים טובים"
             Part.EVENING -> "ערב טוב"
         }
+
         "ar" -> when (part(hour)) {
             Part.MORNING -> "صباح الخير"
             Part.AFTERNOON, Part.EVENING -> "مساء الخير"
         }
+
         else -> when (part(hour)) {
             Part.MORNING -> "Good morning"
             Part.AFTERNOON -> "Good afternoon"

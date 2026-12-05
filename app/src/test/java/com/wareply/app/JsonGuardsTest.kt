@@ -48,7 +48,7 @@ class JsonGuardsTest {
 
     @Test fun replyLogRejectsOversizedDeepAndDamagedValues() {
         assertEquals(emptyList<LogEntry>(), ReplyLog.decode(deep))
-        assertEquals(emptyList<LogEntry>(), ReplyLog.decode("[" + "{\"at\":1}," .repeat(100_000) + "{}]"))
+        assertEquals(emptyList<LogEntry>(), ReplyLog.decode("[" + "{\"at\":1},".repeat(100_000) + "{}]"))
         assertEquals(emptyList<LogEntry>(), ReplyLog.decode("[{\"at\":\"x\"}"))
         assertEquals(emptyList<LogEntry>(), ReplyLog.decode(" "))
     }
@@ -60,7 +60,7 @@ class JsonGuardsTest {
 
     @Test fun releaseListRejectsOversizedAndDeepBodies() {
         assertNull(Releases.newest(deep, installed))
-        assertNull(Releases.newest("[" + "{\"tag_name\":\"v9.0.0\"}," .repeat(60_000) + "{}]", installed))
+        assertNull(Releases.newest("[" + "{\"tag_name\":\"v9.0.0\"},".repeat(60_000) + "{}]", installed))
         assertNull(Releases.newest("\u0000", installed))
         assertNull(Releases.newest("", installed))
     }

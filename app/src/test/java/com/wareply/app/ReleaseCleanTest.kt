@@ -1,10 +1,10 @@
 package com.wareply.app
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 // Guards that developer tools reach debug builds only. Unit tests run on a debug variant, so these
 // read the build files and sources instead of BuildConfig.

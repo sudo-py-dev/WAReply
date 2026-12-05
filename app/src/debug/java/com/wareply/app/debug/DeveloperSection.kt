@@ -47,21 +47,25 @@ fun DeveloperSection() {
     RowGroup(
         listOf(
             {
-                SwitchRow(Icons.Outlined.BugReport, "Fake chat only",
-                    "Answer only the fake chat, never real WhatsApp messages.", fakeOnly, enabled = !BuildConfig.ISOLATED_FAKE_CHAT) {
+                SwitchRow(
+                    Icons.Outlined.BugReport, "Fake chat only",
+                    "Answer only the fake chat, never real WhatsApp messages.", fakeOnly, enabled = !BuildConfig.ISOLATED_FAKE_CHAT,
+                ) {
                     fakeOnly = it
                     prefs.fakeChatOnly = it
                 }
             },
             {
-                SettingRow(Icons.Outlined.Science, "Send a fake message",
+                SettingRow(
+                    Icons.Outlined.Science, "Send a fake message",
                     "Posts a WhatsApp-style notification that WAReply can answer.",
                     onClick = {
                         val needs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                             PackageManager.PERMISSION_GRANTED
                         if (needs) permission.launch(Manifest.permission.POST_NOTIFICATIONS) else composing = true
-                    })
+                    },
+                )
             },
         ),
     )
@@ -81,8 +85,10 @@ private fun FakeMessageDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 OutlinedTextField(sender, { sender = it.take(128) }, Modifier.fillMaxWidth(), label = { Text("Sender") }, singleLine = true)
                 OutlinedTextField(text, { text = it.take(2048) }, Modifier.fillMaxWidth(), label = { Text("Message") })
-                OutlinedTextField(group, { group = it.take(128) }, Modifier.fillMaxWidth(),
-                    label = { Text("Group name (optional)") }, singleLine = true)
+                OutlinedTextField(
+                    group, { group = it.take(128) }, Modifier.fillMaxWidth(),
+                    label = { Text("Group name (optional)") }, singleLine = true,
+                )
             }
         },
         confirmButton = {

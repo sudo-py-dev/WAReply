@@ -3,6 +3,8 @@
 
 package com.wareply.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,30 +22,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,8 +63,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -128,16 +128,21 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
                 StatSummary(day, stats.totalReplies)
                 val chartPeriod = pluralStringResource(R.plurals.days, CHART_DAYS, CHART_DAYS)
                 SectionCard(stringResource(R.string.stats_last_days, chartPeriod)) {
-                    if (stats.since == null) Hint(stringResource(R.string.stats_empty))
-                    else WeekChart(stats.lastDays(today, CHART_DAYS))
+                    if (stats.since == null) {
+                        Hint(stringResource(R.string.stats_empty))
+                    } else {
+                        WeekChart(stats.lastDays(today, CHART_DAYS))
+                    }
                 }
                 TopRules(stats, state)
                 Hint(
                     stats.since?.let { since ->
                         val date = runCatching { LocalDate.parse(since) }.getOrNull()
                         date?.let {
-                            stringResource(R.string.stats_since,
-                                it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale())))
+                            stringResource(
+                                R.string.stats_since,
+                                it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale())),
+                            )
                         }
                     }?.let { "$it ${stringResource(R.string.stats_privacy)}" } ?: stringResource(R.string.stats_privacy),
                 )
@@ -248,8 +253,10 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
                         val position = if (rtl) days.lastIndex - index else index
                         val center = slot * position + slot / 2
                         if (index == selected) {
-                            drawRoundRect(grid.copy(alpha = 0.35f), Offset(slot * position + gap, 0f),
-                                Size(slot - 2 * gap, size.height), CornerRadius(radius))
+                            drawRoundRect(
+                                grid.copy(alpha = 0.35f), Offset(slot * position + gap, 0f),
+                                Size(slot - 2 * gap, size.height), CornerRadius(radius),
+                            )
                         }
                         // Messages come first in reading order, so in RTL they sit on the right.
                         val firstX = if (rtl) center + gap / 2 else center - gap / 2 - bar
@@ -264,8 +271,11 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
                             day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale),
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (index == selected) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (index == selected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                         )
@@ -273,8 +283,10 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
                 }
             }
             // The one scale tick: the value the top gridline stands for.
-            Text(numbers.format(top), style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                numbers.format(top), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -308,9 +320,11 @@ internal fun niceTop(max: Int): Int {
 @Composable
 private fun dayLine(date: LocalDate, count: DayCount): String {
     val day = date.format(DateTimeFormatter.ofPattern("EEE d MMM", locale()))
-    return stringResource(R.string.stats_day_line, day,
+    return stringResource(
+        R.string.stats_day_line, day,
         pluralStringResource(R.plurals.stats_messages_count, count.received, count.received),
-        pluralStringResource(R.plurals.stats_replies_count, count.replied, count.replied))
+        pluralStringResource(R.plurals.stats_replies_count, count.replied, count.replied),
+    )
 }
 
 @Composable
@@ -328,8 +342,10 @@ private fun TopRules(stats: Stats, state: UiState) {
     val numbers = NumberFormat.getIntegerInstance(locale())
     CardSurface {
         Column(Modifier.fillMaxWidth().padding(vertical = Space.l)) {
-            Text(stringResource(R.string.stats_top_rules), Modifier.padding(horizontal = Space.l).semantics { heading() },
-                style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.stats_top_rules), Modifier.padding(horizontal = Space.l).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
             top.forEachIndexed { index, (id, count) ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l), color = MaterialTheme.colorScheme.outlineVariant)
                 val rule = state.settings.rules.firstOrNull { it.id == id }
@@ -339,14 +355,18 @@ private fun TopRules(stats: Stats, state: UiState) {
                     horizontalArrangement = Arrangement.spacedBy(Space.l),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(rule?.let { ruleTitle(it) } ?: stringResource(R.string.stats_deleted_rule),
+                        Text(
+                            rule?.let { ruleTitle(it) } ?: stringResource(R.string.stats_deleted_rule),
                             style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            color = if (rule == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                            color = if (rule == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        )
                         // A follow-up's keyword alone ("1") says little, so name the rule it answers after.
                         val parent = rule?.parentId?.let { id -> state.settings.rules.firstOrNull { it.id == id } }
                         if (parent != null) {
-                            Text(stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                     Text(numbers.format(count), style = MaterialTheme.typography.titleMedium)

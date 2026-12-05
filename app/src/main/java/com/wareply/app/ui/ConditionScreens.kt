@@ -4,43 +4,42 @@
 package com.wareply.app.ui
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -49,10 +48,11 @@ import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
@@ -69,19 +69,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
@@ -89,8 +89,8 @@ import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.Schedule
-import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
+import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
@@ -143,23 +143,26 @@ fun WhoScreen(
             }
         }
         val invalid = RuleProblem.NAME_INVALID in problems
-        RowGroup(listOf(
-            {
-                ChatList(
-                    Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
-                    stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
-                ) { list -> change { it.copy(only = list) } }
-            },
-            {
-                ChatList(
-                    Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
-                    stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
-                ) { list -> change { it.copy(ignore = list) } }
-            },
-        ), modifier = Modifier.animateContentSize(
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            alignment = Alignment.TopStart,
-        ))
+        RowGroup(
+            listOf(
+                {
+                    ChatList(
+                        Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
+                        stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
+                    ) { list -> change { it.copy(only = list) } }
+                },
+                {
+                    ChatList(
+                        Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
+                        stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
+                    ) { list -> change { it.copy(ignore = list) } }
+                },
+            ),
+            modifier = Modifier.animateContentSize(
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                alignment = Alignment.TopStart,
+            ),
+        )
     }
 }
 
@@ -260,8 +263,13 @@ private fun ChatList(
         }
         if (ChatListView.canExpand(names, entry)) {
             TextButton(onClick = { showAll = !showAll }) {
-                Text(if (showAll) stringResource(R.string.show_fewer_names)
-                    else stringResource(R.string.show_all_names, names.size))
+                Text(
+                    if (showAll) {
+                        stringResource(R.string.show_fewer_names)
+                    } else {
+                        stringResource(R.string.show_all_names, names.size)
+                    },
+                )
             }
         }
     }
@@ -285,15 +293,17 @@ private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
         ) {
             Box(contentAlignment = Alignment.Center) {
                 val initial = ChatListView.initial(name)
-                if (initial == null) Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(UiSize.iconS))
-                else Text(initial, style = MaterialTheme.typography.labelLarge)
+                if (initial == null) {
+                    Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(UiSize.iconS))
+                } else {
+                    Text(initial, style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
         Column(Modifier.weight(1f)) {
             Text(
                 name,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textDirection = if (number) TextDirection.Ltr else TextDirection.Content),
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = if (number) TextDirection.Ltr else TextDirection.Content),
                 color = if (bad) colors.error else colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -329,7 +339,18 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                         FilterChip(
                             selected = on,
                             onClick = {
-                                change { it.copy(schedule = schedule.copy(days = if (on) schedule.days - day.value else schedule.days + day.value)) }
+                                change {
+                                    it.copy(
+                                        schedule = schedule.copy(
+                                            days = if (on) {
+                                                schedule.days - day.value
+                                            } else {
+                                                schedule.days +
+                                                    day.value
+                                            },
+                                        ),
+                                    )
+                                }
                             },
                             label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                             modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics {
@@ -347,13 +368,15 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                     OutlinedButton(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = true }) {
+                        onClick = { editing = true },
+                    ) {
                         Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = false }) {
+                        onClick = { editing = false },
+                    ) {
                         Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
                     }
                 }
@@ -394,8 +417,10 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
     ConditionPage(stringResource(R.string.delay), onDone) {
         SectionCard(stringResource(R.string.delay_wait)) {
             Text(delaySummary(rule), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            val slider = rememberRangeSliderState(rule.delayMin.toFloat(), rule.delayMax.toFloat(),
-                trackRange = 0f..Rule.MAX_DELAY.toFloat())
+            val slider = rememberRangeSliderState(
+                rule.delayMin.toFloat(), rule.delayMax.toFloat(),
+                trackRange = 0f..Rule.MAX_DELAY.toFloat(),
+            )
             // Presets change the rule directly, so keep the slider in step with it.
             LaunchedEffect(rule.delayMin, rule.delayMax) {
                 slider.startValue = rule.delayMin.toFloat()
@@ -418,7 +443,17 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                     FilterChip(
                         selected = rule.delayMin == low && rule.delayMax == high,
                         onClick = { change { it.copy(delayMin = low, delayMax = high) } },
-                        label = { Text(if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)) },
+                        label = {
+                            Text(
+                                if (high ==
+                                    0
+                                ) {
+                                    stringResource(R.string.off)
+                                } else {
+                                    stringResource(R.string.seconds_range, low, high)
+                                },
+                            )
+                        },
                         modifier = Modifier.heightIn(min = UiSize.touchTarget),
                     )
                 }

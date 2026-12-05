@@ -15,9 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.CancellationException
 
 internal object Updates {
     enum class Status { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, READY, FAILED }

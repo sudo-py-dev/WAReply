@@ -15,10 +15,13 @@ enum class Outcome {
     RATE_LIMIT,
     NO_RULE,
     NO_REPLY_BUTTON,
+
     /** A "don't reply" rule caught the message on purpose. */
     EXCEPTION,
+
     /** The app-wide never-reply filter caught the message. */
     FILTERED,
+
     /** The chat asked for no replies. */
     OPTED_OUT,
 }

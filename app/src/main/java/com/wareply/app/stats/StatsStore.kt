@@ -3,10 +3,10 @@ package com.wareply.app.stats
 
 import android.content.Context
 import androidx.core.content.edit
-import java.time.LocalDate
 import com.wareply.app.rules.boundedJson
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.time.LocalDate
 
 class StatsStore(context: Context) {
     private val preferences = context.getSharedPreferences("reply_stats", Context.MODE_PRIVATE)

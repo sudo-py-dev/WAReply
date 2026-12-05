@@ -4,8 +4,6 @@ package com.wareply.app.web
 
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.boundedRuleJson
-import java.net.URI
-import java.net.URISyntaxException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -14,6 +12,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
+import java.net.URI
+import java.net.URISyntaxException
 
 object WebReply {
     const val MAX_URL = 512
@@ -50,7 +50,15 @@ object WebReply {
         }.toString()
 
     /** One line of the reply log the user's own address receives after a reply was sent. */
-    fun logPayload(message: String, reply: String, sender: String?, group: String?, number: String?, rule: String, timeMillis: Long): String =
+    fun logPayload(
+        message: String,
+        reply: String,
+        sender: String?,
+        group: String?,
+        number: String?,
+        rule: String,
+        timeMillis: Long,
+    ): String =
         buildJsonObject {
             put("message", message.take(Rule.MAX_MESSAGE))
             put("reply", reply.take(Rule.MAX_REPLY))
@@ -66,6 +74,7 @@ object WebReply {
     private const val MAX_HEADERS = 10
     private const val MAX_HEADER_VALUE = 512
     private val HEADER_NAME = Regex("[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}")
+
     /** Set by the connection itself; a rule must not change them. */
     private val RESERVED = setOf("host", "content-length", "content-type", "transfer-encoding", "connection", "expect")
 
@@ -100,8 +109,10 @@ object WebReply {
         if (root !is JsonObject) return emptyList()
         fun text(element: JsonElement?): String? = when (element) {
             is JsonPrimitive -> element.takeIf { it.isString }?.contentOrNull
+
             // A server may also answer {"replies": [{"message": "..."}]}.
             is JsonObject -> text(element["message"]) ?: text(element["reply"])
+
             else -> null
         }
         val texts = when (val replies = root["replies"]) {

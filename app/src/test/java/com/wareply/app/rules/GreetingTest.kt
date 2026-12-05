@@ -1,8 +1,8 @@
 package com.wareply.app.rules
 
-import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class GreetingTest {
     @Test fun `english greetings follow the hour`() {

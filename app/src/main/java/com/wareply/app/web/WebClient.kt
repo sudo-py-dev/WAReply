@@ -52,7 +52,9 @@ internal object WebClient {
             val mediaType = result.contentType?.substringBefore(';')?.trim()
             if (mediaType.equals("text/html", ignoreCase = true) ||
                 mediaType.equals("application/xhtml+xml", ignoreCase = true)
-            ) return ""
+            ) {
+                return ""
+            }
             return HttpCore.decode(body, result.contentType)
         }
         return ""

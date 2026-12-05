@@ -2,10 +2,10 @@
 // and so a rule can cancel the other replies still waiting for the same chat.
 package com.wareply.app.service
 
-import android.content.ActivityNotFoundException
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -22,6 +22,7 @@ object PendingReplies {
     private const val ACTION_CANCEL = "com.wareply.app.action.CANCEL_REPLY"
     private const val EXTRA_ID = "id"
     private const val MAX_PREVIEW = 120
+
     /** Notification ids start here so they never clash with other notifications of the app. */
     private const val FIRST_ID = 10_000
 
@@ -48,9 +49,11 @@ object PendingReplies {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             try {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(android.net.Uri.fromParts("package", context.packageName, null))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
             } catch (_: ActivityNotFoundException) {
                 // Some Android variants hide app settings.
             }

@@ -35,6 +35,7 @@ object UiSize {
     val listIconSize = 40.dp
     val listTextInset = Space.l + listIconSize + Space.m
     val touchTarget = 48.dp
+
     /** Icons inline with small text, in small controls, beside body text, and the standard size. */
     val iconXs = 16.dp
     val iconS = 18.dp
@@ -42,12 +43,15 @@ object UiSize {
     val iconL = 24.dp
     val avatar = 32.dp
     val logo = 40.dp
+
     /** The app icon beside the name in the home title bar. */
     val titleLogo = 30.dp
     val chartHeight = 160.dp
+
     /** The colour key beside a chart legend label, and its corner. */
     val legendSwatch = 12.dp
     val legendCorner = 3.dp
+
     /** Line width of the small spinners that sit inside rows. */
     val progressStroke = 2.dp
     val emptyStateIcon = 64.dp

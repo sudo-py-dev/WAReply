@@ -22,33 +22,33 @@ import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
-import com.wareply.app.withAppLanguage
 import com.wareply.app.rules.Conversation
-import com.wareply.app.rules.LogEntry
-import com.wareply.app.rules.Outcome
-import com.wareply.app.rules.ReplyLog
-import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.HistoryStore
-import com.wareply.app.rules.PendingHistory
+import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptCommand
 import com.wareply.app.rules.OptOut
 import com.wareply.app.rules.OptOuts
+import com.wareply.app.rules.Outcome
+import com.wareply.app.rules.PendingHistory
+import com.wareply.app.rules.ReplyLog
+import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.RuleStore
+import com.wareply.app.rules.Verdict
+import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetCache
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
-import com.wareply.app.rules.RuleStore
-import com.wareply.app.rules.Verdict
-import com.wareply.app.stats.StatsStore
-import java.time.LocalDateTime
-import java.util.concurrent.Semaphore
+import com.wareply.app.withAppLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDateTime
+import java.util.concurrent.Semaphore
 import kotlin.random.Random
 
 class ReplyListener : NotificationListenerService() {
@@ -68,6 +68,7 @@ class ReplyListener : NotificationListenerService() {
     private val logged = LinkedHashMap<String, Long>()
     private val chatCooldown = LinkedHashMap<String, Long>()
     private val recentSends = ArrayDeque<Long>()
+
     @Volatile private var session: ListenerSession? = null
 
     override fun onListenerConnected() {
@@ -157,6 +158,7 @@ class ReplyListener : NotificationListenerService() {
         var lastReply = false
         when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
             OptCommand.RESUME -> optedOut().let { if (it.remove(chat.key)) saveOptedOut(it) }
+
             OptCommand.STOP -> {
                 // This message is still answered, so a rule can send a last reply. Later ones are not.
                 val chats = optedOut()
@@ -166,6 +168,7 @@ class ReplyListener : NotificationListenerService() {
                     lastReply = true
                 }
             }
+
             null -> Unit
         }
         if (!lastReply && chat.key in optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
@@ -208,7 +211,10 @@ class ReplyListener : NotificationListenerService() {
             if (texts.isEmpty() || !live()) {
                 history.release(hold)
             } else {
-                PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L, onDrop = { history.release(hold) }) {
+                PendingReplies.schedule(
+                    this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L,
+                    onDrop = { history.release(hold) },
+                ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
                     if (live() && send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))) {
                         history.commit(hold)
@@ -378,7 +384,15 @@ class ReplyListener : NotificationListenerService() {
     }
 
     /** Hands one reply to WhatsApp and schedules the rest. False when it could not be handed over. */
-    private fun send(action: ReplyAction, ruleId: String, texts: List<String>, index: Int, worker: Handler, session: ListenerSession, gaps: List<Long>): Boolean {
+    private fun send(
+        action: ReplyAction,
+        ruleId: String,
+        texts: List<String>,
+        index: Int,
+        worker: Handler,
+        session: ListenerSession,
+        gaps: List<Long>,
+    ): Boolean {
         if (index >= texts.size || !hasAccess(session) || !store.read().enabled) return false
         try {
             val intent = Intent()
@@ -389,7 +403,9 @@ class ReplyListener : NotificationListenerService() {
             // One answer counts once, however many messages it sends.
             if (index == 0) stats.recordReplied(ruleId)
             if (index + 1 < texts.size && session === this.session) {
-                worker.postDelayed({ send(action, ruleId, texts, index + 1, worker, session, gaps) }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
+                worker.postDelayed({
+                    send(action, ruleId, texts, index + 1, worker, session, gaps)
+                }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
             }
             return true
         } catch (_: PendingIntent.CanceledException) {

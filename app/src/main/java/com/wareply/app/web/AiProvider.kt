@@ -18,8 +18,10 @@ enum class AiProvider(val title: String, val endpoint: String, val model: String
     MISTRAL("Mistral", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest", AiProtocol.OPENAI, "api.mistral.ai"),
     DEEPSEEK("DeepSeek", "https://api.deepseek.com/chat/completions", "deepseek-flash", AiProtocol.OPENAI, "api.deepseek.com"),
     OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1/chat/completions", "", AiProtocol.OPENAI, "openrouter.ai"),
+
     /** Any other address. Whatever the user typed is kept. */
-    CUSTOM("", "", "", AiProtocol.OPENAI, "");
+    CUSTOM("", "", "", AiProtocol.OPENAI, ""),
+    ;
 
     companion object {
         /** The providers shown in the picker, in order. */

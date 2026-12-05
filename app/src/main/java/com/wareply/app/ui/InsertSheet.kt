@@ -22,12 +22,12 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,26 +59,35 @@ private class PlaceholderGroup(val title: Int, val items: List<Placeholder>)
 
 // Same order as RuleEngine.PLACEHOLDERS; InsertSheetTest keeps the two in step.
 private val GROUPS = listOf(
-    PlaceholderGroup(R.string.insert_section_sender, listOf(
-        Placeholder("{name}", R.string.ph_name, Icons.Outlined.Person),
-        Placeholder("{first_name}", R.string.ph_first_name, Icons.Outlined.PersonOutline),
-        Placeholder("{last_name}", R.string.ph_last_name, Icons.Outlined.Badge),
-        Placeholder("{group}", R.string.ph_group, Icons.Outlined.Groups),
-    )),
-    PlaceholderGroup(R.string.insert_section_message, listOf(
-        Placeholder("{message}", R.string.ph_message, Icons.Outlined.ChatBubbleOutline),
-    )),
-    PlaceholderGroup(R.string.insert_section_time, listOf(
-        Placeholder("{greeting}", R.string.ph_greeting, Icons.Outlined.WbSunny),
-        Placeholder("{time}", R.string.ph_time, Icons.Outlined.Schedule),
-        Placeholder("{hour}", R.string.ph_hour, Icons.Outlined.AccessTime),
-        Placeholder("{minute}", R.string.ph_minute, Icons.Outlined.Timer),
-        Placeholder("{date}", R.string.ph_date, Icons.Outlined.Event),
-        Placeholder("{day}", R.string.ph_day, Icons.Outlined.Today),
-        Placeholder("{day_of_month}", R.string.ph_day_of_month, Icons.Outlined.CalendarMonth),
-        Placeholder("{month}", R.string.ph_month, Icons.Outlined.DateRange),
-        Placeholder("{year}", R.string.ph_year, Icons.Outlined.CalendarToday),
-    )),
+    PlaceholderGroup(
+        R.string.insert_section_sender,
+        listOf(
+            Placeholder("{name}", R.string.ph_name, Icons.Outlined.Person),
+            Placeholder("{first_name}", R.string.ph_first_name, Icons.Outlined.PersonOutline),
+            Placeholder("{last_name}", R.string.ph_last_name, Icons.Outlined.Badge),
+            Placeholder("{group}", R.string.ph_group, Icons.Outlined.Groups),
+        ),
+    ),
+    PlaceholderGroup(
+        R.string.insert_section_message,
+        listOf(
+            Placeholder("{message}", R.string.ph_message, Icons.Outlined.ChatBubbleOutline),
+        ),
+    ),
+    PlaceholderGroup(
+        R.string.insert_section_time,
+        listOf(
+            Placeholder("{greeting}", R.string.ph_greeting, Icons.Outlined.WbSunny),
+            Placeholder("{time}", R.string.ph_time, Icons.Outlined.Schedule),
+            Placeholder("{hour}", R.string.ph_hour, Icons.Outlined.AccessTime),
+            Placeholder("{minute}", R.string.ph_minute, Icons.Outlined.Timer),
+            Placeholder("{date}", R.string.ph_date, Icons.Outlined.Event),
+            Placeholder("{day}", R.string.ph_day, Icons.Outlined.Today),
+            Placeholder("{day_of_month}", R.string.ph_day_of_month, Icons.Outlined.CalendarMonth),
+            Placeholder("{month}", R.string.ph_month, Icons.Outlined.DateRange),
+            Placeholder("{year}", R.string.ph_year, Icons.Outlined.CalendarToday),
+        ),
+    ),
 )
 
 /** Every token the sheet offers, in order, for the test that keeps it in step with the engine. */
@@ -95,21 +104,34 @@ internal fun insertToken(text: String, token: String): String? {
 @Composable
 fun InsertSheet(captures: Boolean, onDismiss: () -> Unit, onInsert: (String) -> Unit) {
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-    val groups = GROUPS.map { group -> stringResource(group.title) to group.items.map { Triple(it.token, stringResource(it.label), it.icon) } } +
-        if (captures) {
-            listOf(stringResource(R.string.insert_section_captures) to RuleEngine.CAPTURE_PLACEHOLDERS.mapIndexed { index, token ->
-                Triple(token, stringResource(R.string.ph_capture, index + 1), Icons.Outlined.Tag)
-            })
-        } else emptyList()
+    val groups =
+        GROUPS.map { group -> stringResource(group.title) to group.items.map { Triple(it.token, stringResource(it.label), it.icon) } } +
+            if (captures) {
+                listOf(
+                    stringResource(R.string.insert_section_captures) to RuleEngine.CAPTURE_PLACEHOLDERS.mapIndexed { index, token ->
+                        Triple(token, stringResource(R.string.ph_capture, index + 1), Icons.Outlined.Tag)
+                    },
+                )
+            } else {
+                emptyList()
+            }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
-            Text(stringResource(R.string.insert_title), Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.insert_title), Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
             groups.forEachIndexed { index, (title, items) ->
-                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l, vertical = Space.s),
-                    color = MaterialTheme.colorScheme.outlineVariant)
-                Text(title, Modifier.padding(horizontal = Space.xl, vertical = Space.xs).semantics { heading() },
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                if (index > 0) {
+                    HorizontalDivider(
+                        Modifier.padding(horizontal = Space.l, vertical = Space.s),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+                Text(
+                    title, Modifier.padding(horizontal = Space.xl, vertical = Space.xs).semantics { heading() },
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                )
                 items.forEach { (token, label, icon) -> InsertRow(icon, label, token) { onInsert(token) } }
             }
         }

@@ -1,10 +1,10 @@
 // Guards the shape of the main Settings page: rows that open screens, never inputs.
 package com.wareply.app
 
-import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class SettingsLayoutTest {
     private fun source(name: String): String {

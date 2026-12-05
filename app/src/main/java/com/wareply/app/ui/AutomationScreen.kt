@@ -6,11 +6,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import com.wareply.app.automation.EventTarget
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
+import com.wareply.app.automation.EventTarget
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 
@@ -46,7 +46,8 @@ fun AutomationScreen(vm: AppViewModel) {
         SettingRow(Icons.Outlined.Lock, stringResource(R.string.automation_token), token)
         OutlinedButton(
             contentPadding = UiSize.buttonPadding,
-            onClick = { token = prefs.newToken() }) { Text(stringResource(R.string.automation_new_token)) }
+            onClick = { token = prefs.newToken() },
+        ) { Text(stringResource(R.string.automation_new_token)) }
         Hint(stringResource(R.string.automation_howto), Modifier.padding(top = Space.s))
         SectionHeader(stringResource(R.string.automation_events_title))
         Hint(stringResource(R.string.automation_events_info))

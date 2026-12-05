@@ -1,14 +1,14 @@
 // Exercises rule matching, chat filters, timing and reply text, without Android.
 package com.wareply.app.rules
 
-import java.time.LocalDateTime
-import java.util.Locale
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.util.Locale
+import kotlin.random.Random
 
 class RuleEngineTest {
     @Test fun incomingTextMustBeNonblankAndWithinLimit() {
