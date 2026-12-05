@@ -325,8 +325,6 @@ private fun invalidListNumber(name: String): Boolean =
 
 @Composable
 fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
-    var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val locale = locale()
     ConditionPage(stringResource(R.string.when_title), onDone) {
         SectionCard(stringResource(R.string.active)) {
             Segmented(
@@ -334,53 +332,58 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                 rule.schedule != null,
             ) { set -> change { it.copy(schedule = if (set) it.schedule ?: Schedule() else null) } }
         }
-        val schedule = rule.schedule
-        if (schedule != null) {
-            SectionCard(stringResource(R.string.days)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                    orderedDays(locale).forEach { day ->
-                        val on = day.value in schedule.days
-                        FilterChip(
-                            selected = on,
-                            onClick = {
-                                change { it.copy(schedule = schedule.copy(days = if (on) schedule.days - day.value else schedule.days + day.value)) }
-                            },
-                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
-                            modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics {
-                                contentDescription = day.getDisplayName(TextStyle.FULL, locale)
-                            },
-                        )
-                    }
-                }
-                if (schedule.days.isEmpty()) {
-                    Text(stringResource(R.string.days_required), color = MaterialTheme.colorScheme.error)
-                }
+        rule.schedule?.let { schedule ->
+            ScheduleOptions(schedule) { updated -> change { it.copy(schedule = updated) } }
+        }
+    }
+}
+
+/** The days and hours cards for a schedule. The rule editor and the setup wizard both use them. */
+@Composable
+internal fun ScheduleOptions(schedule: Schedule, onChange: (Schedule) -> Unit) {
+    var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val locale = locale()
+    SectionCard(stringResource(R.string.days)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            orderedDays(locale).forEach { day ->
+                val on = day.value in schedule.days
+                FilterChip(
+                    selected = on,
+                    onClick = { onChange(schedule.copy(days = if (on) schedule.days - day.value else schedule.days + day.value)) },
+                    label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
+                    modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics {
+                        contentDescription = day.getDisplayName(TextStyle.FULL, locale)
+                    },
+                )
             }
-            SectionCard(stringResource(R.string.hours)) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = true },
-                    ) {
-                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = false },
-                    ) {
-                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
-                    }
-                }
-                Hint(stringResource(R.string.hours_info))
+        }
+        if (schedule.days.isEmpty()) {
+            Text(stringResource(R.string.days_required), color = MaterialTheme.colorScheme.error)
+        }
+    }
+    SectionCard(stringResource(R.string.hours)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            OutlinedButton(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                contentPadding = UiSize.buttonPadding,
+                onClick = { editing = true },
+            ) {
+                Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
             }
-            editing?.let { start ->
-                TimeDialog(if (start) schedule.start else schedule.end, onDismiss = { editing = null }) { minute ->
-                    change { it.copy(schedule = if (start) schedule.copy(start = minute) else schedule.copy(end = minute)) }
-                    editing = null
-                }
+            OutlinedButton(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                contentPadding = UiSize.buttonPadding,
+                onClick = { editing = false },
+            ) {
+                Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
             }
+        }
+        Hint(stringResource(R.string.hours_info))
+    }
+    editing?.let { start ->
+        TimeDialog(if (start) schedule.start else schedule.end, onDismiss = { editing = null }) { minute ->
+            onChange(if (start) schedule.copy(start = minute) else schedule.copy(end = minute))
+            editing = null
         }
     }
 }
