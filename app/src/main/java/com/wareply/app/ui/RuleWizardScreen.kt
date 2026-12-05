@@ -228,15 +228,8 @@ private fun ReplyStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit)
 
 @Composable
 private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
-    // The step's question is the heading, so the choice sits under it without a card title repeating it.
-    Segmented(
-        listOf(
-            ContactFilter.EVERYONE to stringResource(R.string.everyone),
-            ContactFilter.SAVED to stringResource(R.string.saved_contacts),
-            ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
-        ),
-        answers.contacts,
-    ) { onChange(answers.copy(contacts = it)) }
+    // The step's question is the heading, so the card has no title repeating it.
+    SectionCard(null) { SenderChoices(answers.contacts) { onChange(answers.copy(contacts = it)) } }
     CardSurface {
         SettingRow(
             Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_groups), stringResource(R.string.wizard_groups_hint),

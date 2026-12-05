@@ -133,8 +133,11 @@
     <string name="who_unknown">الأرقام غير المعروفة</string>
     <string name="senders">مرسلو المحادثات الخاصة</string>
     <string name="everyone">الجميع</string>
-    <string name="saved_contacts">محفوظ</string>
-    <string name="unknown_numbers">غير معروف</string>
+    <string name="sender_everyone_desc">كل من يراسلك</string>
+    <string name="sender_saved">جهات الاتصال المحفوظة</string>
+    <string name="sender_saved_desc">فقط من هم محفوظون في جهات اتصال هاتفك</string>
+    <string name="sender_unknown">أرقام غير محفوظة</string>
+    <string name="sender_unknown_desc">فقط من لم تحفظهم، مثل العملاء الجدد</string>
     <string name="only_these">الرد على هذه المحادثات فقط</string>
     <string name="section_expanded">موسّع</string>
     <string name="section_collapsed">مطوي</string>

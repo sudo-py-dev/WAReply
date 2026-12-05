@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -129,14 +130,7 @@ internal fun RecipientOptions(rule: Rule, problems: List<RuleProblem>, change: (
                 modifier = Modifier.padding(top = Space.xs),
                 style = MaterialTheme.typography.titleSmall,
             )
-            Segmented(
-                listOf(
-                    ContactFilter.EVERYONE to stringResource(R.string.everyone),
-                    ContactFilter.SAVED to stringResource(R.string.saved_contacts),
-                    ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
-                ),
-                rule.contacts,
-            ) { filter -> change { it.copy(contacts = filter) } }
+            SenderChoices(rule.contacts) { filter -> change { it.copy(contacts = filter) } }
         }
     }
     val invalid = RuleProblem.NAME_INVALID in problems
@@ -478,8 +472,9 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 
 @Composable
 internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    // Titles only the help sheet: the page title or section header above already names the card.
     val title = stringResource(R.string.delay_wait)
-    SectionCard(title) {
+    SectionCard(null) {
         Text(delaySummary(rule), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         val slider = rememberRangeSliderState(
             rule.delayMin.toFloat(), rule.delayMax.toFloat(),
@@ -553,7 +548,8 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
     val title = stringResource(R.string.pause_title)
     val locale = locale()
     ConditionPage(stringResource(R.string.pause), onDone) {
-        SectionCard(title) {
+        // The page title names the card; [title] heads only the help sheet.
+        SectionCard(null) {
             ChoiceChips(
                 listOf(
                     PauseChoice.OFF to stringResource(R.string.off),
@@ -629,13 +625,31 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 }
 
 @Composable
-fun Choice(selected: Boolean, label: String, onClick: () -> Unit) {
+fun Choice(selected: Boolean, label: String, supporting: String? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = if (supporting != null) Space.xs else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            supporting?.let { Hint(it) }
+        }
+    }
+}
+
+/** Which private-chat senders get the reply, each option with a line saying who that is. */
+@Composable
+internal fun SenderChoices(selected: ContactFilter, onSelect: (ContactFilter) -> Unit) {
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        listOf(
+            Triple(ContactFilter.EVERYONE, R.string.everyone, R.string.sender_everyone_desc),
+            Triple(ContactFilter.SAVED, R.string.sender_saved, R.string.sender_saved_desc),
+            Triple(ContactFilter.UNKNOWN, R.string.sender_unknown, R.string.sender_unknown_desc),
+        ).forEach { (filter, label, desc) ->
+            Choice(selected == filter, stringResource(label), stringResource(desc)) { onSelect(filter) }
+        }
     }
 }
