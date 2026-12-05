@@ -1,0 +1,54 @@
+name: Preview
+
+# Manual: builds a debug APK of any branch and publishes it as the "preview" pre-release, so a
+# change can be installed and looked at before it is merged. The build is the isolated fake-chat
+# one (package com.wareply.app.fakechat, named "WAReply Fake Chat Test"): it installs next to
+# the real app and never answers real chats. Each run replaces the previous preview.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to build
+        required: true
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+
+      - name: Build
+        run: ./gradlew -PisolatedFakeChat=true :app:assembleGithubDebug
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          cp app/build/outputs/apk/github/debug/*.apk WAReply-preview.apk
+          gh release delete preview --cleanup-tag --yes || true
+          gh release create preview WAReply-preview.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Preview of $REF" --notes "Debug build of $REF at $GITHUB_SHA. Installs next to the real app as WAReply Fake Chat Test."
