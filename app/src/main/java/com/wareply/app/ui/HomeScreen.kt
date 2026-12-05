@@ -372,11 +372,6 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
             expanded = open, onDismissRequest = { open = false },
         ) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.statistics)) },
-                leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
-                onClick = { open = false; vm.openStats() },
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.back_up_rules)) },
                 leadingIcon = { Icon(Icons.Outlined.Upload, contentDescription = null) },
                 enabled = state.settings.rules.isNotEmpty() && !state.saving,
