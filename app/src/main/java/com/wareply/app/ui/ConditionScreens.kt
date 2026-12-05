@@ -38,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -485,7 +484,7 @@ internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             slider.startValue = rule.delayMin.toFloat()
             slider.endValue = rule.delayMax.toFloat()
         }
-        RangeSlider(
+        ChatRangeSlider(
             state = slider,
             onValueChange = { range ->
                 slider.startValue = range.start
