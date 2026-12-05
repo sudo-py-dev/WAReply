@@ -89,9 +89,11 @@ private fun Verdict.label(): Int = when (this) {
     Verdict.INVALID -> R.string.verdict_invalid
     Verdict.NOT_NEW_CHAT -> R.string.verdict_not_new
     Verdict.OUTSIDE_SCHEDULE -> R.string.verdict_schedule
+    Verdict.PHONE_STATE -> R.string.verdict_phone
     Verdict.CHAT_NOT_ALLOWED -> R.string.verdict_chat
     Verdict.PAUSED -> R.string.verdict_paused
     Verdict.NO_TEXT_MATCH -> R.string.verdict_no_text
+    Verdict.SKIPPED_BY_CHANCE -> R.string.verdict_chance
 }
 
 /** Recent messages and what WAReply did with each. */
@@ -317,6 +319,7 @@ private fun MessageTester(state: UiState) {
             result = RuleEngine.explain(
                 state.settings.rules, chat, message, LocalDateTime.now(), System.currentTimeMillis(),
                 HistoryStore(context.applicationContext),
+                com.wareply.app.service.DeviceState.read(context),
             )
         },
     ) { Text(stringResource(R.string.test_run)) }

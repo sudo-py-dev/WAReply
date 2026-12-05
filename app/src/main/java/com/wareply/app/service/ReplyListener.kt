@@ -190,13 +190,15 @@ class ReplyListener : NotificationListenerService() {
         }
 
         val local = LocalDateTime.now()
-        val (rule, verdict) = RuleEngine.decide(settings.rules, chat, body, local, now, history)
+        val phone = if (settings.rules.any { it.phone.isNotEmpty() }) DeviceState.read(this) else emptySet()
+        val (rule, verdict) = RuleEngine.decide(settings.rules, chat, body, local, now, history, phone, Random.Default)
         if (rule == null) {
             record(event.key, message.timestamp, chat, Outcome.NO_RULE, verdict = verdict)
             return
         }
         if (rule.silent) {
             record(event.key, message.timestamp, chat, Outcome.EXCEPTION, rule = rule)
+            if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), ReplyLog.label(chat.title ?: chat.sender))
             return
         }
         val action = replyAction(event.packageName, notification)
@@ -231,6 +233,7 @@ class ReplyListener : NotificationListenerService() {
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
                         logReply(body, texts, chat, rule)
                         announce(chat, rule)
+                        if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), chatLabel)
                     } else {
                         history.release(hold)
                         if (live()) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
@@ -314,7 +317,7 @@ class ReplyListener : NotificationListenerService() {
                 } else {
                     val number = sender.uri?.takeIf { it.length <= Rule.MAX_NAME_ENTRY }?.let(Uri::parse)?.takeIf { it.scheme == "tel" }
                         ?.schemeSpecificPart?.let(RuleEngine::phoneNumber)
-                    latest to Conversation(group, if (group) title?.toString() else null, name?.toString(), number)
+                    latest to Conversation(group, if (group) title?.toString() else null, name?.toString(), number, ChatPackages.kind(packageName)?.name)
                 }
             }
         } catch (_: RuntimeException) {

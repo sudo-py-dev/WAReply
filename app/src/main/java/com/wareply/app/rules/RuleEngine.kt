@@ -50,9 +50,13 @@ enum class Verdict {
     INVALID,
     NOT_NEW_CHAT,
     OUTSIDE_SCHEDULE,
+    PHONE_STATE,
     CHAT_NOT_ALLOWED,
     PAUSED,
     NO_TEXT_MATCH,
+
+    /** Everything matched, but the rule answers only some messages and this one was not picked. */
+    SKIPPED_BY_CHANCE,
     MATCH,
 }
 
@@ -105,7 +109,7 @@ object RuleEngine {
         if ((rule.only + rule.ignore).any { it.trimStart().startsWith('+') && '*' !in it && phoneNumber(it) == null }) {
             add(RuleProblem.NAME_INVALID)
         }
-        if (rule.schedule?.days?.isEmpty() == true) add(RuleProblem.DAYS_REQUIRED)
+        if (rule.schedule != null && times(rule).any { it.days.isEmpty() }) add(RuleProblem.DAYS_REQUIRED)
     }
 
     fun evaluate(pattern: String, message: String): MatchResult {
@@ -246,6 +250,13 @@ object RuleEngine {
         }
     }
 
+    /** Every time window of a rule that has set times: the first one and the extra ones. */
+    fun times(rule: Rule): List<Schedule> = listOfNotNull(rule.schedule) + if (rule.schedule == null) emptyList() else rule.moreTimes
+
+    /** Whether [now] falls in any of the rule's time windows, or the rule has none. */
+    fun inSchedule(rule: Rule, now: LocalDateTime): Boolean =
+        rule.schedule == null || times(rule).any { inSchedule(it, now) }
+
     fun inSchedule(schedule: Schedule?, now: LocalDateTime): Boolean {
         if (schedule == null) return true
         val day = now.dayOfWeek.value
@@ -297,6 +308,7 @@ object RuleEngine {
             ChatScope.ALL -> true
         }
         if (!inScope) return false
+        if (rule.apps.isNotEmpty() && chat.app != null && chat.app !in rule.apps) return false
         if (!chat.group && rule.contacts != ContactFilter.EVERYONE) {
             if (isSavedContact(chat) != (rule.contacts == ContactFilter.SAVED)) return false
         }
@@ -304,11 +316,28 @@ object RuleEngine {
         return rule.only.isEmpty() || listed(rule.only, chat)
     }
 
-    private fun paused(rule: Rule, chat: Conversation, nowMillis: Long, history: ReplyHistory): Boolean {
+    private fun paused(rule: Rule, chat: Conversation, now: LocalDateTime, nowMillis: Long, history: ReplyHistory): Boolean {
         if (rule.once) return history.answeredOnce(rule.id, chat.key)
+        if (rule.pauseUntil in 0 until MINUTES_PER_DAY) {
+            val last = history.lastReply(rule.id, chat.key) ?: return false
+            return pausedUntilTime(rule.pauseUntil, nowMillis - last, now)
+        }
         if (rule.pauseMinutes <= 0) return false
         val last = history.lastReply(rule.id, chat.key) ?: return false
         return nowMillis - last in 0 until rule.pauseMinutes * 60_000L
+    }
+
+    /**
+     * Whether a pause that lasts until [untilMinute] o'clock still runs, [sinceMillis] after the
+     * reply that started it. The pause ends at the first such time after the reply, so a reply at
+     * 20:00 with "until 9:00" stays quiet until 9:00 the next morning.
+     */
+    internal fun pausedUntilTime(untilMinute: Int, sinceMillis: Long, now: LocalDateTime): Boolean {
+        if (sinceMillis < 0) return false
+        val replied = now.minusNanos(sinceMillis * 1_000_000L)
+        var end = replied.toLocalDate().atTime(untilMinute / 60, untilMinute % 60)
+        if (!end.isAfter(replied)) end = end.plusDays(1)
+        return now.isBefore(end)
     }
 
     /**
@@ -317,7 +346,9 @@ object RuleEngine {
      */
     fun activeFollowUps(rules: List<Rule>, chatKey: String, nowMillis: Long, history: ReplyHistory): List<Rule> {
         val (lastId, at) = history.lastRule(chatKey) ?: return emptyList()
-        return rules.filter { it.parentId == lastId && nowMillis - at in 0 until it.followUpMinutes * 60_000L }
+        // A rule set to "go to" another rule hands the chat to that rule's follow-ups.
+        val parent = rules.firstOrNull { it.id == lastId }?.goTo?.takeIf { target -> rules.any { it.id == target } } ?: lastId
+        return rules.filter { it.parentId == parent && nowMillis - at in 0 until it.followUpMinutes * 60_000L }
     }
 
     /**
@@ -331,7 +362,9 @@ object RuleEngine {
         now: LocalDateTime,
         nowMillis: Long,
         history: ReplyHistory,
-    ): Rule? = decide(rules, chat, body, now, nowMillis, history).first
+        phone: Set<PhoneState> = emptySet(),
+        random: Random = Random.Default,
+    ): Rule? = decide(rules, chat, body, now, nowMillis, history, phone, random).first
 
     /** Selects a rule and, when nothing matches, keeps the furthest check reached in one pass. */
     internal fun decide(
@@ -341,17 +374,27 @@ object RuleEngine {
         now: LocalDateTime,
         nowMillis: Long,
         history: ReplyHistory,
+        phone: Set<PhoneState> = emptySet(),
+        random: Random = Random.Default,
     ): Pair<Rule?, Verdict?> {
         val newChat = history.isNewChat(chat.key)
         val candidates = activeFollowUps(rules, chat.key, nowMillis, history).asSequence() +
             rules.asSequence().filter { !it.isFollowUp }
         var closest: Verdict? = null
         for (rule in candidates) {
-            val result = verdict(rule, chat, body, now, nowMillis, history, newChat)
+            var result = verdict(rule, chat, body, now, nowMillis, history, newChat, phone)
+            // The roll happens only once everything else matched, so a skipped message falls to the next rule.
+            if (result == Verdict.MATCH && !picked(rule, random)) result = Verdict.SKIPPED_BY_CHANCE
             if (result == Verdict.MATCH) return rule to null
             if (closest == null || result.ordinal > closest.ordinal) closest = result
         }
         return null to closest
+    }
+
+    /** Whether a rule that answers only some messages answers this one. */
+    internal fun picked(rule: Rule, random: Random): Boolean {
+        val chance = rule.chance.coerceIn(Rule.MIN_CHANCE, Rule.MAX_CHANCE)
+        return chance >= Rule.MAX_CHANCE || random.nextInt(Rule.MAX_CHANCE) < chance
     }
 
     /** Whether the rule is paused until a set time. A time further away than the longest pause is ignored. */
@@ -367,14 +410,16 @@ object RuleEngine {
         nowMillis: Long,
         history: ReplyHistory,
         newChat: Boolean = history.isNewChat(chat.key),
+        phone: Set<PhoneState> = emptySet(),
     ): Verdict = when {
         !rule.enabled -> Verdict.DISABLED
         snoozed(rule, nowMillis) -> Verdict.SNOOZED
         problems(rule).isNotEmpty() -> Verdict.INVALID
         rule.kind == TriggerKind.FIRST_MESSAGE && !newChat -> Verdict.NOT_NEW_CHAT
-        !inSchedule(rule.schedule, now) -> Verdict.OUTSIDE_SCHEDULE
+        !inSchedule(rule, now) -> Verdict.OUTSIDE_SCHEDULE
+        !phone.containsAll(rule.phone) -> Verdict.PHONE_STATE
         !appliesTo(rule, chat) -> Verdict.CHAT_NOT_ALLOWED
-        paused(rule, chat, nowMillis, history) -> Verdict.PAUSED
+        paused(rule, chat, now, nowMillis, history) -> Verdict.PAUSED
         matchesText(rule, body) != MatchResult.MATCH -> Verdict.NO_TEXT_MATCH
         else -> Verdict.MATCH
     }
@@ -387,10 +432,11 @@ object RuleEngine {
         now: LocalDateTime,
         nowMillis: Long,
         history: ReplyHistory,
+        phone: Set<PhoneState> = emptySet(),
     ): List<Pair<Rule, Verdict>> {
         val newChat = history.isNewChat(chat.key)
         val candidates = activeFollowUps(rules, chat.key, nowMillis, history) + rules.filter { !it.isFollowUp }
-        return candidates.map { it to verdict(it, chat, body, now, nowMillis, history, newChat) }
+        return candidates.map { it to verdict(it, chat, body, now, nowMillis, history, newChat, phone) }
     }
 
     /** The verdict that got furthest through the checks, or null when there is no rule or one matched. */
@@ -464,6 +510,7 @@ object RuleEngine {
         return out.toString()
     }
 
+    private const val MINUTES_PER_DAY = 24 * 60
     private const val MAX_FILLED = Rule.MAX_REPLY + Rule.MAX_MESSAGE
     private val COMBINING_MARKS = Regex("\\p{Mn}+")
     private val WHITESPACE = Regex("\\s+")

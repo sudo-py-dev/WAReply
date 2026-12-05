@@ -56,7 +56,9 @@ object Backup {
             return null
         }
         if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
-        return RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) })
+        return RuleStore.linked(
+            RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) }),
+        )
     }
 
     /**
@@ -75,7 +77,7 @@ object Backup {
         if (current.size + imported.size > Rule.MAX_RULES) return null
         val ids = imported.associate { it.id to newId() }
         return current + imported.map { rule ->
-            rule.copy(id = ids[rule.id] ?: newId(), parentId = rule.parentId?.let(ids::get))
+            rule.copy(id = ids[rule.id] ?: newId(), parentId = rule.parentId?.let(ids::get), goTo = rule.goTo?.let(ids::get))
         }
     }
 }

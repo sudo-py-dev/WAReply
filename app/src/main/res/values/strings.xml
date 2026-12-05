@@ -634,4 +634,9 @@
     <string name="rule_defaults_summary">Recipients and delay for new rules</string>
     <string name="reply_safeguards_title">Reply safeguards</string>
     <string name="reply_safeguards_summary">Rate limits, contact opt-out, and never-reply list</string>
+    <string name="verdict_phone">The phone is not in the state this rule needs</string>
+    <string name="verdict_chance">Skipped by chance this time</string>
+    <string name="rule_alert_channel">Rule alerts</string>
+    <string name="rule_alert_title">%s answered</string>
+    <string name="rule_alert_text">Message from %s</string>
 </resources>
