@@ -232,7 +232,7 @@ fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             // No title where the page or section heading above already names the card.
-            title?.let { Text(it, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium) }
+            title?.let { Text(it, Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall) }
             content()
         }
     }
