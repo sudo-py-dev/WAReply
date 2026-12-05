@@ -638,8 +638,6 @@
     <string name="never_reply_empty">لا توجد عبارات بعد</string>
     <string name="never_reply_removed">تمت إزالة العبارة</string>
     <string name="outcome_filtered">لا رد: الرسالة تطابق قائمة عدم الرد</string>
-    <string name="defaults_who">من يتلقى ردود القواعد الجديدة</string>
-    <string name="defaults_who_info">اختر المحادثات وجهات الاتصال التي يمكن للقواعد الجديدة الرد عليها.</string>
     <string name="phrase_required">أدخل كلمة أو عبارة.</string>
     <string name="rule_phrases_empty">أضف كلمة أو عبارة للمطابقة.</string>
     <string name="rule_phrase_comma">لا يمكن أن تحتوي عبارات القواعد على فواصل.</string>
@@ -647,20 +645,14 @@
     <string name="chat_type">نوع المحادثة</string>
     <string name="who_info">اختر المحادثات وجهات الاتصال التي يمكنها تلقي رد.</string>
     <string name="add_chat">إضافة محادثة</string>
-    <string name="defaults_delay">قاعدة جديدة: التأخير</string>
-    <string name="defaults_delay_info">التأخير الذي تبدأ به القواعد الجديدة</string>
     <string name="opt_out_title">السماح لجهات الاتصال بإلغاء الردود</string>
     <string name="opt_out_info">يمكن لجهة اتصال إيقاف الردود في محادثتها بإرسال كلمة الإيقاف، وإعادة تشغيلها بكلمة الاستئناف. يجب أن تكون الرسالة كلها الكلمة. اتركه فارغاً لإيقاف هذه الميزة. يمكن لقاعدة أن ترد على رسالة الإيقاف نفسها برد أخير. تُحفظ المحادثات الملغاة على هذا الهاتف فقط.</string>
     <string name="opt_out_stop">كلمة الإيقاف</string>
     <string name="opt_out_resume">كلمة الاستئناف</string>
-    <string name="row_off">متوقف</string>
-    <string name="never_reply_row">العناصر: %1$d</string>
-    <string name="opt_out_row">كلمة الإيقاف: %1$s</string>
     <string name="loop_title">حدود الرد</string>
     <string name="loop_info">يمنع حلقات الردود مع البوتات الأخرى ويحمي واتساب من الإغراق. الرد الذي يتجاوز الحد يُتخطى ويظهر في السجل.</string>
     <string name="loop_cooldown">الانتظار بين الردود في المحادثة الواحدة: %1$d ث</string>
     <string name="loop_rate">أقصى عدد من الردود في الدقيقة: %1$d</string>
-    <string name="loop_row">انتظار %1$d ث، حتى %2$d/د</string>
     <string name="chat_apps_title">تطبيقات واتساب</string>
     <string name="chat_apps_info">اختر تطبيقات واتساب التي يرد عليها WAReply. يتم تجاهل إشعارات التطبيق المعطّل، فلا يصل أي رد هناك. لكل تطبيق إشعاراته الخاصة، لذا يُرد على الرسالة في التطبيق الذي استلمها فقط.</string>
     <string name="chat_apps_whatsapp">واتساب</string>
@@ -685,4 +677,8 @@
     <string name="pending_alerts_blocked">تنبيهات الردود المؤجلة محظورة</string>
     <string name="pending_alerts_blocked_info">اضغط لفتح إعدادات إشعارات Android. يمكن أن تستمر الردود التلقائية ما دام الوصول إلى الإشعارات مفعّلًا.</string>
     <string name="check_whatsapp_notifications">تحقّق من ظهور إشعار رسالة جديدة في واتساب أو واتساب للأعمال مع زر الرد. إذا لم يظهر إشعار، فتحقّق من إعدادات إشعارات Android وإعدادات المحادثة.</string>
+    <string name="rule_defaults_title">الإعدادات الافتراضية للقواعد الجديدة</string>
+    <string name="rule_defaults_summary">المستلمون والتأخير للقواعد الجديدة</string>
+    <string name="reply_safeguards_title">ضوابط الرد</string>
+    <string name="reply_safeguards_summary">حدود المعدل وإيقاف الرد وقائمة عدم الرد</string>
 </resources>

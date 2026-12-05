@@ -599,8 +599,6 @@
     <string name="never_reply_empty">עדיין אין ביטויים</string>
     <string name="never_reply_removed">הביטוי הוסר</string>
     <string name="outcome_filtered">ללא תשובה: ההודעה תואמת לרשימת ההתעלמות</string>
-    <string name="defaults_who">למי כללים חדשים משיבים</string>
-    <string name="defaults_who_info">בחירת הצ׳אטים ואנשי הקשר שכללים חדשים יכולים להשיב להם.</string>
     <string name="phrase_required">יש להזין מילה או ביטוי.</string>
     <string name="rule_phrases_empty">הוסיפו מילה או ביטוי להתאמה.</string>
     <string name="rule_phrase_comma">אי אפשר לכלול פסיקים בביטויים של כללים.</string>
@@ -608,20 +606,14 @@
     <string name="chat_type">סוג הצ׳אט</string>
     <string name="who_info">בחירת הצ׳אטים ואנשי הקשר שיכולים לקבל תשובה.</string>
     <string name="add_chat">הוספת צ׳אט</string>
-    <string name="defaults_delay">כלל חדש: השהיה</string>
-    <string name="defaults_delay_info">השהיה שכלל חדש מתחיל איתה</string>
     <string name="opt_out_title">לאפשר לאנשי קשר לבטל</string>
     <string name="opt_out_info">איש קשר יכול לכבות תשובות בצ׳אט שלו בשליחת מילת העצירה, ולהפעיל שוב בשליחת מילת החידוש. ההודעה כולה צריכה להיות המילה. אם השדה ריק, האפשרות כבויה. על הודעת העצירה עצמה עדיין אפשר לענות בתשובה אחרונה לפי כלל. הצ׳אטים שביטלו נשמרים בטלפון הזה בלבד.</string>
     <string name="opt_out_stop">מילת עצירה</string>
     <string name="opt_out_resume">מילת חידוש</string>
-    <string name="row_off">כבוי</string>
-    <string name="never_reply_row">פריטים: %1$d</string>
-    <string name="opt_out_row">מילת עצירה: %1$s</string>
     <string name="loop_title">מגבלות תשובה</string>
     <string name="loop_info">מונע לולאות תשובות עם בוטים אחרים ומגן על וואטסאפ מהצפה. תשובה שחורגת ממגבלה מדולגת ומופיעה ביומן.</string>
     <string name="loop_cooldown">המתנה בין תשובות באותה שיחה: %1$d שנ׳</string>
     <string name="loop_rate">מקסימום תשובות בדקה: %1$d</string>
-    <string name="loop_row">המתנה %1$d שנ׳, עד %2$d/דק׳</string>
     <string name="chat_apps_title">אפליקציות וואטסאפ</string>
     <string name="chat_apps_info">בחרו באילו אפליקציות וואטסאפ WAReply עונה. התראות מאפליקציה כבויה מתעלמים מהן, ולכן אף אחד לא מקבל שם תשובה. לכל אפליקציה התראות משלה, כך שהודעה נענית רק באפליקציה שקיבלה אותה.</string>
     <string name="chat_apps_whatsapp">וואטסאפ</string>
@@ -646,4 +638,8 @@
     <string name="pending_alerts_blocked">התראות על תשובות מושהות חסומות</string>
     <string name="pending_alerts_blocked_info">הקישו לפתיחת הגדרות ההתראות של Android. תשובות אוטומטיות עדיין יכולות להישלח כל עוד הגישה להתראות מופעלת.</string>
     <string name="check_whatsapp_notifications">בדקו שבוואטסאפ או בוואטסאפ ביזנס מופיעה התראה על הודעה חדשה עם כפתור תשובה. אם אין התראה, בדקו את הגדרות ההתראות של Android ושל הצ׳אט.</string>
+    <string name="rule_defaults_title">ברירות מחדל לכללים חדשים</string>
+    <string name="rule_defaults_summary">נמענים והשהיה לכללים חדשים</string>
+    <string name="reply_safeguards_title">הגבלות מענה</string>
+    <string name="reply_safeguards_summary">מגבלות קצב, ביטול מענה ורשימת חסימה</string>
 </resources>

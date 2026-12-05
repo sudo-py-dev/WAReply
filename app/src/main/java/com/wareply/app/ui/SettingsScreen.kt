@@ -39,11 +39,9 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -51,7 +49,6 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -72,8 +69,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +86,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -186,9 +180,6 @@ fun SettingRow(
     )
 }
 
-/** On the main Settings page every row is one line: longer summaries are cut with an ellipsis. */
-internal val LocalSingleLineRows = compositionLocalOf { false }
-
 @Composable
 private fun RowLayout(
     icon: ImageVector,
@@ -208,10 +199,8 @@ private fun RowLayout(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
-                val single = LocalSingleLineRows.current
                 Text(
                     it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (single) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -279,165 +268,135 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
-    CompositionLocalProvider(LocalSingleLineRows provides true) {
-        SubPage(stringResource(R.string.settings), vm::back) {
-            AppearanceRows(themeMode, changeTheme, changeLanguage)
-            SectionHeader(stringResource(R.string.phone_setup))
-            RowGroup(
-                listOf(
-                    {
+    SubPage(stringResource(R.string.settings), vm::back) {
+        AppearanceRows(themeMode, changeTheme, changeLanguage)
+        SectionHeader(stringResource(R.string.phone_setup))
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(
+                        Icons.Outlined.NotificationsActive,
+                        stringResource(R.string.notification_access),
+                        stringResource(if (status.access) R.string.access_on else R.string.access_off),
+                        onClick = openAccessSettings,
+                        accent = Accent.HIGHLIGHT,
+                    )
+                },
+                {
+                    SettingRow(
+                        Icons.Outlined.BatteryChargingFull,
+                        stringResource(R.string.battery),
+                        stringResource(if (status.unrestrictedBattery) R.string.battery_on else R.string.battery_off),
+                        onClick = { openBatterySettings(context) },
+                        accent = Accent.HIGHLIGHT,
+                    )
+                },
+                {
+                    SettingRow(
+                        Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
+                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
+                        onClick = { vm.openScreen(Page.BATTERY) },
+                    )
+                },
+                {
+                    SettingRow(
+                        Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
+                        onClick = { vm.openScreen(Page.CHECK) },
+                    )
+                },
+            ),
+        )
+
+        SectionHeader(stringResource(R.string.replies_section))
+        RowGroup(
+            buildList<@Composable () -> Unit> {
+                add { PendingNotificationsRow() }
+                if (!status.replyAlertsAvailable) {
+                    add {
                         SettingRow(
                             Icons.Outlined.NotificationsActive,
-                            stringResource(R.string.notification_access),
-                            stringResource(if (status.access) R.string.access_on else R.string.access_off),
-                            onClick = openAccessSettings,
-                            accent = Accent.HIGHLIGHT,
+                            stringResource(R.string.pending_alerts_blocked),
+                            stringResource(R.string.pending_alerts_blocked_info),
+                            onClick = { PendingReplies.openAlertSettings(context) },
                         )
-                    },
-                    {
-                        SettingRow(
-                            Icons.Outlined.BatteryChargingFull,
-                            stringResource(R.string.battery),
-                            stringResource(if (status.unrestrictedBattery) R.string.battery_on else R.string.battery_off),
-                            onClick = { openBatterySettings(context) },
-                            accent = Accent.HIGHLIGHT,
-                        )
-                    },
-                    {
-                        SettingRow(
-                            Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
-                            stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
-                            onClick = { vm.openScreen(Page.BATTERY) },
-                        )
-                    },
-                    {
-                        SettingRow(
-                            Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
-                            onClick = { vm.openScreen(Page.CHECK) },
-                        )
-                    },
-                ),
-            )
-
-            SectionHeader(stringResource(R.string.replies_section))
-            RowGroup(
-                buildList<@Composable () -> Unit> {
-                    add { PendingNotificationsRow() }
-                    if (!status.replyAlertsAvailable) {
-                        add {
-                            SettingRow(
-                                Icons.Outlined.NotificationsActive,
-                                stringResource(R.string.pending_alerts_blocked),
-                                stringResource(R.string.pending_alerts_blocked_info),
-                                onClick = { PendingReplies.openAlertSettings(context) },
-                            )
-                        }
                     }
+                }
+            },
+        )
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(
+                        Icons.Outlined.Schedule, stringResource(R.string.rule_defaults_title),
+                        stringResource(R.string.rule_defaults_summary), onClick = { vm.openScreen(Page.RULE_DEFAULTS) },
+                    )
                 },
-            )
-            RowGroup(
-                listOf(
-                    {
-                        SettingRow(
-                            Icons.Outlined.FilterAlt, stringResource(R.string.defaults_who), stringResource(R.string.defaults_who_info),
-                            onClick = { vm.openScreen(Page.DEFAULT_WHO) },
-                        )
-                    },
-                    {
-                        SettingRow(
-                            Icons.Outlined.Schedule, stringResource(R.string.defaults_delay), stringResource(R.string.defaults_delay_info),
-                            onClick = { vm.openScreen(Page.DEFAULT_DELAY) },
-                        )
-                    },
-                ),
-            )
-            RowGroup(
-                listOf(
-                    {
-                        val sources = prefs.chatSources
-                        SettingRow(
-                            Icons.Outlined.Apps, stringResource(R.string.chat_apps_title),
-                            if (sources == ChatPackages.Sources.DEFAULT) {
-                                stringResource(R.string.chat_apps_row_all)
-                            } else {
-                                stringResource(R.string.chat_apps_row, sources.enabledCount)
-                            },
-                            onClick = { vm.openScreen(Page.CHAT_APPS) },
-                        )
-                    },
-                    {
-                        val limits = prefs.loopLimits
-                        SettingRow(
-                            Icons.Outlined.Speed, stringResource(R.string.loop_title),
-                            stringResource(R.string.loop_row, limits.cooldownSeconds, limits.perMinute),
-                            onClick = { vm.openScreen(Page.LOOP) },
-                        )
-                    },
-                    {
-                        val entries = prefs.neverReply.size
-                        SettingRow(
-                            Icons.Outlined.Block, stringResource(R.string.never_reply_title),
-                            if (entries == 0) stringResource(R.string.row_off) else stringResource(R.string.never_reply_row, entries),
-                            onClick = { vm.openScreen(Page.NEVER_REPLY) },
-                        )
-                    },
-                    {
-                        val word = prefs.optOutWord.trim()
-                        SettingRow(
-                            Icons.Outlined.PauseCircleOutline, stringResource(R.string.opt_out_title),
-                            if (word.isEmpty()) stringResource(R.string.row_off) else stringResource(R.string.opt_out_row, word),
-                            onClick = { vm.openScreen(Page.OPT_OUT) },
-                        )
-                    },
-                ),
-            )
+                {
+                    SettingRow(
+                        Icons.Outlined.Speed, stringResource(R.string.reply_safeguards_title),
+                        stringResource(R.string.reply_safeguards_summary), onClick = { vm.openScreen(Page.REPLY_SAFEGUARDS) },
+                    )
+                },
+                {
+                    val sources = prefs.chatSources
+                    SettingRow(
+                        Icons.Outlined.Apps, stringResource(R.string.chat_apps_title),
+                        if (sources == ChatPackages.Sources.DEFAULT) {
+                            stringResource(R.string.chat_apps_row_all)
+                        } else {
+                            stringResource(R.string.chat_apps_row, sources.enabledCount)
+                        },
+                        onClick = { vm.openScreen(Page.CHAT_APPS) },
+                    )
+                },
+            ),
+        )
 
-            SectionHeader(stringResource(R.string.help_section))
-            RowGroup(
-                listOf(
-                    {
-                        SettingRow(
-                            Icons.Outlined.Link, stringResource(R.string.automation_title),
-                            stringResource(R.string.automation_row),
-                            onClick = { vm.openScreen(Page.AUTOMATION) }, accent = Accent.ACTION,
-                        )
-                    },
-                    {
-                        SettingRow(
-                            Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),
-                            onClick = { vm.openScreen(Page.LOG) },
-                        )
-                    },
-                ),
-            )
+        SectionHeader(stringResource(R.string.help_section))
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(
+                        Icons.Outlined.Link, stringResource(R.string.automation_title),
+                        stringResource(R.string.automation_row),
+                        onClick = { vm.openScreen(Page.AUTOMATION) }, accent = Accent.ACTION,
+                    )
+                },
+                {
+                    SettingRow(
+                        Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),
+                        onClick = { vm.openScreen(Page.LOG) },
+                    )
+                },
+            ),
+        )
 
-            SectionHeader(stringResource(R.string.ai_section))
-            RowGroup(
-                listOf(
-                    {
-                        SettingRow(
-                            Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
-                            onClick = { vm.openScreen(Page.AI) },
-                        )
-                    },
-                ),
-            )
+        SectionHeader(stringResource(R.string.ai_section))
+        RowGroup(
+            listOf(
+                {
+                    SettingRow(
+                        Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
+                        onClick = { vm.openScreen(Page.AI) },
+                    )
+                },
+            ),
+        )
 
-            if (Updates.enabled) {
-                SectionHeader(stringResource(R.string.updates))
-                UpdateRows()
-            }
-
-            Box(Modifier.padding(top = Space.s)) {
-                RowGroup(
-                    listOf({
-                        SettingRow(Icons.Outlined.Info, stringResource(R.string.about), onClick = { vm.openScreen(Page.ABOUT) })
-                    }),
-                )
-            }
-
-            if (BuildConfig.FAKE_CHAT) DeveloperSection()
+        if (Updates.enabled) {
+            SectionHeader(stringResource(R.string.updates))
+            UpdateRows()
         }
+
+        Box(Modifier.padding(top = Space.s)) {
+            RowGroup(
+                listOf({
+                    SettingRow(Icons.Outlined.Info, stringResource(R.string.about), onClick = { vm.openScreen(Page.ABOUT) })
+                }),
+            )
+        }
+
+        if (BuildConfig.FAKE_CHAT) DeveloperSection()
     }
 }
 
