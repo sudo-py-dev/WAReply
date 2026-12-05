@@ -2,6 +2,8 @@
 package com.wareply.app.web
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
@@ -41,5 +43,32 @@ class SafeWorkerTest {
         assertEquals(null, got)
         queued.single().run()
         assertEquals("answer", got)
+    }
+
+    @Test
+    fun keepsTheInterruptFlagAfterAnInterruptedJob() {
+        try {
+            assertEquals(listOf("fallback"), result(inline) { throw InterruptedException("stopped") })
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test
+    fun doesNotHideFatalErrors() {
+        try {
+            result(inline) { throw OutOfMemoryError("no memory") }
+            fail("a fatal error must not be turned into a fallback")
+        } catch (_: OutOfMemoryError) {
+            // expected
+        }
+    }
+
+    @Test
+    fun givesTheFallbackToEveryJobInABatch() {
+        val answers = (1..20).map { index -> result(inline) { if (index % 2 == 0) error("odd") else listOf("ok$index") } }
+        assertEquals(10, answers.count { it == listOf("fallback") })
+        assertEquals(10, answers.count { it.first().startsWith("ok") })
     }
 }
