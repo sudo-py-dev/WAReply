@@ -133,6 +133,32 @@ class ReplyListener : NotificationListenerService() {
         if (!posted) intake.release()
     }
 
+    /** Applies a stop or resume word. True when this message is the chat's last answered one. */
+    private fun applyOptOut(chat: Conversation, body: String): Boolean {
+        var lastReply = false
+        when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
+            OptCommand.RESUME -> optedOut().let { if (it.remove(chat.key)) saveOptedOut(it) }
+
+            OptCommand.STOP -> {
+                // This message is still answered, so a rule can send a last reply. Later ones are not.
+                val chats = optedOut()
+                if (chat.key !in chats) {
+                    chats.add(chat.key)
+                    saveOptedOut(chats)
+                    lastReply = true
+                }
+            }
+
+            null -> Unit
+        }
+        return lastReply
+    }
+
+    private fun appLocale(): java.util.Locale {
+        val locales = withAppLanguage().resources.configuration.locales
+        return if (locales.isEmpty) java.util.Locale.getDefault() else locales.get(0)
+    }
+
     private fun process(event: StatusBarNotification, worker: Handler, session: ListenerSession) {
         val notification = event.notification
         if (event.key.length > MAX_EVENT_KEY) return
@@ -155,22 +181,7 @@ class ReplyListener : NotificationListenerService() {
         if (NeverReply.matches(prefs.neverReply, body)) {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
-        var lastReply = false
-        when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
-            OptCommand.RESUME -> optedOut().let { if (it.remove(chat.key)) saveOptedOut(it) }
-
-            OptCommand.STOP -> {
-                // This message is still answered, so a rule can send a last reply. Later ones are not.
-                val chats = optedOut()
-                if (chat.key !in chats) {
-                    chats.add(chat.key)
-                    saveOptedOut(chats)
-                    lastReply = true
-                }
-            }
-
-            null -> Unit
-        }
+        val lastReply = applyOptOut(chat, body)
         if (!lastReply && chat.key in optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
         when (allowed(chat.key)) {
             Guard.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
@@ -193,8 +204,7 @@ class ReplyListener : NotificationListenerService() {
             record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
             return
         }
-        val locales = withAppLanguage().resources.configuration.locales
-        val locale = if (locales.isEmpty) java.util.Locale.getDefault() else locales.get(0)
+        val locale = appLocale()
         val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), locale, Random.Default)
         if (plan.texts.isEmpty()) return
 
