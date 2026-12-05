@@ -94,6 +94,8 @@
     <string name="send_all">إرسال الكل</string>
     <string name="send_random">إرسال رد عشوائي</string>
     <string name="insert_placeholder">إدراج الاسم، الوقت…</string>
+    <string name="reply_type_text">نص</string>
+    <string name="reply_type">نوع الرد: %s</string>
     <string name="insert_title">إدراج في الرد</string>
     <string name="insert_section_sender">المرسل</string>
     <string name="insert_section_message">الرسالة</string>

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Adjust
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DataObject
@@ -88,6 +89,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -132,17 +134,13 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
     // Which reply the insert sheet writes into: the one whose { } icon was tapped.
     var target by rememberSaveable { mutableIntStateOf(0) }
     var inserting by rememberSaveable { mutableStateOf(false) }
-    EditorStep(2, stringResource(R.string.step_reply), accent = Accent.ORGANIZE) {
-        SwitchRow(
-            icon = Icons.Outlined.Block,
-            title = stringResource(R.string.silent_title),
-            supporting = stringResource(R.string.silent_info),
-            checked = rule.silent,
-            horizontalPadding = 0.dp,
-        ) { on ->
-            change { it.copy(silent = on) }
-        }
-        if (!rule.silent) {
+    EditorStep(
+        2, stringResource(R.string.step_reply), accent = Accent.ORGANIZE,
+        action = { ReplyTypePill(rule.silent) { silent -> change { it.copy(silent = silent) } } },
+    ) {
+        if (rule.silent) {
+            Hint(stringResource(R.string.silent_info))
+        } else {
             rule.replies.forEachIndexed { index, reply ->
                 OutlinedTextField(
                     value = reply,
@@ -151,7 +149,8 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                             change { it.copy(replies = it.replies.toMutableList().apply { set(index, text) }) }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    // The insert button below writes into the reply that was typed in last.
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) target = index },
                     label = {
                         Text(
                             if (rule.replies.size >
@@ -172,28 +171,22 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     } else {
                         null
                     },
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            FieldIconButton(Icons.Outlined.DataObject, stringResource(R.string.insert_placeholder)) {
-                                target = index
-                                inserting = true
-                            }
-                            if (rule.replies.size > 1) {
-                                FieldIconButton(Icons.Outlined.Close, stringResource(R.string.remove_reply, index + 1)) {
-                                    change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
-                                }
+                    trailingIcon = if (rule.replies.size > 1) {
+                        {
+                            FieldIconButton(Icons.Outlined.Close, stringResource(R.string.remove_reply, index + 1)) {
+                                change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
                             }
                         }
+                    } else {
+                        null
                     },
                 )
             }
-            if (rule.replies.size < Rule.MAX_REPLIES) {
-                AddButton(
-                    stringResource(R.string.add_reply),
-                    { change { it.copy(replies = it.replies + "") } },
-                    Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
-                )
-            }
+            ReplyTools(
+                canAdd = rule.replies.size < Rule.MAX_REPLIES,
+                onInsert = { inserting = true },
+                onAdd = { change { it.copy(replies = it.replies + "") } },
+            )
             if (rule.replies.size > 1) {
                 Segmented(
                     listOf(ReplyMode.ALL to stringResource(R.string.send_all), ReplyMode.RANDOM to stringResource(R.string.send_random)),
@@ -214,6 +207,53 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     ?.let { current.copy(replies = current.replies.toMutableList().apply { set(reply, it) }) } ?: current
             }
             inserting = false
+        }
+    }
+}
+
+/** Chooses between sending a reply and staying silent, from the end of the step heading. */
+@Composable
+private fun ReplyTypePill(silent: Boolean, onSilent: (Boolean) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val label = stringResource(if (silent) R.string.silent_title else R.string.reply_type_text)
+    Box {
+        StepPill(label, stringResource(R.string.reply_type, label)) { open = true }
+        DropdownMenu(shape = MaterialTheme.shapes.small, expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.reply_type_text)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ShortText, contentDescription = null) },
+                trailingIcon = { if (!silent) Icon(Icons.Outlined.Check, contentDescription = null) },
+                onClick = { open = false; onSilent(false) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.silent_title)) },
+                leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
+                trailingIcon = { if (silent) Icon(Icons.Outlined.Check, contentDescription = null) },
+                onClick = { open = false; onSilent(true) },
+            )
+        }
+    }
+}
+
+/** The quiet actions under the reply fields: insert a placeholder at the start, add a reply at the end. */
+@Composable
+private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onAdd: () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = onInsert, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+            Icon(Icons.Outlined.DataObject, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.insert_placeholder))
+        }
+        if (canAdd) {
+            TextButton(onClick = onAdd, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.add_reply))
+            }
         }
     }
 }
