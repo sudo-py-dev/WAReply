@@ -60,10 +60,10 @@ import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
-import com.wareply.app.ui.MoreOptionsScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.LogScreen
+import com.wareply.app.ui.MoreOptionsScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.PauseScreen

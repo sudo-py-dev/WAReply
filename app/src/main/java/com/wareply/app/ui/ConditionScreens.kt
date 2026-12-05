@@ -556,14 +556,20 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                 custom = picked == PauseChoice.CUSTOM
                 when (picked) {
                     PauseChoice.OFF -> change { it.copy(pauseMinutes = 0, once = false, pauseUntil = -1) }
+
                     PauseChoice.HOUR -> change { it.copy(pauseMinutes = 60, once = false, pauseUntil = -1) }
+
                     PauseChoice.DAY -> change { it.copy(pauseMinutes = 24 * 60, once = false, pauseUntil = -1) }
+
                     PauseChoice.WEEK -> change { it.copy(pauseMinutes = Rule.MAX_PAUSE, once = false, pauseUntil = -1) }
+
                     PauseChoice.ONCE -> change { it.copy(pauseMinutes = 0, once = true, pauseUntil = -1) }
+
                     PauseChoice.UNTIL -> {
                         change { it.copy(pauseMinutes = 0, once = false, pauseUntil = it.pauseUntil.takeIf { m -> m >= 0 } ?: (9 * 60)) }
                         pickingTime = true
                     }
+
                     PauseChoice.CUSTOM -> change { it.copy(once = false, pauseUntil = -1) }
                 }
             }
