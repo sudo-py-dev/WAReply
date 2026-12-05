@@ -1,115 +1,76 @@
-// The reply half of the rule editor: reply texts and the online sources.
+// The reply half of the rule editor: what the rule answers with, its texts and formatting.
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.wareply.app.ui
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.LastPage
 import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.Adjust
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DataObject
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.FindInPage
-import androidx.compose.material.icons.outlined.Functions
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.FormatBold
+import androidx.compose.material.icons.outlined.FormatItalic
+import androidx.compose.material.icons.outlined.FormatStrikethrough
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PauseCircle
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Spellcheck
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TextFormat
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.TextFieldValue
 import com.wareply.app.R
-import com.wareply.app.rules.MatchResult
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.ReplyMode
 import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Accent
@@ -120,7 +81,6 @@ import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
-import kotlin.math.roundToInt
 
 /** Online replies: pick one source, fill one field, press Test. Sources the rule already uses show first. */
 private sealed interface WebTest {
@@ -129,27 +89,60 @@ private sealed interface WebTest {
     data class Done(val check: WebReply.Check, val sample: String) : WebTest
 }
 
+/** What a rule answers with. Written replies stay as the fallback of every online kind. */
+internal enum class ReplyKind { TEXT, AI, SHEET, WEB, SILENT }
+
+private fun ReplyKind.source(): WebReply.Source? = when (this) {
+    ReplyKind.AI -> WebReply.Source.AI
+    ReplyKind.SHEET -> WebReply.Source.SHEET
+    ReplyKind.WEB -> WebReply.Source.WEB
+    ReplyKind.TEXT, ReplyKind.SILENT -> null
+}
+
+/** The kind a saved rule shows as: silent first, then the first online source it uses. */
+internal fun replyKind(rule: Rule): ReplyKind = when {
+    rule.silent -> ReplyKind.SILENT
+    WebReply.Source.WEB.hasSettings(rule) -> ReplyKind.WEB
+    WebReply.Source.AI.hasSettings(rule) -> ReplyKind.AI
+    WebReply.Source.SHEET.hasSettings(rule) -> ReplyKind.SHEET
+    else -> ReplyKind.TEXT
+}
+
 @Composable
 internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
-    // Which reply the insert sheet writes into: the one whose { } icon was tapped.
+    // Which reply the insert and format actions write into: the one typed in last.
     var target by rememberSaveable { mutableIntStateOf(0) }
     var inserting by rememberSaveable { mutableStateOf(false) }
+    // An online kind can be chosen before its field is filled, so the choice is kept apart from the rule.
+    var kind by rememberSaveable(rule.id) { mutableStateOf(replyKind(rule)) }
+    if (rule.silent != (kind == ReplyKind.SILENT)) kind = replyKind(rule)
+    // Each reply's field state with its cursor, so placeholders and formatting go where the user is typing.
+    val fields = remember(rule.id) { mutableStateMapOf<Int, TextFieldValue>() }
+    fun field(index: Int): TextFieldValue {
+        val text = rule.replies[index]
+        return fields[index]?.takeIf { it.text == text } ?: TextFieldValue(text, TextRange(text.length))
+    }
     EditorStep(
         2, stringResource(R.string.step_reply), accent = Accent.ORGANIZE,
-        action = { ReplyTypePill(rule.silent) { silent -> change { it.copy(silent = silent) } } },
+        action = { ReplyTypePill(rule, kind, change) { kind = it } },
     ) {
-        if (rule.silent) {
-            Hint(stringResource(R.string.silent_info))
+        if (kind == ReplyKind.SILENT) {
+            Hint(stringResource(R.string.type_silent_info))
         } else {
+            kind.source()?.let { source ->
+                OnlineSourceFields(rule, source, change)
+                Text(stringResource(R.string.fallback_title), style = MaterialTheme.typography.titleSmall)
+            }
             rule.replies.forEachIndexed { index, reply ->
                 OutlinedTextField(
-                    value = reply,
-                    onValueChange = { text ->
-                        if (text.length <= Rule.MAX_REPLY) {
-                            change { it.copy(replies = it.replies.toMutableList().apply { set(index, text) }) }
+                    value = field(index),
+                    onValueChange = { value ->
+                        if (value.text.length <= Rule.MAX_REPLY) {
+                            fields[index] = value
+                            if (value.text != reply) change { it.copy(replies = it.replies.toMutableList().apply { set(index, value.text) }) }
                         }
                     },
-                    // The insert button below writes into the reply that was typed in last.
+                    // The insert and format actions below write into the reply that was typed in last.
                     modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) target = index },
                     label = {
                         Text(
@@ -174,6 +167,7 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     trailingIcon = if (rule.replies.size > 1) {
                         {
                             FieldIconButton(Icons.Outlined.Close, stringResource(R.string.remove_reply, index + 1)) {
+                                fields.clear()
                                 change { it.copy(replies = it.replies.filterIndexed { i, _ -> i != index }) }
                             }
                         }
@@ -182,9 +176,18 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     },
                 )
             }
+            // Applies [edit] to the reply in focus at its cursor, and keeps the new cursor.
+            fun edit(edit: (ReplyEdit) -> ReplyEdit?) {
+                val index = target.coerceIn(0, rule.replies.lastIndex)
+                val current = field(index)
+                val result = edit(ReplyEdit(current.text, current.selection.start, current.selection.end)) ?: return
+                fields[index] = TextFieldValue(result.text, TextRange(result.start, result.end))
+                change { it.copy(replies = it.replies.toMutableList().apply { set(index, result.text) }) }
+            }
             ReplyTools(
                 canAdd = rule.replies.size < Rule.MAX_REPLIES,
                 onInsert = { inserting = true },
+                onFormat = { format -> edit { ReplyText.wrap(it, format) } },
                 onAdd = { change { it.copy(replies = it.replies + "") } },
             )
             if (rule.replies.size > 1) {
@@ -193,60 +196,113 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     rule.replyMode,
                 ) { mode -> change { it.copy(replyMode = mode) } }
             }
-            OnlineReplyOptions(rule, change)
-        }
-    }
-    if (inserting) {
-        InsertSheet(
-            captures = rule.kind == TriggerKind.TEXT && rule.matchType == MatchType.REGEX,
-            onDismiss = { inserting = false },
-        ) { token ->
-            val reply = target.coerceIn(0, rule.replies.lastIndex)
-            change { current ->
-                insertToken(current.replies[reply], token)
-                    ?.let { current.copy(replies = current.replies.toMutableList().apply { set(reply, it) }) } ?: current
+            if (inserting) {
+                InsertSheet(
+                    captures = rule.kind == TriggerKind.TEXT && rule.matchType == MatchType.REGEX,
+                    onDismiss = { inserting = false },
+                ) { token ->
+                    edit { ReplyText.insert(it, token) }
+                    inserting = false
+                }
             }
-            inserting = false
         }
     }
 }
 
-/** Chooses between sending a reply and staying silent, from the end of the step heading. */
 @Composable
-private fun ReplyTypePill(silent: Boolean, onSilent: (Boolean) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val label = stringResource(if (silent) R.string.silent_title else R.string.reply_type_text)
-    Box {
-        StepPill(label, stringResource(R.string.reply_type, label)) { open = true }
-        DropdownMenu(shape = MaterialTheme.shapes.small, expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.reply_type_text)) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ShortText, contentDescription = null) },
-                trailingIcon = { if (!silent) Icon(Icons.Outlined.Check, contentDescription = null) },
-                onClick = { open = false; onSilent(false) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.silent_title)) },
-                leadingIcon = { Icon(Icons.Outlined.Block, contentDescription = null) },
-                trailingIcon = { if (silent) Icon(Icons.Outlined.Check, contentDescription = null) },
-                onClick = { open = false; onSilent(true) },
-            )
+private fun ReplyKind.title(): String = stringResource(
+    when (this) {
+        ReplyKind.TEXT -> R.string.reply_type_text
+        ReplyKind.AI -> R.string.online_ai
+        ReplyKind.SHEET -> R.string.online_sheet
+        ReplyKind.WEB -> R.string.online_web
+        ReplyKind.SILENT -> R.string.silent_title
+    },
+)
+
+private fun ReplyKind.icon(): ImageVector = when (this) {
+    ReplyKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
+    ReplyKind.AI -> Icons.Outlined.AutoAwesome
+    ReplyKind.SHEET -> Icons.Outlined.TableChart
+    ReplyKind.WEB -> Icons.Outlined.Link
+    ReplyKind.SILENT -> Icons.Outlined.Block
+}
+
+private fun ReplyKind.info(): Int = when (this) {
+    ReplyKind.TEXT -> R.string.type_text_info
+    ReplyKind.AI -> R.string.type_ai_info
+    ReplyKind.SHEET -> R.string.type_sheet_info
+    ReplyKind.WEB -> R.string.type_web_info
+    ReplyKind.SILENT -> R.string.type_silent_info
+}
+
+/** The rule set to [kind]: other online sources removed, so only one ever answers. */
+private fun Rule.withKind(kind: ReplyKind): Rule = WebReply.Source.entries
+    .filter { it != kind.source() }
+    .fold(this) { rule, source -> source.removeFrom(rule) }
+    .copy(silent = kind == ReplyKind.SILENT)
+
+/**
+ * Picks what the rule answers with, from the end of the step heading. Switching away from an
+ * online source that is already set up asks first, since its settings are removed.
+ */
+@Composable
+private fun ReplyTypePill(rule: Rule, kind: ReplyKind, change: ((Rule) -> Rule) -> Unit, onKind: (ReplyKind) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var pending by rememberSaveable { mutableStateOf<ReplyKind?>(null) }
+    val focus = LocalFocusManager.current
+    val label = kind.title()
+    StepPill(label, stringResource(R.string.reply_type, label)) { open = true }
+    fun apply(next: ReplyKind) {
+        focus.clearFocus()
+        change { it.withKind(next) }
+        onKind(next)
+    }
+    if (open) {
+        OptionSheet(
+            title = stringResource(R.string.reply_type_question),
+            options = ReplyKind.entries.map { SheetOption(it, it.title(), stringResource(it.info()), it.icon()) },
+            selected = kind,
+            onDismiss = { open = false },
+        ) { next ->
+            open = false
+            val loses = WebReply.Source.entries.any { it != next.source() && it.hasSettings(rule) }
+            if (loses) pending = next else apply(next)
         }
+    }
+    pending?.let { next ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.type_change_title)) },
+            text = { Text(stringResource(R.string.online_reset_info)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pending = null
+                    apply(next)
+                }) { Text(stringResource(R.string.type_change_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }
 
-/** The quiet actions under the reply fields: insert a placeholder at the start, add a reply at the end. */
+/** The quiet actions under the reply fields: insert a placeholder and format at the start, add a reply at the end. */
 @Composable
-private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onAdd: () -> Unit) {
+private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onFormat: (Format) -> Unit, onAdd: () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(onClick = onInsert, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
-            Icon(Icons.Outlined.DataObject, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(stringResource(R.string.insert_placeholder))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onInsert, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+                Icon(Icons.Outlined.DataObject, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.insert_placeholder))
+            }
+            FormatMenu(onFormat)
         }
         if (canAdd) {
             TextButton(onClick = onAdd, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
@@ -258,37 +314,39 @@ private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onAdd: () -> Unit)
     }
 }
 
+/** WhatsApp's bold, italic, strikethrough and monospace marks, wrapped around the selected text. */
 @Composable
-private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
-    val configured = WebReply.Source.entries.filter { it.hasSettings(rule) }
-    var expanded by rememberSaveable(rule.id) { mutableStateOf(configured.isNotEmpty()) }
-    var source by rememberSaveable(rule.id) { mutableStateOf(WebReply.firstSource(rule)) }
-    var resetting by rememberSaveable(rule.id) { mutableStateOf(false) }
-    val focus = LocalFocusManager.current
-    val actionSize = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
-    OutlinedButton(
-        contentPadding = UiSize.buttonPadding,
-        onClick = { expanded = !expanded }, modifier = actionSize,
-    ) {
-        Text(
-            stringResource(if (expanded) R.string.hide_online_replies else R.string.show_online_replies),
-            Modifier.weight(1f).padding(end = Space.s),
-        )
-        DisclosureIcon(expanded)
+private fun FormatMenu(onFormat: (Format) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(UiSize.touchTarget)) {
+            Icon(Icons.Outlined.TextFormat, contentDescription = stringResource(R.string.format_text))
+        }
+        DropdownMenu(shape = MaterialTheme.shapes.small, expanded = open, onDismissRequest = { open = false }) {
+            listOf(
+                Triple(Format.BOLD, R.string.format_bold, Icons.Outlined.FormatBold),
+                Triple(Format.ITALIC, R.string.format_italic, Icons.Outlined.FormatItalic),
+                Triple(Format.STRIKE, R.string.format_strike, Icons.Outlined.FormatStrikethrough),
+                Triple(Format.MONO, R.string.format_mono, Icons.Outlined.Code),
+            ).forEach { (format, name, icon) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(name)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onFormat(format)
+                    },
+                )
+            }
+        }
     }
-    if (!expanded) return
+}
+
+/** The settings of the online source the rule answers with. Written replies follow as the fallback. */
+@Composable
+private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Rule) -> Rule) -> Unit) {
     var info by remember { mutableStateOf<InfoTopic?>(null) }
     info?.let { InfoTopicSheet(it, onDismiss = { info = null }) }
-    Hint(stringResource(if (configured.isEmpty()) R.string.online_written_status else R.string.online_reply_order))
-    val options = listOf(
-        WebReply.Source.WEB to stringResource(R.string.online_web),
-        WebReply.Source.AI to stringResource(R.string.online_ai),
-        WebReply.Source.SHEET to stringResource(R.string.online_sheet),
-    )
-    Segmented(
-        options,
-        source,
-    ) { source = it }
     when (source) {
         WebReply.Source.WEB -> WebSourceFields(rule, change)
 
@@ -318,43 +376,6 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
                 supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
             )
         }
-    }
-    if (configured.size > 1 && source in configured) {
-        val label = options.first { it.first == source }.second
-        TextButton(
-            onClick = {
-                focus.clearFocus()
-                change(source::removeFrom)
-            },
-            modifier = actionSize,
-            contentPadding = UiSize.buttonPadding,
-        ) { Text(stringResource(R.string.remove_name, label), textAlign = TextAlign.Center) }
-    }
-    if (configured.isNotEmpty()) {
-        OutlinedButton(
-            onClick = {
-                focus.clearFocus()
-                resetting = true
-            },
-            modifier = actionSize,
-            contentPadding = UiSize.buttonPadding,
-        ) { Text(stringResource(R.string.online_use_written_only), textAlign = TextAlign.Center) }
-    }
-    if (resetting) {
-        AlertDialog(
-            onDismissRequest = { resetting = false },
-            title = { Text(stringResource(R.string.online_use_written_only)) },
-            text = { Text(stringResource(R.string.online_reset_info)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    change(WebReply::writtenOnly)
-                    resetting = false
-                }) { Text(stringResource(R.string.online_use_written_only)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { resetting = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 
