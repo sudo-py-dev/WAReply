@@ -59,6 +59,20 @@ enum class Page {
     AI,
     PRIVACY,
     LICENSES,
+    WIZARD,
+}
+
+/** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
+fun createdNotice(automationOn: Boolean): Notice = if (automationOn) Notice.CREATED else Notice.CREATED_OFF
+
+/** [settings] with [rule] added at the end, or null when it is a duplicate id or the list is full. */
+internal fun withNewRule(settings: RuleSettings, rule: Rule): RuleSettings? =
+    if (settings.rules.size >= Rule.MAX_RULES || settings.rules.any { it.id == rule.id }) null else settings.copy(rules = settings.rules + rule)
+
+/** [settings] without [id]. Automation turns itself off when no rule is left, as after a delete. */
+internal fun withoutNewRule(settings: RuleSettings, id: String): RuleSettings {
+    val rules = settings.rules.filterNot { it.id == id }
+    return RuleSettings(rules, settings.enabled && rules.isNotEmpty())
 }
 
 /** The notice after a save: it points at the switch when automation is still off, so a saved rule is never silently idle. */
@@ -76,6 +90,8 @@ enum class Notice {
     RESTORE_TOO_MANY,
     STATS_SAVED,
     STATS_FAILED,
+    CREATED,
+    CREATED_OFF,
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
@@ -149,6 +165,7 @@ class AppViewModel @JvmOverloads constructor(
 
     private val saves = WriteTracker(RuleSettings())
     private var lastDeleted: List<Pair<Int, Rule>> = emptyList()
+    private var lastCreated: String? = null
     private var beforeRestore: List<Rule>? = null
     val ui: StateFlow<UiState> = state.asStateFlow()
 
@@ -365,6 +382,33 @@ class AppViewModel @JvmOverloads constructor(
     }
 
     fun noticeShown() = state.update { it.copy(notice = null) }
+
+    /** Opens the step-by-step setup, unless the rule list is already full. */
+    fun openWizard() {
+        if (state.value.settings.rules.size < Rule.MAX_RULES) openScreen(Page.WIZARD)
+    }
+
+    /** Saves a rule the wizard built and closes the wizard. The rule is checked like any saved rule. */
+    fun addRule(rule: Rule) {
+        val clean = RuleStore.sanitize(rule)
+        if (RuleEngine.problems(clean).isNotEmpty()) return
+        val settings = state.value.settings
+        val updated = withNewRule(settings, clean) ?: return
+        lastCreated = clean.id
+        persist(updated, createdNotice(settings.enabled)) { s -> s.copy(screens = s.screens.filterNot { it == Page.WIZARD }) }
+    }
+
+    /** Closes the wizard and opens the full editor on the rule it built, to change more options before saving. */
+    fun editWizardRule(rule: Rule) = state.update {
+        it.copy(screens = it.screens.filterNot { page -> page == Page.WIZARD }, stack = listOf(Draft(rule, null)), notice = null)
+    }
+
+    /** Removes the rule the wizard just added, for the Undo on its snackbar. */
+    fun undoCreate() {
+        val id = lastCreated ?: return
+        lastCreated = null
+        persist(withoutNewRule(state.value.settings, id))
+    }
 
     /** Opens a screen on top of the current screen. */
     fun openScreen(page: Page) = state.update {

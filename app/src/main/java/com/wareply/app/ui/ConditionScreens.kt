@@ -350,6 +350,19 @@ private fun Rule.withoutWindow(index: Int): Rule = when {
     else -> this
 }
 
+/** One time window with its own time dialog, for the setup wizard. */
+@Composable
+internal fun ScheduleOptions(schedule: Schedule, onChange: (Schedule) -> Unit) {
+    var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    TimeWindow(schedule, removable = false, onChange = onChange, onEdit = { start -> editing = start }, onRemove = {})
+    editing?.let { start ->
+        TimeDialog(if (start) schedule.start else schedule.end, onDismiss = { editing = null }) { minute ->
+            onChange(if (start) schedule.copy(start = minute) else schedule.copy(end = minute))
+            editing = null
+        }
+    }
+}
+
 /** One time window: an all-day switch, the days as round toggles, and its start and end times. */
 @Composable
 private fun TimeWindow(
