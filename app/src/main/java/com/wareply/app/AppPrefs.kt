@@ -66,7 +66,7 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
 
         @SuppressLint("UseKtx")
-        set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
+        private set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
 
     /** The app that gets a broadcast after each sent reply. Off by default. */
     var automationEvents: EventTarget
