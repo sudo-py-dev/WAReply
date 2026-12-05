@@ -70,8 +70,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
@@ -388,7 +386,7 @@ private fun SimilarityControl(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
 
 @Composable
 private fun RegexField(rule: Rule, error: Int?, change: ((Rule) -> Rule) -> Unit) {
-    OutlinedTextField(
+    ChatTextField(
         value = rule.trigger,
         onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
         modifier = Modifier.fillMaxWidth(),
@@ -524,7 +522,7 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
     val colors = MaterialTheme.colorScheme
     val result = if (sample.isBlank()) null else RuleEngine.matchesText(rule, sample)
     val score = if (sample.isBlank()) null else RuleEngine.closestSimilarity(rule, sample)
-    OutlinedTextField(
+    ChatTextField(
         value = sample,
         onValueChange = onSample,
         modifier = modifier.fillMaxWidth(),
@@ -534,11 +532,6 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
         leadingIcon = { Icon(Icons.Outlined.Science, contentDescription = null) },
         trailingIcon = { FieldIconButton(Icons.Outlined.Close, stringResource(R.string.close_test), onClick = onClose) },
         isError = result == MatchResult.INVALID,
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = colors.surfaceContainerHigh,
-            focusedContainerColor = colors.surfaceContainerHigh,
-            unfocusedBorderColor = Color.Transparent,
-        ),
         supportingText = result?.let {
             {
                 val matched = it == MatchResult.MATCH
@@ -582,7 +575,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
         icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text(stringResource(R.string.rename)) },
         text = {
-            OutlinedTextField(
+            ChatTextField(
                 value = name,
                 onValueChange = { if (it.length <= Rule.MAX_NAME) name = it },
                 label = { Text(stringResource(R.string.rule_name)) },

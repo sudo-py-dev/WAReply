@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -286,14 +285,14 @@ private fun MessageTester(state: UiState) {
     var ranChat by remember { mutableStateOf<Conversation?>(null) }
     SectionHeader(stringResource(R.string.test_title))
     Hint(stringResource(R.string.test_info))
-    OutlinedTextField(
+    ChatTextField(
         value = message,
         onValueChange = { message = it.take(Rule.MAX_MESSAGE); result = null },
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.test_message)) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
     )
-    OutlinedTextField(
+    ChatTextField(
         value = sender,
         onValueChange = { sender = it.take(Rule.MAX_NAME_ENTRY); result = null },
         modifier = Modifier.fillMaxWidth(),

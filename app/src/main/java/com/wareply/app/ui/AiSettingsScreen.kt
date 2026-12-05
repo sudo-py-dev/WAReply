@@ -40,8 +40,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -119,8 +118,10 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 }
             }
         }
-        OutlinedSecureTextField(
+        SecureTextField(
             state = keyState,
+            shape = chatFieldShape,
+            colors = chatFieldColors(),
             modifier = Modifier.fillMaxWidth().padding(top = Space.s),
             label = { Text(stringResource(R.string.ai_key)) },
             leadingIcon = { Icon(Icons.Outlined.Key, contentDescription = null) },
@@ -139,7 +140,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
-        OutlinedTextField(
+        ChatTextField(
             value = model,
             onValueChange = { if (it.length <= AiReply.MAX_MODEL) { model = it; prefs.aiModel = it; test = AiTest.Idle } },
             modifier = Modifier.fillMaxWidth(),
@@ -151,7 +152,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
         )
         if (provider == AiProvider.CUSTOM) {
             val bad = !WebReply.validUrl(endpoint)
-            OutlinedTextField(
+            ChatTextField(
                 value = endpoint,
                 onValueChange = {
                     if (it.length <= WebReply.MAX_URL) {
@@ -220,7 +221,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
         SectionHeader(stringResource(R.string.log_webhook_title))
         Hint(stringResource(R.string.log_webhook_info))
         val badLog = logUrl.isNotBlank() && !WebReply.validUrl(logUrl)
-        OutlinedTextField(
+        ChatTextField(
             value = logUrl,
             onValueChange = { text ->
                 if (text.length <= WebReply.MAX_URL) {
@@ -247,7 +248,7 @@ private fun ProviderPicker(provider: AiProvider, onSelect: (AiProvider) -> Unit)
     var expanded by remember { mutableStateOf(false) }
     val customLabel = stringResource(R.string.ai_custom)
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
+        ChatTextField(
             value = provider.title.ifEmpty { customLabel },
             onValueChange = {},
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),

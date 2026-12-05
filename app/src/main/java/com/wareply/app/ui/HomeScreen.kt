@@ -59,7 +59,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -289,7 +288,7 @@ private fun SearchBar(
     var filterOpen by remember { mutableStateOf(false) }
     val filterLabel = stringResource(filter.label())
     val active = filter != RuleSearch.Filter.ALL
-    OutlinedTextField(
+    ChatTextField(
         value = query,
         onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
         modifier = Modifier.fillMaxWidth(),

@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -243,7 +242,7 @@ internal fun GoalChoices(onChoose: (WizardGoal) -> Unit) {
 @Composable
 private fun KeywordsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
     Hint(stringResource(R.string.wizard_keywords_hint))
-    OutlinedTextField(
+    ChatTextField(
         value = answers.keywords,
         onValueChange = { if (it.length <= Rule.MAX_TRIGGER) onChange(answers.copy(keywords = it)) },
         modifier = Modifier.fillMaxWidth(),
@@ -256,7 +255,7 @@ private fun KeywordsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Un
 @Composable
 private fun ReplyStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
     Hint(stringResource(R.string.wizard_reply_hint))
-    OutlinedTextField(
+    ChatTextField(
         value = answers.reply,
         onValueChange = { if (it.length <= Rule.MAX_REPLY) onChange(answers.copy(reply = it)) },
         modifier = Modifier.fillMaxWidth(),
@@ -305,7 +304,7 @@ private fun OptionsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Uni
     options.forEachIndexed { index, option ->
         SectionCard(null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                OutlinedTextField(
+                ChatTextField(
                     value = option.answer,
                     onValueChange = { if (it.length <= Rule.MAX_TRIGGER) update(index, option.copy(answer = it)) },
                     modifier = Modifier.weight(1f),
@@ -327,7 +326,7 @@ private fun OptionsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Uni
                     Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.wizard_option_remove, option.answer))
                 }
             }
-            OutlinedTextField(
+            ChatTextField(
                 value = option.reply,
                 onValueChange = { if (it.length <= Rule.MAX_REPLY) update(index, option.copy(reply = it)) },
                 modifier = Modifier.fillMaxWidth(),

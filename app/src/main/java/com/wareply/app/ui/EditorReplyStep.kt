@@ -42,7 +42,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -134,7 +133,7 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                 Text(stringResource(R.string.fallback_title), style = MaterialTheme.typography.titleSmall)
             }
             rule.replies.forEachIndexed { index, reply ->
-                OutlinedTextField(
+                ChatTextField(
                     value = field(index),
                     onValueChange = { value ->
                         if (value.text.length <= Rule.MAX_REPLY) {
@@ -345,7 +344,7 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
     when (source) {
         WebReply.Source.WEB -> WebSourceFields(rule, change)
 
-        WebReply.Source.AI -> OutlinedTextField(
+        WebReply.Source.AI -> ChatTextField(
             value = rule.aiPrompt,
             onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
             modifier = Modifier.fillMaxWidth(),
@@ -358,7 +357,7 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
 
         WebReply.Source.SHEET -> {
             val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
-            OutlinedTextField(
+            ChatTextField(
                 value = rule.sheetUrl,
                 onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
                 modifier = Modifier.fillMaxWidth(),
@@ -379,7 +378,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     val worker = remember { SafeWorker() }
     var test by remember(rule.id, rule.webUrl, rule.webHeaders) { mutableStateOf<WebTest>(WebTest.Idle) }
     val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
-    OutlinedTextField(
+    ChatTextField(
         value = rule.webUrl,
         onValueChange = { text ->
             if (text.length <= WebReply.MAX_URL) {
@@ -396,7 +395,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     )
     if (rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()) {
         val badHeaders = WebReply.headers(rule.webHeaders) == null
-        OutlinedTextField(
+        ChatTextField(
             value = rule.webHeaders,
             onValueChange = { text ->
                 if (text.length <= WebReply.MAX_HEADERS_TEXT) {
