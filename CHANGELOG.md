@@ -2,6 +2,16 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.0 (2026-12-05)
+
+First stable release. It rolls up the three alpha builds, with no new behavior since alpha.3.
+
+- Reply rules, schedules and delays, follow-up menus, reply log and checkup, battery setup guides, backups, statistics and Tasker and MacroDroid switches.
+- Web, AI and Google Sheets replies, set up by you, with the internet used only for these (and for update checks in the GitHub build).
+- Settings in two pages (Rule defaults, Reply safeguards) and a WhatsApp apps page to choose which WhatsApp apps get replies.
+- English, Hebrew and Arabic.
+- Three signed APKs: the GitHub build with in-app updates, the F-Droid build and the Play build.
+
 ## 0.1.0-alpha.3
 
 ### Added
