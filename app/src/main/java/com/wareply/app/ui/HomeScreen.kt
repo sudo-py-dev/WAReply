@@ -223,7 +223,7 @@ fun HomeScreen(
                         SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
                             when (step) {
                                 SetupStep.ACCESS -> openAccessSettings()
-                                SetupStep.RULE -> vm.newRule()
+                                SetupStep.RULE -> vm.openWizard()
                                 SetupStep.TURN_ON -> if (accessGranted) vm.setEnabled(true) else openAccessSettings()
                             }
                         }
@@ -236,7 +236,7 @@ fun HomeScreen(
                     }
                 }
                 // The checklist already offers "Add your first rule", so the empty panel is only for later.
-                if (state.loaded && rules.isEmpty() && !showSetup) item { EmptyRules(vm::newRule) }
+                if (state.loaded && rules.isEmpty() && !showSetup) item { EmptyRules(vm::openWizard, vm::newRule) }
                 if (state.loaded && rules.isEmpty()) item { TemplateList(vm) }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
@@ -588,7 +588,7 @@ private fun TemplateList(vm: AppViewModel) {
 }
 
 @Composable
-private fun EmptyRules(onNewRule: () -> Unit) {
+private fun EmptyRules(onWizard: () -> Unit, onNewRule: () -> Unit) {
     TonalPanel {
         Column(
             Modifier.fillMaxWidth().padding(Space.xl),
@@ -601,7 +601,8 @@ private fun EmptyRules(onNewRule: () -> Unit) {
                 stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AddButton(stringResource(R.string.new_rule), onNewRule, prominent = true)
+            AddButton(stringResource(R.string.wizard_title), onWizard, prominent = true)
+            AddButton(stringResource(R.string.new_rule), onNewRule)
         }
     }
 }

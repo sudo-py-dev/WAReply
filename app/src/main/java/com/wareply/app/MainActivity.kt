@@ -70,6 +70,7 @@ import com.wareply.app.ui.PauseScreen
 import com.wareply.app.ui.PhoneStatus
 import com.wareply.app.ui.PrivacyScreen
 import com.wareply.app.ui.ReplySafeguardsScreen
+import com.wareply.app.ui.RuleWizardScreen
 import com.wareply.app.ui.SettingsScreen
 import com.wareply.app.ui.StatsScreen
 import com.wareply.app.ui.TimeLimitScreen
@@ -117,6 +118,8 @@ class MainActivity : ComponentActivity() {
         var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
         val saved = stringResource(R.string.saved)
+        val created = stringResource(R.string.wizard_created)
+        val createdOff = stringResource(R.string.wizard_created_off)
         val savedOff = stringResource(R.string.saved_off)
         val turnOn = stringResource(R.string.turn_on)
         val failed = stringResource(R.string.save_failed)
@@ -165,6 +168,16 @@ class MainActivity : ComponentActivity() {
                     Notice.STATS_SAVED -> snackbar.showSnackbar(statsSaved)
 
                     Notice.STATS_FAILED -> snackbar.showSnackbar(statsFailed, duration = SnackbarDuration.Long)
+
+                    Notice.CREATED ->
+                        if (snackbar.showSnackbar(created, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            vm.undoCreate()
+                        }
+
+                    Notice.CREATED_OFF ->
+                        if (snackbar.showSnackbar(createdOff, turnOn, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            if (phone.access) vm.setEnabled(true) else openAccessSettings()
+                        }
                 }
             }
         }
@@ -195,6 +208,8 @@ class MainActivity : ComponentActivity() {
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
 
                 page == Page.AI -> AiSettingsScreen(vm)
+
+                page == Page.WIZARD -> RuleWizardScreen(vm)
 
                 page == Page.AUTOMATION -> AutomationScreen(vm)
 
