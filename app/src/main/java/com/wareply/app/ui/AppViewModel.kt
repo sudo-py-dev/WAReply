@@ -444,12 +444,7 @@ class AppViewModel @JvmOverloads constructor(
             try {
                 resolver.openInputStream(uri)?.use { input ->
                     // Read one byte past the limit to tell a full file from a cut-off one.
-                    val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
-                    if (bytes.size > Backup.MAX_BYTES) {
-                        null
-                    } else {
-                        Backup.read(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
-                    }
+                    Backup.read(input.readNBytesCompat(Backup.MAX_BYTES + 1))
                 }
             } catch (_: IOException) {
                 null

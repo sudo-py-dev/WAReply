@@ -5,6 +5,8 @@ package com.wareply.app.rules
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
 import java.util.UUID
 
 @Serializable
@@ -27,8 +29,24 @@ object Backup {
     fun export(rules: List<Rule>): String =
         json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map { RuleStore.sanitize(it).copy(webHeaders = "") }))
 
+    /**
+     * The rules in a backup file's bytes, or null. Anything over [MAX_BYTES] or not valid UTF-8 is
+     * refused rather than read with replacement characters.
+     */
+    fun read(bytes: ByteArray): List<Rule>? {
+        if (bytes.size > MAX_BYTES) return null
+        val text = try {
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (_: CharacterCodingException) {
+            return null
+        }
+        return read(text)
+    }
+
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
-    fun read(text: String): List<Rule>? {
+    fun read(raw: String): List<Rule>? {
+        // Some editors put a byte order mark in front of a file they save.
+        val text = raw.removePrefix("\uFEFF")
         if (!boundedRuleJson(text, MAX_BYTES)) return null
         val file = try {
             json.decodeFromString(BackupFile.serializer(), text)
