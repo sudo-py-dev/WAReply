@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,19 +29,15 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FlashOn
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Schedule
@@ -82,13 +79,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -110,11 +107,10 @@ import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleSearch
-import com.wareply.app.rules.RuleTemplate
-import com.wareply.app.rules.RuleTemplates
 import com.wareply.app.rules.SetupStep
 import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
+import com.wareply.app.rules.WizardGoal
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
@@ -122,22 +118,31 @@ import com.wareply.app.ui.theme.accent
 import com.wareply.app.ui.theme.brandGreen
 import com.wareply.app.update.Updates
 import java.time.LocalDate
-import java.util.UUID
 
+/**
+ * The automation switch, compact in the top bar next to the app name: a short state word and a switch,
+ * read as "WAReply on". The whole pill toggles. Missing notification access has its own banner below.
+ */
 @Composable
-private fun AutomationSwitch(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
-    TonalPanel {
-        SwitchRow(
-            icon = Icons.Outlined.Autorenew,
-            title = stringResource(R.string.automation),
-            supporting = when {
-                !accessGranted && state.settings.enabled -> stringResource(R.string.access_title)
-                state.settings.enabled -> stringResource(R.string.status_on)
-                else -> stringResource(R.string.status_off)
-            },
-            checked = state.settings.enabled,
-            onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
+private fun AutomationToggle(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    val on = state.settings.enabled
+    val name = stringResource(R.string.automation)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(MaterialTheme.shapes.extraLarge)
+            .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) }
+            .semantics { contentDescription = name }
+            .heightIn(min = UiSize.touchTarget)
+            .padding(horizontal = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Text(
+            stringResource(if (on) R.string.switch_on else R.string.status_off),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (on) colors.primary else colors.onSurfaceVariant,
         )
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 
@@ -196,12 +201,16 @@ fun HomeScreen(
             TopAppBar(
                 title = { AppTitle() },
                 scrollBehavior = scroll,
-                actions = { HomeMenu(state, vm) },
+                actions = {
+                    if (state.loaded && rules.isNotEmpty()) AutomationToggle(state, accessGranted, vm, openAccessSettings)
+                    HomeMenu(state, vm)
+                },
             )
         },
         floatingActionButton = {
             if (showFab) {
-                NewRuleButton(vm::newRule, Modifier.onSizeChanged { fabHeight = it.height })
+                // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+                NewRuleButton({ vm.openWizard() }, Modifier.onSizeChanged { fabHeight = it.height })
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -230,14 +239,14 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
-                    item { AutomationSwitch(state, accessGranted, vm, openAccessSettings) }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
                 }
-                // The checklist already offers "Add your first rule", so the empty panel is only for later.
-                if (state.loaded && rules.isEmpty() && !showSetup) item { EmptyRules(vm::openWizard, vm::newRule) }
-                if (state.loaded && rules.isEmpty()) item { TemplateList(vm) }
+                // The checklist already explains the app, so the welcome text shows only without it.
+                if (state.loaded && rules.isEmpty()) {
+                    item { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
+                }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
@@ -550,59 +559,44 @@ private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, 
     }
 }
 
-/** One-tap starting points for a first rule. Each opens the editor with the rule filled in. */
+/**
+ * The empty rule list: one question with the kinds of rule to start from. Each choice opens the
+ * wizard at its next question. A quiet link under it opens the full editor on a blank rule.
+ */
 @Composable
-private fun TemplateList(vm: AppViewModel) {
-    val resources = LocalResources.current
-    fun open(template: RuleTemplate, name: Int, reply: Int, keywords: Int? = null) = vm.newRule(
-        RuleTemplates.build(
-            template, UUID.randomUUID().toString(), resources.getString(name), resources.getString(reply),
-            keywords?.let(resources::getString).orEmpty(),
-        ),
-    )
-    CardSurface {
-        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
-            Text(
-                stringResource(R.string.tpl_title),
-                Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            SettingRow(
-                Icons.Outlined.NotificationsOff, stringResource(R.string.tpl_away_name), stringResource(R.string.tpl_away_desc),
-                onClick = { open(RuleTemplate.AWAY, R.string.tpl_away_name, R.string.tpl_away_reply) },
-            )
-            SettingRow(
-                Icons.Outlined.AccessTime, stringResource(R.string.tpl_closed_name), stringResource(R.string.tpl_closed_desc),
-                onClick = { open(RuleTemplate.CLOSED, R.string.tpl_closed_name, R.string.tpl_closed_reply) },
-            )
-            SettingRow(
-                Icons.Outlined.ChatBubbleOutline, stringResource(R.string.tpl_welcome_name), stringResource(R.string.tpl_welcome_desc),
-                onClick = { open(RuleTemplate.WELCOME, R.string.tpl_welcome_name, R.string.tpl_welcome_reply) },
-            )
-            SettingRow(
-                Icons.Outlined.Info, stringResource(R.string.tpl_question_name), stringResource(R.string.tpl_question_desc),
-                onClick = { open(RuleTemplate.QUESTION, R.string.tpl_question_name, R.string.tpl_question_reply, R.string.tpl_question_keywords) },
-            )
+private fun FirstRule(showIntro: Boolean, onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        if (showIntro) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = Space.l, bottom = Space.s),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+                Text(
+                    stringResource(R.string.rules_empty_title),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun EmptyRules(onWizard: () -> Unit, onNewRule: () -> Unit) {
-    TonalPanel {
-        Column(
-            Modifier.fillMaxWidth().padding(Space.xl),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Space.m),
-        ) {
-            Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
-            Text(stringResource(R.string.rules_empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            Text(
-                stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AddButton(stringResource(R.string.wizard_title), onWizard, prominent = true)
-            AddButton(stringResource(R.string.new_rule), onNewRule)
+        CardSurface {
+            Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
+                Text(
+                    stringResource(R.string.wizard_q_goal),
+                    Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                GoalChoices(onGoal)
+            }
+        }
+        TextButton(onClick = onBlank, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = UiSize.touchTarget)) {
+            Text(stringResource(R.string.start_blank))
         }
     }
 }

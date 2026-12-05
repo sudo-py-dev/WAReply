@@ -16,8 +16,10 @@ import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
+import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
+import com.wareply.app.rules.WizardGoal
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
 import kotlinx.coroutines.CoroutineDispatcher
@@ -65,13 +67,20 @@ enum class Page {
 /** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
 fun createdNotice(automationOn: Boolean): Notice = if (automationOn) Notice.CREATED else Notice.CREATED_OFF
 
-/** [settings] with [rule] added at the end, or null when it is a duplicate id or the list is full. */
-internal fun withNewRule(settings: RuleSettings, rule: Rule): RuleSettings? =
-    if (settings.rules.size >= Rule.MAX_RULES || settings.rules.any { it.id == rule.id }) null else settings.copy(rules = settings.rules + rule)
+/**
+ * [settings] with [rule] and its [followUps] added at the end, or null when an id is already taken
+ * or they don't all fit. A menu from the wizard is saved this way, in one go.
+ */
+internal fun withNewRule(settings: RuleSettings, rule: Rule, followUps: List<Rule> = emptyList()): RuleSettings? {
+    val added = listOf(rule) + followUps
+    val taken = settings.rules.mapTo(mutableSetOf()) { it.id }
+    val fresh = added.map { it.id }.distinct().size == added.size && added.none { it.id in taken }
+    return if (!fresh || settings.rules.size + added.size > Rule.MAX_RULES) null else settings.copy(rules = settings.rules + added)
+}
 
-/** [settings] without [id]. Automation turns itself off when no rule is left, as after a delete. */
+/** [settings] without [id] and its follow-ups. Automation turns itself off when no rule is left, as after a delete. */
 internal fun withoutNewRule(settings: RuleSettings, id: String): RuleSettings {
-    val rules = settings.rules.filterNot { it.id == id }
+    val rules = settings.rules.filterNot { it.id == id || it.parentId == id }
     return RuleSettings(rules, settings.enabled && rules.isNotEmpty())
 }
 
@@ -117,6 +126,8 @@ data class UiState(
     val screens: List<Page> = emptyList(),
     /** True once the first-run checklist was finished; true until loaded so it never flashes. */
     val setupFinished: Boolean = true,
+    /** The goal chosen on the rule list before the wizard opened, so it starts at the next question. */
+    val wizardGoal: WizardGoal? = null,
 ) {
     private val top: Draft? get() = stack.lastOrNull()
     val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
@@ -149,6 +160,19 @@ internal fun openFollowUp(stack: List<Draft>, parent: Rule, child: Rule): List<D
     val top = stack.lastOrNull()
     if (top == null || top.rule.id != parent.id) return stack
     return stack.dropLast(1) + top.copy(rule = parent, original = parent, page = Page.FOLLOW_UPS) + Draft(child, null)
+}
+
+/**
+ * The follow-up the quick form describes: [existing] with a new answer and first reply, or a new exact-match
+ * follow-up of [parentId] with [newId]. Null when the answer or reply is missing or too long.
+ */
+internal fun quickFollowUp(parentId: String, existing: Rule?, newId: String, answer: String, reply: String): Rule? {
+    val child = if (existing == null) {
+        RuleWizard.followUp(parentId, newId, answer, reply)
+    } else {
+        RuleStore.sanitize(existing.copy(trigger = answer.trim(), replies = listOf(reply) + existing.replies.drop(1)))
+    }
+    return child.takeIf { RuleEngine.problems(it).isEmpty() }
 }
 
 class AppViewModel @JvmOverloads constructor(
@@ -304,7 +328,8 @@ class AppViewModel @JvmOverloads constructor(
         state.update {
             val rule = Rule(id = UUID.randomUUID().toString())
             val draft = Draft(RuleDefaults.apply(rule, AppPrefs(getApplication<Application>()).ruleDefaults), null)
-            it.copy(stack = listOf(draft), notice = null)
+            // From the wizard's "blank rule" link the wizard closes, so leaving the editor returns to the list.
+            it.copy(stack = listOf(draft), screens = it.screens.filterNot { page -> page == Page.WIZARD }, notice = null)
         }
     }
 
@@ -381,19 +406,48 @@ class AppViewModel @JvmOverloads constructor(
         persist(settings.copy(rules = upsert(settings.rules, parent))) { s -> s.copy(stack = openFollowUp(s.stack, parent, child)) }
     }
 
-    fun noticeShown() = state.update { it.copy(notice = null) }
-
-    /** Opens the step-by-step setup, unless the rule list is already full. */
-    fun openWizard() {
-        if (state.value.settings.rules.size < Rule.MAX_RULES) openScreen(Page.WIZARD)
+    /**
+     * Adds a follow-up, or changes the follow-up [id], from the quick form: what the person sends and
+     * the reply. Only the first reply is edited here, so extra replies set in the full editor stay.
+     * The open rule is saved first, since a follow-up needs a stored parent. Returns false when the
+     * follow-up can't be saved, so the form stays open.
+     */
+    fun saveFollowUp(id: String?, answer: String, reply: String): Boolean {
+        val parent = validated() ?: return false
+        val settings = state.value.settings
+        val existing = id?.let { childId -> settings.rules.firstOrNull { it.id == childId && it.parentId == parent.id } }
+        if (existing == null) {
+            if (settings.rules.size + (if (settings.rules.none { it.id == parent.id }) 2 else 1) > Rule.MAX_RULES) return false
+            if (state.value.depth >= Rule.MAX_DEPTH) return false
+        }
+        val child = quickFollowUp(parent.id, existing, UUID.randomUUID().toString(), answer, reply) ?: return false
+        persist(settings.copy(rules = upsert(upsert(settings.rules, parent), child))) { s ->
+            // The parent is stored now, so its editor no longer counts as new or changed.
+            val top = s.stack.lastOrNull()
+            if (top == null || top.rule.id != parent.id) s else s.copy(stack = s.stack.dropLast(1) + top.copy(rule = parent, original = parent))
+        }
+        return true
     }
 
-    /** Saves a rule the wizard built and closes the wizard. The rule is checked like any saved rule. */
-    fun addRule(rule: Rule) {
+    fun noticeShown() = state.update { it.copy(notice = null) }
+
+    /** Opens the step-by-step setup, unless the rule list is already full. A [goal] skips the first question. */
+    fun openWizard(goal: WizardGoal? = null) {
+        if (state.value.settings.rules.size >= Rule.MAX_RULES) return
+        state.update { it.copy(wizardGoal = goal) }
+        openScreen(Page.WIZARD)
+    }
+
+    /**
+     * Saves a rule the wizard built, with the follow-up replies of a menu, and closes the wizard.
+     * Every rule is checked like any saved rule.
+     */
+    fun addRule(rule: Rule, followUps: List<Rule> = emptyList()) {
         val clean = RuleStore.sanitize(rule)
-        if (RuleEngine.problems(clean).isNotEmpty()) return
+        val children = followUps.map(RuleStore::sanitize)
+        if ((listOf(clean) + children).any { RuleEngine.problems(it).isNotEmpty() }) return
         val settings = state.value.settings
-        val updated = withNewRule(settings, clean) ?: return
+        val updated = withNewRule(settings, clean, children) ?: return
         lastCreated = clean.id
         persist(updated, createdNotice(settings.enabled)) { s -> s.copy(screens = s.screens.filterNot { it == Page.WIZARD }) }
     }

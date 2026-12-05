@@ -33,6 +33,23 @@ class NewRuleTest {
         assertEquals(false, withoutNewRule(RuleSettings(listOf(Rule(id = "a")), enabled = true), "a").enabled)
     }
 
+    @Test fun `a menu is added with its follow-ups and undo removes them all`() {
+        val settings = RuleSettings(listOf(Rule(id = "a")), enabled = true)
+        val menu = Rule(id = "m")
+        val options = listOf(Rule(id = "m1", parentId = "m"), Rule(id = "m2", parentId = "m"))
+        val added = withNewRule(settings, menu, options)!!
+        assertEquals(listOf("a", "m", "m1", "m2"), added.rules.map { it.id })
+        assertEquals(listOf("a"), withoutNewRule(added, "m").rules.map { it.id })
+    }
+
+    @Test fun `a menu that does not fit or reuses an id is refused`() {
+        val nearlyFull = RuleSettings(List(Rule.MAX_RULES - 2) { Rule(id = "r$it") })
+        val options = listOf(Rule(id = "m1", parentId = "m"), Rule(id = "m2", parentId = "m"))
+        assertNull(withNewRule(nearlyFull, Rule(id = "m"), options))
+        assertNull(withNewRule(RuleSettings(listOf(Rule(id = "m1"))), Rule(id = "m"), options))
+        assertNull(withNewRule(RuleSettings(), Rule(id = "m"), listOf(Rule(id = "x"), Rule(id = "x"))))
+    }
+
     @Test fun `the created notice follows automation`() {
         assertEquals(Notice.CREATED, createdNotice(true))
         assertEquals(Notice.CREATED_OFF, createdNotice(false))

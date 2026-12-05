@@ -9,12 +9,63 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RuleWizardTest {
-    private fun ready(goal: WizardGoal) = WizardAnswers(goal = goal, keywords = "price, hours", reply = "Hello!")
+    private val menu = listOf(MenuOption("1", "Our prices are on the website"), MenuOption("2", "We open at 9"))
+
+    private fun ready(goal: WizardGoal) = WizardAnswers(goal = goal, keywords = "price, hours", reply = "Hello!", options = menu)
+
+    @Test fun aMenuAsksForItsWordsMenuTextAndOptions() {
+        assertEquals(
+            listOf(WizardStep.GOAL, WizardStep.KEYWORDS, WizardStep.REPLY, WizardStep.OPTIONS, WizardStep.WHO, WizardStep.REVIEW),
+            RuleWizard.steps(WizardGoal.MENU),
+        )
+    }
+
+    @Test fun menuOptionsNeedAnAnswerAndReplyEachAndNoRepeats() {
+        val answers = ready(WizardGoal.MENU)
+        assertTrue(RuleWizard.canContinue(WizardStep.OPTIONS, answers))
+        assertFalse(RuleWizard.canContinue(WizardStep.OPTIONS, answers.copy(options = emptyList())))
+        assertFalse(RuleWizard.canContinue(WizardStep.OPTIONS, answers.copy(options = menu + MenuOption(" ", "x"))))
+        assertFalse(RuleWizard.canContinue(WizardStep.OPTIONS, answers.copy(options = menu + MenuOption("3", " "))))
+        // "1" and " 1 " would answer the same message, so only the first would ever reply.
+        val repeated = menu + MenuOption(" 1 ", "again")
+        assertEquals(setOf(2), RuleWizard.duplicateAnswers(repeated))
+        assertFalse(RuleWizard.canContinue(WizardStep.OPTIONS, answers.copy(options = repeated)))
+        val tooMany = (1..RuleWizard.MAX_OPTIONS + 1).map { MenuOption("$it", "r") }
+        assertFalse(RuleWizard.canContinue(WizardStep.OPTIONS, answers.copy(options = tooMany)))
+    }
+
+    @Test fun aMenuBuildsAKeywordRuleAndOneExactFollowUpPerOption() {
+        val answers = ready(WizardGoal.MENU)
+        val parent = RuleWizard.build(answers, "menu", "Menu")!!
+        assertEquals(TriggerKind.TEXT, parent.kind)
+        assertEquals(MatchType.CONTAINS, parent.matchType)
+        var next = 0
+        val children = RuleWizard.followUps(answers, parent.id) { "c${next++}" }
+        assertEquals(listOf("c0", "c1"), children.map { it.id })
+        assertTrue(children.all { it.parentId == "menu" && it.matchType == MatchType.EXACT })
+        assertEquals(listOf("1", "2"), children.map { it.trigger })
+        assertEquals(listOf("Our prices are on the website"), children[0].replies)
+        children.forEach { assertTrue(RuleEngine.problems(it).isEmpty()) }
+    }
+
+    @Test fun otherGoalsMakeNoFollowUps() {
+        assertTrue(RuleWizard.followUps(ready(WizardGoal.QUESTION), "q") { "x" }.isEmpty())
+    }
 
     @Test fun withoutAGoalOnlyTheFirstStepIsKnown() {
         assertEquals(listOf(WizardStep.GOAL), RuleWizard.steps(null))
         assertNull(RuleWizard.previous(null, WizardStep.GOAL))
         assertNull(RuleWizard.next(null, WizardStep.GOAL))
+    }
+
+    // A goal picked on the empty rule list opens the wizard past the goal question; back still reaches it.
+    @Test fun aGoalPickedBeforeOpeningStartsAtItsFirstQuestionAndBackReturnsToTheGoals() {
+        WizardGoal.entries.forEach { goal ->
+            val first = RuleWizard.next(goal, WizardStep.GOAL)
+            assertNotNull(first)
+            assertTrue(first != WizardStep.GOAL && first != WizardStep.REVIEW)
+            assertEquals(WizardStep.GOAL, RuleWizard.previous(goal, first!!))
+        }
     }
 
     @Test fun eachGoalAsksOnlyWhatItNeeds() {

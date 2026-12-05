@@ -214,12 +214,13 @@ fun StepCard(
     }
 }
 
-/** A titled card on a condition page. */
+/** A card on a condition page, with an optional title. */
 @Composable
-fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     CardSurface {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            // No title where the page or section heading above already names the card.
+            title?.let { Text(it, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium) }
             content()
         }
     }

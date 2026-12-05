@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
 
                 page == Page.AI -> AiSettingsScreen(vm)
 
-                page == Page.WIZARD -> RuleWizardScreen(vm)
+                page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
 
                 page == Page.AUTOMATION -> AutomationScreen(vm)
 
