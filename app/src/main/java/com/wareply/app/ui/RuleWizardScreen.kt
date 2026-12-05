@@ -5,16 +5,21 @@ import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -27,8 +32,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.wareply.app.R
 import com.wareply.app.rules.CLOSED_HOURS
 import com.wareply.app.rules.ContactFilter
+import com.wareply.app.rules.MenuOption
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.Schedule
@@ -52,6 +60,7 @@ private val answersSaver = listSaver<WizardAnswers, Any>(
         listOf(
             it.goal?.name.orEmpty(), it.keywords, it.reply, it.contacts.name, it.groups, it.anyTime,
             it.hours.days.sorted().joinToString(","), it.hours.start, it.hours.end,
+            ArrayList(it.options.flatMap { option -> listOf(option.answer, option.reply) }),
         )
     },
     restore = {
@@ -67,6 +76,8 @@ private val answersSaver = listSaver<WizardAnswers, Any>(
                 start = it[7] as Int,
                 end = it[8] as Int,
             ),
+            options = (it.getOrNull(9) as? List<*>).orEmpty().filterIsInstance<String>().chunked(2)
+                .filter { pair -> pair.size == 2 }.map { (answer, reply) -> MenuOption(answer, reply) },
         )
     },
 )
@@ -78,6 +89,7 @@ private fun WizardGoal.text(): GoalText = when (this) {
     WizardGoal.CLOSED -> GoalText(R.string.tpl_closed_name, R.string.tpl_closed_reply, null)
     WizardGoal.WELCOME -> GoalText(R.string.tpl_welcome_name, R.string.tpl_welcome_reply, null)
     WizardGoal.QUESTION -> GoalText(R.string.tpl_question_name, R.string.tpl_question_reply, R.string.tpl_question_keywords)
+    WizardGoal.MENU -> GoalText(R.string.tpl_menu_name, R.string.tpl_menu_reply, R.string.tpl_menu_keywords)
     WizardGoal.CUSTOM -> GoalText(R.string.wizard_goal_custom_name, R.string.tpl_away_reply, null)
 }
 
@@ -92,8 +104,16 @@ private fun WizardAnswers.withGoal(goal: WizardGoal, resources: Resources): Wiza
         keywords = keywords.ifBlank { text.keywords?.let(resources::getString).orEmpty() },
         anyTime = true,
         hours = CLOSED_HOURS,
+        // A menu starts with example choices that match its example text, so the user edits instead of starting blank.
+        options = if (goal == WizardGoal.MENU && options.isEmpty()) exampleOptions(resources) else options,
     )
 }
+
+private fun exampleOptions(resources: Resources): List<MenuOption> = listOf(
+    MenuOption("1", resources.getString(R.string.tpl_menu_option_1)),
+    MenuOption("2", resources.getString(R.string.tpl_menu_option_2)),
+    MenuOption("3", resources.getString(R.string.tpl_menu_option_3)),
+)
 
 /** The wizard. A [startGoal] picked on the rule list skips straight to that goal's first question. */
 @Composable
@@ -139,23 +159,32 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
             style = MaterialTheme.typography.headlineSmall,
         )
         when (step) {
-            WizardStep.GOAL -> CardSurface { GoalChoices(::choose) }
+            WizardStep.GOAL -> {
+                CardSurface { GoalChoices(::choose) }
+                TextButton(onClick = { vm.newRule() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_blank)) }
+            }
             WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
             WizardStep.REPLY -> ReplyStep(answers) { answers = it }
             WizardStep.WHO -> WhoStep(answers) { answers = it }
+            WizardStep.OPTIONS -> OptionsStep(answers) { answers = it }
             WizardStep.WHEN -> WhenStep(answers) { answers = it }
-            WizardStep.REVIEW -> rule?.let { ReviewStep(it) }
+            WizardStep.REVIEW -> rule?.let { ReviewStep(it, answers.options.size.takeIf { answers.goal == WizardGoal.MENU }) }
         }
         if (step != WizardStep.GOAL) {
             val last = step == WizardStep.REVIEW
             Button(
                 onClick = {
-                    if (last) rule?.let(vm::addRule) else RuleWizard.next(answers.goal, step)?.let { step = it }
+                    if (last) {
+                        rule?.let { vm.addRule(it, RuleWizard.followUps(answers, it.id) { UUID.randomUUID().toString() }) }
+                    } else {
+                        RuleWizard.next(answers.goal, step)?.let { step = it }
+                    }
                 },
                 enabled = RuleWizard.canContinue(step, answers),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(if (last) R.string.wizard_save else R.string.wizard_next)) }
-            if (last && rule != null) {
+            // The full editor opens one unsaved rule, so a menu's choices would be lost there; menus are edited after saving.
+            if (last && rule != null && answers.goal != WizardGoal.MENU) {
                 TextButton(onClick = { vm.editWizardRule(rule) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.wizard_edit_all))
                 }
@@ -170,6 +199,7 @@ private fun WizardStep.question(): Int = when (this) {
     WizardStep.REPLY -> R.string.wizard_q_reply
     WizardStep.WHO -> R.string.wizard_q_who
     WizardStep.WHEN -> R.string.wizard_q_when
+    WizardStep.OPTIONS -> R.string.wizard_q_options
     WizardStep.REVIEW -> R.string.wizard_q_review
 }
 
@@ -192,6 +222,10 @@ internal fun GoalChoices(onChoose: (WizardGoal) -> Unit) {
         SettingRow(
             Icons.Outlined.Info, stringResource(R.string.wizard_goal_question), stringResource(R.string.wizard_goal_question_desc),
             onClick = { onChoose(WizardGoal.QUESTION) },
+        )
+        SettingRow(
+            Icons.Outlined.FormatListNumbered, stringResource(R.string.wizard_goal_menu), stringResource(R.string.wizard_goal_menu_desc),
+            onClick = { onChoose(WizardGoal.MENU) },
         )
         SettingRow(
             Icons.Outlined.Tune, stringResource(R.string.wizard_goal_custom), stringResource(R.string.wizard_goal_custom_desc),
@@ -255,13 +289,70 @@ private fun WhenStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) 
     }
 }
 
+/** A menu's choices: one card per option with what the person sends and the reply, plus add and remove. */
 @Composable
-private fun ReviewStep(rule: Rule) {
+private fun OptionsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
+    val options = answers.options
+    val repeated = RuleWizard.duplicateAnswers(options)
+    fun update(index: Int, option: MenuOption) = onChange(answers.copy(options = options.toMutableList().also { it[index] = option }))
+    Hint(stringResource(R.string.wizard_options_hint))
+    options.forEachIndexed { index, option ->
+        SectionCard(null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                OutlinedTextField(
+                    value = option.answer,
+                    onValueChange = { if (it.length <= Rule.MAX_TRIGGER) update(index, option.copy(answer = it)) },
+                    modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(R.string.follow_up_answer)) },
+                    singleLine = true,
+                    isError = index in repeated,
+                    supportingText = if (index in repeated) {
+                        { Text(stringResource(R.string.wizard_option_repeated)) }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                )
+                // At least one choice stays, since a menu without choices is just a reply.
+                IconButton(
+                    onClick = { onChange(answers.copy(options = options.filterIndexed { i, _ -> i != index })) },
+                    enabled = options.size > 1,
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.wizard_option_remove, option.answer))
+                }
+            }
+            OutlinedTextField(
+                value = option.reply,
+                onValueChange = { if (it.length <= Rule.MAX_REPLY) update(index, option.copy(reply = it)) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.follow_up_replies)) },
+                minLines = 2,
+                maxLines = 6,
+            )
+        }
+    }
+    if (options.size < RuleWizard.MAX_OPTIONS) {
+        AddButton(
+            stringResource(R.string.wizard_option_add),
+            { onChange(answers.copy(options = options + MenuOption((options.size + 1).toString(), ""))) },
+            Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun ReviewStep(rule: Rule, options: Int?) {
     CardSurface {
         Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
             val trigger = if (rule.kind == TriggerKind.TEXT) rule.trigger else triggerSummary(rule)
             SettingRow(Icons.Outlined.Info, stringResource(R.string.wizard_review_trigger), trigger)
             SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_review_reply), rule.replies.first())
+            options?.let {
+                SettingRow(
+                    Icons.Outlined.FormatListNumbered, stringResource(R.string.follow_ups),
+                    pluralStringResource(R.plurals.follow_up_count, it, it),
+                )
+            }
             SettingRow(Icons.Outlined.NotificationsOff, stringResource(R.string.who), whoSummary(rule))
             SettingRow(Icons.Outlined.AccessTime, stringResource(R.string.when_title), whenSummary(rule.schedule))
         }

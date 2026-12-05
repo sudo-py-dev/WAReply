@@ -195,7 +195,8 @@ fun HomeScreen(
         },
         floatingActionButton = {
             if (showFab) {
-                NewRuleButton(vm::newRule, Modifier.onSizeChanged { fabHeight = it.height })
+                // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+                NewRuleButton({ vm.openWizard() }, Modifier.onSizeChanged { fabHeight = it.height })
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },

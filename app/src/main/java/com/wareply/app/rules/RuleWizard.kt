@@ -3,10 +3,13 @@
 package com.wareply.app.rules
 
 /** What the user wants the new rule to do. */
-enum class WizardGoal { AWAY, CLOSED, WELCOME, QUESTION, CUSTOM }
+enum class WizardGoal { AWAY, CLOSED, WELCOME, QUESTION, MENU, CUSTOM }
 
 /** One screen of the wizard, in the order they appear. */
-enum class WizardStep { GOAL, KEYWORDS, REPLY, WHO, WHEN, REVIEW }
+enum class WizardStep { GOAL, KEYWORDS, REPLY, OPTIONS, WHO, WHEN, REVIEW }
+
+/** One choice of a menu: what the person sends, such as "1", and the reply to it. */
+data class MenuOption(val answer: String, val reply: String)
 
 /** Everything the user has chosen so far. [goal] is null until the first step is answered. */
 data class WizardAnswers(
@@ -21,6 +24,8 @@ data class WizardAnswers(
     val anyTime: Boolean = true,
     /** The days and hours the rule answers in, for [WizardGoal.CLOSED] and a custom rule with set hours. */
     val hours: Schedule = CLOSED_HOURS,
+    /** The choices of a [WizardGoal.MENU], each saved as a follow-up reply of the menu rule. */
+    val options: List<MenuOption> = emptyList(),
 )
 
 /** Nights, 18:00 to 9:00, every day. The same hours the closed template starts from. */
@@ -31,8 +36,9 @@ object RuleWizard {
     fun steps(goal: WizardGoal?): List<WizardStep> = buildList {
         add(WizardStep.GOAL)
         if (goal == null) return@buildList
-        if (goal == WizardGoal.QUESTION) add(WizardStep.KEYWORDS)
+        if (goal == WizardGoal.QUESTION || goal == WizardGoal.MENU) add(WizardStep.KEYWORDS)
         add(WizardStep.REPLY)
+        if (goal == WizardGoal.MENU) add(WizardStep.OPTIONS)
         add(WizardStep.WHO)
         if (goal == WizardGoal.CLOSED || goal == WizardGoal.CUSTOM) add(WizardStep.WHEN)
         add(WizardStep.REVIEW)
@@ -51,10 +57,38 @@ object RuleWizard {
         WizardStep.GOAL -> answers.goal != null
         WizardStep.KEYWORDS -> keywordList(answers.keywords).isNotEmpty() && answers.keywords.trim().length <= Rule.MAX_TRIGGER
         WizardStep.REPLY -> answers.reply.isNotBlank() && answers.reply.length <= Rule.MAX_REPLY
+        WizardStep.OPTIONS -> answers.options.size in 1..MAX_OPTIONS &&
+            answers.options.all { it.answer.isNotBlank() && it.answer.trim().length <= Rule.MAX_TRIGGER } &&
+            answers.options.all { it.reply.isNotBlank() && it.reply.length <= Rule.MAX_REPLY } &&
+            duplicateAnswers(answers.options).isEmpty()
         WizardStep.WHO -> true
         WizardStep.WHEN -> (answers.anyTime && answers.goal == WizardGoal.CUSTOM) || answers.hours.days.isNotEmpty()
         WizardStep.REVIEW -> answers.goal != null && steps(answers.goal).dropLast(1).all { canContinue(it, answers) }
     }
+
+    /** The most choices a menu built here may have, so a menu and its replies stay easy to read. */
+    const val MAX_OPTIONS = 9
+
+    /** The indexes of options whose answer repeats an earlier one, ignoring case and spaces: only the first would ever answer. */
+    fun duplicateAnswers(options: List<MenuOption>): Set<Int> {
+        val seen = mutableSetOf<String>()
+        return options.indices.filterTo(mutableSetOf()) { index ->
+            val key = options[index].answer.trim().lowercase()
+            key.isNotEmpty() && !seen.add(key)
+        }
+    }
+
+    /** A follow-up reply of [parentId]: it answers when the next message is exactly [answer]. */
+    fun followUp(parentId: String, id: String, answer: String, reply: String): Rule = RuleStore.sanitize(
+        Rule(
+            id = id, parentId = parentId, kind = TriggerKind.TEXT, matchType = MatchType.EXACT,
+            trigger = answer.trim(), replies = listOf(reply),
+        ),
+    )
+
+    /** The follow-up replies a menu's options make, one per option, with ids from [newId]. Empty for other goals. */
+    fun followUps(answers: WizardAnswers, parentId: String, newId: () -> String): List<Rule> =
+        if (answers.goal != WizardGoal.MENU) emptyList() else answers.options.map { followUp(parentId, newId(), it.answer, it.reply) }
 
     /** The non-empty keywords in [text], trimmed. */
     fun keywordList(text: String): List<String> = text.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }
@@ -71,7 +105,7 @@ object RuleWizard {
             WizardGoal.AWAY, WizardGoal.CUSTOM -> RuleTemplate.AWAY
             WizardGoal.CLOSED -> RuleTemplate.CLOSED
             WizardGoal.WELCOME -> RuleTemplate.WELCOME
-            WizardGoal.QUESTION -> RuleTemplate.QUESTION
+            WizardGoal.QUESTION, WizardGoal.MENU -> RuleTemplate.QUESTION
         }
         val base = RuleTemplates.build(template, id, name, answers.reply.trim(), keywords)
         val schedule = when (goal) {
