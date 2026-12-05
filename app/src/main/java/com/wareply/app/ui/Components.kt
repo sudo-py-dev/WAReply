@@ -7,16 +7,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,10 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -74,8 +66,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -84,8 +74,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
@@ -260,9 +248,7 @@ fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, 
     }
 }
 
-private val SEGMENT_ICON = UiSize.iconS
-
-/** Equal-width segmented choice, for two to three short options, each with an optional icon. */
+/** A short choice as plain radio rows, the way a chat app lists options; each option may carry its own icon. */
 @Composable
 fun <T> Segmented(
     options: List<Pair<T, String>>,
@@ -270,43 +256,9 @@ fun <T> Segmented(
     icons: Map<T, ImageVector> = emptyMap(),
     onSelect: (T) -> Unit,
 ) {
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge
-    val padding = SegmentedButtonDefaults.ContentPadding
-    val direction = LocalLayoutDirection.current
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val labelWidth = with(LocalDensity.current) {
-            val icon = if (icons.isEmpty()) 0.dp else SEGMENT_ICON + Space.s
-            (maxWidth / options.size - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction) - icon).roundToPx()
-        }
-        val needsRows = options.any { (_, label) ->
-            label.split(' ').any { word -> measurer.measure(word, style = style, maxLines = 1).size.width > labelWidth }
-        }
-        if (needsRows) {
-            Column(Modifier.fillMaxWidth().selectableGroup()) {
-                options.forEach { (value, label) ->
-                    Choice(selected = value == selected, label = label) { onSelect(value) }
-                }
-            }
-        } else {
-            // Match segment heights when a multiword label wraps.
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                options.forEachIndexed { index, (value, label) ->
-                    SegmentedButton(
-                        selected = value == selected,
-                        onClick = { onSelect(value) },
-                        shape = SegmentedButtonDefaults.itemShape(index, options.size, MaterialTheme.shapes.extraLarge),
-                        colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
-                        // Always the option's own icon, never Material's checkmark, so the row does not shift on select.
-                        icon = { icons[value]?.let { Icon(it, contentDescription = null, modifier = Modifier.size(SEGMENT_ICON)) } },
-                        modifier = Modifier.fillMaxHeight(),
-                        label = { Text(label, style = style, textAlign = TextAlign.Center) },
-                    )
-                }
-            }
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        options.forEach { (value, label) ->
+            Choice(selected = value == selected, label = label, icon = icons[value]) { onSelect(value) }
         }
     }
 }
@@ -372,22 +324,13 @@ fun HintRow(text: String, title: String, help: String, modifier: Modifier = Modi
     if (open) InfoSheet(title, listOf(help), onDismiss = { open = false })
 }
 
-/**
- * Exactly one choice from a short list. Up to [SEGMENTED_MAX] options sit in one segmented row (which turns into a list
- * by itself when a label does not fit). More than that is a plain list with radio buttons, so nothing wraps unevenly.
- */
+/** Exactly one choice from a list, as plain radio rows. */
 @Composable
 fun <T> ChoiceChips(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
-    if (options.size <= SEGMENTED_MAX) {
-        Segmented(options.map { (value, label) -> Pair<T?, String>(value, label) }, selected) { picked -> picked?.let(onSelect) }
-    } else {
-        Column(Modifier.fillMaxWidth().selectableGroup()) {
-            options.forEach { (value, label) -> Choice(selected = value == selected, label = label) { onSelect(value) } }
-        }
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        options.forEach { (value, label) -> Choice(selected = value == selected, label = label) { onSelect(value) } }
     }
 }
-
-private const val SEGMENTED_MAX = 4
 
 /** A quiet empty state inside a list screen: an icon next to a short explanation. */
 @Composable
