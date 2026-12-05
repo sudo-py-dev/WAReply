@@ -60,4 +60,16 @@ class StatsTest {
         assertEquals("\"a,b\"", Stats.cell("a,b"))
         assertEquals("plain", Stats.cell("plain"))
     }
+
+    @Test fun csvDefusesEveryFormulaStartAndKeepsRowsIntact() {
+        assertEquals("\"'+1+2\"", Stats.cell("+1+2"))
+        assertEquals("\"'-2+3\"", Stats.cell("-2+3"))
+        assertEquals("\"'@SUM(A1)\"", Stats.cell("@SUM(A1)"))
+        assertEquals("\"'\t=1\"", Stats.cell("\t=1"))
+        assertEquals("\"'=cmd|'/c calc'!A0\"", Stats.cell("=cmd|'/c calc'!A0"))
+        assertEquals("\"a\"\"b\"", Stats.cell("a\"b"))
+        assertEquals("\"two\nlines\"", Stats.cell("two\nlines"))
+        assertEquals("שלום", Stats.cell("שלום"))
+        assertEquals("", Stats.cell(""))
+    }
 }
