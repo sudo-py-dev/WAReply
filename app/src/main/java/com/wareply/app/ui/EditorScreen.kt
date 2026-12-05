@@ -284,6 +284,42 @@ internal fun EditorStep(
 }
 
 @Composable
+private fun SimilarityControl(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    val similarityLabel = stringResource(R.string.similarity_value, rule.similarity)
+    Text(similarityLabel, style = MaterialTheme.typography.titleSmall)
+    val slider = rememberSliderState(
+        rule.similarity.toFloat(),
+        steps = (Rule.MAX_SIMILARITY - Rule.MIN_SIMILARITY) / 5 - 1,
+        trackRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
+    )
+    LaunchedEffect(rule.similarity) { slider.value = rule.similarity.toFloat() }
+    Slider(
+        state = slider,
+        onValueChange = { value ->
+            slider.value = value
+            change { it.copy(similarity = value.roundToInt()) }
+        },
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = similarityLabel },
+    )
+    Hint(stringResource(R.string.similarity_info))
+}
+
+@Composable
+private fun RegexField(rule: Rule, error: Int?, change: ((Rule) -> Rule) -> Unit) {
+    OutlinedTextField(
+        value = rule.trigger,
+        onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.trigger_regex_example)) },
+        label = { Text(stringResource(R.string.pattern)) },
+        isError = error != null,
+        supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+        singleLine = true,
+    )
+}
+
+@Composable
 private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     var testing by rememberSaveable { mutableStateOf(false) }
@@ -319,17 +355,7 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     Icon(Icons.Outlined.ExpandMore, contentDescription = null)
                 }
                 if (rule.matchType == MatchType.REGEX) {
-                    OutlinedTextField(
-                        value = rule.trigger,
-                        onValueChange = { text -> if (text.length <= Rule.MAX_TRIGGER) change { it.copy(trigger = text) } },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.trigger_regex_example)) },
-                        label = { Text(stringResource(R.string.pattern)) },
-                        isError = error != null,
-                        supportingText = { Text(stringResource(error ?: rule.matchType.description())) },
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                        singleLine = true,
-                    )
+                    RegexField(rule, error, change)
                 } else {
                     Hint(stringResource(rule.matchType.description()))
                     RulePhraseList(rule.trigger) { trigger -> change { it.copy(trigger = trigger) } }
@@ -351,25 +377,7 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                         sample = ""
                     }
                 }
-                if (rule.matchType == MatchType.SIMILAR) {
-                    val similarityLabel = stringResource(R.string.similarity_value, rule.similarity)
-                    Text(similarityLabel, style = MaterialTheme.typography.titleSmall)
-                    val slider = rememberSliderState(
-                        rule.similarity.toFloat(),
-                        steps = (Rule.MAX_SIMILARITY - Rule.MIN_SIMILARITY) / 5 - 1,
-                        trackRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
-                    )
-                    LaunchedEffect(rule.similarity) { slider.value = rule.similarity.toFloat() }
-                    Slider(
-                        state = slider,
-                        onValueChange = { value ->
-                            slider.value = value
-                            change { it.copy(similarity = value.roundToInt()) }
-                        },
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = similarityLabel },
-                    )
-                    Hint(stringResource(R.string.similarity_info))
-                }
+                if (rule.matchType == MatchType.SIMILAR) SimilarityControl(rule, change)
             }
         }
     }
