@@ -3,6 +3,7 @@ package com.wareply.app.rules
 
 import com.google.re2j.Pattern
 import com.google.re2j.PatternSyntaxException
+import kotlinx.serialization.Serializable
 import java.text.Normalizer
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -10,7 +11,6 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.random.Random
-import kotlinx.serialization.Serializable
 
 enum class MatchResult {
     MATCH,
@@ -89,9 +89,12 @@ object RuleEngine {
         if (rule.kind == TriggerKind.TEXT) {
             when {
                 rule.trigger.length > Rule.MAX_TRIGGER -> add(RuleProblem.TRIGGER_INVALID)
+
                 rule.matchType == MatchType.REGEX && rule.trigger.isBlank() -> add(RuleProblem.TRIGGER_REQUIRED)
+
                 rule.matchType == MatchType.REGEX && evaluate(rule.trigger, "") == MatchResult.INVALID ->
                     add(RuleProblem.TRIGGER_INVALID)
+
                 rule.matchType != MatchType.REGEX && keywords(rule.trigger).isEmpty() ->
                     add(RuleProblem.TRIGGER_REQUIRED)
             }
@@ -232,8 +235,11 @@ object RuleEngine {
             val pattern = Pattern.compile(rule.trigger)
             bounded(body, emptyList()) { text ->
                 val matcher = pattern.matcher(text)
-                if (!matcher.find()) emptyList()
-                else (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+                if (!matcher.find()) {
+                    emptyList()
+                } else {
+                    (1..minOf(matcher.groupCount(), Rule.MAX_CAPTURES)).map { matcher.group(it).orEmpty() }
+                }
             }
         } catch (_: PatternSyntaxException) {
             emptyList()
@@ -247,7 +253,9 @@ object RuleEngine {
         val previous = if (day == 1) 7 else day - 1
         return when {
             schedule.start == schedule.end -> day in schedule.days
+
             schedule.start < schedule.end -> day in schedule.days && minute in schedule.start until schedule.end
+
             // The window crosses midnight and belongs to the day it started on.
             else -> (day in schedule.days && minute >= schedule.start) ||
                 (previous in schedule.days && minute < schedule.end)
@@ -262,17 +270,22 @@ object RuleEngine {
     fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
         val number = phoneNumber(entry)
         val name = normalize(entry)
+
         // "Tim*" names everyone whose name starts with Tim; "+972*" every number from that country.
         fun same(value: String?): Boolean =
             if ('*' in name) wildcard(name, normalize(value.orEmpty())) else name == normalize(value.orEmpty())
         when {
             number != null -> number == chat.number || number == chat.sender?.let(::phoneNumber)
+
             name.isEmpty() || name.all { it == '*' } -> false
+
             name.startsWith('+') && '*' in name -> {
                 val digits = name.filterNot { it in " -.()" }
                 listOfNotNull(chat.number, chat.sender?.let(::phoneNumber)).any { wildcard(digits, it) }
             }
+
             chat.group -> same(chat.title) || same(chat.sender)
+
             else -> same(chat.sender)
         }
     }

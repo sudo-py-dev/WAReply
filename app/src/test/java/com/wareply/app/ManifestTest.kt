@@ -1,10 +1,10 @@
 package com.wareply.app
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class ManifestTest {
     // Screens are edge to edge and place their own keyboard padding. Without adjustResize the system

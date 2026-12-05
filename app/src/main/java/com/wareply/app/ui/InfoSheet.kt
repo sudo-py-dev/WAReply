@@ -32,10 +32,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.R
-import com.wareply.app.web.AiHelp
-import com.wareply.app.web.AiProvider
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.web.AiHelp
+import com.wareply.app.web.AiProvider
 
 /** An info icon for a field. It opens an [InfoSheet] through [onClick]. */
 @Composable
@@ -111,14 +111,18 @@ fun InfoTopicSheet(topic: InfoTopic, onDismiss: () -> Unit, provider: AiProvider
                 stringResource(R.string.info_sheet_rules),
             ),
             onDismiss,
-            example = stringResource(R.string.info_sheet_example) + "\n\n" + stringResource(R.string.info_sheet_link_label) + "\n" + SHEET_LINK_SHAPE,
+            example =
+            stringResource(R.string.info_sheet_example) + "\n\n" + stringResource(R.string.info_sheet_link_label) + "\n" +
+                SHEET_LINK_SHAPE,
         )
+
         InfoTopic.AI_PROMPT -> InfoSheet(
             stringResource(R.string.info_prompt_title),
             listOf(stringResource(R.string.info_prompt_what), stringResource(R.string.info_prompt_privacy)),
             onDismiss,
             example = stringResource(R.string.info_prompt_example),
         )
+
         InfoTopic.AI_KEY -> {
             val page = AiHelp.keyPage(provider)
             val url = AiHelp.keyUrl(provider)
@@ -126,19 +130,29 @@ fun InfoTopicSheet(topic: InfoTopic, onDismiss: () -> Unit, provider: AiProvider
                 stringResource(R.string.info_key_title),
                 listOf(
                     stringResource(R.string.info_key_what),
-                    if (page != null) stringResource(R.string.info_key_where, provider.title) else stringResource(R.string.info_key_where_other),
+                    if (page !=
+                        null
+                    ) {
+                        stringResource(R.string.info_key_where, provider.title)
+                    } else {
+                        stringResource(R.string.info_key_where_other)
+                    },
                 ),
                 onDismiss,
                 example = page,
                 link = url?.let { InfoLink(stringResource(R.string.info_key_open), it) },
             )
         }
+
         InfoTopic.AI_MODEL -> InfoSheet(
             stringResource(R.string.info_model_title),
             listOf(
                 stringResource(R.string.info_model_what),
-                if (provider.model.isNotEmpty()) stringResource(R.string.info_model_example, provider.title, provider.model)
-                else stringResource(R.string.info_model_pick),
+                if (provider.model.isNotEmpty()) {
+                    stringResource(R.string.info_model_example, provider.title, provider.model)
+                } else {
+                    stringResource(R.string.info_model_pick)
+                },
                 stringResource(R.string.info_model_fail),
             ),
             onDismiss,

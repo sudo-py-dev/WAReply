@@ -55,20 +55,22 @@ private fun NeverReplyOptions(snackbar: SnackbarHostState) {
     }
 
     Hint(stringResource(R.string.never_reply_info))
-    PhraseList(entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
-            onEdit = { editing = entries[it] }, onRemove = { index ->
-                val entry = entries[index]
-                save(entries.filterIndexed { position, _ -> position != index })
-                scope.launch {
-                    snackbar.currentSnackbarData?.dismiss()
-                    if (snackbar.showSnackbar(removedMessage, undo) == SnackbarResult.ActionPerformed &&
-                        entries.size < NeverReply.MAX_ENTRIES &&
-                        entries.none { NeverReply.matchingKey(it) == NeverReply.matchingKey(entry) }
-                    ) {
-                        save(entries.toMutableList().apply { add(index.coerceAtMost(size), entry) })
-                    }
+    PhraseList(
+        entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
+        onEdit = { editing = entries[it] }, onRemove = { index ->
+            val entry = entries[index]
+            save(entries.filterIndexed { position, _ -> position != index })
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                if (snackbar.showSnackbar(removedMessage, undo) == SnackbarResult.ActionPerformed &&
+                    entries.size < NeverReply.MAX_ENTRIES &&
+                    entries.none { NeverReply.matchingKey(it) == NeverReply.matchingKey(entry) }
+                ) {
+                    save(entries.toMutableList().apply { add(index.coerceAtMost(size), entry) })
                 }
-            })
+            }
+        },
+    )
     if (full) Hint(stringResource(R.string.list_full))
 
     editing?.let { original ->

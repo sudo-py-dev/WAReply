@@ -26,14 +26,18 @@ class OnlineInputBoundaryTest {
             "https://user@docs.google.com/spreadsheets/d/sheet",
             "https://docs.google.com/spreadsheets/../document/d/example",
             "https://docs.google.com/spreadsheets/%2e%2e/document/d/example",
-        )) assertFalse(url, SheetReply.validUrl(url))
+        )) {
+            assertFalse(url, SheetReply.validUrl(url))
+        }
         for (url in listOf(
             "http://doc-test-sheets.googleusercontent.com/export",
             "https://doc-test-sheets.googleusercontent.com:8443/export",
             "https://doc-test-sheets.googleusercontent.com.example.invalid/export",
             "//doc-test-sheets.googleusercontent.com/export",
             "/export",
-        )) assertFalse(url, SheetReply.redirectAllowed(url))
+        )) {
+            assertFalse(url, SheetReply.redirectAllowed(url))
+        }
     }
 
     @Test fun `quoted sheet cells and provider replies preserve multilingual text`() {

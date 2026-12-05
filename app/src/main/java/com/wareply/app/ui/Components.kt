@@ -11,21 +11,28 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,22 +44,15 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -69,12 +69,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.wareply.app.R
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
-import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.accent
-import androidx.compose.ui.unit.dp
 
 /** A prominent panel using the Material primary container and its paired foreground. */
 @Composable
@@ -170,15 +170,24 @@ internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () 
 
 /** A "+ something" button with Material's 18dp button icon; [prominent] for an empty screen's main action. */
 @Composable
-internal fun AddButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, prominent: Boolean = false) {
+internal fun AddButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    prominent: Boolean = false,
+) {
     val content: @Composable RowScope.() -> Unit = {
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(label)
     }
     val padding = ButtonDefaults.ButtonWithIconContentPadding
-    if (prominent) Button(onClick, modifier, enabled, contentPadding = padding, content = content)
-    else FilledTonalButton(onClick, modifier, enabled, contentPadding = padding, content = content)
+    if (prominent) {
+        Button(onClick, modifier, enabled, contentPadding = padding, content = content)
+    } else {
+        FilledTonalButton(onClick, modifier, enabled, contentPadding = padding, content = content)
+    }
 }
 
 /** A numbered card, used where the content benefits from a separate surface. */
@@ -221,10 +230,12 @@ fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) 
     CardSurface(modifier) {
         Column {
             rows.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider(
-                    Modifier.padding(start = UiSize.listTextInset, end = Space.l),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                if (index > 0) {
+                    HorizontalDivider(
+                        Modifier.padding(start = UiSize.listTextInset, end = Space.l),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
                 row()
             }
         }
@@ -291,13 +302,18 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
-            Text(title, Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge)
+            Text(
+                title, Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
             Column(if (selected == null) Modifier else Modifier.selectableGroup()) {
                 options.forEach { option ->
                     val choose = { onSelect(option.value) }
-                    val action = if (selected == null) Modifier.clickable(role = Role.Button, onClick = choose)
-                        else Modifier.selectable(selected = option.value == selected, role = Role.RadioButton, onClick = choose)
+                    val action = if (selected == null) {
+                        Modifier.clickable(role = Role.Button, onClick = choose)
+                    } else {
+                        Modifier.selectable(selected = option.value == selected, role = Role.RadioButton, onClick = choose)
+                    }
                     Row(
                         Modifier.fillMaxWidth()
                             .heightIn(min = UiSize.touchTarget).then(action)
@@ -308,8 +324,10 @@ fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, 
                         Icon(option.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
                             Text(option.title, style = MaterialTheme.typography.titleMedium)
-                            Text(option.description, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                option.description, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         if (selected != null) RadioButton(selected = option.value == selected, onClick = null)
                     }
@@ -328,7 +346,11 @@ fun Hint(text: String, modifier: Modifier = Modifier) {
 /** A quiet empty state inside a list screen: an icon next to a short explanation. */
 @Composable
 fun EmptyNote(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(vertical = Space.s), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+    Row(
+        modifier.fillMaxWidth().padding(vertical = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
         AccentIcon(icon, Accent.ORGANIZE)
         Hint(text, Modifier.weight(1f))
     }

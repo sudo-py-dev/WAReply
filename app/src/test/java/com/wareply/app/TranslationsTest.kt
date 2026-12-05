@@ -1,12 +1,12 @@
 // Fails the build when a translation is missing, extra, empty, or has different placeholders.
 package com.wareply.app
 
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 
 class TranslationsTest {
     private val res = File("src/main/res")
@@ -39,9 +39,11 @@ class TranslationsTest {
             assertEquals("${folder.name}: plural keys", englishPlurals.keys, plurals.keys)
             for ((key, value) in strings) {
                 assertTrue("${folder.name}/$key is empty", value.isNotBlank())
-                assertEquals("${folder.name}/$key placeholders",
+                assertEquals(
+                    "${folder.name}/$key placeholders",
                     placeholder.findAll(english.getValue(key)).map { it.value }.sorted().toList(),
-                    placeholder.findAll(value).map { it.value }.sorted().toList())
+                    placeholder.findAll(value).map { it.value }.sorted().toList(),
+                )
             }
             for ((key, items) in plurals) {
                 assertTrue("${folder.name}/$key has an empty item", items.isNotEmpty() && items.all { it.isNotBlank() })

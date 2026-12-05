@@ -1,12 +1,12 @@
 // The places most likely to crash or freeze the app, fed the worst input they can get.
 package com.wareply.app.rules
 
-import java.time.LocalDateTime
-import java.util.Locale
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.util.Locale
+import kotlin.random.Random
 
 class CrashHotSpotTest {
     private val chat = Conversation(group = false, title = null, sender = "Dana Levi", number = "+12025550100")
@@ -70,8 +70,10 @@ class CrashHotSpotTest {
     @Test
     fun randomRulesAndMessagesNeverCrashTheEngine() {
         val random = Random(42)
-        val pieces = listOf("a", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|", "\\", ".", "^", "$", "שלום", "مرحبا",
-            "🍕", "́", " ", ",", "{name}", "{capture_9}", "\n", "\u0000", "Ⓐ", "ß", "İ")
+        val pieces = listOf(
+            "a", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|", "\\", ".", "^", "$", "שלום", "مرحبا",
+            "🍕", "́", " ", ",", "{name}", "{capture_9}", "\n", "\u0000", "Ⓐ", "ß", "İ",
+        )
         fun junk(max: Int) = buildString { repeat(random.nextInt(max)) { append(pieces.random(random)) } }
         repeat(3_000) {
             val rule = Rule(
@@ -105,8 +107,10 @@ class CrashHotSpotTest {
     @Test
     fun corruptedBackupsAndStoredRulesNeverThrow() {
         val rules = (1..Rule.MAX_RULES).map { i ->
-            Rule(id = "id$i", parentId = if (i % 5 == 0) "id${i - 1}" else null, trigger = "k$i", replies = listOf("r$i"),
-                only = listOf("Dana", "+12025550100"))
+            Rule(
+                id = "id$i", parentId = if (i % 5 == 0) "id${i - 1}" else null, trigger = "k$i", replies = listOf("r$i"),
+                only = listOf("Dana", "+12025550100"),
+            )
         }
         val backup = Backup.export(rules)
         val stored = RuleStore.encode(rules)

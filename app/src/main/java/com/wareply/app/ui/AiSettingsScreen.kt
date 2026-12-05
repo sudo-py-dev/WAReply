@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Build
@@ -24,51 +30,45 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.wareply.app.web.AiProvider
-import com.wareply.app.web.SafeWorker
-import com.wareply.app.web.WebClient
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.maxLengthReject
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.web.AiProvider
 import com.wareply.app.web.AiReply
+import com.wareply.app.web.SafeWorker
+import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
 
 private sealed interface AiTest {
@@ -157,7 +157,10 @@ fun AiSettingsScreen(vm: AppViewModel) {
                     if (it.length <= WebReply.MAX_URL) {
                         endpoint = it
                         test = AiTest.Idle
-                        if (WebReply.validUrl(it)) { prefs.aiEndpoint = it; key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) } }
+                        if (WebReply.validUrl(it)) {
+                            prefs.aiEndpoint = it; key =
+                                prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -176,7 +179,10 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 val address = endpoint
                 val secret = key
                 val body = AiReply.requestBody(model, "Answer with the word OK.", "ping", address)
-                worker.run(AiTest.Done(AiReply.Problem.OFFLINE), { AiTest.Done(AiReply.problem(WebClient.probe(address, secret, body))) }) { test = it }
+                worker.run(AiTest.Done(AiReply.Problem.OFFLINE), { AiTest.Done(AiReply.problem(WebClient.probe(address, secret, body))) }) {
+                    test =
+                        it
+                }
             },
             enabled = canTest,
             modifier = Modifier.fillMaxWidth(),
@@ -187,10 +193,12 @@ fun AiSettingsScreen(vm: AppViewModel) {
         }
         when (val result = test) {
             AiTest.Idle -> Unit
+
             AiTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
                 Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
             }
+
             is AiTest.Done -> {
                 val ok = result.problem == null
                 Row(
@@ -263,10 +271,14 @@ private fun ProviderPicker(provider: AiProvider, onSelect: (AiProvider) -> Unit)
                     modifier = Modifier.semantics { selected = chosen },
                     leadingIcon = if (choice == AiProvider.CUSTOM) {
                         { Icon(Icons.Outlined.Build, contentDescription = null) }
-                    } else null,
+                    } else {
+                        null
+                    },
                     trailingIcon = if (chosen) {
                         { Icon(Icons.Outlined.Check, contentDescription = null) }
-                    } else null,
+                    } else {
+                        null
+                    },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }

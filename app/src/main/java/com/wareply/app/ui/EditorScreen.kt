@@ -4,19 +4,21 @@
 package com.wareply.app.ui
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,26 +29,33 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Adjust
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.Functions
-import androidx.compose.material.icons.outlined.Spellcheck
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Spellcheck
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,24 +64,21 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import com.wareply.app.web.AiReply
-import com.wareply.app.web.SheetReply
-import com.wareply.app.web.WebReply
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,26 +103,20 @@ import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.MatchResult
 import com.wareply.app.rules.MatchType
-import kotlin.math.roundToInt
 import com.wareply.app.rules.ReplyMode
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.TriggerKind
-import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
+import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
+import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
+import com.wareply.app.web.WebReply
+import kotlin.math.roundToInt
 
 @Composable
 fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, scroll: ScrollState, onBack: () -> Unit) {
@@ -136,18 +136,22 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         Column(Modifier.weight(1f, fill = false)) {
                             Text(
                                 rule.name.ifBlank {
-                                    stringResource(when {
-                                        rule.isFollowUp && state.isNew -> R.string.new_follow_up
-                                        rule.isFollowUp -> R.string.follow_up
-                                        state.isNew -> R.string.new_rule
-                                        else -> R.string.rule
-                                    })
+                                    stringResource(
+                                        when {
+                                            rule.isFollowUp && state.isNew -> R.string.new_follow_up
+                                            rule.isFollowUp -> R.string.follow_up
+                                            state.isNew -> R.string.new_rule
+                                            else -> R.string.rule
+                                        },
+                                    )
                                 },
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             state.parent?.let { parent ->
-                                Text(stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
                         IconButton(onClick = { renaming = true }) {
@@ -160,7 +164,8 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                     Button(
                         contentPadding = UiSize.buttonPadding,
                         onClick = vm::save, enabled = !state.saving,
-                        modifier = Modifier.padding(end = if (state.isNew) Space.s else 0.dp)) {
+                        modifier = Modifier.padding(end = if (state.isNew) Space.s else 0.dp),
+                    ) {
                         Text(stringResource(R.string.save))
                     }
                     if (!state.isNew) {
@@ -170,10 +175,13 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                             }
                             DropdownMenu(
                                 shape = MaterialTheme.shapes.small,
-                                expanded = menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.delete_rule)) },
+                                expanded = menu, onDismissRequest = { menu = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.delete_rule)) },
                                     leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
-                                    onClick = { menu = false; vm.delete(rule.id) })
+                                    onClick = { menu = false; vm.delete(rule.id) },
+                                )
                             }
                         }
                     }
@@ -189,47 +197,62 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (state.problems.isNotEmpty()) {
-                    Text(stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    Text(
+                        stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
                 TriggerStep(rule, state.problems, vm::change)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ReplyStep(rule, state.problems, vm::change)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s),
-                    modifier = Modifier.padding(top = Space.xs)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    modifier = Modifier.padding(top = Space.xs),
+                ) {
                     Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 val who = whoSummary(rule)
                 val time = whenSummary(rule.schedule)
                 val delay = delaySummary(rule)
                 val pause = rulePauseSummary(rule)
                 val limit = pauseSummary(rule.followUpMinutes)
-                RowGroup(buildList<@Composable () -> Unit> {
-                    if (rule.isFollowUp) {
-                        add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
-                    }
-                    add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
-                    add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
-                    add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
-                    add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
-                })
+                RowGroup(
+                    buildList<@Composable () -> Unit> {
+                        if (rule.isFollowUp) {
+                            add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
+                        }
+                        add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
+                        add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
+                        add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
+                        add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
+                    },
+                )
                 if (state.depth < Rule.MAX_DEPTH) {
                     val count = state.followUps(rule.id).size
-                    val value = if (count == 0) stringResource(R.string.none)
-                        else pluralStringResource(R.plurals.follow_up_count, count, count)
-                    RowGroup(listOf<@Composable () -> Unit>({
-                        ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value, Accent.ACTION) { vm.open(Page.FOLLOW_UPS) }
-                    }))
+                    val value = if (count == 0) {
+                        stringResource(R.string.none)
+                    } else {
+                        pluralStringResource(R.plurals.follow_up_count, count, count)
+                    }
+                    RowGroup(
+                        listOf<@Composable () -> Unit>({
+                            ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value, Accent.ACTION) { vm.open(Page.FOLLOW_UPS) }
+                        }),
+                    )
                 }
             }
         }
     }
-    if (renaming) RenameDialog(rule.name, onDismiss = { renaming = false }) { name ->
-        vm.change { it.copy(name = name) }
-        renaming = false
+    if (renaming) {
+        RenameDialog(rule.name, onDismiss = { renaming = false }) { name ->
+            vm.change { it.copy(name = name) }
+            renaming = false
+        }
     }
 }
 
@@ -270,7 +293,9 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
         ) { kind -> change { it.copy(kind = kind) } }
         when (rule.kind) {
             TriggerKind.ANY -> Hint(stringResource(R.string.trigger_any_info))
+
             TriggerKind.FIRST_MESSAGE -> Hint(stringResource(R.string.trigger_first_info))
+
             TriggerKind.TEXT -> {
                 val error = when {
                     RuleProblem.TRIGGER_REQUIRED in problems -> R.string.trigger_required
@@ -433,11 +458,13 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
                         tint = if (matched) colors.primary else LocalContentColor.current,
                     )
                     Text(
-                        stringResource(when (it) {
-                            MatchResult.MATCH -> R.string.matched
-                            MatchResult.NO_MATCH -> R.string.no_match
-                            MatchResult.INVALID -> R.string.trigger_invalid
-                        }),
+                        stringResource(
+                            when (it) {
+                                MatchResult.MATCH -> R.string.matched
+                                MatchResult.NO_MATCH -> R.string.no_match
+                                MatchResult.INVALID -> R.string.trigger_invalid
+                            },
+                        ),
                         color = if (matched) colors.primary else Color.Unspecified,
                     )
                     if (score != null) {
@@ -475,14 +502,26 @@ private fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (rule.replies.size > 1) stringResource(R.string.reply_number, index + 1) else stringResource(R.string.reply)) },
+                    label = {
+                        Text(
+                            if (rule.replies.size >
+                                1
+                            ) {
+                                stringResource(R.string.reply_number, index + 1)
+                            } else {
+                                stringResource(R.string.reply)
+                            },
+                        )
+                    },
                     placeholder = { Text(stringResource(R.string.reply_example)) },
                     // Starts as tall as every other field and grows with the text, up to a scrollable limit.
                     maxLines = 8,
                     isError = RuleProblem.REPLY_REQUIRED in problems && reply.isBlank(),
                     supportingText = if (RuleProblem.REPLY_REQUIRED in problems && index == 0) {
                         { Text(stringResource(R.string.reply_required)) }
-                    } else null,
+                    } else {
+                        null
+                    },
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FieldIconButton(Icons.Outlined.DataObject, stringResource(R.string.insert_placeholder)) {
@@ -533,7 +572,8 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     }
     OutlinedButton(
         contentPadding = UiSize.buttonPadding,
-        onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+        onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth(),
+    ) {
         Text(
             stringResource(if (expanded) R.string.hide_online_replies else R.string.show_online_replies),
             Modifier.weight(1f).padding(end = Space.s),
@@ -560,6 +600,7 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     ) { source = it }
     when (source) {
         WebReply.Source.WEB -> WebSourceFields(rule, change)
+
         WebReply.Source.AI -> OutlinedTextField(
             value = rule.aiPrompt,
             onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
@@ -570,6 +611,7 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
             maxLines = 8,
         )
+
         WebReply.Source.SHEET -> {
             val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
             OutlinedTextField(
@@ -661,10 +703,12 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     }
     when (val result = test) {
         WebTest.Idle -> Unit
+
         WebTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
             Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
         }
+
         is WebTest.Done -> {
             val ok = result.check == WebReply.Check.OK
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Space.xs)) {

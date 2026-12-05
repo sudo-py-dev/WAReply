@@ -20,6 +20,7 @@ class WebReplyTest {
         assertEquals("שלום\nمرحبا", WebReply.cleanReply(" שלום\nمرحبا "))
         assertNull(WebReply.cleanReply("hello\u0000"))
     }
+
     @Test fun `https addresses are accepted`() {
         assertTrue(WebReply.validUrl("https://example.com/hook"))
         assertTrue(WebReply.validUrl("  https://example.com:8443/a?b=1  "))

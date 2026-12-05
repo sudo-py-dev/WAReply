@@ -29,7 +29,9 @@ class AppPrefs(context: Context) {
     /** Check GitHub for a newer version when the app opens (github flavor only). */
     var autoUpdate: Boolean
         get() = preferences.getBoolean(AUTO_UPDATE, true)
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(AUTO_UPDATE, value).apply()
+
+        @SuppressLint("UseKtx")
+        set(value) = preferences.edit().putBoolean(AUTO_UPDATE, value).apply()
 
     /** The newest version the update dialog already opened for, so it opens once per version. */
     var updatePrompted: String
@@ -38,7 +40,9 @@ class AppPrefs(context: Context) {
 
     var lastUpdateCheck: Long
         get() = preferences.getLong(LAST_CHECK, 0L)
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putLong(LAST_CHECK, value).apply()
+
+        @SuppressLint("UseKtx")
+        set(value) = preferences.edit().putLong(LAST_CHECK, value).apply()
 
     /**
      * Debug builds answer only the fake chat while this is on, so a test never replies to a real
@@ -46,17 +50,23 @@ class AppPrefs(context: Context) {
      */
     var fakeChatOnly: Boolean
         get() = BuildConfig.FAKE_CHAT && (BuildConfig.ISOLATED_FAKE_CHAT || preferences.getBoolean(FAKE_ONLY, true))
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(FAKE_ONLY, value).apply()
+
+        @SuppressLint("UseKtx")
+        set(value) = preferences.edit().putBoolean(FAKE_ONLY, value).apply()
 
     /** Lets Tasker, MacroDroid and similar apps switch auto-reply on or off. Off by default. */
     var automationOn: Boolean
         get() = preferences.getBoolean(AUTOMATION_ON, false)
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putBoolean(AUTOMATION_ON, value).apply()
+
+        @SuppressLint("UseKtx")
+        set(value) = preferences.edit().putBoolean(AUTOMATION_ON, value).apply()
 
     /** The secret a broadcast must carry. Created on first use and never empty. */
     var automationToken: String
         get() = preferences.getString(AUTOMATION_TOKEN, null)?.takeIf { it.isNotBlank() } ?: newToken()
-        @SuppressLint("UseKtx") set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
+
+        @SuppressLint("UseKtx")
+        set(value) = preferences.edit().putString(AUTOMATION_TOKEN, value).apply()
 
     /** The app that gets a broadcast after each sent reply. Off by default. */
     var automationEvents: EventTarget
@@ -101,6 +111,11 @@ class AppPrefs(context: Context) {
                 putInt(LOOP_PER_MINUTE, safe.perMinute)
             }
         }
+
+    /** Which chat apps get replies: WhatsApp, WhatsApp Business, renamed clones. All on by default. */
+    var chatSources: com.wareply.app.service.ChatPackages.Sources
+        get() = com.wareply.app.service.ChatPackages.Sources.decode(preferences.getString(CHAT_SOURCES, null))
+        set(value) = preferences.edit { putString(CHAT_SOURCES, value.encode()) }
 
     /** Messages that fit one of these entries never get a reply. See NeverReply. */
     var neverReply: List<String>
@@ -203,6 +218,7 @@ class AppPrefs(context: Context) {
         const val OPTED_OUT = "opted_out_chats"
         const val NEVER_REPLY = "never_reply"
         const val NEVER_REPLY_ENTRIES = "never_reply_entries"
+        const val CHAT_SOURCES = "chat_sources"
         const val LOOP_COOLDOWN = "loop_cooldown_seconds"
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"

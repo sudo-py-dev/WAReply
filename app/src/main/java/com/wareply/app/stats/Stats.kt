@@ -1,8 +1,8 @@
 // Reply statistics: counts per day and per rule. Never message text, names or numbers.
 package com.wareply.app.stats
 
-import java.time.LocalDate
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 @Serializable
 data class DayCount(val received: Int = 0, val replied: Int = 0)
@@ -26,8 +26,11 @@ data class Stats(
     fun replied(today: LocalDate, ruleId: String): Stats {
         val rules = (rules + (ruleId to (rules[ruleId] ?: 0).plusOne())).let { counts ->
             // Bounded, since counts of deleted rules stay behind: the least used are dropped.
-            if (counts.size <= MAX_RULE_COUNTS) counts
-            else counts.entries.sortedByDescending { it.value }.take(MAX_RULE_COUNTS).associate { it.toPair() }
+            if (counts.size <= MAX_RULE_COUNTS) {
+                counts
+            } else {
+                counts.entries.sortedByDescending { it.value }.take(MAX_RULE_COUNTS).associate { it.toPair() }
+            }
         }
         return bump(today) { it.copy(replied = it.replied.plusOne()) }
             .copy(rules = rules, totalReplies = totalReplies.plusOne())

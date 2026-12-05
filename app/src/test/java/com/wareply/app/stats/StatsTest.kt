@@ -1,9 +1,9 @@
 // Checks daily counts, the 30-day window, per-rule counts and recovery from bad stored data.
 package com.wareply.app.stats
 
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
 
 class StatsTest {
     private val today = LocalDate.of(2026, 12, 3)

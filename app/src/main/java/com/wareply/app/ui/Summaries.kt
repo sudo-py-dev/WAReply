@@ -3,12 +3,12 @@ package com.wareply.app.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
@@ -69,7 +69,10 @@ fun triggerSummary(rule: Rule): String = when (rule.kind) {
 fun conditionsSummary(rule: Rule): String? {
     val parts = buildList {
         if (rule.chats != ChatScope.DIRECT || rule.contacts != ContactFilter.EVERYONE ||
-            rule.only.isNotEmpty() || rule.ignore.isNotEmpty()) add(whoSummary(rule))
+            rule.only.isNotEmpty() || rule.ignore.isNotEmpty()
+        ) {
+            add(whoSummary(rule))
+        }
         if (rule.schedule != null) add(whenSummary(rule.schedule))
         if (rule.delayMax > 0) add(delaySummary(rule))
         if (rule.once || rule.pauseMinutes > 0) add(rulePauseSummary(rule))
@@ -85,12 +88,16 @@ fun whoSummary(rule: Rule): String {
             ContactFilter.SAVED -> stringResource(R.string.who_saved)
             ContactFilter.UNKNOWN -> stringResource(R.string.who_unknown)
         }
+
         ChatScope.GROUPS -> stringResource(R.string.who_groups)
-        ChatScope.ALL -> stringResource(when (rule.contacts) {
-            ContactFilter.EVERYONE -> R.string.who_both
-            ContactFilter.SAVED -> R.string.who_groups_and_saved
-            ContactFilter.UNKNOWN -> R.string.who_groups_and_unknown
-        })
+
+        ChatScope.ALL -> stringResource(
+            when (rule.contacts) {
+                ContactFilter.EVERYONE -> R.string.who_both
+                ContactFilter.SAVED -> R.string.who_groups_and_saved
+                ContactFilter.UNKNOWN -> R.string.who_groups_and_unknown
+            },
+        )
     }
     val parts = mutableListOf(base)
     if (rule.only.isNotEmpty()) parts += pluralStringResource(R.plurals.only_count, rule.only.size, rule.only.size)
@@ -105,6 +112,7 @@ fun whenSummary(schedule: Schedule?): String {
     val locale = locale()
     val days = when (schedule.days.size) {
         7 -> stringResource(R.string.every_day)
+
         else -> orderedDays(locale).filter { it.value in schedule.days }
             .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
     }

@@ -8,6 +8,10 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import com.wareply.app.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -15,10 +19,6 @@ import java.io.InputStream
 import java.net.URL
 import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 
 internal object GitHubUpdates {
     const val REPO = "sudo-py-dev/WAReply"
@@ -99,10 +99,12 @@ internal object GitHubUpdates {
             try {
                 when (val status = connection.responseCode) {
                     200 -> return connection.inputStream.use(consume)
+
                     301, 302, 303, 307, 308 -> {
                         val location = connection.getHeaderField("Location") ?: throw IOException("Missing redirect")
                         url = URL(url, location)
                     }
+
                     else -> throw IOException("GitHub returned HTTP $status")
                 }
             } finally {

@@ -4,8 +4,8 @@ package com.wareply.app
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -36,46 +36,47 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.crash.CrashReportScreen
 import com.wareply.app.rules.Rule
-import com.wareply.app.service.ReplyListener
 import com.wareply.app.service.PendingReplies
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
-import com.wareply.app.ui.AppViewModel
+import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.AboutScreen
+import com.wareply.app.ui.AiSettingsScreen
+import com.wareply.app.ui.AppViewModel
+import com.wareply.app.ui.AutomationScreen
+import com.wareply.app.ui.BatteryGuideScreen
+import com.wareply.app.ui.ChatAppsScreen
+import com.wareply.app.ui.CheckupScreen
+import com.wareply.app.ui.DefaultsScreen
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
-import com.wareply.app.ui.AiSettingsScreen
-import com.wareply.app.ui.AutomationScreen
-import com.wareply.app.ui.DefaultsScreen
-import com.wareply.app.ui.BatteryGuideScreen
-import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.HomeScreen
+import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.LogScreen
-import com.wareply.app.ui.ReplySafeguardsScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
-import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.PauseScreen
 import com.wareply.app.ui.PhoneStatus
 import com.wareply.app.ui.PrivacyScreen
+import com.wareply.app.ui.ReplySafeguardsScreen
 import com.wareply.app.ui.SettingsScreen
 import com.wareply.app.ui.StatsScreen
-import com.wareply.app.ui.UpdateDialog
-import com.wareply.app.update.Updates
 import com.wareply.app.ui.TimeLimitScreen
+import com.wareply.app.ui.UpdateDialog
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
 import com.wareply.app.ui.theme.AppTheme
+import com.wareply.app.update.Updates
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -134,24 +135,34 @@ class MainActivity : ComponentActivity() {
                 vm.noticeShown()
                 when (notice) {
                     Notice.SAVED -> snackbar.showSnackbar(saved)
+
                     Notice.SAVED_OFF ->
                         if (snackbar.showSnackbar(savedOff, turnOn, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                             if (phone.access) vm.setEnabled(true) else openAccessSettings()
                         }
+
                     Notice.SAVE_FAILED -> snackbar.showSnackbar(failed, duration = SnackbarDuration.Long)
+
                     Notice.DELETED ->
                         if (snackbar.showSnackbar(deleted, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                             vm.undoDelete()
                         }
+
                     Notice.BACKED_UP -> snackbar.showSnackbar(backedUp)
+
                     Notice.BACKUP_FAILED -> snackbar.showSnackbar(backupFailed, duration = SnackbarDuration.Long)
+
                     Notice.RESTORED ->
                         if (snackbar.showSnackbar(restored, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                             vm.undoRestore()
                         }
+
                     Notice.RESTORE_INVALID -> snackbar.showSnackbar(invalid, duration = SnackbarDuration.Long)
+
                     Notice.RESTORE_TOO_MANY -> snackbar.showSnackbar(tooMany, duration = SnackbarDuration.Long)
+
                     Notice.STATS_SAVED -> snackbar.showSnackbar(statsSaved)
+
                     Notice.STATS_FAILED -> snackbar.showSnackbar(statsFailed, duration = SnackbarDuration.Long)
                 }
             }
@@ -179,28 +190,50 @@ class MainActivity : ComponentActivity() {
             val draft = pageState.draft
             when {
                 page == Page.STATS -> StatsScreen(pageState, vm, snackbar)
+
                 page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
+
                 page == Page.AI -> AiSettingsScreen(vm)
+
                 page == Page.AUTOMATION -> AutomationScreen(vm)
+
                 page == Page.RULE_DEFAULTS -> DefaultsScreen(vm)
+
                 page == Page.REPLY_SAFEGUARDS -> ReplySafeguardsScreen(vm)
+
+                page == Page.CHAT_APPS -> ChatAppsScreen(vm)
+
                 page == Page.ABOUT -> AboutScreen(vm)
+
                 page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
+
                 page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
+
                 page == Page.LOG -> LogScreen(vm)
+
                 page == Page.CHECK -> CheckupScreen(pageState, phone, vm, ::openAccessSettings)
+
                 page == Page.PRIVACY -> PrivacyScreen(vm::back)
+
                 page == Page.LICENSES -> LicensesScreen(vm::back)
+
                 page == Page.HOME || draft == null -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+
                 page == Page.EDITOR -> {
                     val pageScroll = remember(draft.id) { editorScroll }
                     EditorScreen(pageState, snackbar, vm, pageScroll, ::leave)
                 }
+
                 page == Page.WHO -> WhoScreen(draft, pageState.problems, vm::change, vm::back)
+
                 page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
+
                 page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
+
                 page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
+
                 page == Page.FOLLOW_UPS -> FollowUpsScreen(pageState, snackbar, vm)
+
                 else -> TimeLimitScreen(draft, vm::change, vm::back)
             }
         }

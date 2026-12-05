@@ -42,6 +42,7 @@
 
 - Android 9 or later.
 - WhatsApp or WhatsApp Business notifications that show the message text and offer a **Reply** action.
+- Renamed clones made by dual-app or app-cloning tools work too, as long as the clone keeps a package name inside the `com.whatsapp` namespace.
 - Notification access for WAReply so it can read incoming messages and use that action.
 
 ## Install

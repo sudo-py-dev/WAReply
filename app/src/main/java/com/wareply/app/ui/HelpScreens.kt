@@ -10,14 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,33 +36,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
-import androidx.compose.ui.res.pluralStringResource
-import com.wareply.app.rules.AppFilters
-import com.wareply.app.rules.AppFilter
 import com.wareply.app.check.Checkup
 import com.wareply.app.check.Finding
 import com.wareply.app.check.PhoneFacts
+import com.wareply.app.rules.AppFilter
+import com.wareply.app.rules.AppFilters
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.Outcome
-import com.wareply.app.rules.Rule
 import com.wareply.app.rules.ReplyLogStore
+import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
-import com.wareply.app.service.ReplyListener
 import com.wareply.app.service.PendingReplies
+import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
-import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDateTime
 
 private fun Outcome.label(): Int = when (this) {
     Outcome.REPLIED -> R.string.outcome_replied
@@ -184,12 +184,18 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
                             stringResource(fix),
                             onClick = when (finding) {
                                 Finding.ACCESS_OFF -> openAccessSettings
-                                Finding.LISTENER_DISCONNECTED -> ({
-                                    ReplyListener.reconnect(context)
-                                    round += 1
-                                })
+
+                                Finding.LISTENER_DISCONNECTED -> (
+                                    {
+                                        ReplyListener.reconnect(context)
+                                        round += 1
+                                    }
+                                    )
+
                                 Finding.BATTERY_RESTRICTED -> ({ openBatterySettings(context) })
+
                                 Finding.REPLY_ALERTS_BLOCKED -> ({ PendingReplies.openAlertSettings(context) })
+
                                 else -> null
                             },
                         )
@@ -202,7 +208,8 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
         }
         OutlinedButton(
             contentPadding = UiSize.buttonPadding,
-            onClick = { round++ }) { Text(stringResource(R.string.check_again)) }
+            onClick = { round++ },
+        ) { Text(stringResource(R.string.check_again)) }
         MessageTester(state)
     }
 }
@@ -290,18 +297,24 @@ private fun MessageTester(state: UiState) {
         )
         val appPrefs = remember { AppPrefs(context.applicationContext) }
         AppFilters.check(appPrefs.neverReply, appPrefs.optOutWord, appPrefs.optInWord, message)?.let { filter ->
-            Hint(stringResource(when (filter) {
-                AppFilter.NEVER_REPLY -> R.string.test_never_reply
-                AppFilter.STOP -> R.string.test_opt_out_stop
-                AppFilter.RESUME -> R.string.test_opt_out_resume
-            }))
+            Hint(
+                stringResource(
+                    when (filter) {
+                        AppFilter.NEVER_REPLY -> R.string.test_never_reply
+                        AppFilter.STOP -> R.string.test_opt_out_stop
+                        AppFilter.RESUME -> R.string.test_opt_out_resume
+                    },
+                ),
+            )
         }
         val preview = winner?.takeIf { !it.silent }?.let { won ->
             ranChat?.let { RuleEngine.plan(won, it, message, LocalDateTime.now(), locale, kotlin.random.Random.Default) }
         }
         if (preview != null) {
             SectionHeader(stringResource(R.string.test_preview))
-            preview.texts.filter { it.isNotBlank() }.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = Space.xs)) }
+            preview.texts.filter {
+                it.isNotBlank()
+            }.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = Space.xs)) }
             if (preview.delaySeconds > 0) Hint(pluralStringResource(R.plurals.seconds, preview.delaySeconds, preview.delaySeconds))
         }
         if (explained.isNotEmpty()) {

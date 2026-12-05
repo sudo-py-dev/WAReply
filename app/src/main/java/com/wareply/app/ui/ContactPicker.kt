@@ -45,9 +45,11 @@ fun ContactPickerIconButton(enabled: Boolean, onPicked: (String?) -> Unit) {
     val scope = rememberCoroutineScope()
     val onResult by rememberUpdatedState(onPicked)
     val picker = rememberLauncherForActivityResult(PickPhone()) { uri ->
-        if (uri != null) scope.launch {
-            val contact = withContext(Dispatchers.IO) { readContact(context, uri) }
-            onResult(contact)
+        if (uri != null) {
+            scope.launch {
+                val contact = withContext(Dispatchers.IO) { readContact(context, uri) }
+                onResult(contact)
+            }
         }
     }
     FieldIconButton(

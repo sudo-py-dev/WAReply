@@ -2,10 +2,10 @@
 // import is size-limited and goes through the same checks as stored rules.
 package com.wareply.app.rules
 
-import java.util.UUID
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 @Serializable
 private data class BackupFile(val app: String = "", val version: Int = 0, val rules: List<Rule> = emptyList())
