@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.R
-import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
@@ -92,12 +91,6 @@ private val GROUPS = listOf(
 
 /** Every token the sheet offers, in order, for the test that keeps it in step with the engine. */
 internal val insertSheetTokens: List<String> get() = GROUPS.flatMap { group -> group.items.map { it.token } }
-
-/** [text] with [token] added after a space, or null when the reply would grow past its limit. */
-internal fun insertToken(text: String, token: String): String? {
-    val joined = if (text.isEmpty() || text.endsWith(' ') || text.endsWith('\n')) text + token else "$text $token"
-    return joined.takeIf { it.length <= Rule.MAX_REPLY }
-}
 
 /** Placeholders grouped by source, each with an icon, its name and the token it inserts. */
 @OptIn(ExperimentalMaterial3Api::class)
