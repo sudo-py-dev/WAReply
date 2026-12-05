@@ -1,0 +1,268 @@
+// The step-by-step rule setup: one question per screen, then a review that saves the rule.
+package com.wareply.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.wareply.app.R
+import com.wareply.app.rules.CLOSED_HOURS
+import com.wareply.app.rules.ContactFilter
+import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleWizard
+import com.wareply.app.rules.Schedule
+import com.wareply.app.rules.TriggerKind
+import com.wareply.app.rules.WizardAnswers
+import com.wareply.app.rules.WizardGoal
+import com.wareply.app.rules.WizardStep
+import com.wareply.app.ui.theme.Space
+import java.util.UUID
+
+/** Keeps the answers across rotation and process death. */
+private val answersSaver = listSaver<WizardAnswers, Any>(
+    save = {
+        listOf(
+            it.goal?.name.orEmpty(), it.keywords, it.reply, it.contacts.name, it.groups, it.anyTime,
+            it.hours.days.sorted().joinToString(","), it.hours.start, it.hours.end,
+        )
+    },
+    restore = {
+        WizardAnswers(
+            goal = WizardGoal.entries.firstOrNull { goal -> goal.name == it[0] },
+            keywords = it[1] as String,
+            reply = it[2] as String,
+            contacts = ContactFilter.valueOf(it[3] as String),
+            groups = it[4] as Boolean,
+            anyTime = it[5] as Boolean,
+            hours = Schedule(
+                days = (it[6] as String).split(',').mapNotNull(String::toIntOrNull).toSet(),
+                start = it[7] as Int,
+                end = it[8] as Int,
+            ),
+        )
+    },
+)
+
+private class GoalText(val name: Int, val reply: Int, val keywords: Int?)
+
+private fun WizardGoal.text(): GoalText = when (this) {
+    WizardGoal.AWAY -> GoalText(R.string.tpl_away_name, R.string.tpl_away_reply, null)
+    WizardGoal.CLOSED -> GoalText(R.string.tpl_closed_name, R.string.tpl_closed_reply, null)
+    WizardGoal.WELCOME -> GoalText(R.string.tpl_welcome_name, R.string.tpl_welcome_reply, null)
+    WizardGoal.QUESTION -> GoalText(R.string.tpl_question_name, R.string.tpl_question_reply, R.string.tpl_question_keywords)
+    WizardGoal.CUSTOM -> GoalText(R.string.wizard_goal_custom_name, R.string.tpl_away_reply, null)
+}
+
+@Composable
+fun RuleWizardScreen(vm: AppViewModel) {
+    val resources = LocalResources.current
+    var answers by rememberSaveable(stateSaver = answersSaver) { mutableStateOf(WizardAnswers()) }
+    var step by rememberSaveable { mutableStateOf(WizardStep.GOAL) }
+    val id = rememberSaveable { UUID.randomUUID().toString() }
+    val steps = RuleWizard.steps(answers.goal)
+    val rule = answers.goal?.let { RuleWizard.build(answers, id, resources.getString(it.text().name)) }
+
+    fun back() {
+        val before = RuleWizard.previous(answers.goal, step)
+        if (before == null) vm.back() else step = before
+    }
+
+    fun choose(goal: WizardGoal) {
+        val text = goal.text()
+        // Start from the goal's example text, unless the user already wrote their own.
+        val previous = answers.goal?.text()
+        val ownReply = answers.reply.isNotBlank() && answers.reply != previous?.let { resources.getString(it.reply) }
+        answers = answers.copy(
+            goal = goal,
+            reply = if (ownReply) answers.reply else resources.getString(text.reply),
+            keywords = answers.keywords.ifBlank { text.keywords?.let(resources::getString).orEmpty() },
+            anyTime = true,
+            hours = CLOSED_HOURS,
+        )
+        step = RuleWizard.next(goal, WizardStep.GOAL) ?: WizardStep.GOAL
+    }
+
+    // The system back gesture steps back through the questions before it leaves the wizard.
+    BackHandler(enabled = step != WizardStep.GOAL, onBack = ::back)
+    SubPage(stringResource(R.string.wizard_title), ::back, spacing = Space.m) {
+        LinearProgressIndicator(
+            progress = { (steps.indexOf(step) + 1f) / steps.size },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            stringResource(R.string.wizard_progress, steps.indexOf(step) + 1, steps.size),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(step.question()),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        when (step) {
+            WizardStep.GOAL -> GoalStep(::choose)
+            WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
+            WizardStep.REPLY -> ReplyStep(answers) { answers = it }
+            WizardStep.WHO -> WhoStep(answers) { answers = it }
+            WizardStep.WHEN -> WhenStep(answers) { answers = it }
+            WizardStep.REVIEW -> rule?.let { ReviewStep(it) }
+        }
+        if (step != WizardStep.GOAL) {
+            val last = step == WizardStep.REVIEW
+            Button(
+                onClick = {
+                    if (last) rule?.let(vm::addRule) else RuleWizard.next(answers.goal, step)?.let { step = it }
+                },
+                enabled = RuleWizard.canContinue(step, answers),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(if (last) R.string.wizard_save else R.string.wizard_next)) }
+            if (last && rule != null) {
+                OutlinedButton(onClick = { vm.editWizardRule(rule) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.wizard_edit_all))
+                }
+            }
+        }
+    }
+}
+
+private fun WizardStep.question(): Int = when (this) {
+    WizardStep.GOAL -> R.string.wizard_q_goal
+    WizardStep.KEYWORDS -> R.string.wizard_q_keywords
+    WizardStep.REPLY -> R.string.wizard_q_reply
+    WizardStep.WHO -> R.string.wizard_q_who
+    WizardStep.WHEN -> R.string.wizard_q_when
+    WizardStep.REVIEW -> R.string.wizard_q_review
+}
+
+@Composable
+private fun GoalStep(onChoose: (WizardGoal) -> Unit) {
+    CardSurface {
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+            SettingRow(
+                Icons.Outlined.NotificationsOff, stringResource(R.string.tpl_away_name), stringResource(R.string.tpl_away_desc),
+                onClick = { onChoose(WizardGoal.AWAY) },
+            )
+            SettingRow(
+                Icons.Outlined.AccessTime, stringResource(R.string.tpl_closed_name), stringResource(R.string.tpl_closed_desc),
+                onClick = { onChoose(WizardGoal.CLOSED) },
+            )
+            SettingRow(
+                Icons.Outlined.ChatBubbleOutline, stringResource(R.string.tpl_welcome_name), stringResource(R.string.tpl_welcome_desc),
+                onClick = { onChoose(WizardGoal.WELCOME) },
+            )
+            SettingRow(
+                Icons.Outlined.Info, stringResource(R.string.wizard_goal_question), stringResource(R.string.wizard_goal_question_desc),
+                onClick = { onChoose(WizardGoal.QUESTION) },
+            )
+            SettingRow(
+                Icons.Outlined.Tune, stringResource(R.string.wizard_goal_custom), stringResource(R.string.wizard_goal_custom_desc),
+                onClick = { onChoose(WizardGoal.CUSTOM) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun KeywordsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
+    Hint(stringResource(R.string.wizard_keywords_hint))
+    OutlinedTextField(
+        value = answers.keywords,
+        onValueChange = { if (it.length <= Rule.MAX_TRIGGER) onChange(answers.copy(keywords = it)) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.wizard_keywords_label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+    )
+}
+
+@Composable
+private fun ReplyStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
+    Hint(stringResource(R.string.wizard_reply_hint))
+    OutlinedTextField(
+        value = answers.reply,
+        onValueChange = { if (it.length <= Rule.MAX_REPLY) onChange(answers.copy(reply = it)) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.wizard_reply_label)) },
+        minLines = 3,
+        maxLines = 8,
+    )
+}
+
+@Composable
+private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
+    SectionCard(stringResource(R.string.senders)) {
+        Segmented(
+            listOf(
+                ContactFilter.EVERYONE to stringResource(R.string.everyone),
+                ContactFilter.SAVED to stringResource(R.string.saved_contacts),
+                ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
+            ),
+            answers.contacts,
+        ) { onChange(answers.copy(contacts = it)) }
+    }
+    CardSurface {
+        SettingRow(
+            Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_groups), stringResource(R.string.wizard_groups_hint),
+            onClick = { onChange(answers.copy(groups = !answers.groups)) },
+            stateDescription = stringResource(if (answers.groups) R.string.wizard_groups_on else R.string.wizard_groups_off),
+            trailing = { Switch(checked = answers.groups, onCheckedChange = null) },
+        )
+    }
+}
+
+@Composable
+private fun WhenStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
+    if (answers.goal == WizardGoal.CUSTOM) {
+        SectionCard(stringResource(R.string.active)) {
+            Segmented(
+                listOf(true to stringResource(R.string.when_always), false to stringResource(R.string.when_set)),
+                answers.anyTime,
+            ) { onChange(answers.copy(anyTime = it)) }
+        }
+    } else {
+        Hint(stringResource(R.string.wizard_closed_hint))
+    }
+    if (!answers.anyTime || answers.goal == WizardGoal.CLOSED) {
+        ScheduleOptions(answers.hours) { onChange(answers.copy(hours = it)) }
+    }
+}
+
+@Composable
+private fun ReviewStep(rule: Rule) {
+    CardSurface {
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+            val trigger = if (rule.kind == TriggerKind.TEXT) rule.trigger else triggerSummary(rule)
+            SettingRow(Icons.Outlined.Info, stringResource(R.string.wizard_review_trigger), trigger)
+            SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_review_reply), rule.replies.first())
+            SettingRow(Icons.Outlined.NotificationsOff, stringResource(R.string.who), whoSummary(rule))
+            SettingRow(Icons.Outlined.AccessTime, stringResource(R.string.when_title), whenSummary(rule.schedule))
+        }
+    }
+    Hint(stringResource(R.string.wizard_review_safe, delaySummary(rule), rulePauseSummary(rule)))
+}
