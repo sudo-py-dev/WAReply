@@ -166,7 +166,9 @@ private fun NoRulesMatch(onShowAll: () -> Unit) {
 private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.small,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier,
         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
         text = { Text(stringResource(R.string.new_rule)) },

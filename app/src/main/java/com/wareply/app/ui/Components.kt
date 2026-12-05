@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -94,10 +95,16 @@ internal fun TonalPanel(content: @Composable () -> Unit) {
     )
 }
 
+/** A round filled icon, like a chat avatar: green for actions and organizing, amber for things that need attention. */
 @Composable
 internal fun AccentIcon(icon: ImageVector, role: Accent) {
-    val colors = MaterialTheme.colorScheme.accent(role)
-    Surface(shape = MaterialTheme.shapes.medium, color = colors.container, contentColor = colors.onContainer) {
+    val colors = MaterialTheme.colorScheme
+    val warn = role == Accent.HIGHLIGHT
+    Surface(
+        shape = CircleShape,
+        color = if (warn) colors.tertiary else colors.primary,
+        contentColor = if (warn) colors.onTertiary else colors.onPrimary,
+    ) {
         Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.iconL))
         }
@@ -170,7 +177,8 @@ internal fun DisclosureIcon(expanded: Boolean) {
 /** The one card surface: every grouped block of content sits on this shape and tone. */
 @Composable
 internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow, content = content)
+    // Flat, like a chat list: the rows sit straight on the screen and thin dividers separate them.
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = Color.Transparent, content = content)
 }
 
 /** A "+ something" button with Material's 18dp button icon; [prominent] for an empty screen's main action. */

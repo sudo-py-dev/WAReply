@@ -31,7 +31,7 @@ private val AppMotion = MotionScheme.standard()
 object UiSize {
     val contentMaxWidth = 640.dp
     val listRowMinHeight = 56.dp
-    val listIconSize = 40.dp
+    val listIconSize = 44.dp
     val listTextInset = Space.l + listIconSize + Space.m
     val touchTarget = 48.dp
 
