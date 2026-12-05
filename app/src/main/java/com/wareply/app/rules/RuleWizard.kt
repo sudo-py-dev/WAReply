@@ -53,7 +53,7 @@ object RuleWizard {
         WizardStep.REPLY -> answers.reply.isNotBlank() && answers.reply.length <= Rule.MAX_REPLY
         WizardStep.WHO -> true
         WizardStep.WHEN -> (answers.anyTime && answers.goal == WizardGoal.CUSTOM) || answers.hours.days.isNotEmpty()
-        WizardStep.REVIEW -> steps(answers.goal).dropLast(1).all { canContinue(it, answers) }
+        WizardStep.REVIEW -> answers.goal != null && steps(answers.goal).dropLast(1).all { canContinue(it, answers) }
     }
 
     /** The non-empty keywords in [text], trimmed. */
