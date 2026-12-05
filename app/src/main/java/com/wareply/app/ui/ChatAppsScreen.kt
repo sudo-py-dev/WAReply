@@ -18,7 +18,8 @@ import com.wareply.app.service.ChatPackages
 
 @Composable
 fun ChatAppsScreen(vm: AppViewModel) {
-    val prefs = remember { AppPrefs(LocalContext.current.applicationContext) }
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
     var sources by remember { mutableStateOf(prefs.chatSources) }
     fun change(next: ChatPackages.Sources) {
         prefs.chatSources = next
