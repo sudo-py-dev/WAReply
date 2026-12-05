@@ -727,4 +727,5 @@
     <string name="wizard_review_safe">Wait before replying: %1$s. Time before answering the same person again: %2$s. You can change both in the editor.</string>
     <string name="wizard_created">Rule added</string>
     <string name="wizard_created_off">Rule added. Automation is off, so it will not reply yet.</string>
+    <string name="nav_rules">Rules</string>
 </resources>

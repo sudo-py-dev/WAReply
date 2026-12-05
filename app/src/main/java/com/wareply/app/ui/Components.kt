@@ -103,19 +103,13 @@ internal fun TonalPanel(content: @Composable () -> Unit) {
     )
 }
 
-/** A round filled icon, like a chat avatar: green for actions and organizing, amber for things that need attention. */
+/** A plain outline icon in grey, like a chat app's settings list; amber for things that need attention. */
 @Composable
 internal fun AccentIcon(icon: ImageVector, role: Accent) {
     val colors = MaterialTheme.colorScheme
-    val warn = role == Accent.HIGHLIGHT
-    Surface(
-        shape = CircleShape,
-        color = if (warn) colors.tertiary else colors.primary,
-        contentColor = if (warn) colors.onTertiary else colors.onPrimary,
-    ) {
-        Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.iconL))
-        }
+    val tint = if (role == Accent.HIGHLIGHT) colors.tertiary else colors.onSurfaceVariant
+    Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(UiSize.iconL))
     }
 }
 
@@ -253,10 +247,8 @@ fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, 
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
-                    HorizontalDivider(
-                        Modifier.padding(start = dividerInset, end = Space.l),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
+                    // No visible line between rows, like a chat app's settings; the gap still separates them.
+                    HorizontalDivider(Modifier.padding(start = dividerInset, end = Space.l), color = Color.Transparent)
                 }
                 row()
             }

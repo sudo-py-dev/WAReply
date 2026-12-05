@@ -469,6 +469,21 @@ class AppViewModel @JvmOverloads constructor(
         if (it.stack.isEmpty() && it.screens.lastOrNull() != page) it.copy(screens = it.screens + page) else it
     }
 
+    /** Switches between the main tabs. Does nothing while a rule is open. */
+    fun openTab(page: Page) {
+        if (state.value.stack.isNotEmpty()) return
+        when (page) {
+            Page.SETTINGS -> state.update { it.copy(screens = listOf(Page.SETTINGS), stats = null) }
+
+            Page.STATS -> {
+                state.update { it.copy(screens = emptyList()) }
+                openStats()
+            }
+
+            else -> state.update { it.copy(screens = emptyList(), stats = null) }
+        }
+    }
+
     fun openStats() {
         viewModelScope.launch {
             val stats = withContext(io) { statsStore.read() }

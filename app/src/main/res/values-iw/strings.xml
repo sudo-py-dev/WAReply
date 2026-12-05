@@ -740,4 +740,5 @@
     <string name="wizard_review_safe">המתנה לפני תשובה: %1$s. זמן עד תשובה נוספת לאותו אדם: %2$s. אפשר לשנות את שניהם בעורך.</string>
     <string name="wizard_created">הכלל נוסף</string>
     <string name="wizard_created_off">הכלל נוסף. האוטומציה כבויה, אז הוא עוד לא יענה.</string>
+    <string name="nav_rules">כללים</string>
 </resources>
