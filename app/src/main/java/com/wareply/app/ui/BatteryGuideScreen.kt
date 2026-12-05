@@ -3,7 +3,6 @@ package com.wareply.app.ui
 
 import android.os.Build
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -127,9 +125,9 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
             Text(stringResource(R.string.battery_change_phone))
         }
         if (changing) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
                 Brand.entries.forEach { option ->
-                    FilterChip(selected = brand == option, onClick = { brand = option; changing = false }, label = { Text(stringResource(brandName(option))) })
+                    Choice(selected = brand == option, label = stringResource(brandName(option))) { brand = option; changing = false }
                 }
             }
         }
