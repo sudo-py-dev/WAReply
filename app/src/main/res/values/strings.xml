@@ -13,8 +13,8 @@
     <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">Automatic replies</string>
-    <string name="status_on">Replies to matching messages</string>
     <string name="status_off">Off</string>
+    <string name="switch_on">On</string>
     <string name="access_title">Notification access is off</string>
     <string name="access_needed">Allow access so WAReply can answer WhatsApp messages.</string>
     <string name="access_allow">Allow access</string>
@@ -85,7 +85,6 @@
     <string name="no_match">No match.</string>
 
     <string name="step_reply">Reply with</string>
-    <string name="reply">Reply</string>
     <string name="reply_number">Reply %1$d</string>
     <string name="reply_example">Thanks! I’ll get back to you soon.</string>
     <string name="reply_required">Write the reply to send.</string>
@@ -299,7 +298,7 @@
     <string name="access_off">Off. Turn it on to send replies.</string>
     <string name="battery">Battery optimization</string>
     <string name="battery_on">Unrestricted</string>
-    <string name="battery_off">Optimized</string>
+    <string name="battery_off">Limited</string>
     <string name="updates">Updates</string>
     <string name="auto_update">Check for updates automatically</string>
     <string name="auto_update_info">Checks GitHub when you open WAReply, at most once an hour</string>
@@ -622,7 +621,7 @@
     <string name="resume_rule">Resume rule</string>
     <string name="verdict_snoozed">Paused until a set time</string>
     <string name="pending_alerts_blocked">Delayed-reply alerts are blocked</string>
-    <string name="pending_alerts_blocked_info">Tap to open Android notification settings. Automatic replies can still run while notification access is on.</string>
+    <string name="pending_alerts_blocked_info">Tap to allow them. Replies still work.</string>
     <string name="check_whatsapp_notifications">Check that WhatsApp or WhatsApp Business shows a new message notification with a Reply button. If no notification appears, check Android notification settings and the chat’s notification settings.</string>
     <string name="rule_defaults_title">New rule defaults</string>
     <string name="rule_defaults_summary">Who to answer and how long to wait, for new rules</string>

@@ -108,7 +108,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
                     goTo = !goTo
                     if (!goTo) vm.change { it.copy(goTo = null) }
                 },
-                stateDescription = stringResource(if (goTo) R.string.status_on else R.string.status_off),
+                stateDescription = stringResource(if (goTo) R.string.switch_on else R.string.status_off),
                 trailing = { Switch(checked = goTo, onCheckedChange = null) },
             )
         }

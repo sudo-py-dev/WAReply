@@ -144,16 +144,11 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     },
                     // The insert and format actions below write into the reply that was typed in last.
                     modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) target = index },
-                    label = {
-                        Text(
-                            if (rule.replies.size >
-                                1
-                            ) {
-                                stringResource(R.string.reply_number, index + 1)
-                            } else {
-                                stringResource(R.string.reply)
-                            },
-                        )
+                    // One reply needs no label: the card title already says "Reply".
+                    label = if (rule.replies.size > 1) {
+                        { Text(stringResource(R.string.reply_number, index + 1)) }
+                    } else {
+                        null
                     },
                     placeholder = { Text(stringResource(R.string.reply_example)) },
                     // Starts as tall as every other field and grows with the text, up to a scrollable limit.

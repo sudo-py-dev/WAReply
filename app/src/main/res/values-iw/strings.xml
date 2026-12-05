@@ -13,8 +13,8 @@
     <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">תשובות אוטומטיות</string>
-    <string name="status_on">מענה להודעות מתאימות</string>
     <string name="status_off">כבוי</string>
+    <string name="switch_on">פועל</string>
     <string name="access_title">הגישה להתראות כבויה</string>
     <string name="access_needed">כדי ש-WAReply יוכל לענות להודעות בוואטסאפ, צריך לתת לו גישה להתראות.</string>
     <string name="access_allow">מתן גישה</string>
@@ -85,7 +85,6 @@
     <string name="no_match">אין התאמה.</string>
 
     <string name="step_reply">התשובה</string>
-    <string name="reply">תשובה</string>
     <string name="reply_number">תשובה %1$d</string>
     <string name="reply_example">תודה! אחזור אליך בהקדם.</string>
     <string name="reply_required">צריך לכתוב את התשובה לשליחה.</string>
@@ -312,7 +311,7 @@
     <string name="access_off">כבויה. יש להפעיל כדי לשלוח תשובות.</string>
     <string name="battery">מיטוב סוללה</string>
     <string name="battery_on">ללא הגבלה</string>
-    <string name="battery_off">עם אופטימיזציה</string>
+    <string name="battery_off">מוגבלת</string>
     <string name="updates">עדכונים</string>
     <string name="auto_update">בדיקת עדכונים אוטומטית</string>
     <string name="auto_update_info">בדיקה ב־GitHub כשפותחים את WAReply, עד פעם בשעה</string>
@@ -635,7 +634,7 @@
     <string name="resume_rule">חידוש הכלל</string>
     <string name="verdict_snoozed">מושהה עד זמן מסוים</string>
     <string name="pending_alerts_blocked">התראות על תשובות מושהות חסומות</string>
-    <string name="pending_alerts_blocked_info">הקישו לפתיחת הגדרות ההתראות של Android. תשובות אוטומטיות עדיין יכולות להישלח כל עוד הגישה להתראות מופעלת.</string>
+    <string name="pending_alerts_blocked_info">הקישו כדי לאפשר. התשובות עדיין נשלחות.</string>
     <string name="check_whatsapp_notifications">בדקו שבוואטסאפ או בוואטסאפ ביזנס מופיעה התראה על הודעה חדשה עם כפתור תשובה. אם אין התראה, בדקו את הגדרות ההתראות של Android ושל הצ׳אט.</string>
     <string name="rule_defaults_title">ברירות מחדל לכללים חדשים</string>
     <string name="rule_defaults_summary">למי לענות וכמה לחכות, לכללים חדשים</string>

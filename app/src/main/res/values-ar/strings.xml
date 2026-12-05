@@ -13,8 +13,8 @@
     <string name="step_number">%d.</string>
     <string name="app_name">WAReply</string>
     <string name="automation">الردود التلقائية</string>
-    <string name="status_on">يرد على الرسائل المطابقة</string>
     <string name="status_off">متوقفة</string>
+    <string name="switch_on">تعمل</string>
     <string name="access_title">الوصول إلى الإشعارات متوقف</string>
     <string name="access_needed">اسمح بالوصول إلى الإشعارات ليتمكن WAReply من الرد على رسائل WhatsApp.</string>
     <string name="access_allow">السماح بالوصول</string>
@@ -85,7 +85,6 @@
     <string name="no_match">لا يوجد تطابق.</string>
 
     <string name="step_reply">الرد</string>
-    <string name="reply">الرد</string>
     <string name="reply_number">الرد %1$d</string>
     <string name="reply_example">شكرًا! سأرد عليك قريبًا.</string>
     <string name="reply_required">اكتب الرد الذي سيُرسل.</string>
@@ -351,7 +350,7 @@
     <string name="access_off">متوقف. فعّله لإرسال الردود.</string>
     <string name="battery">تحسين البطارية</string>
     <string name="battery_on">غير مقيّد</string>
-    <string name="battery_off">محسّن</string>
+    <string name="battery_off">مقيّدة</string>
     <string name="updates">التحديثات</string>
     <string name="auto_update">التحقق من التحديثات تلقائيًا</string>
     <string name="auto_update_info">يتحقق من GitHub عند فتح WAReply، مرة واحدة في الساعة على الأكثر</string>
@@ -674,7 +673,7 @@
     <string name="resume_rule">استئناف القاعدة</string>
     <string name="verdict_snoozed">متوقفة مؤقتاً حتى وقت محدد</string>
     <string name="pending_alerts_blocked">تنبيهات الردود المؤجلة محظورة</string>
-    <string name="pending_alerts_blocked_info">اضغط لفتح إعدادات إشعارات Android. يمكن أن تستمر الردود التلقائية ما دام الوصول إلى الإشعارات مفعّلًا.</string>
+    <string name="pending_alerts_blocked_info">اضغط للسماح بها. الردود لا تزال تُرسل.</string>
     <string name="check_whatsapp_notifications">تحقّق من ظهور إشعار رسالة جديدة في واتساب أو واتساب للأعمال مع زر الرد. إذا لم يظهر إشعار، فتحقّق من إعدادات إشعارات Android وإعدادات المحادثة.</string>
     <string name="rule_defaults_title">الإعدادات الافتراضية للقواعد الجديدة</string>
     <string name="rule_defaults_summary">من يتلقى الرد وكم الانتظار، للقواعد الجديدة</string>

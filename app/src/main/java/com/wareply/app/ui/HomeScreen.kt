@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
@@ -118,20 +119,30 @@ import com.wareply.app.ui.theme.brandGreen
 import com.wareply.app.update.Updates
 import java.time.LocalDate
 
+/**
+ * The automation switch, compact in the top bar next to the app name: a short state word and a switch,
+ * read as "WAReply on". The whole pill toggles. Missing notification access has its own banner below.
+ */
 @Composable
-private fun AutomationSwitch(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
-    TonalPanel {
-        SwitchRow(
-            icon = Icons.Outlined.Autorenew,
-            title = stringResource(R.string.automation),
-            supporting = when {
-                !accessGranted && state.settings.enabled -> stringResource(R.string.access_title)
-                state.settings.enabled -> stringResource(R.string.status_on)
-                else -> stringResource(R.string.status_off)
-            },
-            checked = state.settings.enabled,
-            onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
+private fun AutomationToggle(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    val on = state.settings.enabled
+    val name = stringResource(R.string.automation)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(MaterialTheme.shapes.extraLarge)
+            .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) }
+            .semantics { contentDescription = name }
+            .heightIn(min = UiSize.touchTarget)
+            .padding(horizontal = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Text(
+            stringResource(if (on) R.string.switch_on else R.string.status_off),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (on) colors.primary else colors.onSurfaceVariant,
         )
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 
@@ -190,7 +201,10 @@ fun HomeScreen(
             TopAppBar(
                 title = { AppTitle() },
                 scrollBehavior = scroll,
-                actions = { HomeMenu(state, vm) },
+                actions = {
+                    if (state.loaded && rules.isNotEmpty()) AutomationToggle(state, accessGranted, vm, openAccessSettings)
+                    HomeMenu(state, vm)
+                },
             )
         },
         floatingActionButton = {
@@ -225,7 +239,6 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
-                    item { AutomationSwitch(state, accessGranted, vm, openAccessSettings) }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
