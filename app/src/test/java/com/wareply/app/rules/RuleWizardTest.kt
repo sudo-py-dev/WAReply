@@ -1,0 +1,119 @@
+// The wizard asks only what a goal needs and builds a rule the engine and the store accept.
+package com.wareply.app.rules
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RuleWizardTest {
+    private fun ready(goal: WizardGoal) = WizardAnswers(goal = goal, keywords = "price, hours", reply = "Hello!")
+
+    @Test fun withoutAGoalOnlyTheFirstStepIsKnown() {
+        assertEquals(listOf(WizardStep.GOAL), RuleWizard.steps(null))
+        assertNull(RuleWizard.previous(null, WizardStep.GOAL))
+        assertNull(RuleWizard.next(null, WizardStep.GOAL))
+    }
+
+    @Test fun eachGoalAsksOnlyWhatItNeeds() {
+        assertEquals(
+            listOf(WizardStep.GOAL, WizardStep.REPLY, WizardStep.WHO, WizardStep.REVIEW),
+            RuleWizard.steps(WizardGoal.AWAY),
+        )
+        assertEquals(RuleWizard.steps(WizardGoal.AWAY), RuleWizard.steps(WizardGoal.WELCOME))
+        assertEquals(
+            listOf(WizardStep.GOAL, WizardStep.KEYWORDS, WizardStep.REPLY, WizardStep.WHO, WizardStep.REVIEW),
+            RuleWizard.steps(WizardGoal.QUESTION),
+        )
+        assertEquals(
+            listOf(WizardStep.GOAL, WizardStep.REPLY, WizardStep.WHO, WizardStep.WHEN, WizardStep.REVIEW),
+            RuleWizard.steps(WizardGoal.CLOSED),
+        )
+        assertEquals(RuleWizard.steps(WizardGoal.CLOSED), RuleWizard.steps(WizardGoal.CUSTOM))
+    }
+
+    @Test fun nextAndPreviousWalkTheSameList() {
+        WizardGoal.entries.forEach { goal ->
+            val steps = RuleWizard.steps(goal)
+            steps.zipWithNext().forEach { (a, b) ->
+                assertEquals(b, RuleWizard.next(goal, a))
+                assertEquals(a, RuleWizard.previous(goal, b))
+            }
+            assertNull(RuleWizard.next(goal, steps.last()))
+            assertNull(RuleWizard.previous(goal, steps.first()))
+        }
+    }
+
+    @Test fun aStepContinuesOnlyWithAValidAnswer() {
+        assertFalse(RuleWizard.canContinue(WizardStep.GOAL, WizardAnswers()))
+        assertTrue(RuleWizard.canContinue(WizardStep.GOAL, ready(WizardGoal.AWAY)))
+        assertFalse(RuleWizard.canContinue(WizardStep.REPLY, WizardAnswers(reply = "   ")))
+        assertFalse(RuleWizard.canContinue(WizardStep.REPLY, WizardAnswers(reply = "a".repeat(Rule.MAX_REPLY + 1))))
+        assertTrue(RuleWizard.canContinue(WizardStep.REPLY, WizardAnswers(reply = "a".repeat(Rule.MAX_REPLY))))
+        assertFalse(RuleWizard.canContinue(WizardStep.KEYWORDS, WizardAnswers(keywords = " , ,\n")))
+        assertFalse(RuleWizard.canContinue(WizardStep.KEYWORDS, WizardAnswers(keywords = "a".repeat(Rule.MAX_TRIGGER + 1))))
+        assertTrue(RuleWizard.canContinue(WizardStep.KEYWORDS, WizardAnswers(keywords = "price")))
+        assertTrue(RuleWizard.canContinue(WizardStep.WHO, WizardAnswers()))
+    }
+
+    @Test fun closedAndSetHoursNeedAtLeastOneDay() {
+        val none = Schedule(days = emptySet())
+        assertFalse(RuleWizard.canContinue(WizardStep.WHEN, ready(WizardGoal.CLOSED).copy(hours = none)))
+        assertFalse(RuleWizard.canContinue(WizardStep.WHEN, ready(WizardGoal.CUSTOM).copy(anyTime = false, hours = none)))
+        assertTrue(RuleWizard.canContinue(WizardStep.WHEN, ready(WizardGoal.CUSTOM).copy(anyTime = true, hours = none)))
+    }
+
+    @Test fun reviewIsReachedOnlyWhenEveryEarlierStepIsComplete() {
+        assertTrue(RuleWizard.canContinue(WizardStep.REVIEW, ready(WizardGoal.QUESTION)))
+        assertFalse(RuleWizard.canContinue(WizardStep.REVIEW, ready(WizardGoal.QUESTION).copy(keywords = "")))
+        assertFalse(RuleWizard.canContinue(WizardStep.REVIEW, ready(WizardGoal.AWAY).copy(reply = "")))
+        assertFalse(RuleWizard.canContinue(WizardStep.REVIEW, WizardAnswers()))
+    }
+
+    @Test fun nothingIsBuiltFromIncompleteAnswers() {
+        assertNull(RuleWizard.build(WizardAnswers(), "id", "Name"))
+        assertNull(RuleWizard.build(ready(WizardGoal.QUESTION).copy(keywords = ""), "id", "Name"))
+        assertNull(RuleWizard.build(ready(WizardGoal.AWAY).copy(reply = " "), "id", "Name"))
+    }
+
+    @Test fun everyGoalBuildsARuleTheStoreAcceptsUnchanged() {
+        WizardGoal.entries.forEach { goal ->
+            val rule = RuleWizard.build(ready(goal), "id-$goal", "Name")
+            assertNotNull(goal.name, rule)
+            assertEquals(goal.name, rule, RuleStore.sanitize(rule!!))
+            assertEquals(goal.name, listOf(rule), RuleStore.decode(RuleStore.encode(listOf(rule))))
+            assertTrue(goal.name, RuleEngine.problems(rule).isEmpty())
+        }
+    }
+
+    @Test fun goalsKeepTheTemplateBehavior() {
+        assertEquals(TriggerKind.ANY, RuleWizard.build(ready(WizardGoal.AWAY), "a", "n")!!.kind)
+        assertEquals(60, RuleWizard.build(ready(WizardGoal.AWAY), "a", "n")!!.pauseMinutes)
+        val welcome = RuleWizard.build(ready(WizardGoal.WELCOME), "a", "n")!!
+        assertEquals(TriggerKind.FIRST_MESSAGE, welcome.kind)
+        assertTrue(welcome.once)
+        val question = RuleWizard.build(ready(WizardGoal.QUESTION).copy(keywords = " price ,, hours \n"), "a", "n")!!
+        assertEquals(TriggerKind.TEXT, question.kind)
+        assertEquals("price, hours", question.trigger)
+        assertEquals(CLOSED_HOURS, RuleWizard.build(ready(WizardGoal.CLOSED), "a", "n")!!.schedule)
+    }
+
+    @Test fun customHoursAreUsedOnlyWhenNotAnyTime() {
+        val hours = Schedule(days = setOf(1, 2, 3), start = 8 * 60, end = 12 * 60)
+        assertNull(RuleWizard.build(ready(WizardGoal.CUSTOM).copy(anyTime = true, hours = hours), "a", "n")!!.schedule)
+        assertEquals(hours, RuleWizard.build(ready(WizardGoal.CUSTOM).copy(anyTime = false, hours = hours), "a", "n")!!.schedule)
+        assertEquals(hours, RuleWizard.build(ready(WizardGoal.CLOSED).copy(hours = hours), "a", "n")!!.schedule)
+        assertNull(RuleWizard.build(ready(WizardGoal.AWAY).copy(hours = hours), "a", "n")!!.schedule)
+    }
+
+    @Test fun whoAndGroupsDefaultToTheSafeChoice() {
+        val rule = RuleWizard.build(ready(WizardGoal.AWAY), "a", "n")!!
+        assertEquals(ChatScope.DIRECT, rule.chats)
+        assertEquals(ContactFilter.EVERYONE, rule.contacts)
+        val saved = RuleWizard.build(ready(WizardGoal.AWAY).copy(contacts = ContactFilter.SAVED, groups = true), "a", "n")!!
+        assertEquals(ChatScope.ALL, saved.chats)
+        assertEquals(ContactFilter.SAVED, saved.contacts)
+    }
+}
