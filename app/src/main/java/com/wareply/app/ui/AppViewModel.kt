@@ -20,6 +20,7 @@ import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -133,7 +134,11 @@ internal fun openFollowUp(stack: List<Draft>, parent: Rule, child: Rule): List<D
     return stack.dropLast(1) + top.copy(rule = parent, original = parent, page = Page.FOLLOW_UPS) + Draft(child, null)
 }
 
-class AppViewModel(application: Application) : AndroidViewModel(application) {
+class AppViewModel @JvmOverloads constructor(
+    application: Application,
+    /** Dispatcher for disk work; tests can pass their own. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : AndroidViewModel(application) {
     private val store = RuleStore(application)
     private val writes = Mutex()
     private val imports = Mutex()
@@ -148,7 +153,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            val (settings, finished) = withContext(Dispatchers.IO) {
+            val (settings, finished) = withContext(io) {
                 val settings = store.read()
                 val prefs = AppPrefs(application)
                 val finished = SetupSteps.finished(prefs.setupFinished, settings.rules.size)
@@ -165,13 +170,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (state.value.setupFinished) return
         state.update { it.copy(setupFinished = true) }
         val app = getApplication<Application>()
-        viewModelScope.launch(Dispatchers.IO) { AppPrefs(app).setupFinished = true }
+        viewModelScope.launch(io) { AppPrefs(app).setupFinished = true }
     }
 
     /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */
     fun refresh() {
         viewModelScope.launch {
-            val settings = writes.withLock { withContext(Dispatchers.IO) { store.read() } }
+            val settings = writes.withLock { withContext(io) { store.read() } }
             if (!state.value.loaded || !saves.reload(settings)) return@launch
             state.update { it.copy(settings = settings) }
         }
@@ -192,7 +197,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         state.update { it.copy(settings = settings, saving = true) }
         viewModelScope.launch {
             val committed = writes.withLock {
-                withContext(Dispatchers.IO) {
+                withContext(io) {
                     if (changeEnabled) store.setEnabled(settings.enabled) else store.saveRules(settings.rules)
                 }
             }
@@ -367,14 +372,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openStats() {
         viewModelScope.launch {
-            val stats = withContext(Dispatchers.IO) { statsStore.read() }
+            val stats = withContext(io) { statsStore.read() }
             state.update { if (it.stack.isEmpty()) it.copy(stats = stats) else it }
         }
     }
 
     fun resetStats() {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { statsStore.clear() }
+            withContext(io) { statsStore.clear() }
             state.update { if (it.stats != null) it.copy(stats = Stats()) else it }
         }
     }
@@ -383,13 +388,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun exportStats(uri: Uri) {
         val names = state.value.settings.rules.associate { it.id to (it.name.ifBlank { RuleEngine.keywords(it.trigger).firstOrNull() }) }
         viewModelScope.launch {
-            val text = withContext(Dispatchers.IO) { statsStore.read().toCsv { names[it] } }
+            val text = withContext(io) { statsStore.read().toCsv { names[it] } }
             val written = writeText(uri, text)
             state.update { it.copy(notice = if (written) Notice.STATS_SAVED else Notice.STATS_FAILED) }
         }
     }
 
-    private suspend fun writeText(uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
+    private suspend fun writeText(uri: Uri, text: String): Boolean = withContext(io) {
         try {
             // "wt" truncates, so a shorter file never leaves old bytes behind.
             resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
@@ -406,7 +411,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun backUp(uri: Uri) {
         val text = Backup.export(state.value.settings.rules)
         viewModelScope.launch {
-            val written = withContext(Dispatchers.IO) {
+            val written = withContext(io) {
                 try {
                     // "wt" truncates, so a shorter backup never leaves old bytes behind.
                     resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
@@ -435,7 +440,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun readBackupOnce(uri: Uri) {
-        val rules = withContext(Dispatchers.IO) {
+        val rules = withContext(io) {
             try {
                 resolver.openInputStream(uri)?.use { input ->
                     // Read one byte past the limit to tell a full file from a cut-off one.
