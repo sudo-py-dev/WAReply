@@ -125,6 +125,50 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Composable
+private fun AutomationSwitch(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    TonalPanel {
+        SwitchRow(
+            icon = Icons.Outlined.Autorenew,
+            title = stringResource(R.string.automation),
+            supporting = when {
+                !accessGranted && state.settings.enabled -> stringResource(R.string.access_title)
+                state.settings.enabled -> stringResource(R.string.status_on)
+                else -> stringResource(R.string.status_off)
+            },
+            checked = state.settings.enabled,
+            onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
+        )
+    }
+}
+
+@Composable
+private fun NoRulesMatch(onShowAll: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = Space.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.no_rules_match),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        TextButton(onClick = onShowAll) { Text(stringResource(R.string.show_all_rules)) }
+    }
+}
+
+@Composable
+private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier,
+        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+        text = { Text(stringResource(R.string.new_rule)) },
+    )
+}
+
+@Composable
 fun HomeScreen(
     state: UiState,
     accessGranted: Boolean,
@@ -157,13 +201,7 @@ fun HomeScreen(
         },
         floatingActionButton = {
             if (showFab) {
-                ExtendedFloatingActionButton(
-                    onClick = vm::newRule,
-                    shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.new_rule)) },
-                )
+                NewRuleButton(vm::newRule, Modifier.onSizeChanged { fabHeight = it.height })
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -192,21 +230,7 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
-                    item {
-                        TonalPanel {
-                            SwitchRow(
-                                icon = Icons.Outlined.Autorenew,
-                                title = stringResource(R.string.automation),
-                                supporting = when {
-                                    !accessGranted && state.settings.enabled -> stringResource(R.string.access_title)
-                                    state.settings.enabled -> stringResource(R.string.status_on)
-                                    else -> stringResource(R.string.status_off)
-                                },
-                                checked = state.settings.enabled,
-                                onChange = { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) },
-                            )
-                        }
-                    }
+                    item { AutomationSwitch(state, accessGranted, vm, openAccessSettings) }
                     item {
                         SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
                     }
@@ -217,21 +241,10 @@ fun HomeScreen(
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(top = Space.xl),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                stringResource(R.string.no_rules_match),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                            )
-                            TextButton(onClick = {
-                                focusManager.clearFocus()
-                                query = ""
-                                filter = RuleSearch.Filter.ALL
-                            }) { Text(stringResource(R.string.show_all_rules)) }
+                        NoRulesMatch {
+                            focusManager.clearFocus()
+                            query = ""
+                            filter = RuleSearch.Filter.ALL
                         }
                     }
                 }

@@ -119,6 +119,56 @@ import com.wareply.app.web.WebReply
 import kotlin.math.roundToInt
 
 @Composable
+private fun EditorTitle(rule: Rule, state: UiState, onRename: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Text(
+                rule.name.ifBlank {
+                    stringResource(
+                        when {
+                            rule.isFollowUp && state.isNew -> R.string.new_follow_up
+                            rule.isFollowUp -> R.string.follow_up
+                            state.isNew -> R.string.new_rule
+                            else -> R.string.rule
+                        },
+                    )
+                },
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            state.parent?.let { parent ->
+                Text(
+                    stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        IconButton(onClick = onRename) {
+            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename))
+        }
+    }
+}
+
+@Composable
+private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
+    val who = whoSummary(rule)
+    val time = whenSummary(rule.schedule)
+    val delay = delaySummary(rule)
+    val pause = rulePauseSummary(rule)
+    val limit = pauseSummary(rule.followUpMinutes)
+    RowGroup(
+        buildList<@Composable () -> Unit> {
+            if (rule.isFollowUp) {
+                add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
+            }
+            add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
+            add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
+            add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
+            add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
+        },
+    )
+}
+
+@Composable
 fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, scroll: ScrollState, onBack: () -> Unit) {
     val rule = state.draft ?: return
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -131,34 +181,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f, fill = false)) {
-                            Text(
-                                rule.name.ifBlank {
-                                    stringResource(
-                                        when {
-                                            rule.isFollowUp && state.isNew -> R.string.new_follow_up
-                                            rule.isFollowUp -> R.string.follow_up
-                                            state.isNew -> R.string.new_rule
-                                            else -> R.string.rule
-                                        },
-                                    )
-                                },
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            state.parent?.let { parent ->
-                                Text(
-                                    stringResource(R.string.after_rule, ruleTitle(parent)), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        IconButton(onClick = { renaming = true }) {
-                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename))
-                        }
-                    }
-                },
+                title = { EditorTitle(rule, state) { renaming = true } },
                 actions = {
                     // Without the overflow menu after it, keep the button off the screen edge.
                     Button(
@@ -216,22 +239,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                val who = whoSummary(rule)
-                val time = whenSummary(rule.schedule)
-                val delay = delaySummary(rule)
-                val pause = rulePauseSummary(rule)
-                val limit = pauseSummary(rule.followUpMinutes)
-                RowGroup(
-                    buildList<@Composable () -> Unit> {
-                        if (rule.isFollowUp) {
-                            add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
-                        }
-                        add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
-                        add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
-                        add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
-                        add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
-                    },
-                )
+                ConditionRows(rule, state, vm)
                 if (state.depth < Rule.MAX_DEPTH) {
                     val count = state.followUps(rule.id).size
                     val value = if (count == 0) {
