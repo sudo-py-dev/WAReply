@@ -141,7 +141,7 @@ private fun AutomationToggle(state: UiState, accessGranted: Boolean, vm: AppView
             style = MaterialTheme.typography.labelLarge,
             color = if (on) colors.primary else colors.onSurfaceVariant,
         )
-        Switch(checked = on, onCheckedChange = null)
+        ChatSwitch(on)
     }
 }
 

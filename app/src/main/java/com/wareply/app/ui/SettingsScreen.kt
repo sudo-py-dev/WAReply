@@ -264,7 +264,7 @@ fun SwitchRow(
         icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         accent = Accent.ACTION, horizontalPadding = horizontalPadding, leading = leading,
     ) {
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        ChatSwitch(checked, enabled)
     }
 }
 

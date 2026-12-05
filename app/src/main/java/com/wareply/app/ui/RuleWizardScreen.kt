@@ -274,7 +274,7 @@ private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
             Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_groups), stringResource(R.string.wizard_groups_hint),
             onClick = { onChange(answers.copy(groups = !answers.groups)) },
             stateDescription = stringResource(if (answers.groups) R.string.wizard_groups_on else R.string.wizard_groups_off),
-            trailing = { Switch(checked = answers.groups, onCheckedChange = null) },
+            trailing = { ChatSwitch(answers.groups) },
         )
     }
 }
