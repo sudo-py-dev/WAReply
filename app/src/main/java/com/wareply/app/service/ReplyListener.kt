@@ -270,7 +270,7 @@ class ReplyListener : NotificationListenerService() {
      */
     private fun fromChat(packageName: String): Boolean = when {
         BuildConfig.FAKE_CHAT && packageName == this.packageName -> true
-        ChatPackages.isChat(packageName) -> !prefs.fakeChatOnly
+        ChatPackages.isChat(packageName) -> !prefs.fakeChatOnly && ChatPackages.isAllowed(packageName, prefs.chatSources)
         else -> false
     }
 

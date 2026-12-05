@@ -45,6 +45,7 @@ enum class Page {
     NEVER_REPLY,
     OPT_OUT,
     LOOP,
+    CHAT_APPS,
     PAUSE,
     FOLLOW_UPS,
     TIME_LIMIT,

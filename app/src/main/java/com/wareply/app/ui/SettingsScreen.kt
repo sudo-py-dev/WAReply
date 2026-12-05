@@ -68,6 +68,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
@@ -101,6 +102,7 @@ import com.wareply.app.ThemeMode
 import com.wareply.app.BuildConfig
 import com.wareply.app.battery.BrandGuide
 import com.wareply.app.R
+import com.wareply.app.service.ChatPackages
 import com.wareply.app.debug.DeveloperSection
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.update.Updates
@@ -339,6 +341,13 @@ fun SettingsScreen(
         )
         RowGroup(
             listOf(
+                {
+                    val sources = prefs.chatSources
+                    SettingRow(Icons.Outlined.Apps, stringResource(R.string.chat_apps_title),
+                        if (sources == ChatPackages.Sources.DEFAULT) stringResource(R.string.chat_apps_row_all)
+                        else stringResource(R.string.chat_apps_row, sources.enabledCount),
+                        onClick = { vm.openScreen(Page.CHAT_APPS) })
+                },
                 {
                     val limits = prefs.loopLimits
                     SettingRow(Icons.Outlined.Speed, stringResource(R.string.loop_title),
