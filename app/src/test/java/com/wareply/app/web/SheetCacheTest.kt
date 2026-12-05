@@ -6,6 +6,7 @@ import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 
 class SheetCacheTest {
@@ -98,6 +99,36 @@ class SheetCacheTest {
                 assertEquals(1, downloads.get())
             }
         } finally {
+            workers.shutdownNow()
+        }
+    }
+
+    @Test fun `a slow download of one sheet does not hold back cached rows of another`() {
+        val slowStarted = CountDownLatch(1)
+        val releaseSlow = CountDownLatch(1)
+        val cache = SheetCache({ 0L }) { url ->
+            if (url == "slow") {
+                slowStarted.countDown()
+                releaseSlow.await(10, TimeUnit.SECONDS)
+            }
+            "price,Ten"
+        }
+        assertEquals("price", cache.rows("fast").single().keyword)
+        val workers = Executors.newFixedThreadPool(2)
+        try {
+            val slow = workers.submit<List<SheetReply.Row>> { cache.rows("slow") }
+            assertTrue(slowStarted.await(5, TimeUnit.SECONDS))
+            val fast = workers.submit<List<SheetReply.Row>> { cache.rows("fast") }
+            val rows = try {
+                fast.get(1, TimeUnit.SECONDS)
+            } catch (_: TimeoutException) {
+                null
+            }
+            releaseSlow.countDown()
+            slow.get(5, TimeUnit.SECONDS)
+            assertEquals("waited on another sheet's download", listOf(SheetReply.Row("price", "Ten")), rows)
+        } finally {
+            releaseSlow.countDown()
             workers.shutdownNow()
         }
     }
