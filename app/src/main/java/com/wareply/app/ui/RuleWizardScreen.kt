@@ -1,7 +1,9 @@
 // The step-by-step rule setup: one question per screen, then a review that saves the rule.
 package com.wareply.app.ui
 
+import android.content.res.Resources
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,10 +17,10 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,11 +81,30 @@ private fun WizardGoal.text(): GoalText = when (this) {
     WizardGoal.CUSTOM -> GoalText(R.string.wizard_goal_custom_name, R.string.tpl_away_reply, null)
 }
 
+/** The answers with [goal] chosen. The goal's example text fills in, unless the user already wrote their own. */
+private fun WizardAnswers.withGoal(goal: WizardGoal, resources: Resources): WizardAnswers {
+    val text = goal.text()
+    val previous = this.goal?.text()
+    val ownReply = reply.isNotBlank() && reply != previous?.let { resources.getString(it.reply) }
+    return copy(
+        goal = goal,
+        reply = if (ownReply) reply else resources.getString(text.reply),
+        keywords = keywords.ifBlank { text.keywords?.let(resources::getString).orEmpty() },
+        anyTime = true,
+        hours = CLOSED_HOURS,
+    )
+}
+
+/** The wizard. A [startGoal] picked on the rule list skips straight to that goal's first question. */
 @Composable
-fun RuleWizardScreen(vm: AppViewModel) {
+fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
     val resources = LocalResources.current
-    var answers by rememberSaveable(stateSaver = answersSaver) { mutableStateOf(WizardAnswers()) }
-    var step by rememberSaveable { mutableStateOf(WizardStep.GOAL) }
+    var answers by rememberSaveable(stateSaver = answersSaver) {
+        mutableStateOf(startGoal?.let { WizardAnswers().withGoal(it, resources) } ?: WizardAnswers())
+    }
+    var step by rememberSaveable {
+        mutableStateOf(startGoal?.let { RuleWizard.next(it, WizardStep.GOAL) } ?: WizardStep.GOAL)
+    }
     val id = rememberSaveable { UUID.randomUUID().toString() }
     val steps = RuleWizard.steps(answers.goal)
     val rule = answers.goal?.let { RuleWizard.build(answers, id, resources.getString(it.text().name)) }
@@ -94,39 +115,31 @@ fun RuleWizardScreen(vm: AppViewModel) {
     }
 
     fun choose(goal: WizardGoal) {
-        val text = goal.text()
-        // Start from the goal's example text, unless the user already wrote their own.
-        val previous = answers.goal?.text()
-        val ownReply = answers.reply.isNotBlank() && answers.reply != previous?.let { resources.getString(it.reply) }
-        answers = answers.copy(
-            goal = goal,
-            reply = if (ownReply) answers.reply else resources.getString(text.reply),
-            keywords = answers.keywords.ifBlank { text.keywords?.let(resources::getString).orEmpty() },
-            anyTime = true,
-            hours = CLOSED_HOURS,
-        )
+        answers = answers.withGoal(goal, resources)
         step = RuleWizard.next(goal, WizardStep.GOAL) ?: WizardStep.GOAL
     }
 
     // The system back gesture steps back through the questions before it leaves the wizard.
     BackHandler(enabled = step != WizardStep.GOAL, onBack = ::back)
-    SubPage(stringResource(R.string.wizard_title), ::back, spacing = Space.m) {
-        LinearProgressIndicator(
-            progress = { (steps.indexOf(step) + 1f) / steps.size },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            stringResource(R.string.wizard_progress, steps.indexOf(step) + 1, steps.size),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    SubPage(stringResource(R.string.wizard_title), ::back, spacing = Space.l) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Text(
+                stringResource(R.string.wizard_progress, steps.indexOf(step) + 1, steps.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            LinearProgressIndicator(
+                progress = { (steps.indexOf(step) + 1f) / steps.size },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Text(
             stringResource(step.question()),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
         )
         when (step) {
-            WizardStep.GOAL -> GoalStep(::choose)
+            WizardStep.GOAL -> CardSurface { GoalChoices(::choose) }
             WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
             WizardStep.REPLY -> ReplyStep(answers) { answers = it }
             WizardStep.WHO -> WhoStep(answers) { answers = it }
@@ -143,7 +156,7 @@ fun RuleWizardScreen(vm: AppViewModel) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(if (last) R.string.wizard_save else R.string.wizard_next)) }
             if (last && rule != null) {
-                OutlinedButton(onClick = { vm.editWizardRule(rule) }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = { vm.editWizardRule(rule) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.wizard_edit_all))
                 }
             }
@@ -160,31 +173,30 @@ private fun WizardStep.question(): Int = when (this) {
     WizardStep.REVIEW -> R.string.wizard_q_review
 }
 
+/** The kinds of rule to start from, one row each. Shared by the wizard and the empty rule list. */
 @Composable
-private fun GoalStep(onChoose: (WizardGoal) -> Unit) {
-    CardSurface {
-        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
-            SettingRow(
-                Icons.Outlined.NotificationsOff, stringResource(R.string.tpl_away_name), stringResource(R.string.tpl_away_desc),
-                onClick = { onChoose(WizardGoal.AWAY) },
-            )
-            SettingRow(
-                Icons.Outlined.AccessTime, stringResource(R.string.tpl_closed_name), stringResource(R.string.tpl_closed_desc),
-                onClick = { onChoose(WizardGoal.CLOSED) },
-            )
-            SettingRow(
-                Icons.Outlined.ChatBubbleOutline, stringResource(R.string.tpl_welcome_name), stringResource(R.string.tpl_welcome_desc),
-                onClick = { onChoose(WizardGoal.WELCOME) },
-            )
-            SettingRow(
-                Icons.Outlined.Info, stringResource(R.string.wizard_goal_question), stringResource(R.string.wizard_goal_question_desc),
-                onClick = { onChoose(WizardGoal.QUESTION) },
-            )
-            SettingRow(
-                Icons.Outlined.Tune, stringResource(R.string.wizard_goal_custom), stringResource(R.string.wizard_goal_custom_desc),
-                onClick = { onChoose(WizardGoal.CUSTOM) },
-            )
-        }
+internal fun GoalChoices(onChoose: (WizardGoal) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+        SettingRow(
+            Icons.Outlined.NotificationsOff, stringResource(R.string.tpl_away_name), stringResource(R.string.tpl_away_desc),
+            onClick = { onChoose(WizardGoal.AWAY) },
+        )
+        SettingRow(
+            Icons.Outlined.AccessTime, stringResource(R.string.tpl_closed_name), stringResource(R.string.tpl_closed_desc),
+            onClick = { onChoose(WizardGoal.CLOSED) },
+        )
+        SettingRow(
+            Icons.Outlined.ChatBubbleOutline, stringResource(R.string.tpl_welcome_name), stringResource(R.string.tpl_welcome_desc),
+            onClick = { onChoose(WizardGoal.WELCOME) },
+        )
+        SettingRow(
+            Icons.Outlined.Info, stringResource(R.string.wizard_goal_question), stringResource(R.string.wizard_goal_question_desc),
+            onClick = { onChoose(WizardGoal.QUESTION) },
+        )
+        SettingRow(
+            Icons.Outlined.Tune, stringResource(R.string.wizard_goal_custom), stringResource(R.string.wizard_goal_custom_desc),
+            onClick = { onChoose(WizardGoal.CUSTOM) },
+        )
     }
 }
 

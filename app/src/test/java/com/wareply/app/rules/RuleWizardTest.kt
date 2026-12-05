@@ -17,6 +17,16 @@ class RuleWizardTest {
         assertNull(RuleWizard.next(null, WizardStep.GOAL))
     }
 
+    // A goal picked on the empty rule list opens the wizard past the goal question; back still reaches it.
+    @Test fun aGoalPickedBeforeOpeningStartsAtItsFirstQuestionAndBackReturnsToTheGoals() {
+        WizardGoal.entries.forEach { goal ->
+            val first = RuleWizard.next(goal, WizardStep.GOAL)
+            assertNotNull(first)
+            assertTrue(first != WizardStep.GOAL && first != WizardStep.REVIEW)
+            assertEquals(WizardStep.GOAL, RuleWizard.previous(goal, first!!))
+        }
+    }
+
     @Test fun eachGoalAsksOnlyWhatItNeeds() {
         assertEquals(
             listOf(WizardStep.GOAL, WizardStep.REPLY, WizardStep.WHO, WizardStep.REVIEW),

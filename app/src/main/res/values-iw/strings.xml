@@ -18,8 +18,9 @@
     <string name="access_title">הגישה להתראות כבויה</string>
     <string name="access_needed">כדי ש-WAReply תוכל לענות להודעות WhatsApp, יש לאפשר גישה להתראות.</string>
     <string name="access_allow">מתן גישה</string>
-    <string name="rules_empty_title">עדיין אין כללים</string>
-    <string name="rules_empty">כאן בוחרים לאילו הודעות לענות ומה לשלוח בתשובה.</string>
+    <string name="rules_empty_title">בואו נגדיר מענה אוטומטי ראשון</string>
+    <string name="rules_empty">בחרו למטה מה צריך. אפשר לשנות הכול אחר כך.</string>
+    <string name="start_blank">או להתחיל מכלל ריק</string>
     <string name="rule_limit">הגעת למגבלת הכללים (%d).</string>
     <string name="rule_on">פועל</string>
     <string name="rule_off">כבוי</string>
@@ -508,7 +509,6 @@
     <string name="log_webhook_title">יומן תשובות</string>
     <string name="log_webhook_info">ההודעה, התשובה המתוכננת, פרטי הצ׳אט ותווית הכלל נשלחים לכתובת היומן. גם אם השליחה ליומן נכשלת, אפשר עדיין לשלוח את התשובה.</string>
     <string name="log_webhook_label">כתובת היומן</string>
-    <string name="tpl_title">להתחיל מדוגמה</string>
     <string name="tpl_away_name">לא זמין</string>
     <string name="tpl_away_desc">לומר לכולם שאתם עסוקים.</string>
     <string name="tpl_away_reply">היי, אני לא זמין כרגע. אחזור אליך בהקדם.</string>
@@ -519,7 +519,6 @@
     <string name="tpl_welcome_desc">ברכה חד־פעמית לשיחה חדשה.</string>
     <string name="tpl_welcome_reply">היי {first_name}, תודה שפנית! איך אפשר לעזור?</string>
     <string name="tpl_question_name">שעות פעילות</string>
-    <string name="tpl_question_desc">מענה לשאלה נפוצה. כדאי לערוך את הטקסט קודם.</string>
     <string name="tpl_question_reply">שעות הפעילות שלנו הן 9:00 עד 18:00.</string>
     <string name="tpl_question_keywords">שעות, פתוח, פתיחה</string>
     <string name="ai_how_title">איך זה עובד</string>

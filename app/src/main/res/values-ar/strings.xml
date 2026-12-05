@@ -18,8 +18,9 @@
     <string name="access_title">الوصول إلى الإشعارات متوقف</string>
     <string name="access_needed">اسمح بالوصول إلى الإشعارات ليتمكن WAReply من الرد على رسائل WhatsApp.</string>
     <string name="access_allow">السماح بالوصول</string>
-    <string name="rules_empty_title">لا توجد قواعد بعد</string>
-    <string name="rules_empty">اختر الرسائل التي تريد الرد عليها وما تريد إرساله في الرد.</string>
+    <string name="rules_empty_title">لنُعدّ أول رد تلقائي</string>
+    <string name="rules_empty">اختر ما تحتاجه أدناه. يمكنك تغيير كل شيء لاحقًا.</string>
+    <string name="start_blank">أو ابدأ بقاعدة فارغة</string>
     <string name="rule_limit">بلغت الحد الأقصى لعدد القواعد (%d).</string>
     <string name="rule_on">مفعّلة</string>
     <string name="rule_off">متوقفة</string>
@@ -547,7 +548,6 @@
     <string name="log_webhook_title">سجل الردود</string>
     <string name="log_webhook_info">تُرسل الرسالة والرد المخطط وتفاصيل المحادثة وتسمية القاعدة إلى عنوان السجل. يمكن إرسال الرد حتى إذا تعذر التسجيل.</string>
     <string name="log_webhook_label">عنوان السجل</string>
-    <string name="tpl_title">ابدأ بمثال</string>
     <string name="tpl_away_name">غير متاح</string>
     <string name="tpl_away_desc">أخبر الجميع أنك مشغول.</string>
     <string name="tpl_away_reply">مرحباً، أنا غير متاح الآن. سأرد عليك في أقرب وقت.</string>
@@ -558,7 +558,6 @@
     <string name="tpl_welcome_desc">رسالة ترحيب مرة واحدة لمحادثة جديدة.</string>
     <string name="tpl_welcome_reply">مرحباً {first_name}، شكراً لتواصلك! كيف يمكنني المساعدة؟</string>
     <string name="tpl_question_name">ساعات العمل</string>
-    <string name="tpl_question_desc">رد على سؤال شائع. عدّل النص أولاً.</string>
     <string name="tpl_question_reply">ساعات عملنا من 9:00 إلى 18:00.</string>
     <string name="tpl_question_keywords">ساعات, مفتوح, فتح</string>
     <string name="ai_how_title">كيف يعمل</string>
