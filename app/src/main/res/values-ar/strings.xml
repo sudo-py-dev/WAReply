@@ -231,26 +231,31 @@
     </plurals>
 
     <string name="none">لا شيء</string>
-    <string name="follow_ups">قواعد المتابعة</string>
-    <string name="follow_up">قاعدة متابعة</string>
-    <string name="new_follow_up">قاعدة متابعة جديدة</string>
+    <string name="follow_ups">ردود المتابعة</string>
+    <string name="follow_up">رد متابعة</string>
+    <string name="new_follow_up">رد متابعة جديد</string>
     <string name="after_rule">بعد: %1$s</string>
-    <string name="follow_ups_how">كيف تعمل قواعد المتابعة</string>
-    <string name="follow_ups_info">ترد قواعد المتابعة على الرسالة التالية من الشخص نفسه، مثل اختيار خيار من قائمة. حتى ينتهي الحد الزمني، تُفحص قبل القواعد الأخرى.</string>
-    <string name="this_rule_replies">ترد هذه القاعدة</string>
-    <string name="follow_ups_empty">لإنشاء قائمة، أضف قاعدة متابعة لكل خيار مرقّم.</string>
-    <string name="add_follow_up">إضافة قاعدة متابعة</string>
-    <string name="add_follow_up_saves">إضافة قاعدة متابعة تحفظ هذه القاعدة أولًا.</string>
+    <string name="follow_ups_how">عندما يرد شخص على هذه الرسالة</string>
+    <string name="this_rule_replies">يرسل WAReply</string>
+    <string name="follow_ups_empty">أضف ردًا لكل إجابة تتوقعها. في قائمة مرقمة، أضف ردًا لكل رقم.</string>
+    <string name="add_follow_up">إضافة رد</string>
+    <string name="add_follow_up_saves">إضافة رد تحفظ هذه القاعدة أولًا.</string>
+    <string name="follow_up_answer">إذا أرسلوا</string>
+    <string name="follow_up_answer_hint">عادةً رقم أو كلمة قصيرة، مثل 1 أو نعم</string>
+    <string name="follow_up_replies">يرد WAReply</string>
+    <string name="follow_up_delete">حذف</string>
+    <string name="goto_switch">استخدام ردود قاعدة أخرى</string>
+    <string name="goto_switch_desc">مثلًا، للعودة إلى القائمة الرئيسية</string>
     <string name="time_limit">المهلة</string>
     <string name="time_limit_title">الرد خلال</string>
     <string name="time_limit_info">يبدأ العد عندما ترد القاعدة السابقة.</string>
     <plurals name="follow_up_count">
-        <item quantity="zero">%d قاعدة متابعة</item>
-        <item quantity="one">قاعدة متابعة واحدة</item>
-        <item quantity="two">قاعدتا متابعة</item>
-        <item quantity="few">%d قواعد متابعة</item>
-        <item quantity="many">%d قاعدة متابعة</item>
-        <item quantity="other">%d قاعدة متابعة</item>
+        <item quantity="zero">%d رد متابعة</item>
+        <item quantity="one">رد متابعة واحد</item>
+        <item quantity="two">ردا متابعة</item>
+        <item quantity="few">%d ردود متابعة</item>
+        <item quantity="many">%d رد متابعة</item>
+        <item quantity="other">%d رد متابعة</item>
     </plurals>
     <!-- Backup and restore -->
     <string name="back_up_rules">نسخ القواعد احتياطيًا</string>
@@ -420,7 +425,7 @@
     <string name="filter_off">المتوقفة</string>
     <string name="no_rules_match">لا توجد قواعد مطابقة</string>
     <string name="show_all_rules">إظهار كل القواعد</string>
-    <string name="match_in_follow_up">التطابق موجود في قاعدة متابعة.</string>
+    <string name="match_in_follow_up">التطابق موجود في رد متابعة.</string>
     <string name="match_elsewhere">التطابق موجود في حقل غير ظاهر هنا.</string>
 
     <!-- Help: reply log and checkup -->
@@ -686,7 +691,7 @@
     <string name="who_lists_help">اكتب الاسم كما يظهر في WhatsApp، أو اسم مجموعة، أو رقمًا مع رمز الدولة مثل +12025550100. الاسم الذي ينتهي بـ * يشمل كل اسم يبدأ به.</string>
     <string name="delay_help">الانتظار القصير يجعل الردود أقل آلية. مع نطاق، ينتظر كل رد وقتًا عشوائيًا داخله.</string>
     <string name="pause_help">بعد أن ترد القاعدة على شخص، تبقى صامتة في تلك المحادثة للمدة التي تختارها. يمكن لقواعد أخرى أن ترد.</string>
-    <string name="follow_ups_help">ترد قواعد المتابعة فقط مباشرة بعد رد هذه القاعدة في المحادثة نفسها، مثل خيارات القائمة. الانتقال إلى قاعدة يعيد استخدام قواعد متابعة قاعدة أخرى، لقائمة تعود إلى البداية.</string>
+    <string name="follow_ups_help">تعمل هذه الردود فقط مباشرة بعد رد هذه القاعدة، في المحادثة نفسها. مثلًا، ترسل القاعدة قائمة فيها 1 و2 و3، ولكل رقم رده الخاص. بعد انتهاء الحد الزمني، تتعامل قواعدك الأخرى مع رسالة الشخص التالية كالمعتاد.</string>
     <string name="chance_help">ترد القاعدة على بعض الرسائل المطابقة فقط، عشوائيًا. مثلًا، بنسبة 50 بالمئة ترد على نحو نصفها. عندما لا ترد، يمكن للقاعدة التالية أن ترد.</string>
     <string name="add_from_contacts">إضافة من جهات الاتصال</string>
     <string name="add_more_times">إضافة أوقات أخرى</string>
@@ -705,11 +710,9 @@
     <string name="pause_minutes">دقائق</string>
     <string name="pause_amount">المدة</string>
     <string name="pause_max_week">حتى 7 أيام</string>
-    <string name="follow_mode_own">قواعد المتابعة</string>
-    <string name="follow_mode_goto">الانتقال إلى قاعدة</string>
-    <string name="goto_info">بعد أن ترد هذه القاعدة، ترد قواعد المتابعة للقاعدة التي تختارها بعدها.</string>
-    <string name="goto_empty">لا توجد قاعدة أخرى لها قواعد متابعة بعد. أضف قواعد متابعة لقاعدة أولًا.</string>
-    <string name="goto_value">الانتقال إلى %s</string>
+    <string name="goto_info">اختر قاعدة. ردود المتابعة الخاصة بها ترد على رسالة الشخص التالية.</string>
+    <string name="goto_empty">لا توجد قاعدة أخرى لها ردود متابعة بعد. أضف ردودًا لقاعدة أولًا.</string>
+    <string name="goto_value">يستخدم %s</string>
     <string name="more_conditions">الشروط</string>
     <string name="chance_title">الرد أحيانًا فقط</string>
     <string name="chance_value">%d%% من الرسائل</string>

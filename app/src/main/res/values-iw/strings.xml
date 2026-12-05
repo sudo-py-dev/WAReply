@@ -213,23 +213,28 @@
     </plurals>
 
     <string name="none">אין</string>
-    <string name="follow_ups">כללי המשך</string>
-    <string name="follow_up">כלל המשך</string>
-    <string name="new_follow_up">כלל המשך חדש</string>
+    <string name="follow_ups">תשובות המשך</string>
+    <string name="follow_up">תשובת המשך</string>
+    <string name="new_follow_up">תשובת המשך חדשה</string>
     <string name="after_rule">אחרי: %1$s</string>
-    <string name="follow_ups_how">איך כללי המשך עובדים</string>
-    <string name="follow_ups_info">כללי המשך עונים להודעה הבאה של אותו אדם, למשל כשהוא בוחר אפשרות מתפריט. עד שנגמרת מגבלת הזמן, הם נבדקים לפני שאר הכללים.</string>
-    <string name="this_rule_replies">הכלל הזה עונה</string>
-    <string name="follow_ups_empty">כדי ליצור תפריט, הוסיפו כלל המשך לכל אפשרות ממוספרת.</string>
-    <string name="add_follow_up">הוספת כלל המשך</string>
-    <string name="add_follow_up_saves">הוספת כלל המשך שומרת קודם את הכלל הזה.</string>
+    <string name="follow_ups_how">כשמישהו עונה להודעה הזו</string>
+    <string name="this_rule_replies">WAReply שולח</string>
+    <string name="follow_ups_empty">הוסיפו תשובה לכל תגובה שאתם מצפים לה. בתפריט ממוספר, הוסיפו אחת לכל מספר.</string>
+    <string name="add_follow_up">הוספת תשובה</string>
+    <string name="add_follow_up_saves">הוספת תשובה שומרת קודם את הכלל הזה.</string>
+    <string name="follow_up_answer">אם שולחים</string>
+    <string name="follow_up_answer_hint">בדרך כלל מספר או מילה קצרה, כמו 1 או כן</string>
+    <string name="follow_up_replies">WAReply עונה</string>
+    <string name="follow_up_delete">מחיקה</string>
+    <string name="goto_switch">להשתמש בתשובות של כלל אחר</string>
+    <string name="goto_switch_desc">למשל, כדי לחזור לתפריט הראשי</string>
     <string name="time_limit">מגבלת זמן</string>
     <string name="time_limit_title">לענות בתוך</string>
     <string name="time_limit_info">הזמן נספר מהרגע שהכלל הקודם ענה.</string>
     <plurals name="follow_up_count">
-        <item quantity="one">כלל המשך אחד</item>
-        <item quantity="two">%d כללי המשך</item>
-        <item quantity="other">%d כללי המשך</item>
+        <item quantity="one">תשובת המשך אחת</item>
+        <item quantity="two">%d תשובות המשך</item>
+        <item quantity="other">%d תשובות המשך</item>
     </plurals>
     <!-- Backup and restore -->
     <string name="back_up_rules">גיבוי הכללים</string>
@@ -381,7 +386,7 @@
     <string name="filter_off">כבויים</string>
     <string name="no_rules_match">אין כללים מתאימים</string>
     <string name="show_all_rules">הצגת כל הכללים</string>
-    <string name="match_in_follow_up">ההתאמה נמצאת בכלל המשך.</string>
+    <string name="match_in_follow_up">ההתאמה נמצאת בתשובת המשך.</string>
     <string name="match_elsewhere">ההתאמה נמצאת בשדה שלא מוצג כאן.</string>
 
     <!-- Help: reply log and checkup -->
@@ -647,7 +652,7 @@
     <string name="who_lists_help">אפשר להקליד שם כפי שהוא מופיע ב-WhatsApp, שם קבוצה או מספר עם קידומת מדינה, כמו +972501234567. שם שמסתיים ב-* מכסה כל שם שמתחיל כך.</string>
     <string name="delay_help">המתנה קצרה גורמת לתשובות להרגיש פחות אוטומטיות. עם טווח, כל תשובה ממתינה זמן אקראי בתוכו.</string>
     <string name="pause_help">אחרי שהכלל עונה למישהו, הוא לא עונה שוב באותו צ׳אט עד שעובר הזמן שבחרתם. כללים אחרים עדיין יכולים לענות.</string>
-    <string name="follow_ups_help">כללי המשך עונים רק מיד אחרי שהכלל הזה ענה באותו צ׳אט, כמו אפשרויות בתפריט. מעבר לכלל משתמש בכללי ההמשך של כלל אחר, לתפריט שחוזר להתחלה.</string>
+    <string name="follow_ups_help">התשובות האלה פועלות רק מיד אחרי שהכלל הזה ענה, באותו צ׳אט. למשל, הכלל שולח תפריט עם 1, 2 ו־3, ולכל מספר יש תשובה משלו. אחרי שנגמרת מגבלת הזמן, ההודעה הבאה של האדם מטופלת כרגיל לפי שאר הכללים.</string>
     <string name="chance_help">הכלל עונה רק לחלק מההודעות המתאימות, באקראי. למשל, בסיכוי של 50 אחוז הוא עונה בערך לחצי מהן. כשהוא לא עונה, הכלל הבא ברשימה יכול לענות.</string>
     <string name="add_from_contacts">הוספה מאנשי הקשר</string>
     <string name="add_more_times">הוספת זמנים</string>
@@ -666,11 +671,9 @@
     <string name="pause_minutes">דקות</string>
     <string name="pause_amount">לכמה זמן</string>
     <string name="pause_max_week">עד 7 ימים</string>
-    <string name="follow_mode_own">כללי המשך</string>
-    <string name="follow_mode_goto">מעבר לכלל</string>
-    <string name="goto_info">אחרי שהכלל הזה עונה, ההודעה הבאה תיענה לפי כללי ההמשך של הכלל שבחרתם.</string>
-    <string name="goto_empty">לאף כלל אחר עדיין אין כללי המשך. קודם צריך להוסיף כללי המשך לכלל.</string>
-    <string name="goto_value">מעבר אל %s</string>
+    <string name="goto_info">בחרו כלל. תשובות ההמשך שלו יענו להודעה הבאה של האדם.</string>
+    <string name="goto_empty">לאף כלל אחר עדיין אין תשובות המשך. קודם הוסיפו תשובות המשך לכלל.</string>
+    <string name="goto_value">לפי %s</string>
     <string name="more_conditions">תנאים</string>
     <string name="chance_title">לענות רק לפעמים</string>
     <string name="chance_value">%d%% מההודעות</string>

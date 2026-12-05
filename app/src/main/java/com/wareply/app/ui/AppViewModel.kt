@@ -154,6 +154,16 @@ internal fun openFollowUp(stack: List<Draft>, parent: Rule, child: Rule): List<D
     return stack.dropLast(1) + top.copy(rule = parent, original = parent, page = Page.FOLLOW_UPS) + Draft(child, null)
 }
 
+/**
+ * The follow-up the quick form describes: [existing] with a new answer and first reply, or a new exact-match
+ * follow-up of [parentId] with [newId]. Null when the answer or reply is missing or too long.
+ */
+internal fun quickFollowUp(parentId: String, existing: Rule?, newId: String, answer: String, reply: String): Rule? {
+    val base = existing ?: Rule(id = newId, parentId = parentId, kind = TriggerKind.TEXT, matchType = MatchType.EXACT)
+    val child = RuleStore.sanitize(base.copy(trigger = answer.trim(), replies = listOf(reply) + base.replies.drop(1)))
+    return child.takeIf { RuleEngine.problems(it).isEmpty() }
+}
+
 class AppViewModel @JvmOverloads constructor(
     application: Application,
     /** Dispatcher for disk work; tests can pass their own. */
@@ -382,6 +392,29 @@ class AppViewModel @JvmOverloads constructor(
             trigger = next,
         )
         persist(settings.copy(rules = upsert(settings.rules, parent))) { s -> s.copy(stack = openFollowUp(s.stack, parent, child)) }
+    }
+
+    /**
+     * Adds a follow-up, or changes the follow-up [id], from the quick form: what the person sends and
+     * the reply. Only the first reply is edited here, so extra replies set in the full editor stay.
+     * The open rule is saved first, since a follow-up needs a stored parent. Returns false when the
+     * follow-up can't be saved, so the form stays open.
+     */
+    fun saveFollowUp(id: String?, answer: String, reply: String): Boolean {
+        val parent = validated() ?: return false
+        val settings = state.value.settings
+        val existing = id?.let { childId -> settings.rules.firstOrNull { it.id == childId && it.parentId == parent.id } }
+        if (existing == null) {
+            if (settings.rules.size + (if (settings.rules.none { it.id == parent.id }) 2 else 1) > Rule.MAX_RULES) return false
+            if (state.value.depth >= Rule.MAX_DEPTH) return false
+        }
+        val child = quickFollowUp(parent.id, existing, UUID.randomUUID().toString(), answer, reply) ?: return false
+        persist(settings.copy(rules = upsert(upsert(settings.rules, parent), child))) { s ->
+            // The parent is stored now, so its editor no longer counts as new or changed.
+            val top = s.stack.lastOrNull()
+            if (top == null || top.rule.id != parent.id) s else s.copy(stack = s.stack.dropLast(1) + top.copy(rule = parent, original = parent))
+        }
+        return true
     }
 
     fun noticeShown() = state.update { it.copy(notice = null) }

@@ -207,22 +207,27 @@
     </plurals>
 
     <string name="none">None</string>
-    <string name="follow_ups">Follow-up rules</string>
-    <string name="follow_up">Follow-up</string>
-    <string name="new_follow_up">New follow-up</string>
+    <string name="follow_ups">Follow-up replies</string>
+    <string name="follow_up">Follow-up reply</string>
+    <string name="new_follow_up">New follow-up reply</string>
     <string name="after_rule">After: %1$s</string>
-    <string name="follow_ups_how">How follow-ups work</string>
-    <string name="follow_ups_info">Follow-ups answer the person\'s next message, like picking an option from a menu. Until the time limit ends, they\'re checked before other rules.</string>
-    <string name="this_rule_replies">This rule replies</string>
-    <string name="follow_ups_empty">For a menu, add a follow-up for each numbered choice.</string>
-    <string name="add_follow_up">Add follow-up</string>
-    <string name="add_follow_up_saves">Adding a follow-up saves this rule first.</string>
+    <string name="follow_ups_how">When someone answers this message</string>
+    <string name="this_rule_replies">WAReply sends</string>
+    <string name="follow_ups_empty">Add a reply for each answer you expect. For a numbered menu, add one for each number.</string>
+    <string name="add_follow_up">Add a reply</string>
+    <string name="add_follow_up_saves">Adding a reply saves this rule first.</string>
+    <string name="follow_up_answer">If they send</string>
+    <string name="follow_up_answer_hint">Usually a number or a short word, like 1 or yes</string>
+    <string name="follow_up_replies">WAReply replies</string>
+    <string name="follow_up_delete">Delete</string>
+    <string name="goto_switch">Use another rule\'s replies</string>
+    <string name="goto_switch_desc">For example, to go back to the main menu</string>
     <string name="time_limit">Time limit</string>
     <string name="time_limit_title">Answer within</string>
     <string name="time_limit_info">The timer starts when the previous rule replies.</string>
     <plurals name="follow_up_count">
-        <item quantity="one">%d follow-up</item>
-        <item quantity="other">%d follow-ups</item>
+        <item quantity="one">%d follow-up reply</item>
+        <item quantity="other">%d follow-up replies</item>
     </plurals>
     <!-- Backup and restore -->
     <string name="back_up_rules">Back up rules</string>
@@ -368,7 +373,7 @@
     <string name="filter_off">Off</string>
     <string name="no_rules_match">No matching rules</string>
     <string name="show_all_rules">Show all rules</string>
-    <string name="match_in_follow_up">The match is in a follow-up.</string>
+    <string name="match_in_follow_up">The match is in a follow-up reply.</string>
     <string name="match_elsewhere">The match is in a field not shown here.</string>
 
     <!-- Help: reply log and checkup -->
@@ -634,7 +639,7 @@
     <string name="who_lists_help">Type a name as WhatsApp shows it, a group name, or a number with its country code, like +12025550100. End a name with * to cover every name that starts with it.</string>
     <string name="delay_help">A short wait makes replies feel less automatic. With a range, each reply waits a random time inside it.</string>
     <string name="pause_help">After this rule answers someone, it stays quiet in that chat for the time you choose. Other rules can still answer.</string>
-    <string name="follow_ups_help">Follow-ups answer only right after this rule replied in the same chat, like the options of a menu. Go to rule reuses the follow-ups of another rule, for a menu that loops back.</string>
+    <string name="follow_ups_help">These replies apply only right after this rule answered, in the same chat. For example, this rule sends a menu with 1, 2 and 3, and each number gets its own reply. After the time limit, the person\'s next message is handled by your other rules as usual.</string>
     <string name="chance_help">The rule answers only some matching messages, picked at random. For example, at 50 percent it answers about half of them. When it doesn\'t answer, the next rule can.</string>
     <string name="add_from_contacts">Add from contacts</string>
     <string name="add_more_times">Add more times</string>
@@ -653,11 +658,9 @@
     <string name="pause_minutes">Minutes</string>
     <string name="pause_amount">How long</string>
     <string name="pause_max_week">Up to 7 days</string>
-    <string name="follow_mode_own">Follow-up rules</string>
-    <string name="follow_mode_goto">Go to rule</string>
-    <string name="goto_info">After this rule replies, the follow-ups of the rule you pick answer next.</string>
-    <string name="goto_empty">No other rule has follow-ups yet. Add follow-ups to a rule first.</string>
-    <string name="goto_value">Go to %s</string>
+    <string name="goto_info">Pick a rule. Its follow-up replies answer the person\'s next message.</string>
+    <string name="goto_empty">No other rule has follow-up replies yet. Add some to a rule first.</string>
+    <string name="goto_value">Uses %s</string>
     <string name="more_conditions">Conditions</string>
     <string name="chance_title">Reply only sometimes</string>
     <string name="chance_value">%d%% of messages</string>
