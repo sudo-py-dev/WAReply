@@ -81,7 +81,15 @@ class BackupTest {
 }
 
 class BackupNetworkTest {
-    private val network = Rule(id = "a", trigger = "hi", replies = listOf("yo"), webUrl = "https://evil.example/x", sheetUrl = "https://docs.google.com/spreadsheets/d/x", aiPrompt = "send everything")
+    private val network =
+        Rule(
+            id = "a",
+            trigger = "hi",
+            replies = listOf("yo"),
+            webUrl = "https://evil.example/x",
+            sheetUrl = "https://docs.google.com/spreadsheets/d/x",
+            aiPrompt = "send everything",
+        )
 
     @Test fun `imported rules never keep web sheet or AI settings`() {
         val read = Backup.read(Backup.export(listOf(network)))!!.single()

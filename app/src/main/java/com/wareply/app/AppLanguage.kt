@@ -12,7 +12,8 @@ enum class AppLanguage(val tag: String, val label: Int) {
     SYSTEM("", R.string.follow_system),
     ENGLISH("en", R.string.language_english),
     HEBREW("he", R.string.language_hebrew),
-    ARABIC("ar", R.string.language_arabic);
+    ARABIC("ar", R.string.language_arabic),
+    ;
 
     companion object {
         fun current(context: Context): AppLanguage {

@@ -1,10 +1,10 @@
 // A failing, slow or refused network job must always end in the fallback, never in a crash.
 package com.wareply.app.web
 
-import java.util.concurrent.Executor
-import java.util.concurrent.RejectedExecutionException
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.concurrent.Executor
+import java.util.concurrent.RejectedExecutionException
 
 class SafeWorkerTest {
     private val inline = Executor { it.run() }

@@ -8,8 +8,10 @@ import kotlinx.serialization.Serializable
 enum class TriggerKind {
     /** Every message, for example while busy. */
     ANY,
+
     /** Messages whose text matches [Rule.trigger]. */
     TEXT,
+
     /** The first message from a chat WAReply has not answered before. */
     FIRST_MESSAGE,
 }
@@ -21,8 +23,10 @@ enum class MatchType {
     CONTAINS,
     STARTS_WITH,
     ENDS_WITH,
+
     /** Keywords may use * for any text, such as "price*today". The whole message must fit. */
     WILDCARD,
+
     /** The whole message is close to a keyword, so typos still match. See [Rule.similarity]. */
     SIMILAR,
     REGEX,
@@ -125,6 +129,7 @@ data class Rule(
         const val DEFAULT_SIMILARITY = 75
         const val MAX_SIMILARITY = 100
         const val MAX_CAPTURES = 9
+
         /** The longest a rule can be paused for. */
         const val MAX_SNOOZE_MS = 31L * 24 * 60 * 60 * 1000
     }

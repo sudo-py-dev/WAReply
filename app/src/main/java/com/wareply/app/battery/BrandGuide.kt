@@ -65,11 +65,13 @@ object BrandGuide {
                 add(Step.SAMSUNG_SLEEP)
                 add(Step.LOCK_RECENTS)
             }
+
             Brand.XIAOMI, Brand.HUAWEI, Brand.OPPO, Brand.VIVO, Brand.REALME, Brand.ONEPLUS -> {
                 add(Step.AUTOSTART)
                 add(Step.BACKGROUND_ACTIVITY)
                 add(Step.LOCK_RECENTS)
             }
+
             Brand.GOOGLE, Brand.OTHER -> Unit
         }
         add(Step.BATTERY_SAVER)

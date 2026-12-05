@@ -1,11 +1,11 @@
 // Exercises the per-rule verdicts that explain why a message got no reply, without Android.
 package com.wareply.app.rules
 
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
 
 class ExplainTest {
     private val direct = Conversation(group = false, title = null, sender = "Dana Levi", number = "+12025550100")
@@ -23,7 +23,14 @@ class ExplainTest {
         override fun lastRule(chatKey: String) = turn[chatKey]
     }
 
-    private fun rule(id: String = "r", trigger: String = "hours", vararg replies: String = arrayOf("We open at 9"), build: Rule.() -> Rule = { this }) =
+    private fun rule(
+        id: String = "r",
+        trigger: String = "hours",
+        vararg replies: String = arrayOf("We open at 9"),
+        build: Rule.() -> Rule = {
+            this
+        },
+    ) =
         Rule(id = id, trigger = trigger, replies = replies.toList()).build()
 
     private fun verdict(rule: Rule, chat: Conversation = direct, body: String = "hours", history: ReplyHistory = FakeHistory()) =
@@ -77,13 +84,15 @@ class ExplainTest {
             rule("d", "hours"),
             rule("e", "hours"),
         )
-        for (chat in listOf(direct, team)) for (body in listOf("hours", "price", "hello", "")) {
-            val history = FakeHistory()
-            val (picked, closest) = RuleEngine.decide(rules, chat, body, monday, now, history)
-            val explained = RuleEngine.explain(rules, chat, body, monday, now, history)
-            val firstMatch = explained.firstOrNull { it.second == Verdict.MATCH }?.first
-            assertEquals("chat=${chat.key} body=$body", picked?.id, firstMatch?.id)
-            assertEquals(RuleEngine.closest(explained.map { it.second }), closest)
+        for (chat in listOf(direct, team)) {
+            for (body in listOf("hours", "price", "hello", "")) {
+                val history = FakeHistory()
+                val (picked, closest) = RuleEngine.decide(rules, chat, body, monday, now, history)
+                val explained = RuleEngine.explain(rules, chat, body, monday, now, history)
+                val firstMatch = explained.firstOrNull { it.second == Verdict.MATCH }?.first
+                assertEquals("chat=${chat.key} body=$body", picked?.id, firstMatch?.id)
+                assertEquals(RuleEngine.closest(explained.map { it.second }), closest)
+            }
         }
     }
 

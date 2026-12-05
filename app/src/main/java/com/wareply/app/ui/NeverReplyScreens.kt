@@ -46,7 +46,8 @@ fun NeverReplyScreen(vm: AppViewModel) {
 
     SubPage(stringResource(R.string.never_reply_title), vm::back, snackbar, spacing = Space.m) {
         Hint(stringResource(R.string.never_reply_info))
-        PhraseList(entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
+        PhraseList(
+            entries, R.string.never_reply_empty, canAdd = !full, onAdd = { editing = "" },
             onEdit = { editing = entries[it] }, onRemove = { index ->
                 val entry = entries[index]
                 save(entries.filterIndexed { position, _ -> position != index })
@@ -59,7 +60,8 @@ fun NeverReplyScreen(vm: AppViewModel) {
                         save(entries.toMutableList().apply { add(index.coerceAtMost(size), entry) })
                     }
                 }
-            })
+            },
+        )
         if (full) Hint(stringResource(R.string.list_full))
     }
 

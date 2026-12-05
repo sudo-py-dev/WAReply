@@ -25,6 +25,7 @@ internal class HttpResult(
 internal object HttpCore {
     const val CONNECT_MS = 8_000
     const val READ_MS = 8_000
+
     /** The longest a whole answer may take to arrive, however slowly the server sends it. */
     const val TOTAL_MS = 15_000L
     const val MAX_RETRY_AFTER_SECONDS = 3_600

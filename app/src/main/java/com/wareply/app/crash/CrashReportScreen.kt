@@ -51,10 +51,10 @@ import com.wareply.app.ui.SubPage
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 private sealed interface ReportState {
     data object Loading : ReportState
@@ -92,6 +92,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
         }
         when (val current = report) {
             ReportState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+
             ReportState.Empty -> Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -105,6 +106,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     Text(stringResource(R.string.crash_empty), style = MaterialTheme.typography.bodyLarge)
                 }
             }
+
             ReportState.ReadFailed -> SectionCard(stringResource(R.string.crash_read_failed)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     TextButton(
@@ -120,6 +122,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     }
                 }
             }
+
             is ReportState.Saved -> {
                 SectionCard(stringResource(R.string.crash_saved_title)) {
                     Hint(stringResource(R.string.crash_instructions))

@@ -115,7 +115,7 @@ class RuleStore(context: Context) {
                 }
             }
             val rules = RuleTree.connected(
-                read.take(Rule.MAX_RULES).filter(::validIdentity).distinctBy { it.id }.map(::sanitize)
+                read.take(Rule.MAX_RULES).filter(::validIdentity).distinctBy { it.id }.map(::sanitize),
             )
             return Decoded(rules, lost = rules.size < items.size)
         }
@@ -175,8 +175,11 @@ class RuleStore(context: Context) {
                         if (out.length + 2 <= max) out.append(c).append(value[i + 1]) else break
                         i++
                     }
+
                     c.isSurrogate() -> Unit
+
                     c.isISOControl() && !(keepBreaks && (c == '\n' || c == '\r' || c == '\t')) -> Unit
+
                     else -> out.append(c)
                 }
                 i++
@@ -185,8 +188,11 @@ class RuleStore(context: Context) {
         }
 
         private const val MINUTES_PER_DAY = 24 * 60
+
         // JSON can expand each UTF-16 code unit to a six-character escape.
-        private const val MAX_STORED_CHARS = Rule.MAX_RULES * (Rule.MAX_REPLIES * Rule.MAX_REPLY +
-            2 * Rule.MAX_NAMES * Rule.MAX_NAME_ENTRY + Rule.MAX_TRIGGER + Rule.MAX_NAME + 1024) * 6
+        private const val MAX_STORED_CHARS = Rule.MAX_RULES * (
+            Rule.MAX_REPLIES * Rule.MAX_REPLY +
+                2 * Rule.MAX_NAMES * Rule.MAX_NAME_ENTRY + Rule.MAX_TRIGGER + Rule.MAX_NAME + 1024
+            ) * 6
     }
 }

@@ -35,5 +35,6 @@ internal fun boundedJson(text: String, maxChars: Int, maxDepth: Int, maxSeparato
 }
 
 private const val MAX_RULE_JSON_DEPTH = 16
+
 // Two contact lists per rule, plus room for fields, replies, and schedule days.
 private const val MAX_RULE_JSON_SEPARATORS = Rule.MAX_RULES * (2 * Rule.MAX_NAMES + 64)

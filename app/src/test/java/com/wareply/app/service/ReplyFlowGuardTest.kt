@@ -1,10 +1,10 @@
 package com.wareply.app.service
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 // These parts run on a phone (shared preferences, handlers, notifications) and the unit tests have
 // no device, so these tests read the sources and pin the ordering that keeps replies correct.

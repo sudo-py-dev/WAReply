@@ -42,9 +42,13 @@ class ChatSourcesTest {
     }
 
     @Test fun `stored value round trips`() {
-        for (w in listOf(true, false)) for (b in listOf(true, false)) for (c in listOf(true, false)) {
-            val s = Sources(w, b, c)
-            assertEquals(s, Sources.decode(s.encode()))
+        for (w in listOf(true, false)) {
+            for (b in listOf(true, false)) {
+                for (c in listOf(true, false)) {
+                    val s = Sources(w, b, c)
+                    assertEquals(s, Sources.decode(s.encode()))
+                }
+            }
         }
     }
 

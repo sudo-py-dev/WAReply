@@ -11,18 +11,18 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
-import android.os.Bundle
-import com.wareply.app.R
 import com.wareply.app.BuildConfig
-import com.wareply.app.service.ReplyListener
+import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.service.ReplyListener
 
 object FakeChat {
     private const val CHANNEL = "fake_chat"
@@ -72,8 +72,11 @@ object FakeChat {
             return
         }
         val manager = context.getSystemService(NotificationManager::class.java)
-        val importance = if (BuildConfig.ISOLATED_FAKE_CHAT) NotificationManager.IMPORTANCE_LOW
-            else NotificationManager.IMPORTANCE_DEFAULT
+        val importance = if (BuildConfig.ISOLATED_FAKE_CHAT) {
+            NotificationManager.IMPORTANCE_LOW
+        } else {
+            NotificationManager.IMPORTANCE_DEFAULT
+        }
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Fake chat (debug)", importance))
 
         val me = Person.Builder().setName("You").build()

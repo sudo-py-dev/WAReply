@@ -20,10 +20,6 @@ import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +29,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.util.UUID
 
 enum class Page {
     HOME,
@@ -201,12 +201,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             val rollback = saves.finish(committed ?: settings, committed != null)
             state.update {
-                if (committed != null) after(it.copy(
-                    settings = if (saves.saving) it.settings else committed,
-                    saving = saves.saving,
-                    notice = success,
-                ))
-                else it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
+                if (committed != null) {
+                    after(
+                        it.copy(
+                            settings = if (saves.saving) it.settings else committed,
+                            saving = saves.saving,
+                            notice = success,
+                        ),
+                    )
+                } else {
+                    it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
+                }
             }
         }
     }
@@ -276,7 +281,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun newRule() {
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
-        state.update { it.copy(stack = listOf(Draft(RuleDefaults.apply(Rule(id = UUID.randomUUID().toString()), AppPrefs(getApplication<Application>()).ruleDefaults), null)), notice = null) }
+        state.update {
+            val rule = Rule(id = UUID.randomUUID().toString())
+            val draft = Draft(RuleDefaults.apply(rule, AppPrefs(getApplication<Application>()).ruleDefaults), null)
+            it.copy(stack = listOf(draft), notice = null)
+        }
     }
 
     /** Opens the editor on a new rule that starts from [rule], such as a template. It is saved only when the user saves it. */
@@ -306,8 +315,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() = state.update { s ->
         val top = s.stack.lastOrNull()
             ?: return@update if (s.screens.isNotEmpty()) s.copy(screens = s.screens.dropLast(1)) else s.copy(stats = null)
-        if (top.page != Page.EDITOR) s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
-        else s.copy(stack = s.stack.dropLast(1))
+        if (top.page != Page.EDITOR) {
+            s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
+        } else {
+            s.copy(stack = s.stack.dropLast(1))
+        }
     }
 
     /** Checks the open rule. Returns it ready to store, or null after showing what to fix. */
@@ -431,8 +443,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 resolver.openInputStream(uri)?.use { input ->
                     // Read one byte past the limit to tell a full file from a cut-off one.
                     val bytes = input.readNBytesCompat(Backup.MAX_BYTES + 1)
-                    if (bytes.size > Backup.MAX_BYTES) null
-                    else Backup.read(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
+                    if (bytes.size > Backup.MAX_BYTES) {
+                        null
+                    } else {
+                        Backup.read(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
+                    }
                 }
             } catch (_: IOException) {
                 null

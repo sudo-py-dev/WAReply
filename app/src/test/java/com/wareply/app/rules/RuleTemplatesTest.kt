@@ -1,12 +1,12 @@
 // Every template must start as a valid rule that the engine and the store accept unchanged.
 package com.wareply.app.rules
 
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
 
 class RuleTemplatesTest {
     private fun build(template: RuleTemplate) =

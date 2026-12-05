@@ -27,20 +27,29 @@ fun ChatAppsScreen(vm: AppViewModel) {
     }
     SubPage(stringResource(R.string.chat_apps_title), vm::back) {
         Hint(stringResource(R.string.chat_apps_info))
-        SwitchRow(Icons.Outlined.Smartphone, stringResource(R.string.chat_apps_whatsapp),
-            stringResource(R.string.chat_apps_whatsapp_info), sources.whatsapp) { change(sources.copy(whatsapp = it)) }
-        SwitchRow(Icons.Outlined.Business, stringResource(R.string.chat_apps_business),
-            stringResource(R.string.chat_apps_business_info), sources.business) { change(sources.copy(business = it)) }
-        SwitchRow(Icons.Outlined.Apps, stringResource(R.string.chat_apps_clones),
-            stringResource(R.string.chat_apps_clones_info), sources.clones) { change(sources.copy(clones = it)) }
+        SwitchRow(
+            Icons.Outlined.Smartphone, stringResource(R.string.chat_apps_whatsapp),
+            stringResource(R.string.chat_apps_whatsapp_info), sources.whatsapp,
+        ) { change(sources.copy(whatsapp = it)) }
+        SwitchRow(
+            Icons.Outlined.Business, stringResource(R.string.chat_apps_business),
+            stringResource(R.string.chat_apps_business_info), sources.business,
+        ) { change(sources.copy(business = it)) }
+        SwitchRow(
+            Icons.Outlined.Apps, stringResource(R.string.chat_apps_clones),
+            stringResource(R.string.chat_apps_clones_info), sources.clones,
+        ) { change(sources.copy(clones = it)) }
         Hint(
-            if (sources.enabledCount == 0) stringResource(R.string.chat_apps_none)
-            else stringResource(
-                R.string.chat_apps_summary,
-                stringResource(if (sources.whatsapp) R.string.chat_apps_on else R.string.chat_apps_off),
-                stringResource(if (sources.business) R.string.chat_apps_on else R.string.chat_apps_off),
-                stringResource(if (sources.clones) R.string.chat_apps_on else R.string.chat_apps_off),
-            ),
+            if (sources.enabledCount == 0) {
+                stringResource(R.string.chat_apps_none)
+            } else {
+                stringResource(
+                    R.string.chat_apps_summary,
+                    stringResource(if (sources.whatsapp) R.string.chat_apps_on else R.string.chat_apps_off),
+                    stringResource(if (sources.business) R.string.chat_apps_on else R.string.chat_apps_off),
+                    stringResource(if (sources.clones) R.string.chat_apps_on else R.string.chat_apps_off),
+                )
+            },
         )
     }
 }

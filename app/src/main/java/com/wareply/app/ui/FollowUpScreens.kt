@@ -35,8 +35,10 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
                 // The parent's reply is usually the menu the follow-ups answer, so keep it in view.
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                        Text(stringResource(R.string.this_rule_replies), style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.this_rule_replies), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                         Text(reply, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -46,8 +48,10 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
             EmptyNote(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.follow_ups_empty))
         }
         children.forEachIndexed { index, child ->
-            RuleCard(child, index, children.size, state.followUps(child.id).size,
-                canDuplicate = false, vm = vm)
+            RuleCard(
+                child, index, children.size, state.followUps(child.id).size,
+                canDuplicate = false, vm = vm,
+            )
         }
         val room = state.settings.rules.size + (if (state.isNew) 2 else 1) <= Rule.MAX_RULES
         if (room) {

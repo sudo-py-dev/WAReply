@@ -38,37 +38,39 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import com.wareply.app.R
 import com.wareply.app.BuildConfig
+import com.wareply.app.R
 import com.wareply.app.rules.ReplyLog
-import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.Accent
+import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates
 import com.wareply.app.update.Updates
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 @Composable
 fun AboutScreen(vm: AppViewModel) {
     val context = LocalContext.current
     SubPage(stringResource(R.string.about), vm::back) {
         TonalPanel {
-            Row(Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(Space.m), horizontalArrangement = Arrangement.spacedBy(Space.m),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.logo))
                 Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(stringResource(R.string.app_name), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
@@ -76,20 +78,26 @@ fun AboutScreen(vm: AppViewModel) {
                 }
             }
         }
-        RowGroup(listOf(
-            { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
-            { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
-            {
-                SettingRow(Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
-                    onClick = { vm.openScreen(Page.CRASH_REPORT) }, accent = Accent.HIGHLIGHT)
-            },
-            {
-                SettingRow(Icons.Outlined.Code, stringResource(R.string.source_code),
-                    onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") }) {
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
-                }
-            },
-        ))
+        RowGroup(
+            listOf(
+                { SettingRow(Icons.Outlined.PrivacyTip, stringResource(R.string.privacy_policy), onClick = { vm.openScreen(Page.PRIVACY) }) },
+                { SettingRow(Icons.Outlined.Description, stringResource(R.string.licenses), onClick = { vm.openScreen(Page.LICENSES) }) },
+                {
+                    SettingRow(
+                        Icons.Outlined.BugReport, stringResource(R.string.crash_reports),
+                        onClick = { vm.openScreen(Page.CRASH_REPORT) }, accent = Accent.HIGHLIGHT,
+                    )
+                },
+                {
+                    SettingRow(
+                        Icons.Outlined.Code, stringResource(R.string.source_code),
+                        onClick = { openLink(context, "https://github.com/${GitHubUpdates.REPO}") },
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                    }
+                },
+            ),
+        )
     }
 }
 
@@ -107,17 +115,23 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.privacy_summary), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        StepCard(1, stringResource(R.string.privacy_read_title),
-            action = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) }) {
+        StepCard(
+            1, stringResource(R.string.privacy_read_title),
+            action = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) },
+        ) {
             Hint(stringResource(R.string.privacy_read))
         }
-        StepCard(2, stringResource(R.string.privacy_stored_title), accent = Accent.ORGANIZE,
-            action = { Icon(Icons.Outlined.Storage, contentDescription = null) }) {
+        StepCard(
+            2, stringResource(R.string.privacy_stored_title), accent = Accent.ORGANIZE,
+            action = { Icon(Icons.Outlined.Storage, contentDescription = null) },
+        ) {
             Hint(stringResource(R.string.privacy_stored, logLimit))
             PrivacyFact(stringResource(R.string.crash_reports), stringResource(R.string.crash_privacy))
         }
-        StepCard(3, stringResource(R.string.privacy_network_title), accent = Accent.HIGHLIGHT,
-            action = { Icon(Icons.Outlined.Language, contentDescription = null) }) {
+        StepCard(
+            3, stringResource(R.string.privacy_network_title), accent = Accent.HIGHLIGHT,
+            action = { Icon(Icons.Outlined.Language, contentDescription = null) },
+        ) {
             // Internet is only for the services below and, in the GitHub build, update checks.
             Hint(stringResource(if (Updates.enabled) R.string.privacy_network_github else R.string.privacy_network_store))
             PrivacyFact(stringResource(R.string.privacy_web_title), stringResource(R.string.privacy_web))
@@ -125,8 +139,10 @@ fun PrivacyScreen(onBack: () -> Unit) {
             PrivacyFact(stringResource(R.string.privacy_sheets_title), stringResource(R.string.privacy_sheets))
             PrivacyFact(stringResource(R.string.privacy_webhook_title), stringResource(R.string.privacy_webhook))
         }
-        StepCard(4, stringResource(R.string.privacy_control_title),
-            action = { Icon(Icons.Outlined.Tune, contentDescription = null) }) {
+        StepCard(
+            4, stringResource(R.string.privacy_control_title),
+            action = { Icon(Icons.Outlined.Tune, contentDescription = null) },
+        ) {
             Hint(stringResource(R.string.privacy_control))
         }
     }
@@ -155,13 +171,17 @@ private val libraries = listOf(
 fun LicensesScreen(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
     SubPage(stringResource(R.string.licenses), onBack) {
-        Text(stringResource(R.string.licenses_info), Modifier.padding(horizontal = Space.l, vertical = Space.s),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.licenses_info), Modifier.padding(horizontal = Space.l, vertical = Space.s),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         RowGroup(
             libraries.mapIndexed { index, library ->
                 @Composable {
-                    SettingRow(Icons.Outlined.Description, library.name, "${library.author} · ${library.license}",
-                        onClick = { open = index })
+                    SettingRow(
+                        Icons.Outlined.Description, library.name, "${library.author} · ${library.license}",
+                        onClick = { open = index },
+                    )
                 }
             },
         )
