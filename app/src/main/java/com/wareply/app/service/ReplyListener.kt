@@ -211,9 +211,10 @@ class ReplyListener : NotificationListenerService() {
             if (texts.isEmpty() || !live()) {
                 history.release(hold)
             } else {
-                PendingReplies.schedule(this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L, onDrop = {
-                    history.release(hold)
-                }) {
+                PendingReplies.schedule(
+                    this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L,
+                    onDrop = { history.release(hold) },
+                ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
                     if (live() && send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))) {
                         history.commit(hold)
