@@ -118,6 +118,13 @@ import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
 import kotlin.math.roundToInt
 
+/** Online replies: pick one source, fill one field, press Test. Sources the rule already uses show first. */
+private sealed interface WebTest {
+    data object Idle : WebTest
+    data object Running : WebTest
+    data class Done(val check: WebReply.Check, val sample: String) : WebTest
+}
+
 @Composable
 internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) -> Rule) -> Unit) {
     // Which reply the insert sheet writes into: the one whose { } icon was tapped.

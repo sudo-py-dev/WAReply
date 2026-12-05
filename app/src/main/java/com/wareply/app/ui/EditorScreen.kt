@@ -485,13 +485,6 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
     )
 }
 
-/** Online replies: pick one source, fill one field, press Test. Sources the rule already uses show first. */
-private sealed interface WebTest {
-    data object Idle : WebTest
-    data object Running : WebTest
-    data class Done(val check: WebReply.Check, val sample: String) : WebTest
-}
-
 /** The web server address, optional headers, and a Test button that sends a sample message. */
 @Composable
 private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
