@@ -14,16 +14,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.wareply.app.ThemeMode
 
-// One short scale so neighbours look related: cards, groups, buttons and text fields 24
-// (text fields read extraSmall, and sit beside 24dp segmented buttons and cards), tiles and
-// the FAB 20, chips (read small, so 32dp chips come out fully round), menus, icon tiles,
-// buttons inside fields and panels nested in cards 16.
+// Chat-app style: soft message-bubble corners. Text fields, tiles and menus 12; chips, buttons
+// inside fields and panels nested in cards 16 (32dp chips come out fully round); cards, groups
+// and the FAB 20; large groups and sheets 24.
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 private val AppMotion = MotionScheme.standard()
