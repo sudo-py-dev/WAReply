@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -59,7 +58,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -142,7 +140,7 @@ private fun AutomationToggle(state: UiState, accessGranted: Boolean, vm: AppView
             style = MaterialTheme.typography.labelLarge,
             color = if (on) colors.primary else colors.onSurfaceVariant,
         )
-        Switch(checked = on, onCheckedChange = null)
+        ChatSwitch(on)
     }
 }
 
@@ -166,7 +164,9 @@ private fun NoRulesMatch(onShowAll: () -> Unit) {
 private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.small,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier,
         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
         text = { Text(stringResource(R.string.new_rule)) },
@@ -287,7 +287,7 @@ private fun SearchBar(
     var filterOpen by remember { mutableStateOf(false) }
     val filterLabel = stringResource(filter.label())
     val active = filter != RuleSearch.Filter.ALL
-    OutlinedTextField(
+    ChatTextField(
         value = query,
         onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
         modifier = Modifier.fillMaxWidth(),
@@ -342,7 +342,6 @@ private fun SearchBar(
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.extraLarge,
     )
 }
 
@@ -371,11 +370,6 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
             shape = MaterialTheme.shapes.small,
             expanded = open, onDismissRequest = { open = false },
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.statistics)) },
-                leadingIcon = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
-                onClick = { open = false; vm.openStats() },
-            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.back_up_rules)) },
                 leadingIcon = { Icon(Icons.Outlined.Upload, contentDescription = null) },

@@ -37,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SnackbarHostState
@@ -177,7 +176,7 @@ private fun ChatList(
     val pick = rememberContactPicker { add(it) }
 
     SectionCard(title) {
-        OutlinedTextField(
+        ChatTextField(
             value = entry,
             onValueChange = {
                 if (it.length <= Rule.MAX_NAME_ENTRY) {
@@ -596,10 +595,10 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                     val value = amount.toIntOrNull() ?: 0
                     change { it.copy(pauseMinutes = (if (hours) value * 60 else value).coerceAtMost(Rule.MAX_PAUSE)) }
                 }
-                OutlinedTextField(
+                ChatTextField(
                     value = amount,
                     onValueChange = { text ->
-                        if (text.length > 6) return@OutlinedTextField
+                        if (text.length > 6) return@ChatTextField
                         val digits = text.filter(Char::isDigit)
                         val max = if (inHours) Rule.MAX_PAUSE / 60 else Rule.MAX_PAUSE
                         val value = if (digits.isEmpty()) 0 else (digits.toIntOrNull() ?: max).coerceAtMost(max)

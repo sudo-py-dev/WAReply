@@ -17,7 +17,6 @@ import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -177,7 +176,7 @@ private fun FollowUpDialog(
         title = { Text(stringResource(if (form.id == null) R.string.new_follow_up else R.string.follow_up)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                OutlinedTextField(
+                ChatTextField(
                     value = answer,
                     onValueChange = { if (it.length <= Rule.MAX_TRIGGER) answer = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -186,7 +185,7 @@ private fun FollowUpDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
                 )
-                OutlinedTextField(
+                ChatTextField(
                     value = reply,
                     onValueChange = { if (it.length <= Rule.MAX_REPLY) reply = it },
                     modifier = Modifier.fillMaxWidth(),

@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
@@ -86,7 +85,7 @@ fun MoreOptionsScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -
             Hint(stringResource(R.string.apps_info))
         }
         SectionCard(stringResource(R.string.label_title)) {
-            OutlinedTextField(
+            ChatTextField(
                 value = rule.label,
                 onValueChange = { text -> if (text.length <= Rule.MAX_LABEL) change { it.copy(label = text) } },
                 modifier = Modifier.fillMaxWidth(),

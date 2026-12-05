@@ -779,4 +779,5 @@
     <string name="wizard_review_safe">الانتظار قبل الرد: %1$s. الوقت قبل الرد على الشخص نفسه مجددًا: %2$s. يمكنك تغيير الاثنين في المحرر.</string>
     <string name="wizard_created">تمت إضافة القاعدة</string>
     <string name="wizard_created_off">تمت إضافة القاعدة. الأتمتة متوقفة، لذا لن يرد بعد.</string>
+    <string name="nav_rules">القواعد</string>
 </resources>

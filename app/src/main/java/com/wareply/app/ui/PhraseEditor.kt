@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,7 +102,7 @@ internal fun PhraseDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (original.isEmpty()) R.string.phrase_add else R.string.phrase_edit)) },
         text = {
-            OutlinedTextField(
+            ChatTextField(
                 value = draft,
                 onValueChange = { draft = it.replace('\n', ' ').replace('\r', ' ').take(maxLength) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),

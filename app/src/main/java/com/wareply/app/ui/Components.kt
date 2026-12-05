@@ -25,9 +25,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PlainTooltip
@@ -47,7 +53,12 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -71,6 +82,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -94,13 +107,13 @@ internal fun TonalPanel(content: @Composable () -> Unit) {
     )
 }
 
+/** A plain outline icon in grey, like a chat app's settings list; amber for things that need attention. */
 @Composable
 internal fun AccentIcon(icon: ImageVector, role: Accent) {
-    val colors = MaterialTheme.colorScheme.accent(role)
-    Surface(shape = MaterialTheme.shapes.medium, color = colors.container, contentColor = colors.onContainer) {
-        Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(UiSize.iconL))
-        }
+    val colors = MaterialTheme.colorScheme
+    val tint = if (role == Accent.HIGHLIGHT) colors.tertiary else colors.onSurfaceVariant
+    Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(UiSize.iconL))
     }
 }
 
@@ -170,7 +183,8 @@ internal fun DisclosureIcon(expanded: Boolean) {
 /** The one card surface: every grouped block of content sits on this shape and tone. */
 @Composable
 internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow, content = content)
+    // Flat, like a chat list: the rows sit straight on the screen and thin dividers separate them.
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = Color.Transparent, content = content)
 }
 
 /** A "+ something" button with Material's 18dp button icon; [prominent] for an empty screen's main action. */
@@ -237,10 +251,8 @@ fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, 
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
-                    HorizontalDivider(
-                        Modifier.padding(start = dividerInset, end = Space.l),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
+                    // No visible line between rows, like a chat app's settings; the gap still separates them.
+                    HorizontalDivider(Modifier.padding(start = dividerInset, end = Space.l), color = Color.Transparent)
                 }
                 row()
             }
@@ -388,4 +400,117 @@ fun EmptyNote(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
         AccentIcon(icon, Accent.ORGANIZE)
         Hint(text, Modifier.weight(1f))
     }
+}
+
+/** Soft, pill-like corners for text inputs. */
+internal val chatFieldShape = RoundedCornerShape(24.dp)
+
+/** A filled field with no border or underline and a green cursor, like a chat app's message box. */
+@Composable
+internal fun chatFieldColors(): TextFieldColors {
+    val colors = MaterialTheme.colorScheme
+    return TextFieldDefaults.colors(
+        focusedContainerColor = colors.surfaceContainerHigh,
+        unfocusedContainerColor = colors.surfaceContainerHigh,
+        disabledContainerColor = colors.surfaceContainer,
+        errorContainerColor = colors.surfaceContainerHigh,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent,
+        cursorColor = colors.primary,
+    )
+}
+
+/** The app's text input: filled and rounded, with the label floating inside. */
+@Composable
+internal fun ChatTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    textStyle: TextStyle = LocalTextStyle.current,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1,
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = textStyle,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        supportingText = supportingText,
+        isError = isError,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        shape = chatFieldShape,
+        colors = chatFieldColors(),
+    )
+}
+
+/** [ChatTextField] for text with a selection, for fields that insert at the cursor. */
+@Composable
+internal fun ChatTextField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    minLines: Int = 1,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        supportingText = supportingText,
+        isError = isError,
+        keyboardOptions = keyboardOptions,
+        minLines = minLines,
+        maxLines = maxLines,
+        shape = chatFieldShape,
+        colors = chatFieldColors(),
+    )
+}
+
+/** A switch with a check in the thumb while on and a green track, driven by the row around it. */
+@Composable
+fun ChatSwitch(checked: Boolean, enabled: Boolean = true) {
+    Switch(
+        checked = checked,
+        onCheckedChange = null,
+        enabled = enabled,
+        thumbContent = if (checked) {
+            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+        } else {
+            null
+        },
+    )
 }

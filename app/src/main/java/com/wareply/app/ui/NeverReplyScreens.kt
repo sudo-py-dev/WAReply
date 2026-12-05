@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -99,7 +98,7 @@ private fun OptOutOptions() {
     var stop by remember { mutableStateOf(prefs.optOutWord) }
     var resume by remember { mutableStateOf(prefs.optInWord) }
     Hint(stringResource(R.string.opt_out_info))
-    OutlinedTextField(
+    ChatTextField(
         value = stop,
         onValueChange = { if (it.length <= OptOuts.MAX_WORD) { stop = it; prefs.optOutWord = it } },
         modifier = Modifier.fillMaxWidth(),
@@ -107,7 +106,7 @@ private fun OptOutOptions() {
         leadingIcon = { Icon(Icons.Outlined.PauseCircleOutline, contentDescription = null) },
         singleLine = true,
     )
-    OutlinedTextField(
+    ChatTextField(
         value = resume,
         onValueChange = { if (it.length <= OptOuts.MAX_WORD) { resume = it; prefs.optInWord = it } },
         modifier = Modifier.fillMaxWidth(),

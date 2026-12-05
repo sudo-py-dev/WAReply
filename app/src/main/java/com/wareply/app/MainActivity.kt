@@ -17,7 +17,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -63,6 +68,7 @@ import com.wareply.app.ui.FollowUpsScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.LogScreen
+import com.wareply.app.ui.MainTabs
 import com.wareply.app.ui.MoreOptionsScreen
 import com.wareply.app.ui.Notice
 import com.wareply.app.ui.Page
@@ -187,73 +193,79 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = state.page != Page.HOME) { leave() }
 
+        val tabs = state.page in setOf(Page.HOME, Page.STATS, Page.SETTINGS)
         val motion = MaterialTheme.motionScheme
         val entryOffset = with(LocalDensity.current) { 8.dp.roundToPx() }
         // Keep the outgoing page's data during its exit. The content key keeps draft edits from animating as navigation.
-        AnimatedContent(
-            targetState = state,
-            contentKey = { it.page to it.draft?.id },
-            modifier = Modifier.fillMaxSize(),
-            transitionSpec = {
-                (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { entryOffset }) togetherWith
-                    fadeOut(motion.fastEffectsSpec())
-            },
-            label = "page",
-        ) { pageState ->
-            val page = pageState.page
-            val draft = pageState.draft
-            when {
-                page == Page.STATS -> StatsScreen(pageState, vm, snackbar)
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).then(if (tabs) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+                AnimatedContent(
+                    targetState = state,
+                    contentKey = { it.page to it.draft?.id },
+                    modifier = Modifier.fillMaxSize(),
+                    transitionSpec = {
+                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { entryOffset }) togetherWith
+                            fadeOut(motion.fastEffectsSpec())
+                    },
+                    label = "page",
+                ) { pageState ->
+                    val page = pageState.page
+                    val draft = pageState.draft
+                    when {
+                        page == Page.STATS -> StatsScreen(pageState, vm, snackbar)
 
-                page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
+                        page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
 
-                page == Page.AI -> AiSettingsScreen(vm)
+                        page == Page.AI -> AiSettingsScreen(vm)
 
-                page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
+                        page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
 
-                page == Page.AUTOMATION -> AutomationScreen(vm)
+                        page == Page.AUTOMATION -> AutomationScreen(vm)
 
-                page == Page.RULE_DEFAULTS -> DefaultsScreen(vm)
+                        page == Page.RULE_DEFAULTS -> DefaultsScreen(vm)
 
-                page == Page.REPLY_SAFEGUARDS -> ReplySafeguardsScreen(vm)
+                        page == Page.REPLY_SAFEGUARDS -> ReplySafeguardsScreen(vm)
 
-                page == Page.CHAT_APPS -> ChatAppsScreen(vm)
+                        page == Page.CHAT_APPS -> ChatAppsScreen(vm)
 
-                page == Page.ABOUT -> AboutScreen(vm)
+                        page == Page.ABOUT -> AboutScreen(vm)
 
-                page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
+                        page == Page.CRASH_REPORT -> CrashReportScreen(vm::back)
 
-                page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
+                        page == Page.BATTERY -> BatteryGuideScreen(phone, vm)
 
-                page == Page.LOG -> LogScreen(vm)
+                        page == Page.LOG -> LogScreen(vm)
 
-                page == Page.CHECK -> CheckupScreen(pageState, phone, vm, ::openAccessSettings)
+                        page == Page.CHECK -> CheckupScreen(pageState, phone, vm, ::openAccessSettings)
 
-                page == Page.PRIVACY -> PrivacyScreen(vm::back)
+                        page == Page.PRIVACY -> PrivacyScreen(vm::back)
 
-                page == Page.LICENSES -> LicensesScreen(vm::back)
+                        page == Page.LICENSES -> LicensesScreen(vm::back)
 
-                page == Page.HOME || draft == null -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+                        page == Page.HOME || draft == null -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
 
-                page == Page.EDITOR -> {
-                    val pageScroll = remember(draft.id) { editorScroll }
-                    EditorScreen(pageState, snackbar, vm, pageScroll, ::leave)
+                        page == Page.EDITOR -> {
+                            val pageScroll = remember(draft.id) { editorScroll }
+                            EditorScreen(pageState, snackbar, vm, pageScroll, ::leave)
+                        }
+
+                        page == Page.WHO -> WhoScreen(draft, pageState.problems, vm::change, vm::back)
+
+                        page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
+
+                        page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
+
+                        page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
+
+                        page == Page.FOLLOW_UPS -> FollowUpsScreen(pageState, snackbar, vm)
+
+                        page == Page.MORE -> MoreOptionsScreen(draft, vm::change, vm::back)
+
+                        else -> TimeLimitScreen(draft, vm::change, vm::back)
+                    }
                 }
-
-                page == Page.WHO -> WhoScreen(draft, pageState.problems, vm::change, vm::back)
-
-                page == Page.WHEN -> WhenScreen(draft, vm::change, vm::back)
-
-                page == Page.DELAY -> DelayScreen(draft, vm::change, vm::back)
-
-                page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
-
-                page == Page.FOLLOW_UPS -> FollowUpsScreen(pageState, snackbar, vm)
-
-                page == Page.MORE -> MoreOptionsScreen(draft, vm::change, vm::back)
-
-                else -> TimeLimitScreen(draft, vm::change, vm::back)
             }
+            if (tabs) MainTabs(state.page, vm::openTab)
         }
         UpdateDialog()
         // Each time WAReply comes to the front, not only when it starts; the schedule limits it to once an hour.

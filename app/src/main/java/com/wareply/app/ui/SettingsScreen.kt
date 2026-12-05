@@ -201,7 +201,7 @@ private fun RowLayout(
     trailing: @Composable () -> Unit,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = horizontalPadding, vertical = Space.s),
+        modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight).padding(horizontal = horizontalPadding, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
@@ -264,7 +264,7 @@ fun SwitchRow(
         icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         accent = Accent.ACTION, horizontalPadding = horizontalPadding, leading = leading,
     ) {
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        ChatSwitch(checked, enabled)
     }
 }
 
