@@ -41,6 +41,18 @@ private class PickPhone : ActivityResultContract<Unit, Uri?>() {
  */
 @Composable
 fun ContactPickerIconButton(enabled: Boolean, onPicked: (String?) -> Unit) {
+    val pick = rememberContactPicker(onPicked)
+    FieldIconButton(
+        icon = Icons.Outlined.Contacts,
+        label = stringResource(R.string.choose_contact),
+        onClick = pick,
+        enabled = enabled,
+    )
+}
+
+/** Opens the system contact picker; [onPicked] gets the entry, or null when the contact could not be read. */
+@Composable
+fun rememberContactPicker(onPicked: (String?) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val onResult by rememberUpdatedState(onPicked)
@@ -52,18 +64,13 @@ fun ContactPickerIconButton(enabled: Boolean, onPicked: (String?) -> Unit) {
             }
         }
     }
-    FieldIconButton(
-        icon = Icons.Outlined.Contacts,
-        label = stringResource(R.string.choose_contact),
-        onClick = {
-            try {
-                picker.launch(Unit)
-            } catch (_: ActivityNotFoundException) {
-                onResult(null)
-            }
-        },
-        enabled = enabled,
-    )
+    return {
+        try {
+            picker.launch(Unit)
+        } catch (_: ActivityNotFoundException) {
+            onResult(null)
+        }
+    }
 }
 
 private fun readContact(context: Context, uri: Uri): String? = try {

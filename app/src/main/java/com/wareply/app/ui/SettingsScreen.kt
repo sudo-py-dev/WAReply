@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -119,6 +120,7 @@ fun SubPage(
     onBack: () -> Unit,
     snackbar: SnackbarHostState? = null,
     spacing: Dp = Space.s,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -133,6 +135,7 @@ fun SubPage(
                     }
                 },
                 title = { Text(title) },
+                actions = actions,
                 scrollBehavior = scroll,
             )
         },

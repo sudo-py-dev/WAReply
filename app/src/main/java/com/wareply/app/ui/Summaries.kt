@@ -13,6 +13,7 @@ import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
 import com.wareply.app.rules.MatchType
+import com.wareply.app.rules.PhoneState
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleSearch
@@ -73,9 +74,10 @@ fun conditionsSummary(rule: Rule): String? {
         ) {
             add(whoSummary(rule))
         }
-        if (rule.schedule != null) add(whenSummary(rule.schedule))
+        if (rule.schedule != null || rule.phone.isNotEmpty()) add(ruleWhenSummary(rule))
         if (rule.delayMax > 0) add(delaySummary(rule))
-        if (rule.once || rule.pauseMinutes > 0) add(rulePauseSummary(rule))
+        if (rule.once || rule.pauseMinutes > 0 || rule.pauseUntil >= 0) add(rulePauseSummary(rule))
+        if (rule.chance < Rule.MAX_CHANCE) add(stringResource(R.string.chance_value, rule.chance))
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
@@ -120,6 +122,42 @@ fun whenSummary(schedule: Schedule?): String {
     return stringResource(R.string.days_hours, days, formatMinute(schedule.start, locale), formatMinute(schedule.end, locale))
 }
 
+/** The rule's times, with a count for extra windows, and the phone states it needs. */
+@Composable
+fun ruleWhenSummary(rule: Rule): String {
+    val windows = RuleEngine.times(rule)
+    val time = if (windows.size > 1) stringResource(R.string.when_more, whenSummary(rule.schedule), windows.size - 1) else whenSummary(rule.schedule)
+    val states = rule.phone.sortedBy { it.ordinal }.map { stringResource(it.label()) }
+    return (listOf(time) + states).joinToString(", ")
+}
+
+fun PhoneState.label(): Int = when (this) {
+    PhoneState.LOCKED -> R.string.phone_locked
+    PhoneState.CHARGING -> R.string.phone_charging
+    PhoneState.SILENT -> R.string.phone_silent
+    PhoneState.DO_NOT_DISTURB -> R.string.phone_dnd
+    PhoneState.CAR_MODE -> R.string.phone_car
+}
+
+/** The "More options" row: what is set, or the kinds of options inside. */
+@Composable
+fun moreSummary(rule: Rule): String {
+    val parts = buildList {
+        if (rule.chance < Rule.MAX_CHANCE) add(stringResource(R.string.chance_value, rule.chance))
+        if (rule.notify) add(stringResource(R.string.alert_title))
+        if (rule.label.isNotBlank()) add(rule.label)
+        if (rule.apps.isNotEmpty()) add(appsSummary(rule.apps))
+    }
+    return parts.joinToString(", ").ifEmpty { stringResource(R.string.more_summary_none) }
+}
+
+@Composable
+fun appsSummary(apps: Set<String>): String = listOf(
+    "WHATSAPP" to R.string.chat_apps_whatsapp,
+    "BUSINESS" to R.string.chat_apps_business,
+    "CLONE" to R.string.chat_apps_clones,
+).filter { it.first in apps }.map { stringResource(it.second) }.joinToString(", ")
+
 @Composable
 fun delaySummary(rule: Rule): String = when {
     rule.delayMax <= 0 -> stringResource(R.string.off)
@@ -128,8 +166,11 @@ fun delaySummary(rule: Rule): String = when {
 }
 
 @Composable
-fun rulePauseSummary(rule: Rule): String =
-    if (rule.once) stringResource(R.string.pause_once) else pauseSummary(rule.pauseMinutes)
+fun rulePauseSummary(rule: Rule): String = when {
+    rule.once -> stringResource(R.string.pause_once)
+    rule.pauseUntil >= 0 -> stringResource(R.string.pause_until_value, formatMinute(rule.pauseUntil, locale()))
+    else -> pauseSummary(rule.pauseMinutes)
+}
 
 @Composable
 fun pauseSummary(minutes: Int): String = when {

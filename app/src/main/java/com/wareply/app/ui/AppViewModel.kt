@@ -47,6 +47,7 @@ enum class Page {
     PAUSE,
     FOLLOW_UPS,
     TIME_LIMIT,
+    MORE,
     STATS,
     SETTINGS,
     LOG,

@@ -55,6 +55,7 @@ import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -159,15 +160,17 @@ private fun EditorTitle(rule: Rule, state: UiState, onRename: () -> Unit) {
 @Composable
 private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
     val who = whoSummary(rule)
-    val time = whenSummary(rule.schedule)
+    val time = ruleWhenSummary(rule)
     val delay = delaySummary(rule)
     val pause = rulePauseSummary(rule)
     val limit = pauseSummary(rule.followUpMinutes)
+    val more = moreSummary(rule)
     val followUps = state.followUps(rule.id).size
-    val followUpValue = if (followUps == 0) {
-        stringResource(R.string.none)
-    } else {
-        pluralStringResource(R.plurals.follow_up_count, followUps, followUps)
+    val target = rule.goTo?.let { id -> state.settings.rules.firstOrNull { it.id == id } }
+    val followUpValue = when {
+        target != null -> stringResource(R.string.goto_value, ruleTitle(target))
+        followUps == 0 -> stringResource(R.string.none)
+        else -> pluralStringResource(R.plurals.follow_up_count, followUps, followUps)
     }
     RowGroup(
         buildList<@Composable () -> Unit> {
@@ -185,6 +188,7 @@ private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
                     }
                 }
             }
+            add { EditorRow(Icons.Outlined.Tune, stringResource(R.string.more_options), more) { vm.open(Page.MORE) } }
         },
         dividerInset = EDITOR_ROW_TEXT_INSET,
     )
@@ -418,10 +422,11 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
             },
             rule.kind,
         ) { kind -> change { it.copy(kind = kind) } }
+        val stepTitle = stringResource(R.string.step_trigger)
         when (rule.kind) {
-            TriggerKind.ANY -> Hint(stringResource(R.string.trigger_any_info))
+            TriggerKind.ANY -> HintRow(stringResource(R.string.trigger_any_info), stepTitle, stringResource(R.string.trigger_any_help))
 
-            TriggerKind.FIRST_MESSAGE -> Hint(stringResource(R.string.trigger_first_info))
+            TriggerKind.FIRST_MESSAGE -> HintRow(stringResource(R.string.trigger_first_info), stepTitle, stringResource(R.string.trigger_first_help))
 
             TriggerKind.TEXT -> {
                 val error = when {
@@ -432,7 +437,7 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                 if (rule.matchType == MatchType.REGEX) {
                     RegexField(rule, error, change)
                 } else {
-                    Hint(stringResource(rule.matchType.description()))
+                    HintRow(stringResource(rule.matchType.description()), stepTitle, stringResource(R.string.trigger_text_help))
                     RulePhraseList(rule.trigger) { trigger -> change { it.copy(trigger = trigger) } }
                     if (error != null) {
                         Text(stringResource(error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
