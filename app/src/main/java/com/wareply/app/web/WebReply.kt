@@ -126,7 +126,27 @@ object WebReply {
     fun choose(web: List<String>, fallback: List<String>): List<String> = web.ifEmpty { fallback }
 
     /** Where an online reply comes from. A rule can fill several; the editor shows one at a time. */
-    enum class Source { WEB, AI, SHEET }
+    enum class Source {
+        WEB,
+        AI,
+        SHEET,
+        ;
+
+        fun hasSettings(rule: Rule): Boolean = when (this) {
+            WEB -> rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()
+            AI -> rule.aiPrompt.isNotBlank()
+            SHEET -> rule.sheetUrl.isNotBlank()
+        }
+
+        fun removeFrom(rule: Rule): Rule = when (this) {
+            WEB -> rule.copy(webUrl = "", webHeaders = "")
+            AI -> rule.copy(aiPrompt = "")
+            SHEET -> rule.copy(sheetUrl = "")
+        }
+    }
+
+    /** Return to written replies without changing the rule's triggers, messages or reply mode. */
+    fun writtenOnly(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", aiPrompt = "", sheetUrl = "")
 
     /** The source to show first: the first one the rule already uses, or the web server for a new rule. */
     fun firstSource(rule: Rule): Source = when {

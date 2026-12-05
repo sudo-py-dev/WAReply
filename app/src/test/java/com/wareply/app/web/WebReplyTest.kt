@@ -1,5 +1,6 @@
 package com.wareply.app.web
 
+import com.wareply.app.rules.ReplyMode
 import com.wareply.app.rules.Rule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +9,32 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebReplyTest {
+    @Test fun `removing an online source preserves the other sources and written replies`() {
+        val rule = Rule(
+            id = "online",
+            trigger = "hours",
+            replies = listOf("Open at nine", "Closed on Sundays"),
+            replyMode = ReplyMode.RANDOM,
+            webUrl = "https://example.com/reply",
+            webHeaders = "X-Demo: test",
+            aiPrompt = "Answer opening-hours questions",
+            sheetUrl = "https://docs.google.com/spreadsheets/d/example/export?format=csv",
+        )
+        assertEquals(rule.copy(webUrl = "", webHeaders = ""), WebReply.Source.WEB.removeFrom(rule))
+        assertEquals(rule.copy(aiPrompt = ""), WebReply.Source.AI.removeFrom(rule))
+        assertEquals(rule.copy(sheetUrl = ""), WebReply.Source.SHEET.removeFrom(rule))
+        assertTrue(WebReply.Source.WEB.hasSettings(rule.copy(webUrl = "")))
+    }
+
+    @Test fun `written-only mode removes every online setting and keeps the written rule`() {
+        val written = Rule(id = "written", trigger = "hello", replies = listOf("Hi", "Good to hear from you"), replyMode = ReplyMode.RANDOM)
+        val online = written.copy(webUrl = "https://example.com", webHeaders = "X-Demo: test", aiPrompt = "Greet", sheetUrl = "https://example.com/sheet")
+        val restored = WebReply.writtenOnly(online)
+        assertEquals(written, restored)
+        assertTrue(WebReply.Source.entries.none { it.hasSettings(restored) })
+        assertEquals(written.replies, WebReply.choose(emptyList(), restored.replies))
+    }
+
     @Test fun `online parsers reject overdeep response metadata`() {
         val nested = "[".repeat(32) + "0" + "]".repeat(32)
         val web = """{"reply":"hello","metadata":$nested}"""

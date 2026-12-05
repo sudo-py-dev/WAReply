@@ -490,7 +490,10 @@
     <string name="web_reply_label">כתובת תשובה מהרשת (לא חובה)</string>
     <string name="show_online_replies">הצגת אפשרויות למענה מקוון</string>
     <string name="hide_online_replies">הסתרת אפשרויות למענה מקוון</string>
-    <string name="online_reply_order">קודם שרת אינטרנט, אחר כך בינה מלאכותית, ואז גיליון Google. אם אין תשובה מהמקור, משתמשים בתשובה שכתבת.</string>
+    <string name="online_reply_order">WAReply מעדיף שרת אינטרנט, אחר כך בינה מלאכותית, ואז גיליונות Google. התשובות שכתבתם משמשות כגיבוי.</string>
+    <string name="online_written_status">הכלל הזה משתמש בתשובות שכתבתם.</string>
+    <string name="online_use_written_only">להשתמש רק בתשובות שכתבתי</string>
+    <string name="online_reset_info">שרת האינטרנט, הוראות הבינה המלאכותית והקישור לגיליון Google יוסרו מהכלל הזה. התשובות שכתבתם יישמרו.</string>
     <string name="web_reply_hint">ההודעה ופרטי השולח נשלחים לשרת שלך. השרת מחזיר \u2066{\"reply\": \"text\"}\u2069.</string>
     <string name="web_reply_bad">יש להשתמש בכתובת https.</string>
     <string name="sheet_reply_label">תשובות מגיליון Google (לא חובה)</string>
@@ -558,7 +561,7 @@
     <string name="setup_step_todo">עוד לא בוצע</string>
     <string name="online_web">שרת</string>
     <string name="online_ai">AI</string>
-    <string name="online_sheet">גיליון</string>
+    <string name="online_sheet">גיליונות Google</string>
     <string name="web_test">בדיקה</string>
     <string name="web_test_ok">עובד. השרת שלך ענה.</string>
     <string name="web_test_none">אין תשובה שאפשר להשתמש בה. השרת צריך להחזיר {\"reply\": \"טקסט\"} ב-https.</string>

@@ -476,7 +476,10 @@
     <string name="automation_howto">Send one of these broadcast actions with the extra \"token\" set to your secret code: com.wareply.app.action.ENABLE, com.wareply.app.action.DISABLE or com.wareply.app.action.TOGGLE. Replies turn on only when you have at least one rule. A new code stops the old one from working.</string>
     <string name="show_online_replies">Show online reply options</string>
     <string name="hide_online_replies">Hide online reply options</string>
-    <string name="online_reply_order">Web server first, then AI, then Sheets. If the chosen source has no answer, use your written reply.</string>
+    <string name="online_reply_order">WAReply prefers a web server, then AI, then Google Sheets. Your written replies are the fallback.</string>
+    <string name="online_written_status">This rule uses your written replies.</string>
+    <string name="online_use_written_only">Use written replies only</string>
+    <string name="online_reset_info">This removes the web server, AI instructions, and Google Sheets link from this rule. Your written replies are kept.</string>
     <string name="web_reply_label">Web reply address (optional)</string>
     <string name="web_reply_hint">Send the message and sender details to your server. Return {\"reply\": \"text\"}.</string>
     <string name="web_reply_bad">Use an https address.</string>
@@ -545,7 +548,7 @@
     <string name="setup_step_todo">Not done yet</string>
     <string name="online_web">Web server</string>
     <string name="online_ai">AI</string>
-    <string name="online_sheet">Sheet</string>
+    <string name="online_sheet">Google Sheets</string>
     <string name="web_test">Test</string>
     <string name="web_test_ok">Works. Your server answered.</string>
     <string name="web_test_none">No usable answer. Your server must return {\"reply\": \"text\"} over https.</string>
