@@ -102,6 +102,11 @@ class AppPrefs(context: Context) {
             }
         }
 
+    /** Which chat apps get replies: WhatsApp, WhatsApp Business, renamed clones. All on by default. */
+    var chatSources: com.wareply.app.service.ChatPackages.Sources
+        get() = com.wareply.app.service.ChatPackages.Sources.decode(preferences.getString(CHAT_SOURCES, null))
+        set(value) = preferences.edit { putString(CHAT_SOURCES, value.encode()) }
+
     /** Messages that fit one of these entries never get a reply. See NeverReply. */
     var neverReply: List<String>
         get() = preferences.getString(NEVER_REPLY_ENTRIES, null)?.let(NeverReply::decode)
@@ -203,6 +208,7 @@ class AppPrefs(context: Context) {
         const val OPTED_OUT = "opted_out_chats"
         const val NEVER_REPLY = "never_reply"
         const val NEVER_REPLY_ENTRIES = "never_reply_entries"
+        const val CHAT_SOURCES = "chat_sources"
         const val LOOP_COOLDOWN = "loop_cooldown_seconds"
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"

@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## 0.1.0-alpha.2
 
 ### Added
+- Settings > WhatsApp apps: choose whether WAReply answers WhatsApp, WhatsApp Business and other or cloned apps. All are on by default.
 - Web, AI and Google Sheets replies and the reply log address in the F-Droid and Play builds too. The internet is used only for these, once you set one up, and in the GitHub build for update checks.
 
 ### Changed

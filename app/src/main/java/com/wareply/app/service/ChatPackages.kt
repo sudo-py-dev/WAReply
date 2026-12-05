@@ -7,9 +7,47 @@ package com.wareply.app.service
  */
 object ChatPackages {
     private const val WHATSAPP = "com.whatsapp"
+    private const val BUSINESS = "com.whatsapp.w4b"
     private const val NAMESPACE = "$WHATSAPP."
 
+    /** Which kind of chat app a package is. */
+    enum class Kind { WHATSAPP, BUSINESS, CLONE }
+
+    /** The user's choice of which chat apps get replies. Everything is on by default. */
+    data class Sources(val whatsapp: Boolean = true, val business: Boolean = true, val clones: Boolean = true) {
+        fun allows(kind: Kind): Boolean = when (kind) {
+            Kind.WHATSAPP -> whatsapp
+            Kind.BUSINESS -> business
+            Kind.CLONE -> clones
+        }
+
+        val enabledCount: Int get() = listOf(whatsapp, business, clones).count { it }
+
+        /** Stored as three characters, 1 or 0, so a damaged value can only fall back to the default. */
+        fun encode(): String = listOf(whatsapp, business, clones).joinToString("") { if (it) "1" else "0" }
+
+        companion object {
+            val DEFAULT = Sources()
+
+            fun decode(raw: String?): Sources {
+                if (raw == null || raw.length != 3 || raw.any { it != '0' && it != '1' }) return DEFAULT
+                return Sources(raw[0] == '1', raw[1] == '1', raw[2] == '1')
+            }
+        }
+    }
+
     /** True when [packageName] is WhatsApp, WhatsApp Business, or a renamed clone of either. */
-    fun isChat(packageName: String): Boolean =
-        packageName == WHATSAPP || packageName.startsWith(NAMESPACE)
+    fun isChat(packageName: String): Boolean = kind(packageName) != null
+
+    /** The kind of [packageName], or null when it is not a chat app. */
+    fun kind(packageName: String): Kind? = when {
+        packageName == WHATSAPP -> Kind.WHATSAPP
+        packageName == BUSINESS -> Kind.BUSINESS
+        packageName.startsWith(NAMESPACE) -> Kind.CLONE
+        else -> null
+    }
+
+    /** True when [packageName] is a chat app the user allowed in [sources]. */
+    fun isAllowed(packageName: String, sources: Sources): Boolean =
+        kind(packageName)?.let(sources::allows) ?: false
 }
