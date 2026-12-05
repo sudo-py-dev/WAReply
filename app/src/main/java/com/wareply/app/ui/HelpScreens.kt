@@ -21,7 +21,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -243,7 +242,7 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
         if (Finding.WHATSAPP_MISSING !in findings && !BuildConfig.ISOLATED_FAKE_CHAT) {
             Hint(stringResource(R.string.check_whatsapp_notifications))
         }
-        OutlinedButton(
+        TextButton(
             contentPadding = UiSize.buttonPadding,
             onClick = { round++ },
         ) { Text(stringResource(R.string.check_again)) }

@@ -38,7 +38,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -412,7 +411,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         )
     }
     val sampleMessage = stringResource(R.string.web_test_message)
-    FilledTonalButton(
+    TextButton(
         onClick = {
             val early = WebReply.precheck(rule.webUrl, rule.webHeaders)
             if (early != null) {

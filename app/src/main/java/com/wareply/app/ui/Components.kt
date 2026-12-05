@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
@@ -202,7 +202,7 @@ internal fun AddButton(
     if (prominent) {
         Button(onClick, modifier, enabled, contentPadding = padding, content = content)
     } else {
-        FilledTonalButton(onClick, modifier, enabled, contentPadding = padding, content = content)
+        TextButton(onClick, modifier, enabled, contentPadding = padding, content = content)
     }
 }
 
@@ -227,7 +227,7 @@ fun StepCard(
 @Composable
 fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     CardSurface {
-        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             // No title where the page or section heading above already names the card.
             title?.let { Text(it, Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall) }
             content()
@@ -355,26 +355,26 @@ fun EmptyNote(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
 }
 
 /** Soft, pill-like corners for text inputs. */
-internal val chatFieldShape = RoundedCornerShape(24.dp)
+internal val chatFieldShape = RoundedCornerShape(0.dp)
 
-/** A filled field with no border or underline and a green cursor, like a chat app's message box. */
+/** A field on the plain background with a thin underline (green while typing) and a green cursor. */
 @Composable
 internal fun chatFieldColors(): TextFieldColors {
     val colors = MaterialTheme.colorScheme
     return TextFieldDefaults.colors(
-        focusedContainerColor = colors.surfaceContainerHigh,
-        unfocusedContainerColor = colors.surfaceContainerHigh,
-        disabledContainerColor = colors.surfaceContainer,
-        errorContainerColor = colors.surfaceContainerHigh,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        disabledIndicatorColor = Color.Transparent,
-        errorIndicatorColor = Color.Transparent,
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
+        errorContainerColor = Color.Transparent,
+        focusedIndicatorColor = colors.primary,
+        unfocusedIndicatorColor = colors.outlineVariant,
+        disabledIndicatorColor = colors.outlineVariant,
+        errorIndicatorColor = colors.error,
         cursorColor = colors.primary,
     )
 }
 
-/** The app's text input: filled and rounded, with the label floating inside. */
+/** The app's text input: underlined, with the label floating above the text. */
 @Composable
 internal fun ChatTextField(
     value: String,

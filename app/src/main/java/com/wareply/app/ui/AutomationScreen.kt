@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -123,7 +122,7 @@ private fun AutomationCommands(prefs: AppPrefs) {
         style = MaterialTheme.typography.titleMedium,
     )
     TechnicalText(token)
-    OutlinedButton(
+    TextButton(
         contentPadding = UiSize.buttonPadding,
         onClick = { replacing = true },
     ) { Text(stringResource(R.string.automation_new_token)) }
