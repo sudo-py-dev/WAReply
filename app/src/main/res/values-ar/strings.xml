@@ -68,13 +68,13 @@
     <string name="match_exact_info">يطابق الرسالة كاملة مع تجاهل حالة الأحرف والتشكيل والمسافات الزائدة.</string>
     <string name="match_contains_info">يمكن أن تظهر العبارة في أي مكان في الرسالة.</string>
     <string name="match_starts_info">يجب أن تبدأ الرسالة بالعبارة.</string>
-    <string name="match_regex_info">استخدم تعبيرًا نمطيًا. أضف &#x200E;(?i)&#x200E; لتجاهل حالة الأحرف.</string>
+    <string name="match_regex_info">للمستخدمين المتقدمين: تعبير نمطي (regex). أضف &#x200E;(?i)&#x200E; لتجاهل حالة الأحرف.</string>
     <string name="match_ends">ينتهي بـ</string>
     <string name="match_ends_info">يجب أن تنتهي الرسالة بالعبارة.</string>
     <string name="match_wildcard">حرف بدل</string>
     <string name="match_wildcard_info">استخدم * لأي نص، مثل &#x200E;*طلب*&#x200E;.</string>
     <string name="match_similar">مشابه</string>
-    <string name="match_similar_info">يسمح بأخطاء كتابية بسيطة.</string>
+    <string name="match_similar_info">يطابق أيضًا مع أخطاء كتابة بسيطة.</string>
     <string name="similarity_value">درجة التشابه: %1$d%%</string>
     <string name="similarity_info">القيمة الأقل تسمح بأخطاء كتابية أكثر.</string>
     <string name="similarity_score">· تشابه %1$d%%، المطلوب %2$d%%</string>
@@ -176,11 +176,11 @@
     <string name="every_day">كل يوم</string>
     <string name="days_all_day">%1$s، طوال اليوم</string>
     <string name="days_hours">%1$s، من %2$s إلى %3$s</string>
-    <string name="hours_info">الوقت نفسه يعني طوال اليوم. وقت انتهاء أبكر يعني الاستمرار بعد منتصف الليل.</string>
+    <string name="hours_info">إذا تساوى وقت البداية والنهاية، تعمل القاعدة طوال اليوم. إذا كان وقت النهاية قبل البداية، يمتد الوقت بعد منتصف الليل.</string>
 
     <string name="delay_wait">الانتظار قبل الرد</string>
     <string name="seconds_range">من %1$d إلى %2$d ث</string>
-    <string name="delay_info">اختر نطاقًا لانتظار عشوائي، أو وقتين متساويين لانتظار ثابت.</string>
+    <string name="delay_info">كم تنتظر قبل إرسال الرد. النطاق يعطي وقتًا مختلفًا في كل مرة، والقيمة نفسها في الطرفين تعطي وقتًا ثابتًا.</string>
     <string name="cancel_pending_section">ردود أخرى في الانتظار</string>
     <string name="cancel_pending_title">إلغاؤها لهذه المحادثة</string>
     <string name="cancel_pending_info">عندما ترد هذه القاعدة، ألغِ الردود الأخرى المنتظرة في هذه المحادثة.</string>
@@ -204,7 +204,7 @@
     <string name="pause_title">الصمت في المحادثة</string>
     <string name="custom">مخصص</string>
     <string name="pause_hours">الساعات</string>
-    <string name="pause_info">انتظر هذه المدة قبل أن ترد القاعدة مرة أخرى في المحادثة نفسها.</string>
+    <string name="pause_info">بعد أن ترد هذه القاعدة على شخص، لن ترد عليه مرة أخرى حتى يمر هذا الوقت.</string>
     <plurals name="minutes">
         <item quantity="zero">%d دقيقة</item>
         <item quantity="one">دقيقة واحدة</item>
@@ -236,7 +236,7 @@
     <string name="new_follow_up">قاعدة متابعة جديدة</string>
     <string name="after_rule">بعد: %1$s</string>
     <string name="follow_ups_how">كيف تعمل قواعد المتابعة</string>
-    <string name="follow_ups_info">ترد قواعد المتابعة في المحادثة نفسها بعد رد هذه القاعدة. لها الأولوية خلال المهلة.</string>
+    <string name="follow_ups_info">ترد قواعد المتابعة على الرسالة التالية من الشخص نفسه، مثل اختيار خيار من قائمة. حتى ينتهي الحد الزمني، تُفحص قبل القواعد الأخرى.</string>
     <string name="this_rule_replies">ترد هذه القاعدة</string>
     <string name="follow_ups_empty">لإنشاء قائمة، أضف قاعدة متابعة لكل خيار مرقّم.</string>
     <string name="add_follow_up">إضافة قاعدة متابعة</string>
@@ -441,7 +441,7 @@
     <string name="outcome_cooldown">بلا رد: تم الرد على هذه المحادثة قبل لحظات</string>
     <string name="outcome_rate_limit">بلا رد: ردود كثيرة جدًا في الدقيقة الأخيرة</string>
     <string name="outcome_no_rule">بلا رد: لا توجد قاعدة مطابقة</string>
-    <string name="outcome_no_button">بلا رد: إجراء الرد في واتساب غير متاح</string>
+    <string name="outcome_no_button">لا رد: لم يكن في إشعار واتساب زر للرد</string>
     <string name="verdict_match">مطابقة</string>
     <string name="verdict_disabled">القاعدة متوقفة</string>
     <string name="verdict_invalid">القاعدة غير مكتملة</string>
@@ -457,7 +457,7 @@
     <string name="finding_access_off_fix">لا يستطيع WAReply رؤية الرسائل. اضغط للسماح بالوصول.</string>
     <string name="finding_whatsapp">واتساب غير مثبّت</string>
     <string name="finding_whatsapp_fix">ثبّت واتساب أو واتساب للأعمال على هذا الهاتف.</string>
-    <string name="finding_listener">لم يربط أندرويد تطبيق WAReply</string>
+    <string name="finding_listener">WAReply غير متصل بالإشعارات بعد</string>
     <string name="finding_listener_fix">اضغط لإعادة الاتصال ثم تحقق مرة أخرى.</string>
     <string name="finding_automation_off">الردود التلقائية متوقفة</string>
     <string name="finding_automation_off_fix">استخدم المفتاح في أعلى قائمة القواعد.</string>
@@ -465,7 +465,7 @@
     <string name="finding_no_rules_fix">أنشئ قاعدة أو فعّل قاعدة موجودة.</string>
     <string name="finding_no_button">إجراء الرد في واتساب غير متاح</string>
     <string name="finding_no_button_fix">في واتساب، فعّل إشعارات الرسائل وتأكد من أنها تعرض نص الرسالة.</string>
-    <string name="finding_battery">تحسين البطارية قد يوقف WAReply</string>
+    <string name="finding_battery">توفير البطارية قد يوقف WAReply</string>
     <string name="finding_battery_fix">اضغط لفتح معلومات تطبيق WAReply، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="test_title">اختبار رسالة</string>
     <string name="test_info">اعرف أي قاعدة تردّ على الرسالة ولماذا لا تردّ القواعد الأخرى.</string>
@@ -492,7 +492,7 @@
     <string name="battery_guide_intro">تغلق الهواتف التطبيقات في الخلفية لتوفير الطاقة، وعندها تتوقف الردود. نفّذ هذه الخطوات لهاتفك بالترتيب.</string>
     <string name="battery_guide_note">تختلف أسماء القوائم بين إصدارات أندرويد. استخدم البحث في الإعدادات إذا لم تجد خيارًا.</string>
     <string name="battery_guide_ok">استخدام البطارية غير مقيّد لتطبيق WAReply.</string>
-    <string name="battery_guide_bad">استخدام البطارية ما زال محسّنًا لتطبيق WAReply.</string>
+    <string name="battery_guide_bad">توفير البطارية ما زال يقيّد WAReply.</string>
     <string name="brand_samsung">سامسونج</string>
     <string name="brand_xiaomi">شاومي، Redmi، POCO</string>
     <string name="brand_huawei">هواوي، Honor</string>
@@ -643,11 +643,11 @@
     <string name="chat_type">نوع المحادثة</string>
     <string name="add_chat">إضافة محادثة</string>
     <string name="opt_out_title">السماح لجهات الاتصال بإلغاء الردود</string>
-    <string name="opt_out_info">يمكن لجهة اتصال إيقاف الردود في محادثتها بإرسال كلمة الإيقاف، وإعادة تشغيلها بكلمة الاستئناف. يجب أن تكون الرسالة كلها الكلمة. اتركه فارغاً لإيقاف هذه الميزة. يمكن لقاعدة أن ترد على رسالة الإيقاف نفسها برد أخير. تُحفظ المحادثات الملغاة على هذا الهاتف فقط.</string>
+    <string name="opt_out_info">يمكن لمن يراسلك إرسال كلمة الإيقاف لإيقاف الردود التلقائية في محادثته، وكلمة الاستئناف لاستعادتها. يجب أن تكون الرسالة هي الكلمة فقط. اتركه فارغًا لإيقاف هذه الميزة. يمكن لقاعدة أن ترد مرة أخيرة على رسالة الإيقاف نفسها. تبقى هذه القائمة على هذا الهاتف فقط.</string>
     <string name="opt_out_stop">كلمة الإيقاف</string>
     <string name="opt_out_resume">كلمة الاستئناف</string>
     <string name="loop_title">حدود الرد</string>
-    <string name="loop_info">يمنع حلقات الردود مع البوتات الأخرى ويحمي واتساب من الإغراق. الرد الذي يتجاوز الحد يُتخطى ويظهر في السجل.</string>
+    <string name="loop_info">يمنع WAReply وبوتًا آخر من الرد على بعضهما بلا نهاية، ويحد من عدد الردود المرسلة. الرد الذي يتجاوز الحد لا يُرسل ويظهر في السجل.</string>
     <string name="loop_cooldown">الانتظار بين الردود في المحادثة الواحدة: %1$d ث</string>
     <string name="loop_rate">أقصى عدد من الردود في الدقيقة: %1$d</string>
     <string name="chat_apps_title">تطبيقات واتساب</string>
@@ -672,9 +672,9 @@
     <string name="pending_alerts_blocked_info">اضغط لفتح إعدادات إشعارات Android. يمكن أن تستمر الردود التلقائية ما دام الوصول إلى الإشعارات مفعّلًا.</string>
     <string name="check_whatsapp_notifications">تحقّق من ظهور إشعار رسالة جديدة في واتساب أو واتساب للأعمال مع زر الرد. إذا لم يظهر إشعار، فتحقّق من إعدادات إشعارات Android وإعدادات المحادثة.</string>
     <string name="rule_defaults_title">الإعدادات الافتراضية للقواعد الجديدة</string>
-    <string name="rule_defaults_summary">المستلمون والتأخير للقواعد الجديدة</string>
+    <string name="rule_defaults_summary">من يتلقى الرد وكم الانتظار، للقواعد الجديدة</string>
     <string name="reply_safeguards_title">ضوابط الرد</string>
-    <string name="reply_safeguards_summary">حدود المعدل وإيقاف الرد وقائمة عدم الرد</string>
+    <string name="reply_safeguards_summary">حدود الردود وكلمة الإيقاف وقائمة عدم الرد</string>
     <string name="verdict_phone">الهاتف ليس في الحالة التي تحتاجها القاعدة</string>
     <string name="verdict_chance">تم التخطي هذه المرة حسب الاحتمال</string>
     <string name="rule_alert_channel">تنبيهات القواعد</string>
@@ -687,7 +687,7 @@
     <string name="delay_help">الانتظار القصير يجعل الردود أقل آلية. مع نطاق، ينتظر كل رد وقتًا عشوائيًا داخله.</string>
     <string name="pause_help">بعد أن ترد القاعدة على شخص، تبقى صامتة في تلك المحادثة للمدة التي تختارها. يمكن لقواعد أخرى أن ترد.</string>
     <string name="follow_ups_help">ترد قواعد المتابعة فقط مباشرة بعد رد هذه القاعدة في المحادثة نفسها، مثل خيارات القائمة. الانتقال إلى قاعدة يعيد استخدام قواعد متابعة قاعدة أخرى، لقائمة تعود إلى البداية.</string>
-    <string name="chance_help">تحصل كل رسالة مطابقة على رد بهذا الاحتمال فقط، باختيار عشوائي. عند تخطيها، يمكن للقاعدة التالية أن ترد.</string>
+    <string name="chance_help">ترد القاعدة على بعض الرسائل المطابقة فقط، عشوائيًا. مثلًا، بنسبة 50 بالمئة ترد على نحو نصفها. عندما لا ترد، يمكن للقاعدة التالية أن ترد.</string>
     <string name="add_from_contacts">إضافة من جهات الاتصال</string>
     <string name="add_more_times">إضافة أوقات أخرى</string>
     <string name="remove_times">إزالة هذه الأوقات</string>
@@ -725,7 +725,7 @@
     <string name="type_ai_info">يكتب الذكاء الاصطناعي الرد حسب تعليماتك. أضف مفتاح AI في الإعدادات.</string>
     <string name="type_sheet_info">يبحث عن الرسالة في جدول Google الخاص بك ويرد بالخلية المطابقة.</string>
     <string name="type_web_info">يستلم خادمك الرسالة ويعيد الرد.</string>
-    <string name="type_silent_info">لا يرسل شيئًا. ولا ترد القواعد الأدنى في القائمة على هذه الرسائل أيضًا.</string>
+    <string name="type_silent_info">لا يرسل شيئًا، ولن ترد القواعد التي تحته على هذه الرسائل أيضًا. مفيد لتجاهل رسائل معينة.</string>
     <string name="fallback_title">إذا فشل، أرسل</string>
     <string name="type_change_title">إزالة الإعداد عبر الإنترنت؟</string>
     <string name="type_change_confirm">إزالة</string>
@@ -761,7 +761,7 @@
     <string name="wizard_closed_hint">اختر الأيام والساعات التي تكون فيها مغلقًا. سترد WAReply خلالها.</string>
     <string name="wizard_review_trigger">ترد على</string>
     <string name="wizard_review_reply">الرد</string>
-    <string name="wizard_review_safe">التأخير: %1$s. الإيقاف بعد الرد: %2$s. يمكنك تغيير كليهما في المحرر.</string>
+    <string name="wizard_review_safe">الانتظار قبل الرد: %1$s. الوقت قبل الرد على الشخص نفسه مجددًا: %2$s. يمكنك تغيير الاثنين في المحرر.</string>
     <string name="wizard_created">تمت إضافة القاعدة</string>
     <string name="wizard_created_off">تمت إضافة القاعدة. الأتمتة متوقفة، لذا لن يرد بعد.</string>
 </resources>

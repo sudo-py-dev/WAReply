@@ -68,13 +68,13 @@
     <string name="match_exact_info">Match the whole message. Ignore case, accents and extra spaces.</string>
     <string name="match_contains_info">The phrase can appear anywhere in the message.</string>
     <string name="match_starts_info">The message must start with the phrase.</string>
-    <string name="match_regex_info">Use a regular expression. Add (?i) to ignore case.</string>
+    <string name="match_regex_info">For advanced users: a regular expression. Add (?i) to ignore case.</string>
     <string name="match_ends">Ends with</string>
     <string name="match_ends_info">The message must end with the phrase.</string>
     <string name="match_wildcard">Wildcard</string>
     <string name="match_wildcard_info">Use * for any text, like *order*.</string>
     <string name="match_similar">Similar</string>
-    <string name="match_similar_info">Allow small typos.</string>
+    <string name="match_similar_info">Also matches with small typos.</string>
     <string name="similarity_value">How close: %1$d%%</string>
     <string name="similarity_info">Lower means more typos can match.</string>
     <string name="similarity_score">· %1$d%% alike, needs %2$d%%</string>
@@ -168,11 +168,11 @@
     <string name="every_day">Every day</string>
     <string name="days_all_day">%1$s, all day</string>
     <string name="days_hours">%1$s, %2$s to %3$s</string>
-    <string name="hours_info">Same time means all day. An earlier end goes past midnight.</string>
+    <string name="hours_info">If start and end are the same, it runs all day. An end earlier than the start runs past midnight.</string>
 
     <string name="delay_wait">Wait before replying</string>
     <string name="seconds_range">%1$d to %2$d s</string>
-    <string name="delay_info">Pick a range for a random wait, or use the same time for a fixed wait.</string>
+    <string name="delay_info">How long to wait before replying. A range waits a different time each reply. The same value on both ends always waits that long.</string>
     <string name="cancel_pending_section">Other waiting replies</string>
     <string name="cancel_pending_title">Cancel them for this chat</string>
     <string name="cancel_pending_info">When this rule replies, cancel other replies waiting in this chat.</string>
@@ -192,7 +192,7 @@
     <string name="pause_title">Stay quiet in a chat</string>
     <string name="custom">Custom</string>
     <string name="pause_hours">Hours</string>
-    <string name="pause_info">Wait this long before this rule replies in the same chat again.</string>
+    <string name="pause_info">After this rule answers someone, it won\'t answer them again until this time has passed.</string>
     <plurals name="minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
@@ -212,7 +212,7 @@
     <string name="new_follow_up">New follow-up</string>
     <string name="after_rule">After: %1$s</string>
     <string name="follow_ups_how">How follow-ups work</string>
-    <string name="follow_ups_info">Follow-ups answer in the same chat after this rule replies. They take priority during the time limit.</string>
+    <string name="follow_ups_info">Follow-ups answer the person\'s next message, like picking an option from a menu. Until the time limit ends, they\'re checked before other rules.</string>
     <string name="this_rule_replies">This rule replies</string>
     <string name="follow_ups_empty">For a menu, add a follow-up for each numbered choice.</string>
     <string name="add_follow_up">Add follow-up</string>
@@ -389,7 +389,7 @@
     <string name="outcome_cooldown">No reply: this chat was answered a moment ago</string>
     <string name="outcome_rate_limit">No reply: too many replies in the last minute</string>
     <string name="outcome_no_rule">No reply: no rule matched</string>
-    <string name="outcome_no_button">No reply: WhatsApp’s Reply action was unavailable</string>
+    <string name="outcome_no_button">No reply: WhatsApp\'s notification had no Reply button</string>
     <string name="verdict_match">Matches</string>
     <string name="verdict_disabled">The rule is switched off</string>
     <string name="verdict_invalid">The rule is incomplete</string>
@@ -405,7 +405,7 @@
     <string name="finding_access_off_fix">WAReply cannot see messages. Tap to allow access.</string>
     <string name="finding_whatsapp">WhatsApp is not installed</string>
     <string name="finding_whatsapp_fix">Install WhatsApp or WhatsApp Business on this phone.</string>
-    <string name="finding_listener">Android has not connected WAReply</string>
+    <string name="finding_listener">WAReply isn\'t connected to notifications yet</string>
     <string name="finding_listener_fix">Tap to reconnect, then check again.</string>
     <string name="finding_automation_off">Automatic replies are off</string>
     <string name="finding_automation_off_fix">Use the switch at the top of the rule list.</string>
@@ -413,7 +413,7 @@
     <string name="finding_no_rules_fix">Create a rule or switch one on.</string>
     <string name="finding_no_button">WhatsApp’s Reply action was unavailable</string>
     <string name="finding_no_button_fix">In WhatsApp, turn on message notifications and make sure they show the message text.</string>
-    <string name="finding_battery">Battery optimization may stop WAReply</string>
+    <string name="finding_battery">Battery saving may stop WAReply</string>
     <string name="finding_battery_fix">Tap to open WAReply\'s app info, then Battery, and choose Unrestricted.</string>
     <string name="test_title">Test a message</string>
     <string name="test_info">See which rule answers a message, and why the others do not.</string>
@@ -440,7 +440,7 @@
     <string name="battery_guide_intro">Phones close background apps to save power, and then replies stop. Do these steps for your phone, in order.</string>
     <string name="battery_guide_note">Menu names differ between Android versions. Use the search in Settings if you cannot find one.</string>
     <string name="battery_guide_ok">Battery use is unrestricted for WAReply.</string>
-    <string name="battery_guide_bad">Battery use is still optimized for WAReply.</string>
+    <string name="battery_guide_bad">Battery saving still limits WAReply.</string>
     <string name="brand_samsung">Samsung</string>
     <string name="brand_xiaomi">Xiaomi, Redmi, POCO</string>
     <string name="brand_huawei">Huawei, Honor</string>
@@ -591,11 +591,11 @@
     <string name="chat_type">Chat type</string>
     <string name="add_chat">Add chat</string>
     <string name="opt_out_title">Let contacts opt out</string>
-    <string name="opt_out_info">A contact can switch replies off for their own chat by sending the stop word, and back on with the resume word. The whole message must be the word. Leave empty to turn this off. The stop message itself can still get a last reply from a rule. Opted-out chats are kept on this phone only.</string>
+    <string name="opt_out_info">Anyone who writes to you can send the stop word to stop automatic replies in their chat, and the resume word to get them again. The message must be just the word. Leave empty to turn this off. A rule can still give one last reply to the stop message. This list stays on this phone only.</string>
     <string name="opt_out_stop">Stop word</string>
     <string name="opt_out_resume">Resume word</string>
     <string name="loop_title">Reply limits</string>
-    <string name="loop_info">Stops reply loops with other bots and keeps WhatsApp from being flooded. A reply over a limit is skipped and shows in the log.</string>
+    <string name="loop_info">Stops WAReply and another bot from answering each other forever, and limits how many replies go out. A reply over a limit isn\'t sent and shows in the log.</string>
     <string name="loop_cooldown">Wait between replies in one chat: %1$ds</string>
     <string name="loop_rate">Most replies per minute: %1$d</string>
     <string name="chat_apps_title">WhatsApp apps</string>
@@ -620,9 +620,9 @@
     <string name="pending_alerts_blocked_info">Tap to open Android notification settings. Automatic replies can still run while notification access is on.</string>
     <string name="check_whatsapp_notifications">Check that WhatsApp or WhatsApp Business shows a new message notification with a Reply button. If no notification appears, check Android notification settings and the chat’s notification settings.</string>
     <string name="rule_defaults_title">New rule defaults</string>
-    <string name="rule_defaults_summary">Recipients and delay for new rules</string>
+    <string name="rule_defaults_summary">Who to answer and how long to wait, for new rules</string>
     <string name="reply_safeguards_title">Reply safeguards</string>
-    <string name="reply_safeguards_summary">Rate limits, contact opt-out, and never-reply list</string>
+    <string name="reply_safeguards_summary">Reply limits, stop word and never-reply list</string>
     <string name="verdict_phone">The phone is not in the state this rule needs</string>
     <string name="verdict_chance">Skipped by chance this time</string>
     <string name="rule_alert_channel">Rule alerts</string>
@@ -635,7 +635,7 @@
     <string name="delay_help">A short wait makes replies feel less automatic. With a range, each reply waits a random time inside it.</string>
     <string name="pause_help">After this rule answers someone, it stays quiet in that chat for the time you choose. Other rules can still answer.</string>
     <string name="follow_ups_help">Follow-ups answer only right after this rule replied in the same chat, like the options of a menu. Go to rule reuses the follow-ups of another rule, for a menu that loops back.</string>
-    <string name="chance_help">Each matching message gets a reply only with this chance, picked at random. When it is skipped, the next rule can answer.</string>
+    <string name="chance_help">The rule answers only some matching messages, picked at random. For example, at 50 percent it answers about half of them. When it doesn\'t answer, the next rule can.</string>
     <string name="add_from_contacts">Add from contacts</string>
     <string name="add_more_times">Add more times</string>
     <string name="remove_times">Remove these times</string>
@@ -673,7 +673,7 @@
     <string name="type_ai_info">AI writes the reply from your instructions. Add your AI key in Settings.</string>
     <string name="type_sheet_info">Looks up the message in your Google Sheet and replies with the matching cell.</string>
     <string name="type_web_info">Your server gets the message and sends back the reply.</string>
-    <string name="type_silent_info">Sends nothing. Rules further down the list don\'t answer these messages either.</string>
+    <string name="type_silent_info">Sends nothing, and rules further down won\'t answer these messages either. Useful for ignoring certain messages.</string>
     <string name="fallback_title">If it fails, send</string>
     <string name="type_change_title">Remove the online setup?</string>
     <string name="type_change_confirm">Remove</string>
@@ -709,7 +709,7 @@
     <string name="wizard_closed_hint">Pick the days and hours you are closed. WAReply replies during them.</string>
     <string name="wizard_review_trigger">Replies to</string>
     <string name="wizard_review_reply">Says</string>
-    <string name="wizard_review_safe">Delay: %1$s. Pause after replying: %2$s. You can change both in the editor.</string>
+    <string name="wizard_review_safe">Wait before replying: %1$s. Time before answering the same person again: %2$s. You can change both in the editor.</string>
     <string name="wizard_created">Rule added</string>
     <string name="wizard_created_off">Rule added. Automation is off, so it will not reply yet.</string>
 </resources>
