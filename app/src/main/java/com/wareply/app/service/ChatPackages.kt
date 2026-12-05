@@ -6,8 +6,8 @@ package com.wareply.app.service
  * under the same namespace, so any name inside the com.whatsapp namespace counts as a chat app.
  */
 object ChatPackages {
-    private const val WHATSAPP = "com.whatsapp"
-    private const val BUSINESS = "com.whatsapp.w4b"
+    internal const val WHATSAPP = "com.whatsapp"
+    internal const val BUSINESS = "com.whatsapp.w4b"
     private const val NAMESPACE = "$WHATSAPP."
 
     /** Which kind of chat app a package is. */

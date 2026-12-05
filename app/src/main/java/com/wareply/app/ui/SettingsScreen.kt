@@ -170,11 +170,17 @@ fun SettingRow(
     supporting: String? = null,
     onClick: (() -> Unit)? = null,
     accent: Accent = Accent.ORGANIZE,
+    stateDescription: String? = null,
     trailing: @Composable () -> Unit = { if (onClick != null) Chevron() },
 ) {
+    val rowModifier = if (stateDescription == null) {
+        Modifier
+    } else {
+        Modifier.semantics { this.stateDescription = stateDescription }
+    }
     RowLayout(
         icon, title, supporting,
-        if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+        if (onClick != null) rowModifier.clickable(role = Role.Button, onClick = onClick) else rowModifier,
         accent,
         trailing = trailing,
     )
@@ -188,6 +194,7 @@ private fun RowLayout(
     modifier: Modifier = Modifier,
     accent: Accent,
     horizontalPadding: Dp = Space.l,
+    leading: @Composable () -> Unit = { AccentIcon(icon, accent) },
     trailing: @Composable () -> Unit,
 ) {
     Row(
@@ -195,7 +202,7 @@ private fun RowLayout(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        AccentIcon(icon, accent)
+        leading()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             supporting?.let {
@@ -247,11 +254,12 @@ fun SwitchRow(
     checked: Boolean,
     enabled: Boolean = true,
     horizontalPadding: Dp = Space.l,
+    leading: @Composable () -> Unit = { AccentIcon(icon, Accent.ACTION) },
     onChange: (Boolean) -> Unit,
 ) {
     RowLayout(
         icon, title, supporting, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-        accent = Accent.ACTION, horizontalPadding = horizontalPadding,
+        accent = Accent.ACTION, horizontalPadding = horizontalPadding, leading = leading,
     ) {
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
