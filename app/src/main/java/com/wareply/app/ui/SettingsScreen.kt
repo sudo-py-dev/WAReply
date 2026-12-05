@@ -266,122 +266,16 @@ fun SettingsScreen(
     changeTheme: (ThemeMode) -> Unit,
     changeLanguage: (AppLanguage) -> Unit,
 ) {
-    val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
     SubPage(stringResource(R.string.settings), vm::back) {
         AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(
-                        Icons.Outlined.NotificationsActive,
-                        stringResource(R.string.notification_access),
-                        stringResource(if (status.access) R.string.access_on else R.string.access_off),
-                        onClick = openAccessSettings,
-                        accent = Accent.HIGHLIGHT,
-                    )
-                },
-                {
-                    SettingRow(
-                        Icons.Outlined.BatteryChargingFull,
-                        stringResource(R.string.battery),
-                        stringResource(if (status.unrestrictedBattery) R.string.battery_on else R.string.battery_off),
-                        onClick = { openBatterySettings(context) },
-                        accent = Accent.HIGHLIGHT,
-                    )
-                },
-                {
-                    SettingRow(
-                        Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
-                        stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
-                        onClick = { vm.openScreen(Page.BATTERY) },
-                    )
-                },
-                {
-                    SettingRow(
-                        Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
-                        onClick = { vm.openScreen(Page.CHECK) },
-                    )
-                },
-            ),
-        )
+        PhoneSetupRows(status, vm, openAccessSettings)
 
         SectionHeader(stringResource(R.string.replies_section))
-        RowGroup(
-            buildList<@Composable () -> Unit> {
-                add { PendingNotificationsRow() }
-                if (!status.replyAlertsAvailable) {
-                    add {
-                        SettingRow(
-                            Icons.Outlined.NotificationsActive,
-                            stringResource(R.string.pending_alerts_blocked),
-                            stringResource(R.string.pending_alerts_blocked_info),
-                            onClick = { PendingReplies.openAlertSettings(context) },
-                        )
-                    }
-                }
-            },
-        )
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(
-                        Icons.Outlined.Schedule, stringResource(R.string.rule_defaults_title),
-                        stringResource(R.string.rule_defaults_summary), onClick = { vm.openScreen(Page.RULE_DEFAULTS) },
-                    )
-                },
-                {
-                    SettingRow(
-                        Icons.Outlined.Speed, stringResource(R.string.reply_safeguards_title),
-                        stringResource(R.string.reply_safeguards_summary), onClick = { vm.openScreen(Page.REPLY_SAFEGUARDS) },
-                    )
-                },
-                {
-                    val sources = prefs.chatSources
-                    SettingRow(
-                        Icons.Outlined.Apps, stringResource(R.string.chat_apps_title),
-                        if (sources == ChatPackages.Sources.DEFAULT) {
-                            stringResource(R.string.chat_apps_row_all)
-                        } else {
-                            stringResource(R.string.chat_apps_row, sources.enabledCount)
-                        },
-                        onClick = { vm.openScreen(Page.CHAT_APPS) },
-                    )
-                },
-            ),
-        )
+        ReplyRows(status, vm)
 
         SectionHeader(stringResource(R.string.help_section))
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(
-                        Icons.Outlined.Link, stringResource(R.string.automation_title),
-                        stringResource(R.string.automation_row),
-                        onClick = { vm.openScreen(Page.AUTOMATION) }, accent = Accent.ACTION,
-                    )
-                },
-                {
-                    SettingRow(
-                        Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),
-                        onClick = { vm.openScreen(Page.LOG) },
-                    )
-                },
-            ),
-        )
-
-        SectionHeader(stringResource(R.string.ai_section))
-        RowGroup(
-            listOf(
-                {
-                    SettingRow(
-                        Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
-                        onClick = { vm.openScreen(Page.AI) },
-                    )
-                },
-            ),
-        )
+        HelpAndAiRows(vm)
 
         if (Updates.enabled) {
             SectionHeader(stringResource(R.string.updates))
@@ -398,6 +292,128 @@ fun SettingsScreen(
 
         if (BuildConfig.FAKE_CHAT) DeveloperSection()
     }
+}
+
+@Composable
+private fun PhoneSetupRows(status: PhoneStatus, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    val context = LocalContext.current
+    RowGroup(
+        listOf(
+            {
+                SettingRow(
+                    Icons.Outlined.NotificationsActive,
+                    stringResource(R.string.notification_access),
+                    stringResource(if (status.access) R.string.access_on else R.string.access_off),
+                    onClick = openAccessSettings,
+                    accent = Accent.HIGHLIGHT,
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.BatteryChargingFull,
+                    stringResource(R.string.battery),
+                    stringResource(if (status.unrestrictedBattery) R.string.battery_on else R.string.battery_off),
+                    onClick = { openBatterySettings(context) },
+                    accent = Accent.HIGHLIGHT,
+                )
+            },
+            {
+                SettingRow(
+                    Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.battery_guide_title),
+                    stringResource(R.string.battery_guide_row, stringResource(brandName(BrandGuide.detect(Build.MANUFACTURER, Build.BRAND)))),
+                    onClick = { vm.openScreen(Page.BATTERY) },
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.Build, stringResource(R.string.check_title), stringResource(R.string.check_subtitle),
+                    onClick = { vm.openScreen(Page.CHECK) },
+                )
+            },
+        ),
+    )
+}
+
+@Composable
+private fun ReplyRows(status: PhoneStatus, vm: AppViewModel) {
+    val context = LocalContext.current
+    val prefs = remember { AppPrefs(context.applicationContext) }
+    RowGroup(
+        buildList<@Composable () -> Unit> {
+            add { PendingNotificationsRow() }
+            if (!status.replyAlertsAvailable) {
+                add {
+                    SettingRow(
+                        Icons.Outlined.NotificationsActive,
+                        stringResource(R.string.pending_alerts_blocked),
+                        stringResource(R.string.pending_alerts_blocked_info),
+                        onClick = { PendingReplies.openAlertSettings(context) },
+                    )
+                }
+            }
+        },
+    )
+    RowGroup(
+        listOf(
+            {
+                SettingRow(
+                    Icons.Outlined.Schedule, stringResource(R.string.rule_defaults_title),
+                    stringResource(R.string.rule_defaults_summary), onClick = { vm.openScreen(Page.RULE_DEFAULTS) },
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.Speed, stringResource(R.string.reply_safeguards_title),
+                    stringResource(R.string.reply_safeguards_summary), onClick = { vm.openScreen(Page.REPLY_SAFEGUARDS) },
+                )
+            },
+            {
+                val sources = prefs.chatSources
+                SettingRow(
+                    Icons.Outlined.Apps, stringResource(R.string.chat_apps_title),
+                    if (sources == ChatPackages.Sources.DEFAULT) {
+                        stringResource(R.string.chat_apps_row_all)
+                    } else {
+                        stringResource(R.string.chat_apps_row, sources.enabledCount)
+                    },
+                    onClick = { vm.openScreen(Page.CHAT_APPS) },
+                )
+            },
+        ),
+    )
+}
+
+@Composable
+private fun HelpAndAiRows(vm: AppViewModel) {
+    RowGroup(
+        listOf(
+            {
+                SettingRow(
+                    Icons.Outlined.Link, stringResource(R.string.automation_title),
+                    stringResource(R.string.automation_row),
+                    onClick = { vm.openScreen(Page.AUTOMATION) }, accent = Accent.ACTION,
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.History, stringResource(R.string.log_title), stringResource(R.string.log_subtitle),
+                    onClick = { vm.openScreen(Page.LOG) },
+                )
+            },
+        ),
+    )
+
+    SectionHeader(stringResource(R.string.ai_section))
+    RowGroup(
+        listOf(
+            {
+                SettingRow(
+                    Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
+                    onClick = { vm.openScreen(Page.AI) },
+                )
+            },
+        ),
+    )
 }
 
 @Composable
