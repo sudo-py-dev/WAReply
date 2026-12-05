@@ -16,9 +16,9 @@ import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
+import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.TriggerKind
-import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore

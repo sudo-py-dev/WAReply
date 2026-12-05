@@ -55,14 +55,21 @@ object RuleWizard {
     /** Whether the answers for [step] are complete enough to move on. */
     fun canContinue(step: WizardStep, answers: WizardAnswers): Boolean = when (step) {
         WizardStep.GOAL -> answers.goal != null
+
         WizardStep.KEYWORDS -> keywordList(answers.keywords).isNotEmpty() && answers.keywords.trim().length <= Rule.MAX_TRIGGER
+
         WizardStep.REPLY -> answers.reply.isNotBlank() && answers.reply.length <= Rule.MAX_REPLY
-        WizardStep.OPTIONS -> answers.options.size in 1..MAX_OPTIONS &&
-            answers.options.all { it.answer.isNotBlank() && it.answer.trim().length <= Rule.MAX_TRIGGER } &&
-            answers.options.all { it.reply.isNotBlank() && it.reply.length <= Rule.MAX_REPLY } &&
-            duplicateAnswers(answers.options).isEmpty()
+
+        WizardStep.OPTIONS ->
+            answers.options.size in 1..MAX_OPTIONS &&
+                answers.options.all { it.answer.isNotBlank() && it.answer.trim().length <= Rule.MAX_TRIGGER } &&
+                answers.options.all { it.reply.isNotBlank() && it.reply.length <= Rule.MAX_REPLY } &&
+                duplicateAnswers(answers.options).isEmpty()
+
         WizardStep.WHO -> true
+
         WizardStep.WHEN -> (answers.anyTime && answers.goal == WizardGoal.CUSTOM) || answers.hours.days.isNotEmpty()
+
         WizardStep.REVIEW -> answers.goal != null && steps(answers.goal).dropLast(1).all { canContinue(it, answers) }
     }
 

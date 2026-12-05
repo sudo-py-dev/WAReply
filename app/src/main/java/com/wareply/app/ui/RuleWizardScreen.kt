@@ -163,11 +163,17 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
                 CardSurface { GoalChoices(::choose) }
                 TextButton(onClick = { vm.newRule() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_blank)) }
             }
+
             WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
+
             WizardStep.REPLY -> ReplyStep(answers) { answers = it }
+
             WizardStep.WHO -> WhoStep(answers) { answers = it }
+
             WizardStep.OPTIONS -> OptionsStep(answers) { answers = it }
+
             WizardStep.WHEN -> WhenStep(answers) { answers = it }
+
             WizardStep.REVIEW -> rule?.let { ReviewStep(it, answers.options.size.takeIf { answers.goal == WizardGoal.MENU }) }
         }
         if (step != WizardStep.GOAL) {
