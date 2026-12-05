@@ -6,10 +6,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.core.net.toUri
 import com.wareply.app.R
@@ -73,6 +74,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
     var feedback by rememberSaveable { mutableStateOf<Int?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var clearing by remember { mutableStateOf(false) }
+    val actionSize = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
 
     LaunchedEffect(readAttempt) {
         report = withContext(Dispatchers.IO) {
@@ -88,8 +90,9 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
         if (onContinue != null) {
             Button(
                 onClick = onContinue,
+                modifier = Modifier.padding(horizontal = Space.m).then(actionSize),
                 contentPadding = UiSize.buttonPadding,
-            ) { Text(stringResource(R.string.crash_continue)) }
+            ) { Text(stringResource(R.string.crash_continue), textAlign = TextAlign.Center) }
         }
         when (val current = report) {
             ReportState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -99,51 +102,57 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
             }
 
             ReportState.ReadFailed -> SectionCard(stringResource(R.string.crash_read_failed)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    TextButton(
-                        enabled = !clearing,
-                        onClick = {
-                            feedback = null
-                            report = ReportState.Loading
-                            readAttempt++
-                        },
-                    ) { Text(stringResource(R.string.check_again)) }
-                    TextButton(
-                        onClick = { confirmClear = true },
-                        enabled = !clearing,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(R.string.crash_clear))
-                    }
+                OutlinedButton(
+                    enabled = !clearing,
+                    onClick = {
+                        feedback = null
+                        report = ReportState.Loading
+                        readAttempt++
+                    },
+                    modifier = actionSize,
+                    contentPadding = UiSize.buttonPadding,
+                ) { Text(stringResource(R.string.check_again), textAlign = TextAlign.Center) }
+                TextButton(
+                    onClick = { confirmClear = true },
+                    modifier = actionSize,
+                    enabled = !clearing,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
                 }
             }
 
             is ReportState.Saved -> {
                 SectionCard(stringResource(R.string.crash_saved_title)) {
                     Hint(stringResource(R.string.crash_instructions))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                        Button(
-                            onClick = { feedback = copyReport(context, current.text) },
-                            colors = if (onContinue == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                            contentPadding = UiSize.buttonPadding,
-                        ) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = null)
-                            Text(stringResource(R.string.crash_copy), Modifier.padding(start = Space.s))
-                        }
-                        OutlinedButton(
-                            onClick = { feedback = openIssue(context) },
-                            contentPadding = UiSize.buttonPadding,
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
-                            Text(stringResource(R.string.crash_open_github), Modifier.padding(start = Space.s))
-                        }
+                    Button(
+                        onClick = { feedback = copyReport(context, current.text) },
+                        modifier = actionSize,
+                        colors = if (onContinue == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                        contentPadding = UiSize.buttonPadding,
+                    ) {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Text(stringResource(R.string.crash_copy), Modifier.padding(start = ButtonDefaults.IconSpacing), textAlign = TextAlign.Center)
+                    }
+                    OutlinedButton(
+                        onClick = { feedback = openIssue(context) },
+                        modifier = actionSize,
+                        contentPadding = UiSize.buttonPadding,
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Text(
+                            stringResource(R.string.crash_open_github),
+                            Modifier.padding(start = ButtonDefaults.IconSpacing),
+                            textAlign = TextAlign.Center,
+                        )
                     }
                     TextButton(
                         onClick = { confirmClear = true },
+                        modifier = actionSize,
                         enabled = !clearing,
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
-                        Text(stringResource(R.string.crash_clear))
+                        Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
                     }
                 }
             }
