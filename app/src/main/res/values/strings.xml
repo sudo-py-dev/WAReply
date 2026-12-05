@@ -94,6 +94,8 @@
     <string name="send_all">Send all</string>
     <string name="send_random">Send one at random</string>
     <string name="insert_placeholder">Insert name, time…</string>
+    <string name="reply_type_text">Text</string>
+    <string name="reply_type">Reply type: %s</string>
     <string name="insert_title">Insert into the reply</string>
     <string name="insert_section_sender">Sender</string>
     <string name="insert_section_message">Message</string>

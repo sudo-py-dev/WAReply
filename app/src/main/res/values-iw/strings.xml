@@ -94,6 +94,8 @@
     <string name="send_all">שליחת כולן</string>
     <string name="send_random">שליחת אחת אקראית</string>
     <string name="insert_placeholder">הוספת שם, שעה…</string>
+    <string name="reply_type_text">טקסט</string>
+    <string name="reply_type">סוג תשובה: %s</string>
     <string name="insert_title">הוספה לתשובה</string>
     <string name="insert_section_sender">השולח</string>
     <string name="insert_section_message">ההודעה</string>

@@ -5,6 +5,7 @@ package com.wareply.app.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,11 +15,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -72,6 +75,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -93,11 +97,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
@@ -111,6 +117,7 @@ import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.ui.theme.accent
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetReply
@@ -148,6 +155,7 @@ private fun EditorTitle(rule: Rule, state: UiState, onRename: () -> Unit) {
     }
 }
 
+/** The optional conditions and follow-ups as one list: icon, name, current value, chevron. */
 @Composable
 private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
     val who = whoSummary(rule)
@@ -155,17 +163,55 @@ private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
     val delay = delaySummary(rule)
     val pause = rulePauseSummary(rule)
     val limit = pauseSummary(rule.followUpMinutes)
+    val followUps = state.followUps(rule.id).size
+    val followUpValue = if (followUps == 0) {
+        stringResource(R.string.none)
+    } else {
+        pluralStringResource(R.plurals.follow_up_count, followUps, followUps)
+    }
     RowGroup(
         buildList<@Composable () -> Unit> {
             if (rule.isFollowUp) {
-                add { ConditionRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
+                add { EditorRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
             }
-            add { ConditionRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
-            add { ConditionRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
-            add { ConditionRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
-            add { ConditionRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
+            add { EditorRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
+            add { EditorRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
+            add { EditorRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
+            add { EditorRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
+            if (state.depth < Rule.MAX_DEPTH) {
+                add {
+                    EditorRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), followUpValue, Accent.ACTION) {
+                        vm.open(Page.FOLLOW_UPS)
+                    }
+                }
+            }
         },
+        dividerInset = EDITOR_ROW_TEXT_INSET,
     )
+}
+
+private val EDITOR_ROW_TEXT_INSET = Space.l + UiSize.iconL + Space.l
+
+/** A compact one-line row: the value sits at the end so the whole rule reads at a glance. */
+@Composable
+private fun EditorRow(icon: ImageVector, title: String, value: String, accent: Accent = Accent.ORGANIZE, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(start = Space.l, end = Space.s, top = Space.m, bottom = Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.accent(accent).ink)
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            value, Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Chevron()
+    }
 }
 
 @Composable
@@ -226,12 +272,11 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                     )
                 }
                 TriggerStep(rule, state.problems, vm::change)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ReplyStep(rule, state.problems, vm::change)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
-                    modifier = Modifier.padding(top = Space.xs),
+                    itemVerticalAlignment = Alignment.Bottom,
+                    modifier = Modifier.padding(start = Space.s, top = Space.s),
                 ) {
                     Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     Text(
@@ -240,19 +285,6 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                     )
                 }
                 ConditionRows(rule, state, vm)
-                if (state.depth < Rule.MAX_DEPTH) {
-                    val count = state.followUps(rule.id).size
-                    val value = if (count == 0) {
-                        stringResource(R.string.none)
-                    } else {
-                        pluralStringResource(R.plurals.follow_up_count, count, count)
-                    }
-                    RowGroup(
-                        listOf<@Composable () -> Unit>({
-                            ConditionRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), value, Accent.ACTION) { vm.open(Page.FOLLOW_UPS) }
-                        }),
-                    )
-                }
             }
         }
     }
@@ -264,22 +296,68 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
     }
 }
 
+/** One numbered step of the editor on its own card, with an optional control at the end of the heading. */
 @Composable
 internal fun EditorStep(
     number: Int,
     title: String,
     accent: Accent = Accent.ACTION,
+    action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxWidth().animateContentSize(
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            alignment = Alignment.TopStart,
-        ),
-        verticalArrangement = Arrangement.spacedBy(Space.m),
+    CardSurface(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth()
+                .animateContentSize(
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                    alignment = Alignment.TopStart,
+                )
+                .padding(Space.l),
+            verticalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                Row(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) { heading() },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    StepBadge(number, accent)
+                    Text(title, style = MaterialTheme.typography.titleLarge)
+                }
+                action()
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun StepBadge(number: Int, accent: Accent) {
+    val colors = MaterialTheme.colorScheme.accent(accent)
+    Surface(shape = CircleShape, color = colors.container, contentColor = colors.onContainer) {
+        Box(Modifier.size(STEP_BADGE), contentAlignment = Alignment.Center) {
+            Text(number.toString(), style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+private val STEP_BADGE = 32.dp
+
+/** A compact outlined choice for a step heading, like "Contains" or "Text", that opens its options. */
+@Composable
+internal fun StepPill(label: String, description: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics { contentDescription = description },
     ) {
-        StepHeading(number, title, accent)
-        content()
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
     }
 }
 
@@ -325,7 +403,12 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
     var testing by rememberSaveable { mutableStateOf(false) }
     var sample by rememberSaveable { mutableStateOf("") }
     val testFocus = remember { FocusRequester() }
-    EditorStep(1, stringResource(R.string.step_trigger)) {
+    val matchLabel = stringResource(rule.matchType.label())
+    val matchDescription = stringResource(R.string.match_mode, matchLabel)
+    EditorStep(
+        1, stringResource(R.string.step_trigger),
+        action = { if (rule.kind == TriggerKind.TEXT) StepPill(matchLabel, matchDescription) { picking = true } },
+    ) {
         Segmented(
             buildList {
                 add(TriggerKind.ANY to stringResource(R.string.trigger_any))
@@ -345,14 +428,6 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
                     RuleProblem.TRIGGER_REQUIRED in problems -> R.string.trigger_required
                     RuleProblem.TRIGGER_INVALID in problems -> R.string.trigger_invalid
                     else -> null
-                }
-                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(rule.matchType.icon(), contentDescription = null, modifier = Modifier.size(UiSize.iconS))
-                    Text(
-                        stringResource(R.string.match_mode, stringResource(rule.matchType.label())),
-                        Modifier.weight(1f).padding(horizontal = Space.s),
-                    )
-                    Icon(Icons.Outlined.ExpandMore, contentDescription = null)
                 }
                 if (rule.matchType == MatchType.REGEX) {
                     RegexField(rule, error, change)

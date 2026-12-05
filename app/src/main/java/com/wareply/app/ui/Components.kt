@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Accent
@@ -226,13 +227,13 @@ fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent
 
 /** Rows grouped on one rounded surface, separated by thin dividers. */
 @Composable
-fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
+fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, dividerInset: Dp = UiSize.listTextInset) {
     CardSurface(modifier) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
                     HorizontalDivider(
-                        Modifier.padding(start = UiSize.listTextInset, end = Space.l),
+                        Modifier.padding(start = dividerInset, end = Space.l),
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
