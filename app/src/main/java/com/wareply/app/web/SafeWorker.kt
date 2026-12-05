@@ -23,6 +23,10 @@ class SafeWorker(private val executor: Executor = shared) {
         fun <T> guard(fallback: T, work: () -> T): T =
             try {
                 work()
+            } catch (_: InterruptedException) {
+                // Keep the interrupt visible to the pool thread, and still answer with the fallback.
+                Thread.currentThread().interrupt()
+                fallback
             } catch (_: Exception) {
                 fallback
             }
