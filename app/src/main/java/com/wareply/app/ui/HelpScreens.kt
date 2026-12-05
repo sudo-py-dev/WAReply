@@ -14,10 +14,12 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
@@ -58,11 +61,14 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 private fun Outcome.label(): Int = when (this) {
     Outcome.REPLIED -> R.string.outcome_replied
@@ -96,13 +102,30 @@ fun LogScreen(vm: AppViewModel) {
     var entries by remember { mutableStateOf<List<LogEntry>?>(null) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { entries = withContext(Dispatchers.IO) { store.read() } }
-    SubPage(stringResource(R.string.log_title), vm::back) {
-        Hint(stringResource(R.string.log_info), Modifier.padding(bottom = Space.s))
+    SubPage(stringResource(R.string.log_title), vm::back, spacing = Space.m) {
+        Hint(stringResource(R.string.log_info))
         val list = entries
-        if (list != null && list.isEmpty()) EmptyNote(Icons.Outlined.History, stringResource(R.string.log_empty))
-        list?.forEach { LogRow(it) }
-        if (!list.isNullOrEmpty()) {
-            TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.log_clear)) }
+        when {
+            list == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+
+            list.isEmpty() -> CardSurface {
+                EmptyNote(Icons.Outlined.History, stringResource(R.string.log_empty), Modifier.padding(horizontal = Space.m))
+            }
+
+            else -> {
+                TextButton(onClick = { confirm = true }) {
+                    Icon(Icons.Outlined.DeleteSweep, contentDescription = null)
+                    Text(stringResource(R.string.log_clear), Modifier.padding(start = Space.s))
+                }
+                val days = remember(list) {
+                    val zone = ZoneId.systemDefault()
+                    list.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
+                }
+                days.values.forEach { day ->
+                    SectionHeader(DateUtils.formatDateTime(context, day.first().at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH))
+                    RowGroup(day.map { entry -> { LogRow(entry) } })
+                }
+            }
         }
     }
     if (confirm) {
@@ -126,19 +149,32 @@ fun LogScreen(vm: AppViewModel) {
 @Composable
 private fun LogRow(entry: LogEntry) {
     val context = LocalContext.current
-    val time = DateUtils.formatDateTime(
-        context, entry.at,
-        DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
-    )
-    CardSurface {
-        Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            Text(entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) }, style = MaterialTheme.typography.titleMedium)
+    val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
+    val (icon, accent) = when (entry.outcome) {
+        Outcome.REPLIED -> Icons.Outlined.CheckCircle to Accent.ORGANIZE
+        Outcome.NO_REPLY_BUTTON -> Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT
+        else -> Icons.Outlined.Info to Accent.ACTION
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        AccentIcon(icon, accent)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(
+                entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) },
+                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+            )
             Text(
                 stringResource(entry.outcome.label()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (entry.outcome == Outcome.REPLIED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                color = when (entry.outcome) {
+                    Outcome.REPLIED -> MaterialTheme.colorScheme.primary
+                    Outcome.NO_REPLY_BUTTON -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
-            entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, it)) }
+            entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, "\u2068$it\u2069")) }
             entry.verdict?.let { Hint(stringResource(it.label())) }
             Hint(time)
         }

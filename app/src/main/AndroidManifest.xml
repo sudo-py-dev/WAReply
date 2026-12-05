@@ -8,6 +8,11 @@
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
+        <!-- Discover launcher-visible clones whose package names are not known at build time. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
     <application android:name=".crash.WAReplyApplication"
         android:label="${appLabel}" android:icon="@mipmap/ic_launcher"

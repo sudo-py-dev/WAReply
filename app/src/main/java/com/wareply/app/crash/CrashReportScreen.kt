@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -45,6 +44,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import androidx.core.net.toUri
 import com.wareply.app.R
+import com.wareply.app.ui.CardSurface
+import com.wareply.app.ui.EmptyNote
 import com.wareply.app.ui.Hint
 import com.wareply.app.ui.SectionCard
 import com.wareply.app.ui.SubPage
@@ -83,7 +84,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
         }
     }
 
-    SubPage(stringResource(R.string.crash_reports), onBack) {
+    SubPage(stringResource(R.string.crash_reports), onBack, spacing = Space.m) {
         if (onContinue != null) {
             Button(
                 onClick = onContinue,
@@ -93,18 +94,8 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
         when (val current = report) {
             ReportState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
 
-            ReportState.Empty -> Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(Space.l),
-                    horizontalArrangement = Arrangement.spacedBy(Space.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Outlined.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.crash_empty), style = MaterialTheme.typography.bodyLarge)
-                }
+            ReportState.Empty -> CardSurface {
+                EmptyNote(Icons.Outlined.BugReport, stringResource(R.string.crash_empty), Modifier.padding(Space.m))
             }
 
             ReportState.ReadFailed -> SectionCard(stringResource(R.string.crash_read_failed)) {
@@ -117,7 +108,11 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                             readAttempt++
                         },
                     ) { Text(stringResource(R.string.check_again)) }
-                    TextButton(onClick = { confirmClear = true }, enabled = !clearing) {
+                    TextButton(
+                        onClick = { confirmClear = true },
+                        enabled = !clearing,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
                         Text(stringResource(R.string.crash_clear))
                     }
                 }
@@ -129,6 +124,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         Button(
                             onClick = { feedback = copyReport(context, current.text) },
+                            colors = if (onContinue == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                             contentPadding = UiSize.buttonPadding,
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null)
@@ -142,26 +138,36 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                             Text(stringResource(R.string.crash_open_github), Modifier.padding(start = Space.s))
                         }
                     }
-                    TextButton(onClick = { confirmClear = true }, enabled = !clearing) {
+                    TextButton(
+                        onClick = { confirmClear = true },
+                        enabled = !clearing,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
                         Text(stringResource(R.string.crash_clear))
                     }
                 }
             }
         }
         feedback?.let {
-            Text(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Text(
+                stringResource(it),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = Space.m),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (it == R.string.crash_copied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            )
         }
         (report as? ReportState.Saved)?.let { saved ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 SelectionContainer {
                     Text(
                         saved.text,
-                        Modifier.padding(Space.m),
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        Modifier.padding(Space.l),
+                        style = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             textDirection = TextDirection.Ltr,
                         ),
