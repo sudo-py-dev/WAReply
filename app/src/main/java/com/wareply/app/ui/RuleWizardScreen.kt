@@ -228,16 +228,15 @@ private fun ReplyStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit)
 
 @Composable
 private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
-    SectionCard(stringResource(R.string.senders)) {
-        Segmented(
-            listOf(
-                ContactFilter.EVERYONE to stringResource(R.string.everyone),
-                ContactFilter.SAVED to stringResource(R.string.saved_contacts),
-                ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
-            ),
-            answers.contacts,
-        ) { onChange(answers.copy(contacts = it)) }
-    }
+    // The step's question is the heading, so the choice sits under it without a card title repeating it.
+    Segmented(
+        listOf(
+            ContactFilter.EVERYONE to stringResource(R.string.everyone),
+            ContactFilter.SAVED to stringResource(R.string.saved_contacts),
+            ContactFilter.UNKNOWN to stringResource(R.string.unknown_numbers),
+        ),
+        answers.contacts,
+    ) { onChange(answers.copy(contacts = it)) }
     CardSurface {
         SettingRow(
             Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_groups), stringResource(R.string.wizard_groups_hint),
@@ -251,12 +250,10 @@ private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
 @Composable
 private fun WhenStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
     if (answers.goal == WizardGoal.CUSTOM) {
-        SectionCard(stringResource(R.string.when_title)) {
-            Segmented(
-                listOf(true to stringResource(R.string.when_always), false to stringResource(R.string.when_set)),
-                answers.anyTime,
-            ) { onChange(answers.copy(anyTime = it)) }
-        }
+        Segmented(
+            listOf(true to stringResource(R.string.when_always), false to stringResource(R.string.when_set)),
+            answers.anyTime,
+        ) { onChange(answers.copy(anyTime = it)) }
     } else {
         Hint(stringResource(R.string.wizard_closed_hint))
     }
