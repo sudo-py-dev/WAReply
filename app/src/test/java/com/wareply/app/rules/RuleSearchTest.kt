@@ -30,6 +30,12 @@ class RuleSearchTest {
         assertFalse(RuleSearch.matches(r, "refund"))
     }
 
+    @Test fun searchChecksTheLabel() {
+        val r = rule("a", name = "Shop").copy(label = "Work")
+        assertTrue(RuleSearch.matches(r, "work"))
+        assertFalse(RuleSearch.matches(r, "home"))
+    }
+
     @Test fun capitalsAccentsAndSpacingDontMatter() {
         assertEquals(listOf(0..3), RuleSearch.highlights("Café open", "CAFE"))
         assertEquals(listOf(0..12), RuleSearch.highlights("Main   Street", "main street"))

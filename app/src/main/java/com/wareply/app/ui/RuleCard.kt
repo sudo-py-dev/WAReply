@@ -146,7 +146,7 @@ fun RuleCard(
 
         !RuleSearch.matches(rule, query) -> R.string.match_in_follow_up
 
-        RuleSearch.highlights(title, query).isEmpty() && RuleSearch.highlights(firstReply, query).isEmpty() ->
+        listOf(title, firstReply, rule.label).all { RuleSearch.highlights(it, query).isEmpty() } ->
             R.string.match_elsewhere
 
         else -> null
@@ -175,7 +175,21 @@ fun RuleCard(
                         color = triggerColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
+                    // The user's own tag for grouping rules, such as "Work" or "Menu".
+                    if (rule.label.isNotBlank()) {
+                        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Text(
+                                highlighted(rule.label, query),
+                                Modifier.padding(horizontal = Space.s, vertical = Space.xxs),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 }
                 Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(

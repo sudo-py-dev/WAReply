@@ -65,10 +65,10 @@ object RuleSearch {
         return ranges
     }
 
-    /** True when the rule's own name, keywords or any reply contains [query]. A blank query matches. */
+    /** True when the rule's own name, label, keywords or any reply contains [query]. A blank query matches. */
     fun matches(rule: Rule, query: String): Boolean {
         if (RuleEngine.normalize(query).isEmpty()) return true
-        return (listOf(rule.name, rule.trigger) + rule.replies).any { highlights(it, query).isNotEmpty() }
+        return (listOf(rule.name, rule.label, rule.trigger) + rule.replies).any { highlights(it, query).isNotEmpty() }
     }
 
     /** True when the rule or any follow-up below it matches [query]. */
