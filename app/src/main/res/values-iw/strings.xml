@@ -647,4 +647,9 @@
     <string name="rule_defaults_summary">נמענים והשהיה לכללים חדשים</string>
     <string name="reply_safeguards_title">הגבלות מענה</string>
     <string name="reply_safeguards_summary">מגבלות קצב, ביטול מענה ורשימת חסימה</string>
+    <string name="verdict_phone">הטלפון לא במצב שהכלל דורש</string>
+    <string name="verdict_chance">דולג הפעם לפי הסיכוי</string>
+    <string name="rule_alert_channel">התראות כללים</string>
+    <string name="rule_alert_title">%s ענה</string>
+    <string name="rule_alert_text">הודעה מ%s</string>
 </resources>

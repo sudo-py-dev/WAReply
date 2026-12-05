@@ -114,8 +114,10 @@ class RuleStore(context: Context) {
                     null
                 }
             }
-            val rules = RuleTree.connected(
-                read.take(Rule.MAX_RULES).filter(::validIdentity).distinctBy { it.id }.map(::sanitize),
+            val rules = linked(
+                RuleTree.connected(
+                    read.take(Rule.MAX_RULES).filter(::validIdentity).distinctBy { it.id }.map(::sanitize),
+                ),
             )
             return Decoded(rules, lost = rules.size < items.size)
         }
@@ -149,14 +151,26 @@ class RuleStore(context: Context) {
                 sheetUrl = text(rule.sheetUrl.trim(), com.wareply.app.web.WebReply.MAX_URL),
                 aiPrompt = text(rule.aiPrompt.trim(), com.wareply.app.web.AiReply.MAX_PROMPT, keepBreaks = true),
                 parentId = rule.parentId?.takeIf { it != rule.id },
-                schedule = rule.schedule?.let {
-                    it.copy(
-                        days = it.days.filter { day -> day in 1..7 }.toSet(),
-                        start = it.start.coerceIn(0, MINUTES_PER_DAY - 1),
-                        end = it.end.coerceIn(0, MINUTES_PER_DAY - 1),
-                    )
-                },
+                schedule = rule.schedule?.let(::window),
+                moreTimes = rule.moreTimes.take(Rule.MAX_TIMES - 1).map(::window),
+                pauseUntil = rule.pauseUntil.takeIf { it in 0 until MINUTES_PER_DAY } ?: -1,
+                chance = rule.chance.coerceIn(Rule.MIN_CHANCE, Rule.MAX_CHANCE),
+                label = text(rule.label.trim(), Rule.MAX_LABEL),
+                apps = rule.apps.filter { it in Rule.APP_KINDS }.toSet(),
+                goTo = rule.goTo?.takeIf { it != rule.id && validId(it) },
             )
+
+        private fun window(schedule: Schedule): Schedule = schedule.copy(
+            days = schedule.days.filter { day -> day in 1..7 }.toSet(),
+            start = schedule.start.coerceIn(0, MINUTES_PER_DAY - 1),
+            end = schedule.end.coerceIn(0, MINUTES_PER_DAY - 1),
+        )
+
+        /** Drops links to rules that are not in [rules], so a "go to" never points at nothing. */
+        internal fun linked(rules: List<Rule>): List<Rule> {
+            val ids = rules.mapTo(HashSet()) { it.id }
+            return rules.map { rule -> if (rule.goTo != null && rule.goTo !in ids) rule.copy(goTo = null) else rule }
+        }
 
         private fun names(entries: List<String>): List<String> =
             entries.take(Rule.MAX_NAMES).map { text(it, Rule.MAX_NAME_ENTRY) }

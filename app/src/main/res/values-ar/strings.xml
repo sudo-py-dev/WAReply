@@ -686,4 +686,9 @@
     <string name="rule_defaults_summary">المستلمون والتأخير للقواعد الجديدة</string>
     <string name="reply_safeguards_title">ضوابط الرد</string>
     <string name="reply_safeguards_summary">حدود المعدل وإيقاف الرد وقائمة عدم الرد</string>
+    <string name="verdict_phone">الهاتف ليس في الحالة التي تحتاجها القاعدة</string>
+    <string name="verdict_chance">تم التخطي هذه المرة حسب الاحتمال</string>
+    <string name="rule_alert_channel">تنبيهات القواعد</string>
+    <string name="rule_alert_title">ردّت %s</string>
+    <string name="rule_alert_text">رسالة من %s</string>
 </resources>

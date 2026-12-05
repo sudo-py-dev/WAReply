@@ -66,6 +66,19 @@ data class Schedule(
     val end: Int = 17 * 60,
 )
 
+/** A state of the phone a rule can require before it answers. All the chosen ones must hold. */
+@Serializable
+enum class PhoneState {
+    /** The screen is off or the lock screen shows. */
+    LOCKED,
+    CHARGING,
+
+    /** The ringer is on silent or vibrate. */
+    SILENT,
+    DO_NOT_DISTURB,
+    CAR_MODE,
+}
+
 @Serializable
 data class Rule(
     val id: String,
@@ -96,6 +109,25 @@ data class Rule(
     /** An exception: matching messages get no reply, and no rule below this one answers them. */
     val silent: Boolean = false,
     val schedule: Schedule? = null,
+    /** Further time windows besides [schedule]; the rule answers inside any of them. Ignored without [schedule]. */
+    val moreTimes: List<Schedule> = emptyList(),
+    /**
+     * After replying in a chat, stay quiet there until this time of day (minutes from midnight).
+     * -1 means off. Takes the place of [pauseMinutes].
+     */
+    val pauseUntil: Int = -1,
+    /** In percent: the share of matching messages this rule answers, picked at random. 100 answers all. */
+    val chance: Int = 100,
+    /** The rule answers only while the phone is in all of these states. Empty means any state. */
+    val phone: Set<PhoneState> = emptySet(),
+    /** Show a separate notification each time this rule answers, such as when someone asks for a person. */
+    val notify: Boolean = false,
+    /** A short label to group and find rules, such as "Work". */
+    val label: String = "",
+    /** Chat apps this rule answers in, as [APP_KINDS] names. Empty means every enabled app. */
+    val apps: Set<String> = emptySet(),
+    /** After this rule replies, the follow-ups of this other rule answer instead of its own, like a menu that loops back. */
+    val goTo: String? = null,
     /** The rule stays quiet until this time (epoch milliseconds). 0 means not paused. */
     val snoozedUntil: Long = 0L,
     /** Set for a follow-up: it answers only right after this parent rule replied in the chat. */
@@ -129,6 +161,13 @@ data class Rule(
         const val DEFAULT_SIMILARITY = 75
         const val MAX_SIMILARITY = 100
         const val MAX_CAPTURES = 9
+        const val MAX_TIMES = 7
+        const val MIN_CHANCE = 1
+        const val MAX_CHANCE = 100
+        const val MAX_LABEL = 30
+
+        /** The chat apps a rule can be limited to: WhatsApp, WhatsApp Business, and their clones. */
+        val APP_KINDS = setOf("WHATSAPP", "BUSINESS", "CLONE")
 
         /** The longest a rule can be paused for. */
         const val MAX_SNOOZE_MS = 31L * 24 * 60 * 60 * 1000
@@ -144,6 +183,8 @@ data class Conversation(
     val sender: String?,
     /** International number of the sender when WhatsApp exposes it. */
     val number: String?,
+    /** Which chat app the message came from, as a [Rule.APP_KINDS] name, when known. */
+    val app: String? = null,
 ) {
     /** A stable key for this chat, used for pauses and first-message tracking. */
     val key: String
