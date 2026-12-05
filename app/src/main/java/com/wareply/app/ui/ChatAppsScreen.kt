@@ -4,7 +4,7 @@ package com.wareply.app.ui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Business
-import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +27,7 @@ fun ChatAppsScreen(vm: AppViewModel) {
     }
     SubPage(stringResource(R.string.chat_apps_title), vm::back) {
         Hint(stringResource(R.string.chat_apps_info))
-        SwitchRow(Icons.Outlined.Chat, stringResource(R.string.chat_apps_whatsapp),
+        SwitchRow(Icons.Outlined.Smartphone, stringResource(R.string.chat_apps_whatsapp),
             stringResource(R.string.chat_apps_whatsapp_info), sources.whatsapp) { change(sources.copy(whatsapp = it)) }
         SwitchRow(Icons.Outlined.Business, stringResource(R.string.chat_apps_business),
             stringResource(R.string.chat_apps_business_info), sources.business) { change(sources.copy(business = it)) }
