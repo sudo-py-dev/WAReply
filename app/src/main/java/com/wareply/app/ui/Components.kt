@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -34,7 +33,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -362,24 +360,22 @@ fun HintRow(text: String, title: String, help: String, modifier: Modifier = Modi
     if (open) InfoSheet(title, listOf(help), onDismiss = { open = false })
 }
 
-/** A wrapping row of chips where exactly one is chosen, for short options like "Off" or "1 hour". */
+/**
+ * Exactly one choice from a short list. Up to [SEGMENTED_MAX] options sit in one segmented row (which turns into a list
+ * by itself when a label does not fit). More than that is a plain list with radio buttons, so nothing wraps unevenly.
+ */
 @Composable
 fun <T> ChoiceChips(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
-    FlowRow(
-        Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
-        verticalArrangement = Arrangement.spacedBy(Space.xs),
-    ) {
-        options.forEach { (value, label) ->
-            FilterChip(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                label = { Text(label) },
-                modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics { role = Role.RadioButton },
-            )
+    if (options.size <= SEGMENTED_MAX) {
+        Segmented(options.map { (value, label) -> Pair<T?, String>(value, label) }, selected) { picked -> picked?.let(onSelect) }
+    } else {
+        Column(Modifier.fillMaxWidth().selectableGroup()) {
+            options.forEach { (value, label) -> Choice(selected = value == selected, label = label) { onSelect(value) } }
         }
     }
 }
+
+private const val SEGMENTED_MAX = 4
 
 /** A quiet empty state inside a list screen: an icon next to a short explanation. */
 @Composable

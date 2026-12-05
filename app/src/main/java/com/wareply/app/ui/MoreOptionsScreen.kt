@@ -1,25 +1,26 @@
 // The rule's less common options: answering only some messages, a priority alert, a label, and which chat apps.
-@file:OptIn(ExperimentalLayoutApi::class)
-
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,19 +67,20 @@ fun MoreOptionsScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -
             ) { on -> change { it.copy(notify = on) } }
         }
         SectionCard(stringResource(R.string.apps_title)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                listOf(
-                    "WHATSAPP" to R.string.chat_apps_whatsapp,
-                    "BUSINESS" to R.string.chat_apps_business,
-                    "CLONE" to R.string.chat_apps_clones,
-                ).forEach { (kind, name) ->
-                    val on = kind in rule.apps
-                    FilterChip(
-                        selected = on,
-                        onClick = { change { it.copy(apps = if (on) it.apps - kind else it.apps + kind) } },
-                        label = { Text(stringResource(name)) },
-                        modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                    )
+            listOf(
+                "WHATSAPP" to R.string.chat_apps_whatsapp,
+                "BUSINESS" to R.string.chat_apps_business,
+                "CLONE" to R.string.chat_apps_clones,
+            ).forEach { (kind, name) ->
+                val on = kind in rule.apps
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
+                        .toggleable(value = on, role = Role.Checkbox) { change { it.copy(apps = if (on) it.apps - kind else it.apps + kind) } },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    Checkbox(checked = on, onCheckedChange = null)
+                    Text(stringResource(name), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Hint(stringResource(R.string.apps_info))
