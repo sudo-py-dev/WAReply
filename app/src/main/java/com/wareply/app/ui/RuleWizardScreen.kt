@@ -239,7 +239,7 @@ private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
 @Composable
 private fun WhenStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
     if (answers.goal == WizardGoal.CUSTOM) {
-        SectionCard(stringResource(R.string.active)) {
+        SectionCard(stringResource(R.string.when_title)) {
             Segmented(
                 listOf(true to stringResource(R.string.when_always), false to stringResource(R.string.when_set)),
                 answers.anyTime,
