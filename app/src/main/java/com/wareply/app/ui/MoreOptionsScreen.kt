@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -45,7 +44,7 @@ fun MoreOptionsScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -
                 val label = stringResource(R.string.chance_value, rule.chance)
                 val slider = rememberSliderState(rule.chance.toFloat(), steps = 18, trackRange = 5f..95f)
                 LaunchedEffect(rule.chance) { slider.value = rule.chance.toFloat() }
-                Slider(
+                ChatSlider(
                     state = slider,
                     onValueChange = { value ->
                         slider.value = value

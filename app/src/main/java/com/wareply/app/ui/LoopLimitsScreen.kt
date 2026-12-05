@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -57,7 +56,7 @@ private fun LimitSlider(label: String, value: Int, range: IntRange, onChange: (I
             trackRange = range.first.toFloat()..range.last.toFloat(),
         )
         LaunchedEffect(value) { slider.value = value.toFloat() }
-        Slider(
+        ChatSlider(
             state = slider,
             onValueChange = {
                 slider.value = it

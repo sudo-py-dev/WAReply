@@ -5,6 +5,7 @@ package com.wareply.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -59,6 +65,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +82,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Accent
@@ -389,7 +397,7 @@ internal fun ChatTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = CHAT_FIELD_MIN_HEIGHT),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
@@ -428,7 +436,7 @@ internal fun ChatTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = CHAT_FIELD_MIN_HEIGHT),
         label = label,
         placeholder = placeholder,
         leadingIcon = leadingIcon,
@@ -454,6 +462,53 @@ fun ChatSwitch(checked: Boolean, enabled: Boolean = true) {
             { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
         } else {
             null
+        },
+    )
+}
+
+/** Room for a floating label above the text, so it never sits tight against the top edge. */
+private val CHAT_FIELD_MIN_HEIGHT = 64.dp
+
+private val SLIDER_THUMB = DpSize(20.dp, 20.dp)
+private val SLIDER_TRACK = 4.dp
+
+/** A plain thin track with one small round thumb, no tick dots and no end markers. */
+@Composable
+fun ChatSlider(state: SliderState, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier) {
+    val source = remember { MutableInteractionSource() }
+    Slider(
+        state = state,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        interactionSource = source,
+        thumb = { SliderDefaults.Thumb(source, thumbSize = SLIDER_THUMB) },
+        track = {
+            SliderDefaults.Track(
+                it, Modifier.height(SLIDER_TRACK), drawStopIndicator = null, drawTick = { _, _ -> },
+                thumbTrackGapSize = 0.dp, trackInsideCornerSize = 0.dp,
+            )
+        },
+    )
+}
+
+/** [ChatSlider] with two thumbs for a range. */
+@Composable
+fun ChatRangeSlider(state: RangeSliderState, onValueChange: (ClosedFloatingPointRange<Float>) -> Unit, modifier: Modifier = Modifier) {
+    val start = remember { MutableInteractionSource() }
+    val end = remember { MutableInteractionSource() }
+    RangeSlider(
+        state = state,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        startInteractionSource = start,
+        endInteractionSource = end,
+        startThumb = { SliderDefaults.Thumb(start, thumbSize = SLIDER_THUMB) },
+        endThumb = { SliderDefaults.Thumb(end, thumbSize = SLIDER_THUMB) },
+        track = {
+            SliderDefaults.Track(
+                it, Modifier.height(SLIDER_TRACK), drawStopIndicator = null, drawTick = { _, _ -> },
+                thumbTrackGapSize = 0.dp, trackInsideCornerSize = 0.dp,
+            )
         },
     )
 }
