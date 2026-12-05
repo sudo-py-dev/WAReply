@@ -60,6 +60,7 @@ import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
+import com.wareply.app.ui.MoreOptionsScreen
 import com.wareply.app.ui.HomeScreen
 import com.wareply.app.ui.LicensesScreen
 import com.wareply.app.ui.LogScreen
@@ -233,6 +234,8 @@ class MainActivity : ComponentActivity() {
                 page == Page.PAUSE -> PauseScreen(draft, vm::change, vm::back)
 
                 page == Page.FOLLOW_UPS -> FollowUpsScreen(pageState, snackbar, vm)
+
+                page == Page.MORE -> MoreOptionsScreen(draft, vm::change, vm::back)
 
                 else -> TimeLimitScreen(draft, vm::change, vm::back)
             }

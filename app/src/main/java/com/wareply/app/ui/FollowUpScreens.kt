@@ -16,6 +16,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,9 +32,23 @@ import com.wareply.app.ui.theme.UiSize
 fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel) {
     val rule = state.draft ?: return
     val children = state.followUps(rule.id)
-    ConditionPage(stringResource(R.string.follow_ups), vm::back, snackbar) {
+    // A rule can point at another rule's follow-ups instead of having its own, like a menu that loops back.
+    var goTo by rememberSaveable(rule.id) { mutableStateOf(rule.goTo != null) }
+    val title = stringResource(R.string.follow_ups)
+    ConditionPage(title, vm::back, snackbar) {
+        Segmented(
+            listOf(false to stringResource(R.string.follow_mode_own), true to stringResource(R.string.follow_mode_goto)),
+            goTo,
+        ) { on ->
+            goTo = on
+            if (!on) vm.change { it.copy(goTo = null) }
+        }
+        if (goTo) {
+            GoToRule(state, rule, vm)
+            return@ConditionPage
+        }
         SectionCard(stringResource(R.string.follow_ups_how)) {
-            Hint(stringResource(R.string.follow_ups_info))
+            HintRow(stringResource(R.string.follow_ups_info), title, stringResource(R.string.follow_ups_help))
             rule.replies.firstOrNull { it.isNotBlank() }?.let { reply ->
                 // The parent's reply is usually the menu the follow-ups answer, so keep it in view.
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -59,6 +77,26 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
             if (state.isNew || state.dirty) Hint(stringResource(R.string.add_follow_up_saves), Modifier.padding(horizontal = Space.xs))
         } else {
             Text(stringResource(R.string.rule_limit, Rule.MAX_RULES))
+        }
+    }
+}
+
+/** Picks the rule whose follow-ups answer after this one: any other rule that has follow-ups. */
+@Composable
+private fun GoToRule(state: UiState, rule: Rule, vm: AppViewModel) {
+    val targets = state.settings.rules.filter { it.id != rule.id && state.followUps(it.id).isNotEmpty() }
+    SectionCard(stringResource(R.string.follow_mode_goto)) {
+        Hint(stringResource(R.string.goto_info))
+        if (targets.isEmpty()) {
+            EmptyNote(Icons.AutoMirrored.Outlined.Reply, stringResource(R.string.goto_empty))
+        } else {
+            Column(Modifier.selectableGroup()) {
+                targets.forEach { target ->
+                    Choice(selected = rule.goTo == target.id, label = ruleTitle(target)) {
+                        vm.change { it.copy(goTo = target.id) }
+                    }
+                }
+            }
         }
     }
 }

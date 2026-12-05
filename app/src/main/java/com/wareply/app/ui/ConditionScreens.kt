@@ -3,41 +3,35 @@
 
 package com.wareply.app.ui
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +39,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,7 +48,6 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.material3.rememberTimePickerState
@@ -65,47 +56,49 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
+import com.wareply.app.rules.PhoneState
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.Schedule
-import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
-/**
- * A condition page. Changes apply to the rule as they are made, so the back arrow is all it needs:
- * a separate Done button did the same thing and cost space in the bar.
- */
+/** A condition page. Changes apply as they are made; Done returns to the rule like the back arrow. */
 @Composable
 fun ConditionPage(
     title: String,
     onDone: () -> Unit,
     snackbar: SnackbarHostState? = null,
     content: @Composable () -> Unit,
-) = SubPage(title, onDone, snackbar, spacing = Space.m) { content() }
+) = SubPage(
+    title, onDone, snackbar, spacing = Space.m,
+    actions = {
+        Button(onClick = onDone, contentPadding = UiSize.buttonPadding, modifier = Modifier.padding(end = Space.s)) {
+            Text(stringResource(R.string.done))
+        }
+    },
+) { content() }
 
 @Composable
 fun WhoScreen(
@@ -115,7 +108,6 @@ fun WhoScreen(
     onDone: () -> Unit,
 ) {
     ConditionPage(stringResource(R.string.who), onDone) {
-        Hint(stringResource(R.string.who_info))
         RecipientOptions(rule, problems, change)
     }
 }
@@ -148,66 +140,27 @@ internal fun RecipientOptions(rule: Rule, problems: List<RuleProblem>, change: (
         }
     }
     val invalid = RuleProblem.NAME_INVALID in problems
-    RowGroup(
-        listOf(
-            {
-                ChatList(
-                    Icons.Outlined.FilterAlt, Accent.ORGANIZE, stringResource(R.string.only_these),
-                    stringResource(R.string.only_these_info), R.plurals.only_count, rule.only, invalid,
-                ) { list -> change { it.copy(only = list) } }
-            },
-            {
-                ChatList(
-                    Icons.Outlined.Block, Accent.HIGHLIGHT, stringResource(R.string.never_these),
-                    stringResource(R.string.never_these_info), R.plurals.ignored_count, rule.ignore, invalid,
-                ) { list -> change { it.copy(ignore = list) } }
-            },
-        ),
-        modifier = Modifier.animateContentSize(
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            alignment = Alignment.TopStart,
-        ),
-    )
+    ChatList(stringResource(R.string.only_these), stringResource(R.string.only_these_info), rule.only, invalid) { list ->
+        change { it.copy(only = list) }
+    }
+    ChatList(stringResource(R.string.never_these), stringResource(R.string.never_these_info), rule.ignore, invalid) { list ->
+        change { it.copy(ignore = list) }
+    }
 }
 
+/** One list of chats on its own card: a field to type a name, a contact picker, and the names so far. */
 @Composable
 private fun ChatList(
-    icon: ImageVector,
-    accent: Accent,
     title: String,
     hint: String,
-    countLabel: Int,
     names: List<String>,
     showInvalid: Boolean,
     onChange: (List<String>) -> Unit,
 ) {
     var entry by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
-    val hasInvalid = showInvalid && names.any(::invalidListNumber)
-    var expanded by rememberSaveable { mutableStateOf(hasInvalid) }
     // Open the whole list when a bad number needs fixing, so it is never hidden behind "Show all".
-    var showAll by rememberSaveable { mutableStateOf(hasInvalid) }
-    val expandState = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
-    Row(
-        Modifier.fillMaxWidth()
-            .heightIn(min = UiSize.listRowMinHeight)
-            .clickable(role = Role.Button, onClick = { expanded = !expanded })
-            .semantics { stateDescription = expandState }
-            .padding(horizontal = Space.l, vertical = Space.s),
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AccentIcon(icon, accent)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (names.isNotEmpty()) {
-                Hint(pluralStringResource(countLabel, names.size, names.size))
-            }
-        }
-        DisclosureIcon(expanded)
-    }
-    if (!expanded) return
-
+    var showAll by rememberSaveable { mutableStateOf(showInvalid && names.any(::invalidListNumber)) }
     val full = names.size >= Rule.MAX_NAMES
     fun add(candidate: String?): Boolean {
         val value = candidate?.trim().orEmpty()
@@ -227,12 +180,9 @@ private fun ChatList(
     fun addTyped() {
         if (add(entry)) entry = ""
     }
+    val pick = rememberContactPicker { add(it) }
 
-    Column(
-        Modifier.fillMaxWidth().padding(start = Space.l, end = Space.l, bottom = Space.m),
-        verticalArrangement = Arrangement.spacedBy(Space.s),
-    ) {
-        Hint(hint)
+    SectionCard(title) {
         OutlinedTextField(
             value = entry,
             onValueChange = {
@@ -242,10 +192,14 @@ private fun ChatList(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.name_entry)) },
+            placeholder = { Text(stringResource(R.string.name_entry)) },
             enabled = !full,
             singleLine = true,
-            trailingIcon = { ContactPickerIconButton(enabled = !full) { add(it) } },
+            trailingIcon = if (entry.isNotBlank()) {
+                { FieldIconButton(Icons.Filled.Add, stringResource(R.string.add_chat)) { addTyped() } }
+            } else {
+                null
+            },
             isError = error != null,
             supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
                 { Text(stringResource(message)) }
@@ -253,15 +207,23 @@ private fun ChatList(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { addTyped() }),
         )
-        AddButton(
-            stringResource(R.string.add_chat), ::addTyped, Modifier.fillMaxWidth(),
-            enabled = entry.isNotBlank() && !full,
-        )
+        HintRow(hint, title, stringResource(R.string.who_lists_help))
+        OutlinedButton(
+            onClick = pick, enabled = !full,
+            modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        ) {
+            Icon(Icons.Outlined.Contacts, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.add_from_contacts))
+        }
         // A list can hold 50 chats, so: newest first, a short preview, and the field above filters as you type.
-        Column {
-            ChatListView.visible(names, entry, showAll).forEach { name ->
-                key(name) {
-                    ChatEntryRow(name, bad = showInvalid && invalidListNumber(name)) { onChange(names - name) }
+        if (names.isNotEmpty()) {
+            Column {
+                ChatListView.visible(names, entry, showAll).forEach { name ->
+                    key(name) {
+                        ChatEntryRow(name, bad = showInvalid && invalidListNumber(name)) { onChange(names - name) }
+                    }
                 }
             }
         }
@@ -323,66 +285,155 @@ private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
 private fun invalidListNumber(name: String): Boolean =
     name.trimStart().startsWith('+') && '*' !in name && RuleEngine.phoneNumber(name) == null
 
+/** Which time of which window the time dialog is changing. */
+private data class TimeEdit(val window: Int, val start: Boolean)
+
 @Composable
 fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
-    var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val locale = locale()
+    var editing by rememberSaveable(stateSaver = TimeEditSaver) { mutableStateOf<TimeEdit?>(null) }
     ConditionPage(stringResource(R.string.when_title), onDone) {
-        SectionCard(stringResource(R.string.active)) {
-            Segmented(
-                listOf(false to stringResource(R.string.when_always), true to stringResource(R.string.when_set)),
-                rule.schedule != null,
-            ) { set -> change { it.copy(schedule = if (set) it.schedule ?: Schedule() else null) } }
-        }
-        val schedule = rule.schedule
-        if (schedule != null) {
-            SectionCard(stringResource(R.string.days)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                    orderedDays(locale).forEach { day ->
-                        val on = day.value in schedule.days
-                        FilterChip(
-                            selected = on,
-                            onClick = {
-                                change { it.copy(schedule = schedule.copy(days = if (on) schedule.days - day.value else schedule.days + day.value)) }
-                            },
-                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
-                            modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics {
-                                contentDescription = day.getDisplayName(TextStyle.FULL, locale)
-                            },
+        CardSurface(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+                Segmented(
+                    listOf(false to stringResource(R.string.when_always), true to stringResource(R.string.when_set)),
+                    rule.schedule != null,
+                ) { set -> change { it.copy(schedule = if (set) it.schedule ?: Schedule() else null) } }
+                val windows = RuleEngine.times(rule)
+                windows.forEachIndexed { index, window ->
+                    TimeWindow(
+                        window,
+                        removable = windows.size > 1,
+                        onChange = { updated -> change { it.withWindow(index, updated) } },
+                        onEdit = { start -> editing = TimeEdit(index, start) },
+                        onRemove = { change { it.withoutWindow(index) } },
+                    )
+                }
+                if (rule.schedule != null) {
+                    if (windows.any { it.days.isEmpty() }) {
+                        Text(stringResource(R.string.days_required), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (windows.size < Rule.MAX_TIMES) {
+                        AddButton(
+                            stringResource(R.string.add_more_times),
+                            { change { it.copy(moreTimes = it.moreTimes + Schedule()) } },
+                            Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
                         )
                     }
+                    Hint(stringResource(R.string.hours_info))
                 }
-                if (schedule.days.isEmpty()) {
-                    Text(stringResource(R.string.days_required), color = MaterialTheme.colorScheme.error)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PhoneStates(rule, change)
+            }
+        }
+        val edit = editing
+        val window = edit?.let { RuleEngine.times(rule).getOrNull(it.window) }
+        if (edit != null && window != null) {
+            TimeDialog(if (edit.start) window.start else window.end, onDismiss = { editing = null }) { minute ->
+                change { it.withWindow(edit.window, if (edit.start) window.copy(start = minute) else window.copy(end = minute)) }
+                editing = null
+            }
+        }
+    }
+}
+
+private val TimeEditSaver = Saver<TimeEdit?, List<Int>>(
+    save = { edit -> edit?.let { listOf(it.window, if (it.start) 1 else 0) } ?: emptyList() },
+    restore = { saved -> if (saved.size == 2) TimeEdit(saved[0], saved[1] == 1) else null },
+)
+
+private fun Rule.withWindow(index: Int, window: Schedule): Rule =
+    if (index == 0) copy(schedule = window) else copy(moreTimes = moreTimes.toMutableList().apply { set(index - 1, window) })
+
+private fun Rule.withoutWindow(index: Int): Rule = when {
+    index > 0 -> copy(moreTimes = moreTimes.filterIndexed { i, _ -> i != index - 1 })
+    moreTimes.isNotEmpty() -> copy(schedule = moreTimes.first(), moreTimes = moreTimes.drop(1))
+    else -> this
+}
+
+/** One time window: an all-day switch, the days as round toggles, and its start and end times. */
+@Composable
+private fun TimeWindow(
+    window: Schedule,
+    removable: Boolean,
+    onChange: (Schedule) -> Unit,
+    onEdit: (start: Boolean) -> Unit,
+    onRemove: () -> Unit,
+) {
+    val locale = locale()
+    val colors = MaterialTheme.colorScheme
+    val allDay = window.start == window.end
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(
+                    selected = allDay,
+                    onClick = { onChange(if (allDay) window.copy(start = 9 * 60, end = 17 * 60) else window.copy(start = 0, end = 0)) },
+                    label = { Text(stringResource(R.string.all_day)) },
+                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
+                )
+                Spacer(Modifier.weight(1f))
+                if (removable) {
+                    IconButton(onClick = onRemove) {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.remove_times))
+                    }
                 }
             }
-            SectionCard(stringResource(R.string.hours)) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = true },
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                orderedDays(locale).forEach { day ->
+                    val on = day.value in window.days
+                    Surface(
+                        shape = CircleShape,
+                        color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
+                        contentColor = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        border = if (on) null else BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.size(UiSize.touchTarget)
+                            .selectable(selected = on, role = Role.Checkbox) {
+                                onChange(window.copy(days = if (on) window.days - day.value else window.days + day.value))
+                            }
+                            .semantics { contentDescription = day.getDisplayName(TextStyle.FULL, locale) },
                     ) {
-                        Text(stringResource(R.string.from_time, formatMinute(schedule.start, locale)), textAlign = TextAlign.Center)
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = UiSize.buttonPadding,
-                        onClick = { editing = false },
-                    ) {
-                        Text(stringResource(R.string.to_time, formatMinute(schedule.end, locale)), textAlign = TextAlign.Center)
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(day.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
-                Hint(stringResource(R.string.hours_info))
             }
-            editing?.let { start ->
-                TimeDialog(if (start) schedule.start else schedule.end, onDismiss = { editing = null }) { minute ->
-                    change { it.copy(schedule = if (start) schedule.copy(start = minute) else schedule.copy(end = minute)) }
-                    editing = null
+            if (!allDay) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    OutlinedButton(onClick = { onEdit(true) }, contentPadding = UiSize.buttonPadding) {
+                        Text(formatMinute(window.start, locale), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text("–", style = MaterialTheme.typography.titleMedium)
+                    OutlinedButton(onClick = { onEdit(false) }, contentPadding = UiSize.buttonPadding) {
+                        Text(formatMinute(window.end, locale), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun PhoneStates(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
+    Text(stringResource(R.string.phone_title), style = MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        listOf(
+            PhoneState.LOCKED to R.string.phone_locked,
+            PhoneState.CHARGING to R.string.phone_charging,
+            PhoneState.SILENT to R.string.phone_silent,
+            PhoneState.DO_NOT_DISTURB to R.string.phone_dnd,
+            PhoneState.CAR_MODE to R.string.phone_car,
+        ).forEach { (state, label) ->
+            val on = state in rule.phone
+            FilterChip(
+                selected = on,
+                onClick = { change { it.copy(phone = if (on) it.phone - state else it.phone + state) } },
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.heightIn(min = UiSize.touchTarget),
+            )
+        }
+    }
+    Hint(stringResource(R.string.phone_info))
 }
 
 @Composable
@@ -414,7 +465,8 @@ fun DelayScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 
 @Composable
 internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
-    SectionCard(stringResource(R.string.delay_wait)) {
+    val title = stringResource(R.string.delay_wait)
+    SectionCard(title) {
         Text(delaySummary(rule), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         val slider = rememberRangeSliderState(
             rule.delayMin.toFloat(), rule.delayMax.toFloat(),
@@ -437,17 +489,14 @@ internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             Hint(pluralStringResource(R.plurals.seconds, 0, 0))
             Hint(pluralStringResource(R.plurals.seconds, Rule.MAX_DELAY, Rule.MAX_DELAY))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180).forEach { (low, high) ->
-                FilterChip(
-                    selected = rule.delayMin == low && rule.delayMax == high,
-                    onClick = { change { it.copy(delayMin = low, delayMax = high) } },
-                    label = { Text(if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)) },
-                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                )
-            }
-        }
-        Hint(stringResource(R.string.delay_info))
+        val presets = listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180)
+        ChoiceChips(
+            presets.map { (low, high) ->
+                (low to high) to if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)
+            },
+            (rule.delayMin to rule.delayMax).takeIf { it in presets },
+        ) { (low, high) -> change { it.copy(delayMin = low, delayMax = high) } }
+        HintRow(stringResource(R.string.delay_info), title, stringResource(R.string.delay_help))
     }
     SectionCard(stringResource(R.string.cancel_pending_section)) {
         SwitchRow(
@@ -459,51 +508,103 @@ internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     }
 }
 
+/** The pause choices: fixed lengths, a time of day, once per chat, or a custom length. */
+private enum class PauseChoice { OFF, HOUR, DAY, WEEK, UNTIL, ONCE, CUSTOM }
+
+private fun pauseChoice(rule: Rule): PauseChoice = when {
+    rule.once -> PauseChoice.ONCE
+    rule.pauseUntil >= 0 -> PauseChoice.UNTIL
+    rule.pauseMinutes <= 0 -> PauseChoice.OFF
+    rule.pauseMinutes == 60 -> PauseChoice.HOUR
+    rule.pauseMinutes == 24 * 60 -> PauseChoice.DAY
+    rule.pauseMinutes == Rule.MAX_PAUSE -> PauseChoice.WEEK
+    else -> PauseChoice.CUSTOM
+}
+
 @Composable
 fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit) {
-    val minutesPerHour = 60
-    val maxHours = Rule.MAX_PAUSE / minutesPerHour
-    val presets = listOf(0, minutesPerHour, 24 * minutesPerHour, Rule.MAX_PAUSE)
-    var custom by rememberSaveable { mutableStateOf(!rule.once && rule.pauseMinutes !in presets) }
-    var hours by rememberSaveable {
-        mutableStateOf(if (rule.pauseMinutes > 0) (rule.pauseMinutes / minutesPerHour).coerceAtLeast(1).toString() else "")
+    var custom by rememberSaveable { mutableStateOf(pauseChoice(rule) == PauseChoice.CUSTOM) }
+    // Minutes unless the length is whole hours, so a 5-minute pause never shows as "1 hour".
+    var inHours by rememberSaveable { mutableStateOf(rule.pauseMinutes > 0 && rule.pauseMinutes % 60 == 0) }
+    var amount by rememberSaveable {
+        mutableStateOf(
+            when {
+                rule.pauseMinutes <= 0 -> ""
+                inHours -> (rule.pauseMinutes / 60).toString()
+                else -> rule.pauseMinutes.toString()
+            },
+        )
     }
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
+    val choice = if (custom) PauseChoice.CUSTOM else pauseChoice(rule)
+    val title = stringResource(R.string.pause_title)
+    val locale = locale()
     ConditionPage(stringResource(R.string.pause), onDone) {
-        SectionCard(stringResource(R.string.pause_title)) {
-            Column(Modifier.selectableGroup()) {
-                presets.forEach { minutes ->
-                    Choice(selected = !custom && !rule.once && rule.pauseMinutes == minutes, label = pauseSummary(minutes)) {
-                        custom = false
-                        change { it.copy(pauseMinutes = minutes, once = false) }
+        SectionCard(title) {
+            ChoiceChips(
+                listOf(
+                    PauseChoice.OFF to stringResource(R.string.off),
+                    PauseChoice.HOUR to pauseSummary(60),
+                    PauseChoice.DAY to pauseSummary(24 * 60),
+                    PauseChoice.WEEK to pauseSummary(Rule.MAX_PAUSE),
+                    PauseChoice.UNTIL to stringResource(R.string.pause_until),
+                    PauseChoice.ONCE to stringResource(R.string.pause_once),
+                    PauseChoice.CUSTOM to stringResource(R.string.custom),
+                ),
+                choice,
+            ) { picked ->
+                custom = picked == PauseChoice.CUSTOM
+                when (picked) {
+                    PauseChoice.OFF -> change { it.copy(pauseMinutes = 0, once = false, pauseUntil = -1) }
+                    PauseChoice.HOUR -> change { it.copy(pauseMinutes = 60, once = false, pauseUntil = -1) }
+                    PauseChoice.DAY -> change { it.copy(pauseMinutes = 24 * 60, once = false, pauseUntil = -1) }
+                    PauseChoice.WEEK -> change { it.copy(pauseMinutes = Rule.MAX_PAUSE, once = false, pauseUntil = -1) }
+                    PauseChoice.ONCE -> change { it.copy(pauseMinutes = 0, once = true, pauseUntil = -1) }
+                    PauseChoice.UNTIL -> {
+                        change { it.copy(pauseMinutes = 0, once = false, pauseUntil = it.pauseUntil.takeIf { m -> m >= 0 } ?: (9 * 60)) }
+                        pickingTime = true
                     }
-                }
-                Choice(selected = rule.once, label = stringResource(R.string.pause_once)) {
-                    custom = false
-                    change { it.copy(pauseMinutes = 0, once = true) }
-                }
-                Choice(selected = custom, label = stringResource(R.string.custom)) {
-                    custom = true
-                    change { it.copy(once = false) }
+                    PauseChoice.CUSTOM -> change { it.copy(once = false, pauseUntil = -1) }
                 }
             }
-            if (custom) {
+            if (choice == PauseChoice.UNTIL) {
+                OutlinedButton(onClick = { pickingTime = true }, contentPadding = UiSize.buttonPadding) {
+                    Text(stringResource(R.string.pause_until_value, formatMinute(rule.pauseUntil.coerceAtLeast(0), locale)))
+                }
+            }
+            if (choice == PauseChoice.CUSTOM) {
+                Segmented(
+                    listOf(false to stringResource(R.string.pause_minutes), true to stringResource(R.string.pause_hours)),
+                    inHours,
+                ) { hours ->
+                    inHours = hours
+                    val value = amount.toIntOrNull() ?: 0
+                    change { it.copy(pauseMinutes = (if (hours) value * 60 else value).coerceAtMost(Rule.MAX_PAUSE)) }
+                }
                 OutlinedTextField(
-                    value = hours,
+                    value = amount,
                     onValueChange = { text ->
-                        if (text.length > maxHours.toString().length + 1) return@OutlinedTextField
+                        if (text.length > 6) return@OutlinedTextField
                         val digits = text.filter(Char::isDigit)
-                        val value = if (digits.isEmpty()) 0 else (digits.toIntOrNull() ?: maxHours).coerceAtMost(maxHours)
-                        hours = if (digits.isEmpty()) "" else value.toString()
-                        change { it.copy(pauseMinutes = value * minutesPerHour) }
+                        val max = if (inHours) Rule.MAX_PAUSE / 60 else Rule.MAX_PAUSE
+                        val value = if (digits.isEmpty()) 0 else (digits.toIntOrNull() ?: max).coerceAtMost(max)
+                        amount = if (digits.isEmpty()) "" else value.toString()
+                        change { it.copy(pauseMinutes = if (inHours) value * 60 else value) }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.pause_hours)) },
-                    supportingText = { Text(stringResource(R.string.pause_max_hours, maxHours)) },
+                    label = { Text(stringResource(R.string.pause_amount)) },
+                    supportingText = { Text(stringResource(R.string.pause_max_week)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
             }
-            Hint(stringResource(R.string.pause_info))
+            HintRow(stringResource(R.string.pause_info), title, stringResource(R.string.pause_help))
+        }
+    }
+    if (pickingTime) {
+        TimeDialog(rule.pauseUntil.coerceAtLeast(0), onDismiss = { pickingTime = false }) { minute ->
+            change { it.copy(pauseUntil = minute, pauseMinutes = 0, once = false) }
+            pickingTime = false
         }
     }
 }
