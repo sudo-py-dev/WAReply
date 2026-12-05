@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Adjust
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Cancel
@@ -90,6 +90,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -98,6 +99,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
@@ -186,7 +188,11 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                 )
             }
             if (rule.replies.size < Rule.MAX_REPLIES) {
-                AddButton(stringResource(R.string.add_reply), { change { it.copy(replies = it.replies + "") } })
+                AddButton(
+                    stringResource(R.string.add_reply),
+                    { change { it.copy(replies = it.replies + "") } },
+                    Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+                )
             }
             if (rule.replies.size > 1) {
                 Segmented(
@@ -214,12 +220,15 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
 
 @Composable
 private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
-    var expanded by rememberSaveable(rule.id) {
-        mutableStateOf(listOf(rule.webUrl, rule.webHeaders, rule.aiPrompt, rule.sheetUrl).any { it.isNotBlank() })
-    }
+    val configured = WebReply.Source.entries.filter { it.hasSettings(rule) }
+    var expanded by rememberSaveable(rule.id) { mutableStateOf(configured.isNotEmpty()) }
+    var source by rememberSaveable(rule.id) { mutableStateOf(WebReply.firstSource(rule)) }
+    var resetting by rememberSaveable(rule.id) { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val actionSize = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
     OutlinedButton(
         contentPadding = UiSize.buttonPadding,
-        onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth(),
+        onClick = { expanded = !expanded }, modifier = actionSize,
     ) {
         Text(
             stringResource(if (expanded) R.string.hide_online_replies else R.string.show_online_replies),
@@ -228,22 +237,17 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         DisclosureIcon(expanded)
     }
     if (!expanded) return
-    var source by rememberSaveable(rule.id) { mutableStateOf(WebReply.firstSource(rule)) }
     var info by remember { mutableStateOf<InfoTopic?>(null) }
     info?.let { InfoTopicSheet(it, onDismiss = { info = null }) }
-    Hint(stringResource(R.string.online_reply_order))
+    Hint(stringResource(if (configured.isEmpty()) R.string.online_written_status else R.string.online_reply_order))
+    val options = listOf(
+        WebReply.Source.WEB to stringResource(R.string.online_web),
+        WebReply.Source.AI to stringResource(R.string.online_ai),
+        WebReply.Source.SHEET to stringResource(R.string.online_sheet),
+    )
     Segmented(
-        listOf(
-            WebReply.Source.WEB to stringResource(R.string.online_web),
-            WebReply.Source.AI to stringResource(R.string.online_ai),
-            WebReply.Source.SHEET to stringResource(R.string.online_sheet),
-        ),
+        options,
         source,
-        icons = mapOf(
-            WebReply.Source.WEB to Icons.Outlined.Link,
-            WebReply.Source.AI to Icons.Outlined.AutoAwesome,
-            WebReply.Source.SHEET to Icons.Outlined.TableChart,
-        ),
     ) { source = it }
     when (source) {
         WebReply.Source.WEB -> WebSourceFields(rule, change)
@@ -275,18 +279,54 @@ private fun OnlineReplyOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             )
         }
     }
+    if (configured.size > 1 && source in configured) {
+        val label = options.first { it.first == source }.second
+        TextButton(
+            onClick = {
+                focus.clearFocus()
+                change(source::removeFrom)
+            },
+            modifier = actionSize,
+            contentPadding = UiSize.buttonPadding,
+        ) { Text(stringResource(R.string.remove_name, label), textAlign = TextAlign.Center) }
+    }
+    if (configured.isNotEmpty()) {
+        OutlinedButton(
+            onClick = {
+                focus.clearFocus()
+                resetting = true
+            },
+            modifier = actionSize,
+            contentPadding = UiSize.buttonPadding,
+        ) { Text(stringResource(R.string.online_use_written_only), textAlign = TextAlign.Center) }
+    }
+    if (resetting) {
+        AlertDialog(
+            onDismissRequest = { resetting = false },
+            title = { Text(stringResource(R.string.online_use_written_only)) },
+            text = { Text(stringResource(R.string.online_reset_info)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    change(WebReply::writtenOnly)
+                    resetting = false
+                }) { Text(stringResource(R.string.online_use_written_only)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { resetting = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
 private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     val worker = remember { SafeWorker() }
-    var test by remember(rule.id) { mutableStateOf<WebTest>(WebTest.Idle) }
+    var test by remember(rule.id, rule.webUrl, rule.webHeaders) { mutableStateOf<WebTest>(WebTest.Idle) }
     val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
     OutlinedTextField(
         value = rule.webUrl,
         onValueChange = { text ->
             if (text.length <= WebReply.MAX_URL) {
-                test = WebTest.Idle
                 change { it.copy(webUrl = text) }
             }
         },
@@ -304,7 +344,6 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             value = rule.webHeaders,
             onValueChange = { text ->
                 if (text.length <= WebReply.MAX_HEADERS_TEXT) {
-                    test = WebTest.Idle
                     change { it.copy(webHeaders = text) }
                 }
             },
@@ -335,7 +374,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             }
         },
         enabled = rule.webUrl.isNotBlank() && test != WebTest.Running,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
     ) {
         Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
