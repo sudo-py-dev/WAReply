@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -417,6 +418,12 @@ private fun HelpAndAiRows(vm: AppViewModel) {
                 SettingRow(
                     Icons.Outlined.Link, stringResource(R.string.ai_title), stringResource(R.string.ai_row),
                     onClick = { vm.openScreen(Page.AI) },
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.Forum, stringResource(R.string.dialogflow_title), stringResource(R.string.dialogflow_row),
+                    onClick = { vm.openScreen(Page.DIALOGFLOW) },
                 )
             },
         ),

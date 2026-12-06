@@ -62,11 +62,11 @@ object Backup {
     }
 
     /**
-     * A backup file can come from anyone. Web, sheet and AI addresses would send the user's
+     * A backup file can come from anyone. Web, sheet, AI and Dialogflow settings would send the user's
      * incoming messages somewhere the user never chose, so imports drop them and the user sets
      * them again on purpose.
      */
-    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", sheetUrl = "", aiPrompt = "")
+    fun withoutNetwork(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", sheetUrl = "", aiPrompt = "", dialogflow = false)
 
     /**
      * Adds imported rules after the current ones. Imported rules get new ids, so importing the

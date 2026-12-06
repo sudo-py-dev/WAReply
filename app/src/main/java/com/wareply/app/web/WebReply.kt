@@ -130,29 +130,33 @@ object WebReply {
         WEB,
         AI,
         SHEET,
+        DIALOGFLOW,
         ;
 
         fun hasSettings(rule: Rule): Boolean = when (this) {
             WEB -> rule.webUrl.isNotBlank() || rule.webHeaders.isNotBlank()
             AI -> rule.aiPrompt.isNotBlank()
             SHEET -> rule.sheetUrl.isNotBlank()
+            DIALOGFLOW -> rule.dialogflow
         }
 
         fun removeFrom(rule: Rule): Rule = when (this) {
             WEB -> rule.copy(webUrl = "", webHeaders = "")
             AI -> rule.copy(aiPrompt = "")
             SHEET -> rule.copy(sheetUrl = "")
+            DIALOGFLOW -> rule.copy(dialogflow = false)
         }
     }
 
     /** Return to written replies without changing the rule's triggers, messages or reply mode. */
-    fun writtenOnly(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", aiPrompt = "", sheetUrl = "")
+    fun writtenOnly(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", aiPrompt = "", sheetUrl = "", dialogflow = false)
 
     /** The source to show first: the first one the rule already uses, or the web server for a new rule. */
     fun firstSource(rule: Rule): Source = when {
         rule.webUrl.isNotBlank() -> Source.WEB
         rule.aiPrompt.isNotBlank() -> Source.AI
         rule.sheetUrl.isNotBlank() -> Source.SHEET
+        rule.dialogflow -> Source.DIALOGFLOW
         else -> Source.WEB
     }
 
