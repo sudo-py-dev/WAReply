@@ -591,8 +591,7 @@ private fun FirstRule(showIntro: Boolean, onGoal: (WizardGoal) -> Unit, onBlank:
                     Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
-                GoalChoices(onGoal)
-                SettingRow(Icons.Filled.Add, stringResource(R.string.start_blank), onClick = onBlank, trailing = {})
+                StarterChoices(onGoal, onBlank)
             }
         }
     }

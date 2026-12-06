@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -130,7 +131,8 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
 
     fun back() {
         val before = RuleWizard.previous(answers.goal, step)
-        if (before == null) vm.back() else step = before
+        // A goal picked on Home already answered the first question, so back from the next one returns to Home, not to the goal list.
+        if (before == null || (startGoal != null && before == WizardStep.GOAL)) vm.back() else step = before
     }
 
     fun choose(goal: WizardGoal) {
@@ -159,8 +161,7 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
         )
         when (step) {
             WizardStep.GOAL -> {
-                CardSurface { GoalChoices(::choose) }
-                TextButton(onClick = { vm.newRule() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_blank)) }
+                CardSurface { StarterChoices(::choose, vm::newRule) }
             }
 
             WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
@@ -208,7 +209,16 @@ private fun WizardStep.question(): Int = when (this) {
     WizardStep.REVIEW -> R.string.wizard_q_review
 }
 
-/** The kinds of rule to start from, one row each. Shared by the wizard and the empty rule list. */
+/** The kinds of rule to start from, then a row for a blank rule. The one list of starters, used by Home and the wizard. */
+@Composable
+internal fun StarterChoices(onChoose: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        GoalChoices(onChoose)
+        SettingRow(Icons.Filled.Add, stringResource(R.string.start_blank), onClick = onBlank, trailing = {})
+    }
+}
+
+/** The kinds of rule to start from, one row each. */
 @Composable
 internal fun GoalChoices(onChoose: (WizardGoal) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
