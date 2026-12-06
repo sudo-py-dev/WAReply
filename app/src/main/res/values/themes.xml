@@ -1,5 +1,7 @@
 <resources>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
+        <!-- The same color the app draws first, so the window never shows a different color before the screen is ready. -->
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

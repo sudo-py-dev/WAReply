@@ -20,7 +20,7 @@
     <string name="access_allow">Allow access</string>
     <string name="rules_empty_title">Set up your first auto-reply</string>
     <string name="rules_empty">Pick what you need below. You can change everything later.</string>
-    <string name="start_blank">Or start from a blank rule</string>
+    <string name="start_blank">Start from scratch</string>
     <string name="rule_limit">Rule limit reached (%d).</string>
     <string name="rule_on">On</string>
     <string name="rule_off">Off</string>
@@ -722,7 +722,9 @@
     <string name="wizard_groups_on">On</string>
     <string name="wizard_groups_off">Off</string>
     <string name="wizard_closed_hint">Pick the days and hours you are closed. WAReply replies during them.</string>
-    <string name="wizard_review_trigger">Replies to</string>
+    <string name="wizard_review_any">Respond to any message</string>
+    <string name="wizard_review_first">Respond to first messages</string>
+    <string name="wizard_review_text">Respond to messages containing: %1$s</string>
     <string name="wizard_review_reply">Says</string>
     <string name="wizard_review_safe">Wait before replying: %1$s. Time before answering the same person again: %2$s. You can change both in the editor.</string>
     <string name="wizard_created">Rule added</string>
