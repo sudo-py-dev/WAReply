@@ -54,6 +54,8 @@ enum class Page {
     CHECK,
     BATTERY,
     AUTOMATION,
+    AUTOMATION_CONTROL,
+    AUTOMATION_EVENTS,
     ABOUT,
     CRASH_REPORT,
     AI,

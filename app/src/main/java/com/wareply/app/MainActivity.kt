@@ -56,6 +56,8 @@ import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.AiSettingsScreen
 import com.wareply.app.ui.AppViewModel
+import com.wareply.app.ui.AutomationControlScreen
+import com.wareply.app.ui.AutomationEventsScreen
 import com.wareply.app.ui.AutomationScreen
 import com.wareply.app.ui.BatteryGuideScreen
 import com.wareply.app.ui.ChatAppsScreen
@@ -227,6 +229,10 @@ class MainActivity : ComponentActivity() {
                         page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
 
                         page == Page.AUTOMATION -> AutomationScreen(vm)
+
+                        page == Page.AUTOMATION_CONTROL -> AutomationControlScreen(vm)
+
+                        page == Page.AUTOMATION_EVENTS -> AutomationEventsScreen(vm)
 
                         page == Page.RULE_DEFAULTS -> DefaultsScreen(vm)
 
