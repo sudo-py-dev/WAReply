@@ -38,7 +38,7 @@ android {
         applicationId = "com.wareply.app"
         minSdk = 28
         targetSdk = 37
-        val appVersion = "0.1.1-alpha.1"
+        val appVersion = "0.1.1-beta.1"
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
         buildConfigField("boolean", "ISOLATED_FAKE_CHAT", "false")
