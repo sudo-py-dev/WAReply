@@ -310,7 +310,6 @@ private fun SearchBar(
                         onClick = { filterOpen = true },
                         modifier = Modifier.semantics { stateDescription = filterLabel },
                         shape = MaterialTheme.shapes.medium,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                             contentColor = if (active) {
