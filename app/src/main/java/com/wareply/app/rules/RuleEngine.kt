@@ -282,7 +282,7 @@ object RuleEngine {
     }
 
     /** Whether [chat] is named in [entries]: a +number, a group name, or a contact name. */
-    fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
+    fun listed(entries: List<String>, chat: Conversation): Boolean = entries.flatMap(ChatEntry::parts).any { entry ->
         val number = phoneNumber(entry)
         val name = normalize(entry)
 
