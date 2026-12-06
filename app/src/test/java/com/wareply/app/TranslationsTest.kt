@@ -56,7 +56,7 @@ class TranslationsTest {
     @Test fun newHomeStringsAreWrittenInTheRightScript() {
         val prefixes = listOf(
             "trigger_chip_", "badge_", "home_status_", "today_", "opted_out_", "reorder_handle", "doodle_setting",
-            "log_why", "preview_title", "rule_switch_turn_",
+            "log_why", "rule_switch_turn_",
         )
         val scripts = mapOf("values-iw" to Regex("[\\u0590-\\u05FF]"), "values-ar" to Regex("[\\u0600-\\u06FF]"))
         for ((folder, script) in scripts) {

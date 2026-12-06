@@ -1,19 +1,20 @@
 package com.wareply.app.ui
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class RulePreviewTest {
-    private val editor = File("src/main/java/com/wareply/app/ui/EditorScreen.kt").readText()
-    private val preview = File("src/main/java/com/wareply/app/ui/RulePreview.kt").readText()
-
-    @Test fun `the editor shows the preview before the first step`() {
-        assertTrue(editor.indexOf("RulePreview(rule)") in 0 until editor.indexOf("TriggerStep(rule"))
+    @Test fun `the editor has no home-row preview`() {
+        val editor = File("src/main/java/com/wareply/app/ui/EditorScreen.kt").readText()
+        assertFalse(editor.contains("RulePreview"))
+        assertFalse(File("src/main/java/com/wareply/app/ui/RulePreview.kt").exists())
+        assertFalse(File("src/main/res/values/strings.xml").readText().contains("preview_title"))
     }
 
-    @Test fun `the preview uses the same chip and badges as the home row`() {
-        assertTrue(preview.contains("triggerInfo(rule)"))
-        assertTrue(preview.contains("badgesOf(rule)"))
+    @Test fun `the editor still opens with the first step`() {
+        val editor = File("src/main/java/com/wareply/app/ui/EditorScreen.kt").readText()
+        assertTrue(editor.contains("TriggerStep(rule"))
     }
 }

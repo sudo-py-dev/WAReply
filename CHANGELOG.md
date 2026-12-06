@@ -5,7 +5,6 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
-- The rule editor shows a live preview of the rule's row on Home at the top, so a new trigger, reply or option shows at once.
 - Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
 - Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are also offered to TalkBack on the handle. Both are hidden while searching.
 - The accent color is now blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
@@ -17,6 +16,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
 
 ### Fixed
+- The rule editor no longer shows the "How it looks on Home" card at the top.
 - The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
 - A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
 - The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
