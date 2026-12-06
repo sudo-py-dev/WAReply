@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
+import com.wareply.app.rules.ChatEntry
 import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
 import com.wareply.app.rules.PhoneState
@@ -159,10 +160,12 @@ private fun ChatList(
         val value = candidate?.trim().orEmpty()
         val phone = RuleEngine.phoneNumber(value)
         val normalized = phone ?: value
+        val known = ChatEntry.parts(normalized).map { (RuleEngine.phoneNumber(it) ?: it).lowercase() }
+        val duplicate = names.any { old -> ChatEntry.parts(old).any { (RuleEngine.phoneNumber(it) ?: it).lowercase() in known } }
         error = when {
             candidate == null -> R.string.contact_unreadable
             value.startsWith('+') && phone == null -> R.string.number_invalid
-            names.any { (RuleEngine.phoneNumber(it) ?: it).equals(normalized, ignoreCase = true) } -> R.string.already_listed
+            duplicate -> R.string.already_listed
             full -> R.string.list_full
             else -> null
         }
@@ -238,7 +241,10 @@ private fun ChatList(
 @Composable
 private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val number = name.trimStart().startsWith('+')
+    // A picked contact shows its name, with the number under it; the stored entry holds both.
+    val shownName = ChatEntry.name(name)
+    val secondary = ChatEntry.number(name)?.takeIf { shownName != it }
+    val number = shownName.trimStart().startsWith('+')
     Row(
         Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
         verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +257,7 @@ private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
             modifier = Modifier.size(UiSize.avatar),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                val initial = ChatListView.initial(name)
+                val initial = ChatListView.initial(shownName)
                 if (initial == null) {
                     Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(UiSize.iconS))
                 } else {
@@ -261,16 +267,22 @@ private fun ChatEntryRow(name: String, bad: Boolean, onRemove: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                name,
+                shownName,
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = if (number) TextDirection.Ltr else TextDirection.Content),
                 color = if (bad) colors.error else colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            secondary?.let {
+                Text(
+                    it, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                    color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (bad) Text(stringResource(R.string.number_invalid), style = MaterialTheme.typography.bodySmall, color = colors.error)
         }
         IconButton(onClick = onRemove) {
-            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, name))
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.remove_name, shownName))
         }
     }
 }
