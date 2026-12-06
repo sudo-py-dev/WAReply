@@ -84,6 +84,7 @@ import com.wareply.app.ui.UpdateDialog
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
 import com.wareply.app.ui.theme.AppTheme
+import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.Updates
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -197,7 +198,7 @@ class MainActivity : ComponentActivity() {
 
         val tabs = state.page in setOf(Page.HOME, Page.STATS, Page.SETTINGS)
         val motion = MaterialTheme.motionScheme
-        val entryOffset = with(LocalDensity.current) { 8.dp.roundToPx() }
+        val entryOffset = with(LocalDensity.current) { Space.s.roundToPx() }
         // Keep the outgoing page's data during its exit. The content key keeps draft edits from animating as navigation.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).then(if (tabs) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
