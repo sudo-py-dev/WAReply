@@ -2,6 +2,28 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## Unreleased
+
+### Added
+- The rule editor shows a live preview of the rule's row on Home at the top, so a new trigger, reply or option shows at once.
+- Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
+- Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are also offered to TalkBack on the handle. Both are hidden while searching.
+- The accent color is now blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
+- Home has a Today card with the replies sent today and the last three log entries. Messages with no Reply button, a pause or the rate limit are marked in red. Tap it to open the reply log.
+- Search and the on/off filter on Home appear once there are six or more rules.
+- Home has a status card: it says whether replies are working, shows the last logged message, and holds the automation switch. When notification access is lost the card turns red and a tap reconnects the service or opens the access page. The switch is no longer in the top bar.
+- Settings > Appearance > Doodle background: the faint pattern behind the rule list is now a choice and is off by default.
+- Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon now follows the trigger.
+- Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
+
+### Fixed
+- The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
+- A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
+- The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
+- A contact who has the same name as you now gets replies. Your own messages are told apart by their sender, not by a name match.
+- When a reply has several messages and WhatsApp replaces its notification between them, the next message is sent with the chat's new Reply button instead of being lost. If there is none, the log shows "only part of the reply was sent" and how many went out.
+- A change to the opted-out list is seen by the next notification at once, without restarting the service.
+
 ## 0.1.2
 
 ### Added

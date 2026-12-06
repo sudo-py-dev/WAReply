@@ -24,6 +24,9 @@ enum class Outcome {
 
     /** The chat asked for no replies. */
     OPTED_OUT,
+
+    /** A reply of several messages was cut short: the chat app withdrew its Reply button after some of them were sent. */
+    PARTIAL_REPLY,
 }
 
 @Serializable
@@ -38,6 +41,9 @@ data class LogEntry(
     val ruleName: String? = null,
     /** For [Outcome.NO_RULE]: the check that got furthest. */
     val verdict: Verdict? = null,
+    /** For [Outcome.PARTIAL_REPLY]: how many messages were sent, and how many the reply had. */
+    val partsSent: Int = 0,
+    val partsTotal: Int = 0,
 )
 
 object ReplyLog {
