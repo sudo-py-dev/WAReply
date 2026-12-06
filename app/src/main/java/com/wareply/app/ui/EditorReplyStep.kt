@@ -213,7 +213,7 @@ private fun ReplyKind.title(): String = stringResource(
     },
 )
 
-private fun ReplyKind.icon(): ImageVector = when (this) {
+internal fun ReplyKind.icon(): ImageVector = when (this) {
     ReplyKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
     ReplyKind.AI -> Icons.Outlined.AutoAwesome
     ReplyKind.SHEET -> Icons.Outlined.TableChart
@@ -265,6 +265,7 @@ private fun ReplyTypePill(rule: Rule, kind: ReplyKind, change: ((Rule) -> Rule) 
     }
     pending?.let { next ->
         AlertDialog(
+            shape = MaterialTheme.shapes.medium,
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.type_change_title)) },
             text = { Text(stringResource(R.string.online_reset_info)) },

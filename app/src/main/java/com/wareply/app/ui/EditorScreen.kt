@@ -261,13 +261,13 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
         Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
-                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
+                    .padding(top = Space.s, bottom = Space.xl),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (state.problems.isNotEmpty()) {
                     Text(
                         stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.padding(horizontal = Space.l).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
                 TriggerStep(rule, state.problems, vm::change)
@@ -275,7 +275,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Space.s),
                     itemVerticalAlignment = Alignment.Bottom,
-                    modifier = Modifier.padding(start = Space.s, top = Space.s),
+                    modifier = Modifier.padding(horizontal = Space.l).padding(top = Space.s),
                 ) {
                     Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     Text(
@@ -283,7 +283,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                ConditionRows(rule, state, vm)
+                Box(Modifier.padding(horizontal = Space.l)) { ConditionRows(rule, state, vm) }
             }
         }
     }
@@ -568,6 +568,7 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
 private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text(stringResource(R.string.rename)) },
@@ -589,6 +590,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
 @Composable
 fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = onKeep,
         icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
         title = { Text(stringResource(R.string.discard_title)) },
