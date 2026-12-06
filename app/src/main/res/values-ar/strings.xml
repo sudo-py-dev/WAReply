@@ -885,4 +885,6 @@
     <string name="preview_title">كيف تظهر في الشاشة الرئيسية</string>
     <string name="only_list_decides">القائمة أدناه تحدد من يتلقى الردود</string>
     <string name="only_list_overrides">قائمة المحادثات تحدد من يتلقى الردود، لذا لا يُستخدم إعداد المرسل. اختر "الجميع" أو أفرغ القائمة.</string>
+    <string name="hint_more">المزيد</string>
+    <string name="add_exception">+ إضافة استثناء</string>
 </resources>

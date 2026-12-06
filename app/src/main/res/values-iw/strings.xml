@@ -843,4 +843,6 @@
     <string name="preview_title">כך זה נראה במסך הבית</string>
     <string name="only_list_decides">הרשימה למטה קובעת מי מקבל תשובות</string>
     <string name="only_list_overrides">רשימת הצ׳אטים קובעת מי מקבל תשובות, ולכן הגדרת השולח לא בשימוש. בחרו "כולם" או רוקנו את הרשימה.</string>
+    <string name="hint_more">עוד</string>
+    <string name="add_exception">+ הוספת חריג</string>
 </resources>

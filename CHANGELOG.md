@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints that have a longer explanation now end in a "More" link instead of a separate info icon.
 - A contact picked for a chat list is kept as its name and number together. It matches a chat shown by either one, the list shows the name with the number under it, and entries saved earlier keep working.
 - The rule editor shows a live preview of the rule's row on Home at the top, so a new trigger, reply or option shows at once.
 - Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
