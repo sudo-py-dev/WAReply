@@ -77,4 +77,15 @@ class PendingHistoryTest {
         assertEquals("r2" to now, history.lastRule("d:dana"))
         assertEquals(500L, history.lastReply("r1", "d:dana"))
     }
+
+    @Test fun theHoldStillCountsWhileTheReplyIsBeingSaved() {
+        var newWhileSaving: Boolean? = null
+        lateinit var checking: PendingHistory
+        checking = PendingHistory(stored, { _, chat, _, _ -> newWhileSaving = checking.isNewChat(chat) }, { now })
+        val id = checking.hold("r1", "d:dana", now, once = true)
+        checking.commit(id)
+        assertEquals(false, newWhileSaving)
+        assertTrue(checking.isNewChat("d:dana"))
+        checking.commit(id)
+    }
 }

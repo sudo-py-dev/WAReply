@@ -16,30 +16,39 @@ class SheetCache(
     }
 
     // One lock per sheet: callers of the same sheet share one download, other sheets never wait on it.
-    private val gates = object : LinkedHashMap<String, Any>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Any>?) = size > MAX_SHEETS
+    // A lock lives only while someone uses it, so it can never be dropped under a waiting caller.
+    private class Gate {
+        var users = 0
     }
+
+    private val gates = HashMap<String, Gate>()
 
     /** Rows for [url]: fresh from cache, freshly downloaded, or the older rows when the download fails. */
     fun rows(url: String): List<SheetReply.Row> {
-        val gate = synchronized(this) { gates.getOrPut(url) { Any() } }
-        synchronized(gate) {
-            val now = clock()
-            val (cached, failed) = synchronized(this) { entries[url] to failedAt[url] }
-            if (cached != null && now - cached.at < SheetReply.CACHE_MS) return cached.rows
-            if (failed != null && now - failed < RETRY_AFTER_FAILURE_MS) return cached?.rows.orEmpty()
-            val text = download(url)
-            if (text.isEmpty()) {
-                synchronized(this) { failedAt[url] = now }
-                return cached?.rows.orEmpty()
-            }
-            val rows = SheetReply.rows(text)
-            synchronized(this) {
-                entries[url] = Entry(now, rows)
-                failedAt.remove(url)
-            }
-            return rows
+        val gate = synchronized(this) { gates.getOrPut(url) { Gate() }.also { it.users++ } }
+        try {
+            synchronized(gate) { return load(url) }
+        } finally {
+            synchronized(this) { if (--gate.users == 0) gates.remove(url) }
         }
+    }
+
+    private fun load(url: String): List<SheetReply.Row> {
+        val now = clock()
+        val (cached, failed) = synchronized(this) { entries[url] to failedAt[url] }
+        if (cached != null && now - cached.at < SheetReply.CACHE_MS) return cached.rows
+        if (failed != null && now - failed < RETRY_AFTER_FAILURE_MS) return cached?.rows.orEmpty()
+        val text = download(url)
+        if (text.isEmpty()) {
+            synchronized(this) { failedAt[url] = now }
+            return cached?.rows.orEmpty()
+        }
+        val rows = SheetReply.rows(text)
+        synchronized(this) {
+            entries[url] = Entry(now, rows)
+            failedAt.remove(url)
+        }
+        return rows
     }
 
     companion object {
