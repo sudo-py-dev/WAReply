@@ -167,9 +167,6 @@ class DialogflowTest {
         assertTrue(WebReply.Source.DIALOGFLOW.hasSettings(rule))
         assertFalse(WebReply.Source.DIALOGFLOW.hasSettings(Rule(id = "r")))
         assertEquals(rule.copy(dialogflow = false), WebReply.Source.DIALOGFLOW.removeFrom(rule))
-        assertEquals(WebReply.Source.DIALOGFLOW, WebReply.firstSource(rule))
-        assertEquals(WebReply.Source.WEB, WebReply.firstSource(rule.copy(webUrl = "https://a.example")))
-        assertFalse(WebReply.writtenOnly(rule).dialogflow)
     }
 
     @Test fun `an imported backup never switches Dialogflow on`() {

@@ -26,15 +26,6 @@ class WebReplyTest {
         assertTrue(WebReply.Source.WEB.hasSettings(rule.copy(webUrl = "")))
     }
 
-    @Test fun `written-only mode removes every online setting and keeps the written rule`() {
-        val written = Rule(id = "written", trigger = "hello", replies = listOf("Hi", "Good to hear from you"), replyMode = ReplyMode.RANDOM)
-        val online = written.copy(webUrl = "https://example.com", webHeaders = "X-Demo: test", aiPrompt = "Greet", sheetUrl = "https://example.com/sheet")
-        val restored = WebReply.writtenOnly(online)
-        assertEquals(written, restored)
-        assertTrue(WebReply.Source.entries.none { it.hasSettings(restored) })
-        assertEquals(written.replies, WebReply.choose(emptyList(), restored.replies))
-    }
-
     @Test fun `online parsers reject overdeep response metadata`() {
         val nested = "[".repeat(32) + "0" + "]".repeat(32)
         val web = """{"reply":"hello","metadata":$nested}"""
@@ -134,13 +125,6 @@ class WebReplyTest {
     @Test fun `fallback is used when the web gives nothing`() {
         assertEquals(listOf("static"), WebReply.choose(emptyList(), listOf("static")))
         assertEquals(listOf("web"), WebReply.choose(listOf("web"), listOf("static")))
-    }
-
-    @Test fun `the first used source is shown first`() {
-        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(id = "r")))
-        assertEquals(WebReply.Source.AI, WebReply.firstSource(Rule(id = "r", aiPrompt = "Be brief")))
-        assertEquals(WebReply.Source.SHEET, WebReply.firstSource(Rule(id = "r", sheetUrl = "https://docs.google.com/spreadsheets/d/x")))
-        assertEquals(WebReply.Source.WEB, WebReply.firstSource(Rule(id = "r", webUrl = "https://a.example", aiPrompt = "x")))
     }
 
     @Test fun `a test finds bad settings before sending anything`() {

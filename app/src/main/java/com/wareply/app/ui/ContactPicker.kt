@@ -18,8 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.wareply.app.rules.ChatEntry
-import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -95,8 +93,3 @@ private fun toE164(context: Context, raw: String): String? {
     ).map { it.trim().uppercase(Locale.ROOT) }.firstOrNull { it.length == 2 } ?: return null
     return runCatching { PhoneNumberUtils.formatNumberToE164(raw, country) }.getOrNull()
 }
-
-/** The list entry for a picked contact: its trimmed name, else an international number. */
-fun contactEntry(name: String?, number: String?): String? =
-    name?.trim()?.takeIf { it.isNotEmpty() && it.length <= Rule.MAX_NAME_ENTRY }
-        ?: number?.let(RuleEngine::phoneNumber)

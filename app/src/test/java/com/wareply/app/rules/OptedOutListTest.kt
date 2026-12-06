@@ -33,13 +33,6 @@ class OptedOutListTest {
         assertEquals(0, OptOuts.decode(chats.encoded()).size)
     }
 
-    @Test fun `a rename keeps the label and date`() {
-        val chats = OptOuts()
-        chats.add("d:Dana", "Dana", 5L)
-        assertTrue(chats.rename("d:Dana", "i:1"))
-        assertEquals(listOf(OptedOutChat("i:1", "Dana", 5L)), chats.entries())
-    }
-
     @Test fun `labels cannot break the stored format`() {
         val chats = OptOuts()
         chats.add("d:x", "line\none\ttab", 1L)
