@@ -17,9 +17,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,13 +45,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
@@ -77,7 +88,8 @@ fun RuleCard(
 
         else -> null
     }
-    val actionIcon = replyKind(rule).icon()
+    val trigger = triggerInfo(rule)
+    val badges = badgesOf(rule)
     val snoozed = RuleEngine.snoozed(rule, System.currentTimeMillis())
     // A tap opens the rule; a long press opens the actions menu, which hangs off the row.
     Box(modifier.fillMaxWidth()) {
@@ -94,7 +106,7 @@ fun RuleCard(
                 // A round leading mark with what the rule does, like a contact's picture in a chat list.
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.size(UiSize.touchTarget)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(actionIcon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconL))
+                        Icon(trigger.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconL))
                     }
                 }
                 Spacer(Modifier.width(Space.m))
@@ -117,6 +129,15 @@ fun RuleCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
+                        TriggerChipView(trigger)
+                        badges.forEach { badge ->
+                            Icon(
+                                badge.icon(), contentDescription = stringResource(badge.label()),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(BADGE_SIZE),
+                            )
+                        }
+                    }
                     hint?.let {
                         Text(
                             stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
@@ -185,3 +206,53 @@ fun RuleCard(
 
 /** The rule switch is drawn smaller than the master switch in the header; its touch area stays the same. */
 private const val RULE_SWITCH_SCALE = 0.75f
+
+private val BADGE_SIZE = 16.dp
+
+@Composable
+private fun TriggerChipView(info: TriggerInfo) {
+    val text = when (info.chip) {
+        TriggerChip.ANY -> stringResource(R.string.trigger_chip_any)
+
+        TriggerChip.FIRST -> stringResource(R.string.trigger_chip_first)
+
+        TriggerChip.PATTERN -> stringResource(R.string.trigger_chip_pattern)
+
+        TriggerChip.KEYWORD ->
+            if (info.more > 0) {
+                stringResource(R.string.trigger_chip_keywords_more, info.keyword.orEmpty(), info.more)
+            } else {
+                stringResource(R.string.trigger_chip_keyword, info.keyword.orEmpty())
+            }
+    }
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Text(
+            text, modifier = Modifier.padding(horizontal = Space.s, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Content),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun TriggerInfo.icon(): ImageVector = when (chip) {
+    TriggerChip.ANY -> Icons.Outlined.Forum
+    TriggerChip.FIRST -> Icons.Outlined.PersonAdd
+    TriggerChip.KEYWORD -> Icons.Outlined.TextFields
+    TriggerChip.PATTERN -> Icons.Outlined.Code
+}
+
+private fun RuleBadge.icon(): ImageVector = when (this) {
+    RuleBadge.SCHEDULE -> Icons.Outlined.Schedule
+    RuleBadge.CHATS -> Icons.Outlined.Groups
+    RuleBadge.DELAY -> Icons.Outlined.HourglassEmpty
+    RuleBadge.ONLINE -> Icons.Outlined.Cloud
+    RuleBadge.SILENT -> Icons.Outlined.NotificationsOff
+}
+
+private fun RuleBadge.label(): Int = when (this) {
+    RuleBadge.SCHEDULE -> R.string.badge_schedule
+    RuleBadge.CHATS -> R.string.badge_chats
+    RuleBadge.DELAY -> R.string.badge_delay
+    RuleBadge.ONLINE -> R.string.badge_online
+    RuleBadge.SILENT -> R.string.badge_silent
+}
