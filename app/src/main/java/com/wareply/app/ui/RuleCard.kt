@@ -71,7 +71,7 @@ fun RuleCard(
 
         !RuleSearch.matches(rule, query) -> R.string.match_in_follow_up
 
-        listOf(title, firstReply, rule.label).all { RuleSearch.highlights(it, query).isEmpty() } ->
+        listOf(title, ReplyMarkup.parse(firstReply).text, rule.label).all { RuleSearch.highlights(it, query).isEmpty() } ->
             R.string.match_elsewhere
 
         else -> null
@@ -111,7 +111,7 @@ fun RuleCard(
                                 ),
                             ).let(::AnnotatedString)
                         } else {
-                            highlighted(firstReply, query)
+                            formattedHighlighted(firstReply, query)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
