@@ -822,4 +822,5 @@
     <string name="today_title">Today</string>
     <string name="today_replied">Replied: %1$d</string>
     <string name="today_empty">Nothing yet today</string>
+    <string name="reorder_handle">Reorder %1$s</string>
 </resources>
