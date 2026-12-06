@@ -6,6 +6,11 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ### Changed
 - The first screen after install is quieter: the large app icon and the extra title and sentence are gone, so the only heading is "Add your first rule". The notification access banner drops its second sentence and keeps the Allow access button. The last row of the starter list now reads "Create your own rule".
+- The reply log reads like a conversation: each reply is a pair of bubbles, the message that arrived (chat name and time) and the reply (rule and time, with double ticks), with a date pill between days. The log still keeps no message text.
+- The reply log shows and stores only replies that were sent (a reply cut short counts). Messages that got no reply are no longer logged, and older entries of that kind are dropped the first time the log is opened. The Doesn't work? check still warns about a missing Reply button: it keeps only the time of the last one, with no chat or text. Because of this, the Why? button and the red marks for skipped messages are rarely seen now; use the check page to test a message against your rules.
+
+### Fixed
+- In the rule editor, the warning above the conditions (chat list set while the sender is not Everyone, or a rule turned off by an update) no longer draws on top of the "Who gets replies" row. It now sits in its own space above the rows, at any font size and in right-to-left languages.
 
 ## 0.1.3-alpha.1
 
