@@ -823,4 +823,6 @@
     <string name="today_replied">Replied: %1$d</string>
     <string name="today_empty">Nothing yet today</string>
     <string name="reorder_handle">Reorder %1$s</string>
+    <string name="rule_switch_turn_off">Turn rule %1$s off</string>
+    <string name="rule_switch_turn_on">Turn rule %1$s on</string>
 </resources>
