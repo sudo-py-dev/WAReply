@@ -20,7 +20,7 @@
     <string name="access_allow">Allow access</string>
     <string name="rules_empty_title">Set up your first auto-reply</string>
     <string name="rules_empty">Pick what you need below. You can change everything later.</string>
-    <string name="start_blank">Or start from a blank rule</string>
+    <string name="start_blank">Start from scratch</string>
     <string name="rule_limit">Rule limit reached (%d).</string>
     <string name="rule_on">On</string>
     <string name="rule_off">Off</string>
