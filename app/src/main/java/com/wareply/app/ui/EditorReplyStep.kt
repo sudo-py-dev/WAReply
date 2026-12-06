@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.FormatStrikethrough
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.TextFormat
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -264,9 +263,7 @@ private fun ReplyTypePill(rule: Rule, kind: ReplyKind, change: ((Rule) -> Rule) 
         }
     }
     pending?.let { next ->
-        AlertDialog(
-            shape = MaterialTheme.shapes.medium,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ChatDialog(
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.type_change_title)) },
             text = { Text(stringResource(R.string.online_reset_info)) },
