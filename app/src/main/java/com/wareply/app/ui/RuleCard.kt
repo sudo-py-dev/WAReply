@@ -98,6 +98,7 @@ fun RuleCard(
 
         else -> null
     }
+    val switchLabel = stringResource(if (rule.enabled) R.string.rule_switch_turn_off else R.string.rule_switch_turn_on, title)
     val reorderLabel = stringResource(R.string.reorder_handle, title)
     val trigger = triggerInfo(rule)
     val badges = badgesOf(rule)
@@ -167,7 +168,7 @@ fun RuleCard(
                     checked = rule.enabled,
                     onChange = { vm.setRuleEnabled(rule.id, it) },
                     modifier = Modifier.padding(start = Space.s).scale(RULE_SWITCH_SCALE).semantics {
-                        contentDescription = title
+                        contentDescription = switchLabel
                         stateDescription = if (rule.enabled) on else off
                     },
                 )
