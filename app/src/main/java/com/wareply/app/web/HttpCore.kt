@@ -19,7 +19,6 @@ internal class HttpResult(
     val body: ByteArray? = null,
     val contentType: String? = null,
     val location: String? = null,
-    val retryAfterSeconds: Int? = null,
 )
 
 internal object HttpCore {
@@ -28,7 +27,6 @@ internal object HttpCore {
 
     /** The longest a whole answer may take to arrive, however slowly the server sends it. */
     const val TOTAL_MS = 15_000L
-    const val MAX_RETRY_AFTER_SECONDS = 3_600
 
     /** One request. Never throws for network trouble. [payload] null means GET. */
     fun exchange(
@@ -59,10 +57,9 @@ internal object HttpCore {
                 val code = connection.responseCode
                 val type = connection.contentType
                 val location = connection.getHeaderField("Location")
-                val retry = retryAfter(connection.getHeaderField("Retry-After"))
-                if (code != HttpURLConnection.HTTP_OK) return HttpResult(code, null, type, location, retry)
+                if (code != HttpURLConnection.HTTP_OK) return HttpResult(code, null, type, location)
                 val body = connection.inputStream.use { readBounded(it, maxBytes, started, totalMs) }
-                HttpResult(code, body, type, location, retry)
+                HttpResult(code, body, type, location)
             } finally {
                 connection.disconnect()
             }
@@ -87,11 +84,6 @@ internal object HttpCore {
             out.write(buffer, 0, count)
         }
     }
-
-    /** Seconds from a Retry-After header written as a number, kept between 0 and an hour. A date or junk gives null. */
-    fun retryAfter(value: String?): Int? =
-        value?.trim()?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) && it.length <= 7 }
-            ?.toInt()?.coerceIn(0, MAX_RETRY_AFTER_SECONDS)
 
     private val CHARSET = Regex("charset\\s*=\\s*\"?([A-Za-z0-9._:-]+)", RegexOption.IGNORE_CASE)
 

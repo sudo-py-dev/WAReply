@@ -28,14 +28,6 @@ class OptOuts(initial: Collection<String> = emptyList()) {
 
     fun clear() = chats.clear()
 
-    /** Moves an opt-out from [old] to [new] keeping its label and date. True when [old] had opted out. */
-    fun rename(old: String, new: String): Boolean {
-        if (old == new) return false
-        val entry = chats.remove(old) ?: return false
-        add(new, entry.label, entry.at)
-        return true
-    }
-
     /**
      * Copies an opt-out from [old] to [new], keeping [old]. True when [old] had opted out and [new] had not.
      * Two chats can share one name-based key, so the old entry must stay for the other chat to find.
@@ -64,9 +56,6 @@ class OptOuts(initial: Collection<String> = emptyList()) {
         const val MAX_WORD = 64
         const val MAX_KEY = 140
         const val MAX_STORED = MAX_CHATS * (MAX_KEY + 20 + ReplyLog.MAX_LABEL + 2)
-
-        /** Keys only, without labels or dates. */
-        fun encode(chats: List<String>): String = chats.joinToString("\n").take(MAX_STORED)
 
         /** Reads both the older format (one key per line) and the current one. Bad lines are skipped. */
         fun decode(text: String): OptOuts {
