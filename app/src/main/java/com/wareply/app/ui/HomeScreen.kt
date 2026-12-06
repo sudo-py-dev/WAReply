@@ -215,45 +215,51 @@ fun HomeScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
+        // Rows run edge to edge; everything else keeps the page margin.
+        val inset = Modifier.padding(horizontal = Space.l)
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = Space.l, end = Space.l, top = Space.s,
+                    top = Space.s,
                     bottom = fabClearance + Space.xl,
                 ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                if (Updates.canInstall && Updates.release != null) item { UpdateBanner() }
+                if (Updates.canInstall && Updates.release != null) item { Box(inset) { UpdateBanner() } }
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (!accessGranted && !showSetup) item { AccessBanner(openAccessSettings) }
+                if (!accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
                 if (showSetup) {
                     item {
-                        SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
-                            when (step) {
-                                SetupStep.ACCESS -> openAccessSettings()
-                                SetupStep.RULE -> vm.openWizard()
-                                SetupStep.TURN_ON -> if (accessGranted) vm.setEnabled(true) else openAccessSettings()
+                        Box(inset) {
+                            SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
+                                when (step) {
+                                    SetupStep.ACCESS -> openAccessSettings()
+                                    SetupStep.RULE -> vm.openWizard()
+                                    SetupStep.TURN_ON -> if (accessGranted) vm.setEnabled(true) else openAccessSettings()
+                                }
                             }
                         }
                     }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
                     item {
-                        SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it })
+                        Box(inset) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
                     }
                 }
                 // The checklist already explains the app, so the welcome text shows only without it.
                 if (state.loaded && rules.isEmpty()) {
-                    item { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
+                    item { Box(inset) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) } }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item {
-                        NoRulesMatch {
-                            focusManager.clearFocus()
-                            query = ""
-                            filter = RuleSearch.Filter.ALL
+                        Box(inset) {
+                            NoRulesMatch {
+                                focusManager.clearFocus()
+                                query = ""
+                                filter = RuleSearch.Filter.ALL
+                            }
                         }
                     }
                 }
@@ -269,7 +275,7 @@ fun HomeScreen(
                         ),
                     )
                 }
-                if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES)) }
+                if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES), inset) }
             }
         }
     }
