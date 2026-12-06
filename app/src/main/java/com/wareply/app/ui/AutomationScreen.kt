@@ -134,6 +134,7 @@ private fun AutomationCommands(prefs: AppPrefs) {
 
     if (replacing) {
         AlertDialog(
+            shape = MaterialTheme.shapes.medium,
             onDismissRequest = { replacing = false },
             title = { Text(stringResource(R.string.automation_new_token)) },
             text = { Text(stringResource(R.string.automation_replace_info)) },

@@ -172,6 +172,7 @@ private fun FollowUpDialog(
     var reply by rememberSaveable(form.id) { mutableStateOf(form.reply) }
     val valid = answer.isNotBlank() && answer.length <= Rule.MAX_TRIGGER && reply.isNotBlank() && reply.length <= Rule.MAX_REPLY
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (form.id == null) R.string.new_follow_up else R.string.follow_up)) },
         text = {

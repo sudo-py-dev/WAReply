@@ -402,6 +402,7 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
 private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
     val canAdd = current + count <= Rule.MAX_RULES
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = vm::cancelRestore,
         icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
         title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },

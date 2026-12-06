@@ -162,6 +162,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     }
     if (confirmReset) {
         AlertDialog(
+            shape = MaterialTheme.shapes.medium,
             onDismissRequest = { confirmReset = false },
             icon = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.stats_reset_title)) },

@@ -443,6 +443,7 @@ private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, ch
     )
     if (picking) {
         AlertDialog(
+            shape = MaterialTheme.shapes.medium,
             onDismissRequest = { picking = false },
             icon = { Icon(Icons.Outlined.Language, contentDescription = null) },
             title = { Text(stringResource(R.string.app_language)) },
@@ -597,6 +598,7 @@ fun UpdateDialog() {
     val downloading = Updates.status == Updates.Status.DOWNLOADING
     val ready = Updates.status == Updates.Status.READY
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = { if (!downloading) Updates.hidePrompt() },
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
         title = { Text(stringResource(R.string.update_title, ltr(release.version.toString()))) },
