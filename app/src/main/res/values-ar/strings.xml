@@ -875,4 +875,7 @@
     <string name="home_status_off">الأتمتة متوقفة</string>
     <string name="home_status_last">الأخير: %1$s، %2$s</string>
     <string name="home_status_none">لا توجد رسائل بعد</string>
+    <string name="today_title">اليوم</string>
+    <string name="today_replied">تم الرد: %1$d</string>
+    <string name="today_empty">لا شيء اليوم بعد</string>
 </resources>

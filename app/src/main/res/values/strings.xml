@@ -819,4 +819,7 @@
     <string name="home_status_off">Automation is off</string>
     <string name="home_status_last">Last: %1$s, %2$s</string>
     <string name="home_status_none">No messages yet</string>
+    <string name="today_title">Today</string>
+    <string name="today_replied">Replied: %1$d</string>
+    <string name="today_empty">Nothing yet today</string>
 </resources>
