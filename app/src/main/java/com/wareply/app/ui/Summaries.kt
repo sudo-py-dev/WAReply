@@ -59,30 +59,6 @@ fun ruleTitle(rule: Rule): String = rule.name.ifBlank {
 }
 
 @Composable
-fun triggerSummary(rule: Rule): String = when (rule.kind) {
-    TriggerKind.ANY -> stringResource(R.string.trigger_any)
-    TriggerKind.FIRST_MESSAGE -> stringResource(R.string.trigger_first)
-    TriggerKind.TEXT -> stringResource(rule.matchType.label())
-}
-
-/** The non-default conditions, joined, or null when the rule has none. */
-@Composable
-fun conditionsSummary(rule: Rule): String? {
-    val parts = buildList {
-        if (rule.chats != ChatScope.DIRECT || rule.contacts != ContactFilter.EVERYONE ||
-            rule.only.isNotEmpty() || rule.ignore.isNotEmpty()
-        ) {
-            add(whoSummary(rule))
-        }
-        if (rule.schedule != null || rule.phone.isNotEmpty()) add(ruleWhenSummary(rule))
-        if (rule.delayMax > 0) add(delaySummary(rule))
-        if (rule.once || rule.pauseMinutes > 0 || rule.pauseUntil >= 0) add(rulePauseSummary(rule))
-        if (rule.chance < Rule.MAX_CHANCE) add(stringResource(R.string.chance_value, rule.chance))
-    }
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
-}
-
-@Composable
 fun whoSummary(rule: Rule): String {
     val base = when (rule.chats) {
         ChatScope.DIRECT -> when (rule.contacts) {

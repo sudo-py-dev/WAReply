@@ -339,7 +339,6 @@
     </plurals>
 
     <!-- Contact picker -->
-    <string name="choose_contact">اختيار من جهات الاتصال</string>
     <string name="contact_unreadable">تعذّرت قراءة جهة الاتصال. اكتب الاسم بدلًا من ذلك.</string>
 
     <!-- Settings -->

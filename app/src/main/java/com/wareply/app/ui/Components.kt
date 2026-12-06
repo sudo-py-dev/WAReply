@@ -237,12 +237,6 @@ fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** A tappable row that shows a condition and its current value. */
-@Composable
-fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent = Accent.ORGANIZE, onClick: () -> Unit) {
-    SettingRow(icon, title, value, onClick = onClick, accent = accent)
-}
-
 /**
  * Lets a row spread over the page margin the screen puts around its content, so its tap area and highlight run edge to edge
  * while the icon and text keep the row's own 16dp inset.
