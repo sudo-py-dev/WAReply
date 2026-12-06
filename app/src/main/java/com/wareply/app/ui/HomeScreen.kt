@@ -217,7 +217,7 @@ fun HomeScreen(
     ) { padding ->
         // Rows run edge to edge; everything else keeps the page margin.
         val inset = Modifier.padding(horizontal = Space.l)
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxSize(),
                 contentPadding = PaddingValues(
