@@ -2,6 +2,16 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.2-alpha.1
+
+### Added
+- Dialogflow ES reply type: a rule can send the message to your own Dialogflow ES agent and reply with its answer. Add your service account file in Settings, pick a language and press Test. The account is stored sealed on the phone and is never included in backups.
+- A guide for the custom server option (docs/custom-server.md) and a small example server to run locally (examples/custom-server).
+
+### Changed
+- Tests now run the custom server request and answer code against a real local server.
+- Includes the 0.1.1-beta.1 fixes. Nothing else changed.
+
 ## 0.1.1-beta.1
 
 ### Fixed
