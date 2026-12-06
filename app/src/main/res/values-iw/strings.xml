@@ -140,7 +140,7 @@
     <string name="only_these">להשיב רק לצ׳אטים האלה</string>
     <string name="section_expanded">פתוח</string>
     <string name="section_collapsed">סגור</string>
-    <string name="only_these_info">אם הרשימה ריקה, עונים לפי ההגדרות שלמעלה.</string>
+    <string name="only_these_info">כשיש שמות ברשימה הזו, רק הם מקבלים תשובות והגדרת השולח למעלה לא בשימוש. השאירו ריק כדי להשתמש בהגדרות שלמעלה.</string>
     <string name="who_groups_and_saved">קבוצות ואנשי קשר שמורים</string>
     <string name="who_groups_and_unknown">קבוצות ומספרים לא מוכרים</string>
     <string name="never_these">לדלג על הצ׳אטים האלה</string>
@@ -841,4 +841,6 @@
     <string name="rule_switch_turn_on">הפעלת הכלל %1$s</string>
     <string name="log_why">למה?</string>
     <string name="preview_title">כך זה נראה במסך הבית</string>
+    <string name="only_list_decides">הרשימה למטה קובעת מי מקבל תשובות</string>
+    <string name="only_list_overrides">רשימת הצ׳אטים קובעת מי מקבל תשובות, ולכן הגדרת השולח לא בשימוש. בחרו "כולם" או רוקנו את הרשימה.</string>
 </resources>

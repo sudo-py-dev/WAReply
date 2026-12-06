@@ -128,7 +128,8 @@ internal fun RecipientOptions(rule: Rule, problems: List<RuleProblem>, change: (
                 modifier = Modifier.padding(top = Space.xs),
                 style = MaterialTheme.typography.titleSmall,
             )
-            SenderChoices(rule.contacts) { filter -> change { it.copy(contacts = filter) } }
+            SenderChoices(rule.contacts, enabled = rule.only.isEmpty()) { filter -> change { it.copy(contacts = filter) } }
+            if (rule.only.isNotEmpty()) Hint(stringResource(R.string.only_list_decides))
         }
     }
     val invalid = RuleProblem.NAME_INVALID in problems
@@ -626,14 +627,22 @@ fun CheckChoice(checked: Boolean, label: String, modifier: Modifier = Modifier, 
 }
 
 @Composable
-fun Choice(selected: Boolean, label: String, supporting: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
+fun Choice(
+    selected: Boolean,
+    label: String,
+    supporting: String? = null,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = if (supporting != null) Space.xs else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        RadioButton(selected = selected, onClick = null)
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             supporting?.let { Hint(it) }
@@ -644,14 +653,14 @@ fun Choice(selected: Boolean, label: String, supporting: String? = null, icon: I
 
 /** Which private-chat senders get the reply, each option with a line saying who that is. */
 @Composable
-internal fun SenderChoices(selected: ContactFilter, onSelect: (ContactFilter) -> Unit) {
+internal fun SenderChoices(selected: ContactFilter, enabled: Boolean = true, onSelect: (ContactFilter) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup()) {
         listOf(
             Triple(ContactFilter.EVERYONE, R.string.everyone, R.string.sender_everyone_desc),
             Triple(ContactFilter.SAVED, R.string.sender_saved, R.string.sender_saved_desc),
             Triple(ContactFilter.UNKNOWN, R.string.sender_unknown, R.string.sender_unknown_desc),
         ).forEach { (filter, label, desc) ->
-            Choice(selected == filter, stringResource(label), stringResource(desc)) { onSelect(filter) }
+            Choice(selected == filter, stringResource(label), stringResource(desc), enabled = enabled) { onSelect(filter) }
         }
     }
 }
