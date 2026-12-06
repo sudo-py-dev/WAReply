@@ -4,6 +4,7 @@ package com.wareply.app.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PauseCircleOutline
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
@@ -31,7 +32,7 @@ fun ReplySafeguardsScreen(vm: AppViewModel) {
     val snackbar = remember { SnackbarHostState() }
     SubPage(stringResource(R.string.reply_safeguards_title), vm::back, snackbar, spacing = Space.m) {
         SectionCard(stringResource(R.string.loop_title)) { LoopLimitsOptions() }
-        SectionCard(stringResource(R.string.opt_out_title)) { OptOutOptions() }
+        SectionCard(stringResource(R.string.opt_out_title)) { OptOutOptions(vm) }
         SectionHeader(stringResource(R.string.never_reply_title))
         NeverReplyOptions(snackbar)
     }
@@ -92,7 +93,7 @@ private fun NeverReplyOptions(snackbar: SnackbarHostState) {
 }
 
 @Composable
-private fun OptOutOptions() {
+private fun OptOutOptions(vm: AppViewModel) {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     var stop by remember { mutableStateOf(prefs.optOutWord) }
@@ -113,5 +114,9 @@ private fun OptOutOptions() {
         label = { Text(stringResource(R.string.opt_out_resume)) },
         leadingIcon = { Icon(Icons.Outlined.PlayCircleOutline, contentDescription = null) },
         singleLine = true,
+    )
+    SettingRow(
+        Icons.Outlined.PersonOff, stringResource(R.string.opted_out_title),
+        stringResource(R.string.opted_out_summary), onClick = { vm.openScreen(Page.OPTED_OUT) },
     )
 }

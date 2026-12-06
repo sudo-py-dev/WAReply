@@ -806,4 +806,14 @@
     <string name="automation_step_event_extras">המשימה שלכם יכולה לקרוא את התוספות שברשימה לפי שמן.</string>
     <string name="outcome_partial">נשלח רק חלק מהתשובה</string>
     <string name="log_parts_sent">נשלחו %1$d מתוך %2$d הודעות לפני ש־WhatsApp הסיר את כפתור התשובה</string>
+    <string name="opted_out_title">צ׳אטים שביטלו תשובות</string>
+    <string name="opted_out_summary">צ׳אטים שביקשו לא לקבל תשובות</string>
+    <string name="opted_out_info">הצ׳אטים האלה שלחו את מילת העצירה שלך ולכן לא מקבלים תשובות. הסרה מהרשימה תחזיר את התשובות.</string>
+    <string name="opted_out_empty">אף צ׳אט לא ביטל תשובות.</string>
+    <string name="opted_out_unknown">צ׳אט לא מוכר</string>
+    <string name="opted_out_since">מאז %1$s</string>
+    <string name="opted_out_clear">ניקוי הכול</string>
+    <string name="opted_out_clear_title">לנקות את הרשימה?</string>
+    <string name="opted_out_clear_text">כל הצ׳אטים ברשימה יקבלו שוב תשובות.</string>
+    <string name="opted_out_clear_confirm">ניקוי</string>
 </resources>

@@ -248,6 +248,8 @@ class MainActivity : ComponentActivity() {
 
                         page == Page.REPLY_SAFEGUARDS -> ReplySafeguardsScreen(vm)
 
+                        page == Page.OPTED_OUT -> OptedOutScreen(vm)
+
                         page == Page.CHAT_APPS -> ChatAppsScreen(vm)
 
                         page == Page.ABOUT -> AboutScreen(vm)

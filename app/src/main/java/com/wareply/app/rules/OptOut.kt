@@ -1,43 +1,72 @@
 // Lets a contact switch replies off for their own chat with a word, and back on with another.
 package com.wareply.app.rules
 
+/** A chat that opted out: its key, a short label to show the owner (may be empty) and when it opted out (0 when unknown). */
+data class OptedOutChat(val key: String, val label: String, val at: Long) {
+    /** The name to show: the saved label, else the name inside an older key, else empty when there is nothing readable. */
+    val displayName: String
+        get() = label.ifBlank { if (key.startsWith("d:") || key.startsWith("g:")) key.drop(2) else "" }
+}
+
 /** The chats that opted out. Bounded: when full, the one that opted out longest ago is forgotten. */
 class OptOuts(initial: Collection<String> = emptyList()) {
-    private val chats = LinkedHashSet<String>()
+    private class Entry(val label: String, val at: Long)
 
-    init { initial.forEach(::add) }
+    private val chats = LinkedHashMap<String, Entry>()
+
+    init { initial.forEach { add(it) } }
 
     operator fun contains(chat: String) = chat in chats
 
-    fun add(chat: String) {
+    fun add(chat: String, label: String = "", at: Long = 0L) {
         chats.remove(chat)
-        chats.add(chat)
-        while (chats.size > MAX_CHATS) chats.remove(chats.first())
+        chats[chat] = Entry(ReplyLog.label(label), at)
+        while (chats.size > MAX_CHATS) chats.remove(chats.keys.first())
     }
 
-    fun remove(chat: String) = chats.remove(chat)
+    fun remove(chat: String) = chats.remove(chat) != null
 
-    /** Moves an opt-out from [old] to [new] keeping its place in the list. True when [old] had opted out. */
+    fun clear() = chats.clear()
+
+    /** Moves an opt-out from [old] to [new] keeping its label and date. True when [old] had opted out. */
     fun rename(old: String, new: String): Boolean {
-        if (old == new || old !in chats) return false
-        chats.remove(old)
-        add(new)
+        if (old == new) return false
+        val entry = chats.remove(old) ?: return false
+        add(new, entry.label, entry.at)
         return true
     }
 
-    fun toList(): List<String> = chats.toList()
+    fun toList(): List<String> = chats.keys.toList()
+
+    /** Every opted-out chat, the latest first. */
+    fun entries(): List<OptedOutChat> = chats.map { (key, entry) -> OptedOutChat(key, entry.label, entry.at) }.asReversed()
+
+    /** The text kept on the phone: one chat per line, as key, date and label separated by tabs. */
+    fun encoded(): String = chats.entries.joinToString("\n") { (key, entry) -> "$key\t${entry.at}\t${entry.label}" }.take(MAX_STORED)
 
     val size get() = chats.size
 
     companion object {
         const val MAX_CHATS = 500
         const val MAX_WORD = 64
-        const val MAX_STORED = MAX_CHATS * 140
+        const val MAX_KEY = 140
+        const val MAX_STORED = MAX_CHATS * (MAX_KEY + 20 + ReplyLog.MAX_LABEL + 2)
 
+        /** Keys only, without labels or dates. */
         fun encode(chats: List<String>): String = chats.joinToString("\n").take(MAX_STORED)
 
-        fun decode(text: String): OptOuts =
-            OptOuts(text.take(MAX_STORED).split('\n').filter { it.isNotBlank() && it.length <= 140 }.takeLast(MAX_CHATS))
+        /** Reads both the older format (one key per line) and the current one. Bad lines are skipped. */
+        fun decode(text: String): OptOuts {
+            val result = OptOuts()
+            text.take(MAX_STORED).split('\n').takeLast(MAX_CHATS).forEach { line ->
+                val parts = line.split('\t', limit = 3)
+                val key = parts[0]
+                if (key.isNotBlank() && key.length <= MAX_KEY) {
+                    result.add(key, parts.getOrNull(2).orEmpty(), parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+                }
+            }
+            return result
+        }
     }
 }
 
