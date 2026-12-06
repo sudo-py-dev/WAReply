@@ -100,6 +100,7 @@ internal fun PhraseDialog(
     val focus = remember { FocusRequester() }
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (original.isEmpty()) R.string.phrase_add else R.string.phrase_edit)) },
         text = {

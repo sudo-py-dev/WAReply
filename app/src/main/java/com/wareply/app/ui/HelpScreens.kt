@@ -131,6 +131,7 @@ fun LogScreen(vm: AppViewModel) {
     if (confirm) {
         AlertDialog(
             shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             onDismissRequest = { confirm = false },
             icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
             title = { Text(stringResource(R.string.log_clear_title)) },
