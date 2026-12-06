@@ -2,4 +2,6 @@
     <!-- Icon gradient, top left to bottom right. White on the darker end is 8:1, on the lighter 3.2:1. -->
     <color name="wareply_green_light">#1FA463</color>
     <color name="wareply_green_dark">#0D5C3D</color>
+    <!-- Window color before the first frame; matches the app background in each theme. -->
+    <color name="window_background">#FFFFFF</color>
 </resources>

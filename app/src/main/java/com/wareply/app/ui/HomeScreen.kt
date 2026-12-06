@@ -227,8 +227,9 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (Updates.canInstall && Updates.release != null) item { Box(inset) { UpdateBanner() } }
+                // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (!accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
                 if (showSetup) {
                     item {
                         Box(inset) {
