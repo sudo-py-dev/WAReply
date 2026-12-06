@@ -193,9 +193,12 @@ data class Conversation(
      */
     val id: String? = null,
 ) {
-    /** A stable key for this chat, used for pauses, opt-outs and first-message tracking. */
+    /**
+     * A stable key for this chat, used for pauses, opt-outs and first-message tracking. An id only means something inside the app
+     * that gave it, so the app is part of the key: the same id from two apps is two chats.
+     */
     val key: String
-        get() = id?.let { "i:$it" } ?: legacyKey
+        get() = id?.let { "i:${app.orEmpty()}/$it" } ?: legacyKey
 
     /** The key built from names and numbers alone: used when there is no [id], and to find history saved before ids were used. */
     val legacyKey: String
