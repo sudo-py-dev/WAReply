@@ -15,14 +15,14 @@ internal val ColorScheme.brandGreen: Color
     get() = if (background.luminance() > 0.5f) BrandGreenLight else BrandGreenDark
 
 internal val LightPalette = lightColorScheme(
-    primary = Color(0xFF008069),
+    primary = Color(0xFF2F5DA8),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD9FDD3),
-    onPrimaryContainer = Color(0xFF0B3B2A),
-    secondary = Color(0xFF1B6E58),
+    primaryContainer = Color(0xFFDCE6F7),
+    onPrimaryContainer = Color(0xFF0F2A55),
+    secondary = Color(0xFF4A5F85),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFDDF1EA),
-    onSecondaryContainer = Color(0xFF0A2E24),
+    secondaryContainer = Color(0xFFE1E7F3),
+    onSecondaryContainer = Color(0xFF1B2740),
     tertiary = Color(0xFF795800),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFFCE8B2),
@@ -47,14 +47,14 @@ internal val LightPalette = lightColorScheme(
 )
 
 internal val DarkPalette = darkColorScheme(
-    primary = Color(0xFF5CBD6C),
+    primary = Color(0xFF8AB4F8),
     onPrimary = Color(0xFF0B1014),
-    primaryContainer = Color(0xFF1A3429),
-    onPrimaryContainer = Color(0xFFD9F5E0),
-    secondary = Color(0xFF7FCB8C),
+    primaryContainer = Color(0xFF1D3557),
+    onPrimaryContainer = Color(0xFFD6E3FF),
+    secondary = Color(0xFFA9C0E6),
     onSecondary = Color(0xFF0B1014),
-    secondaryContainer = Color(0xFF22392C),
-    onSecondaryContainer = Color(0xFFD2F0DA),
+    secondaryContainer = Color(0xFF2A3A55),
+    onSecondaryContainer = Color(0xFFDDE6F7),
     tertiary = Color(0xFFF1CA74),
     onTertiary = Color(0xFF3F2D00),
     tertiaryContainer = Color(0xFF544013),
