@@ -261,7 +261,6 @@ fun HomeScreen(
                     // Moving a rule inside a filtered list would be confusing, so ordering is hidden while searching.
                     RuleCard(
                         rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
-                        state.followUps(rule.id).size,
                         canDuplicate = rules.size < Rule.MAX_RULES, vm = vm, query = query,
                         modifier = Modifier.animateItem(
                             fadeInSpec = motion.fastEffectsSpec(),
