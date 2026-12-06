@@ -33,4 +33,20 @@ class SettingsLayoutTest {
             assertTrue(safeguards.contains(it))
         }
     }
+
+    @Test fun screensUseStartAndEndNotLeftAndRight() {
+        val dir = listOf("src/main/java/com/wareply/app/ui", "app/src/main/java/com/wareply/app/ui").map(::File).first { it.exists() }
+        val banned = listOf("TextAlign.Left", "TextAlign.Right", "padding(left", "padding(right", "Alignment.CenterLeft", "Alignment.CenterRight")
+        dir.listFiles().orEmpty().filter { it.extension == "kt" }.forEach { file ->
+            val text = file.readText()
+            banned.forEach { assertFalse("${file.name} uses $it", text.contains(it)) }
+        }
+    }
+
+    @Test fun chatNamesAndKeywordsOnHomeFollowTheirOwnDirection() {
+        listOf("RuleCard.kt", "HomeToday.kt").forEach { name ->
+            assertTrue("$name must set TextDirection.Content", source(name).contains("TextDirection.Content"))
+        }
+    }
 }
+
