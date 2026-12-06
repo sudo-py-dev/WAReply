@@ -61,6 +61,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -624,7 +625,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
 }
 
 @Composable
-fun Choice(selected: Boolean, label: String, supporting: String? = null, onClick: () -> Unit) {
+fun Choice(selected: Boolean, label: String, supporting: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = if (supporting != null) Space.xs else 0.dp),
@@ -636,6 +637,7 @@ fun Choice(selected: Boolean, label: String, supporting: String? = null, onClick
             Text(label, style = MaterialTheme.typography.bodyLarge)
             supporting?.let { Hint(it) }
         }
+        icon?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
