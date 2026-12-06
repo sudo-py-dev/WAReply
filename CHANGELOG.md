@@ -7,6 +7,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ### Fixed
 - A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
 - The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
+- A contact who has the same name as you now gets replies. Your own messages are told apart by their sender, not by a name match.
 
 ## 0.1.2
 
