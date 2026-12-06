@@ -802,6 +802,8 @@
     <string name="opted_out_clear_text">Every chat on the list will get replies again.</string>
     <string name="opted_out_clear_confirm">Clear</string>
     <string name="log_parts_sent">Messages sent: %1$d, planned: %2$d. WhatsApp withdrew the Reply button.</string>
+    <string name="doodle_setting">Doodle background</string>
+    <string name="doodle_setting_info">A faint pattern behind the rule list</string>
     <string name="trigger_chip_keyword">keyword: %1$s</string>
     <string name="trigger_chip_keywords_more">keyword: %1$s +%2$d</string>
     <string name="trigger_chip_any">Every message</string>

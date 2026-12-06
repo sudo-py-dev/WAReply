@@ -858,6 +858,8 @@
     <string name="opted_out_clear_text">ستتلقى كل محادثة في القائمة ردودًا من جديد.</string>
     <string name="opted_out_clear_confirm">مسح</string>
     <string name="log_parts_sent">الرسائل المرسلة: %1$d، المخطط لها: %2$d. سحب WhatsApp زر الرد.</string>
+    <string name="doodle_setting">خلفية الرسوم</string>
+    <string name="doodle_setting_info">نقش خفيف خلف قائمة القواعد</string>
     <string name="trigger_chip_keyword">كلمة: %1$s</string>
     <string name="trigger_chip_keywords_more">كلمة: %1$s +%2$d</string>
     <string name="trigger_chip_any">كل رسالة</string>

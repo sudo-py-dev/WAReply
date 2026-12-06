@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- Settings > Appearance > Doodle background: the faint pattern behind the rule list is now a choice and is off by default.
 - Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon now follows the trigger.
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
 
