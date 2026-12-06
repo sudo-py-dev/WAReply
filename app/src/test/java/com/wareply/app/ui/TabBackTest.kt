@@ -16,7 +16,7 @@ class TabBackTest {
     }
 
     @Test fun `pushed pages keep their back arrow`() {
-        val page = source("SettingsScreen.kt").substringAfter("fun SubPage(").substringBefore("@Composable")
+        val page = source("SettingsScreen.kt").substringAfter("fun SubPage(").substringBefore("title = { Text(title) }")
         assertTrue(page.contains("if (onBack != null)"))
         assertTrue(source("SettingsScreen.kt").contains("ArrowBack"))
     }
