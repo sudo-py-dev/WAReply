@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.CancelScheduleSend
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -61,6 +60,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -81,7 +81,7 @@ import com.wareply.app.ui.theme.UiSize
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
-/** A condition page. Changes apply as they are made; Done returns to the rule like the back arrow. */
+/** A condition page. Changes are saved as they are made, so the back arrow is the only way out and nothing is ever discarded. */
 @Composable
 fun ConditionPage(
     title: String,
@@ -90,11 +90,6 @@ fun ConditionPage(
     content: @Composable () -> Unit,
 ) = SubPage(
     title, onDone, snackbar, spacing = Space.m,
-    actions = {
-        Button(onClick = onDone, contentPadding = UiSize.buttonPadding, modifier = Modifier.padding(end = Space.s)) {
-            Text(stringResource(R.string.done))
-        }
-    },
 ) { content() }
 
 @Composable
@@ -105,6 +100,11 @@ fun WhoScreen(
     onDone: () -> Unit,
 ) {
     ConditionPage(stringResource(R.string.who), onDone) {
+        // The same words as the rule's Who row in the editor, so the page opens with what is currently set.
+        Text(
+            whoSummary(rule), Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
+        )
         RecipientOptions(rule, problems, change)
     }
 }

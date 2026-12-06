@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- The Who page starts with a summary line of what is set, in the same words as the rule editor's Who row.
 - In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints that have a longer explanation now end in a "More" link instead of a separate info icon.
 - A contact picked for a chat list is kept as its name and number together. It matches a chat shown by either one, the list shows the name with the number under it, and entries saved earlier keep working.
 - The rule editor shows a live preview of the rule's row on Home at the top, so a new trigger, reply or option shows at once.
@@ -19,6 +20,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
 
 ### Fixed
+- Condition pages save as you go and have only the back arrow: the Done button is gone, so every one behaves the same way.
+- The doodle pattern is drawn only on Home (when switched on), no longer behind the editor, settings, statistics or other pages.
 - A sender WhatsApp shows as "~Name" is now treated as not saved, and a leading "~" or spaces no longer fool the number check.
 - When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set may now reply to senders the sender setting used to skip.
 - When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
