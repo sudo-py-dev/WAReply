@@ -531,9 +531,11 @@ private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, 
             steps.forEach { (step, label) ->
                 val done = SetupSteps.isDone(step, accessGranted, ruleCount, enabled)
                 val active = SetupSteps.canStart(step, accessGranted, ruleCount, enabled)
+                // Adding the first rule is done from the starter list under this card, so that step only shows progress.
+                val tappable = active && step != SetupStep.RULE
                 Row(
                     Modifier.fillMaxWidth()
-                        .then(if (active) Modifier.clickable(role = Role.Button) { onStep(step) } else Modifier)
+                        .then(if (tappable) Modifier.clickable(role = Role.Button) { onStep(step) } else Modifier)
                         .heightIn(min = UiSize.touchTarget)
                         .padding(horizontal = Space.l, vertical = Space.s)
                         .semantics(mergeDescendants = true) { stateDescription = if (done) doneLabel else todoLabel },
@@ -551,7 +553,7 @@ private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, 
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (active) colors.onSurface else colors.onSurfaceVariant,
                     )
-                    if (active) Chevron()
+                    if (tappable) Chevron()
                 }
             }
         }
