@@ -53,7 +53,7 @@ internal fun PhraseList(
     CardSurface(Modifier.fillMaxWidth()) {
         Column {
             entries.forEachIndexed { index, phrase ->
-                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l))
+                if (index > 0) HorizontalDivider()
                 ListItem(
                     modifier = Modifier.clickable(onClickLabel = stringResource(R.string.phrase_edit)) { onEdit(index) },
                     trailingContent = {
@@ -73,7 +73,7 @@ internal fun PhraseList(
                     }
                 }
             }
-            if (entries.isNotEmpty()) HorizontalDivider(Modifier.padding(horizontal = Space.l))
+            if (entries.isNotEmpty()) HorizontalDivider()
             Column(
                 Modifier.fillMaxWidth().padding(Space.l),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -99,6 +99,7 @@ internal fun PhraseDialog(
     val valid = phrase.isNotEmpty() && error == null
     val focus = remember { FocusRequester() }
     AlertDialog(
+        shape = MaterialTheme.shapes.medium,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (original.isEmpty()) R.string.phrase_add else R.string.phrase_edit)) },
         text = {
