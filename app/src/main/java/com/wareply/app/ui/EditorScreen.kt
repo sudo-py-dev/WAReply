@@ -56,7 +56,6 @@ import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -567,9 +566,7 @@ private fun TriggerTest(rule: Rule, sample: String, onSample: (String) -> Unit, 
 @Composable
 private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(current) }
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text(stringResource(R.string.rename)) },
@@ -590,9 +587,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
 
 @Composable
 fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = onKeep,
         icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
         title = { Text(stringResource(R.string.discard_title)) },
