@@ -142,6 +142,8 @@ data class Rule(
     val sheetUrl: String = "",
     /** Optional instructions for an AI reply, such as "Answer as a bakery." Needs the AI key in Settings (github build only). */
     val aiPrompt: String = "",
+    /** Ask the user's own Dialogflow ES agent for the reply. Needs the service account in Settings (github build only). */
+    val dialogflow: Boolean = false,
 ) {
     val isFollowUp: Boolean get() = parentId != null
 
