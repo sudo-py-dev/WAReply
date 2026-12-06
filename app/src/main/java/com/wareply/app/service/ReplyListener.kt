@@ -29,8 +29,8 @@ import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptCommand
 import com.wareply.app.rules.OptOut
 import com.wareply.app.rules.OptOuts
-import com.wareply.app.rules.OwnMessage
 import com.wareply.app.rules.Outcome
+import com.wareply.app.rules.OwnMessage
 import com.wareply.app.rules.PendingHistory
 import com.wareply.app.rules.ReplyGuard
 import com.wareply.app.rules.ReplyLog
