@@ -10,15 +10,11 @@ import android.net.Uri
 import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import kotlinx.coroutines.Dispatchers
