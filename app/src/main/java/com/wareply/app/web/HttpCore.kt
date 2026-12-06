@@ -51,7 +51,9 @@ internal object HttpCore {
                     connection.requestMethod = "POST"
                     connection.doOutput = true
                     connection.setFixedLengthStreamingMode(payload.size)
-                    connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    if (headers.none { it.first.equals("Content-Type", ignoreCase = true) }) {
+                        connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
                     connection.outputStream.use { it.write(payload) }
                 }
                 val code = connection.responseCode

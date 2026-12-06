@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FormatBold
 import androidx.compose.material.icons.outlined.FormatItalic
 import androidx.compose.material.icons.outlined.FormatStrikethrough
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.TextFormat
@@ -85,12 +86,13 @@ private sealed interface WebTest {
 }
 
 /** What a rule answers with. Written replies stay as the fallback of every online kind. */
-internal enum class ReplyKind { TEXT, AI, SHEET, WEB, SILENT }
+internal enum class ReplyKind { TEXT, AI, SHEET, WEB, DIALOGFLOW, SILENT }
 
 private fun ReplyKind.source(): WebReply.Source? = when (this) {
     ReplyKind.AI -> WebReply.Source.AI
     ReplyKind.SHEET -> WebReply.Source.SHEET
     ReplyKind.WEB -> WebReply.Source.WEB
+    ReplyKind.DIALOGFLOW -> WebReply.Source.DIALOGFLOW
     ReplyKind.TEXT, ReplyKind.SILENT -> null
 }
 
@@ -100,6 +102,7 @@ internal fun replyKind(rule: Rule): ReplyKind = when {
     WebReply.Source.WEB.hasSettings(rule) -> ReplyKind.WEB
     WebReply.Source.AI.hasSettings(rule) -> ReplyKind.AI
     WebReply.Source.SHEET.hasSettings(rule) -> ReplyKind.SHEET
+    WebReply.Source.DIALOGFLOW.hasSettings(rule) -> ReplyKind.DIALOGFLOW
     else -> ReplyKind.TEXT
 }
 
@@ -206,6 +209,7 @@ private fun ReplyKind.title(): String = stringResource(
         ReplyKind.AI -> R.string.online_ai
         ReplyKind.SHEET -> R.string.online_sheet
         ReplyKind.WEB -> R.string.online_web
+        ReplyKind.DIALOGFLOW -> R.string.online_dialogflow
         ReplyKind.SILENT -> R.string.silent_title
     },
 )
@@ -215,6 +219,7 @@ internal fun ReplyKind.icon(): ImageVector = when (this) {
     ReplyKind.AI -> Icons.Outlined.AutoAwesome
     ReplyKind.SHEET -> Icons.Outlined.TableChart
     ReplyKind.WEB -> Icons.Outlined.Link
+    ReplyKind.DIALOGFLOW -> Icons.Outlined.Forum
     ReplyKind.SILENT -> Icons.Outlined.Block
 }
 
@@ -223,6 +228,7 @@ private fun ReplyKind.info(): Int = when (this) {
     ReplyKind.AI -> R.string.type_ai_info
     ReplyKind.SHEET -> R.string.type_sheet_info
     ReplyKind.WEB -> R.string.type_web_info
+    ReplyKind.DIALOGFLOW -> R.string.type_dialogflow_info
     ReplyKind.SILENT -> R.string.type_silent_info
 }
 
@@ -230,7 +236,7 @@ private fun ReplyKind.info(): Int = when (this) {
 private fun Rule.withKind(kind: ReplyKind): Rule = WebReply.Source.entries
     .filter { it != kind.source() }
     .fold(this) { rule, source -> source.removeFrom(rule) }
-    .copy(silent = kind == ReplyKind.SILENT)
+    .copy(silent = kind == ReplyKind.SILENT, dialogflow = kind == ReplyKind.DIALOGFLOW)
 
 /**
  * Picks what the rule answers with, from the end of the step heading. Switching away from an
@@ -340,6 +346,8 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
             supportingText = { Text(stringResource(R.string.ai_reply_hint)) },
             maxLines = 8,
         )
+
+        WebReply.Source.DIALOGFLOW -> Hint(stringResource(R.string.dialogflow_reply_hint))
 
         WebReply.Source.SHEET -> {
             val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)

@@ -62,6 +62,7 @@ import com.wareply.app.ui.ChatAppsScreen
 import com.wareply.app.ui.CheckupScreen
 import com.wareply.app.ui.DefaultsScreen
 import com.wareply.app.ui.DelayScreen
+import com.wareply.app.ui.DialogflowSettingsScreen
 import com.wareply.app.ui.DiscardDialog
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
@@ -220,6 +221,8 @@ class MainActivity : ComponentActivity() {
                         page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
 
                         page == Page.AI -> AiSettingsScreen(vm)
+
+                        page == Page.DIALOGFLOW -> DialogflowSettingsScreen(vm)
 
                         page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
 

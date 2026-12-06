@@ -39,6 +39,7 @@ import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiReply
+import com.wareply.app.web.DialogflowClient
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetCache
 import com.wareply.app.web.SheetReply
@@ -250,6 +251,13 @@ class ReplyListener : NotificationListenerService() {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
             network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, deliver)
+            return
+        }
+        val dialogflow = if (rule.dialogflow) prefs.dialogflowConfig() else null
+        if (dialogflow != null) {
+            network.run(plan.texts, {
+                if (live()) DialogflowClient.ask(dialogflow, chat.key, body)?.let(::listOf) ?: plan.texts else plan.texts
+            }, deliver)
             return
         }
         val ai = if (rule.aiPrompt.isNotBlank()) prefs.aiConfig() else null
