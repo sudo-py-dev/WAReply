@@ -36,6 +36,17 @@ class OptOuts(initial: Collection<String> = emptyList()) {
         return true
     }
 
+    /**
+     * Copies an opt-out from [old] to [new], keeping [old]. True when [old] had opted out and [new] had not.
+     * Two chats can share one name-based key, so the old entry must stay for the other chat to find.
+     */
+    fun copy(old: String, new: String): Boolean {
+        if (old == new || new in chats) return false
+        val entry = chats[old] ?: return false
+        add(new, entry.label, entry.at)
+        return true
+    }
+
     fun toList(): List<String> = chats.keys.toList()
 
     /** Every opted-out chat, the latest first. */
