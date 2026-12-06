@@ -805,8 +805,6 @@
     <string name="automation_step_event_action">הגדירו את הפעולה כמו שמוצג למעלה.</string>
     <string name="automation_step_event_extras">המשימה שלכם יכולה לקרוא את התוספות שברשימה לפי שמן.</string>
     <string name="outcome_partial">נשלח רק חלק מהתשובה</string>
-<<<<<<< HEAD
-    <string name="log_parts_sent">נשלחו %1$d מתוך %2$d הודעות לפני ש־WhatsApp הסיר את כפתור התשובה</string>
     <string name="opted_out_title">צ׳אטים שביטלו תשובות</string>
     <string name="opted_out_summary">צ׳אטים שביקשו לא לקבל תשובות</string>
     <string name="opted_out_info">הצ׳אטים האלה שלחו את מילת העצירה שלך ולכן לא מקבלים תשובות. הסרה מהרשימה תחזיר את התשובות.</string>
@@ -817,7 +815,5 @@
     <string name="opted_out_clear_title">לנקות את הרשימה?</string>
     <string name="opted_out_clear_text">כל הצ׳אטים ברשימה יקבלו שוב תשובות.</string>
     <string name="opted_out_clear_confirm">ניקוי</string>
-=======
     <string name="log_parts_sent">הודעות שנשלחו: %1$d, מתוכננות: %2$d. WhatsApp הסיר את כפתור התשובה.</string>
->>>>>>> multipart-retry
 </resources>

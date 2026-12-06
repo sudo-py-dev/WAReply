@@ -847,8 +847,6 @@
     <string name="automation_step_event_action">اضبط إجراءه كما هو معروض أعلاه.</string>
     <string name="automation_step_event_extras">يمكن لمهمتك قراءة الإضافات المذكورة أعلاه بأسمائها.</string>
     <string name="outcome_partial">تم إرسال جزء فقط من الرد</string>
-<<<<<<< HEAD
-    <string name="log_parts_sent">تم إرسال %1$d من %2$d رسائل قبل أن يسحب WhatsApp زر الرد</string>
     <string name="opted_out_title">محادثات ألغت الردود</string>
     <string name="opted_out_summary">محادثات طلبت عدم تلقي ردود</string>
     <string name="opted_out_info">هذه المحادثات أرسلت كلمة الإيقاف ولذلك لا تتلقى ردودًا. أزل محادثة لتعود الردود إليها.</string>
@@ -859,7 +857,5 @@
     <string name="opted_out_clear_title">مسح القائمة؟</string>
     <string name="opted_out_clear_text">ستتلقى كل محادثة في القائمة ردودًا من جديد.</string>
     <string name="opted_out_clear_confirm">مسح</string>
-=======
     <string name="log_parts_sent">الرسائل المرسلة: %1$d، المخطط لها: %2$d. سحب WhatsApp زر الرد.</string>
->>>>>>> multipart-retry
 </resources>
