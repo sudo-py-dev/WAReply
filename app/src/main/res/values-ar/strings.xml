@@ -870,4 +870,9 @@
     <string name="badge_delay">ينتظر قبل الرد</string>
     <string name="badge_online">رد عبر الإنترنت</string>
     <string name="badge_silent">صامت: لا يرسل ردًا</string>
+    <string name="home_status_ok">الرد التلقائي يعمل</string>
+    <string name="home_status_lost">فُقد الوصول إلى الإشعارات، اضغط للإصلاح</string>
+    <string name="home_status_off">الأتمتة متوقفة</string>
+    <string name="home_status_last">الأخير: %1$s، %2$s</string>
+    <string name="home_status_none">لا توجد رسائل بعد</string>
 </resources>

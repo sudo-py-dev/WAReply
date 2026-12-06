@@ -828,4 +828,9 @@
     <string name="badge_delay">ממתין לפני מענה</string>
     <string name="badge_online">מענה מהרשת</string>
     <string name="badge_silent">שקט: לא שולח תשובה</string>
+    <string name="home_status_ok">המענה האוטומטי פעיל</string>
+    <string name="home_status_lost">הגישה להתראות אבדה, הקש לתיקון</string>
+    <string name="home_status_off">האוטומציה כבויה</string>
+    <string name="home_status_last">אחרון: %1$s, %2$s</string>
+    <string name="home_status_none">עדיין אין הודעות</string>
 </resources>
