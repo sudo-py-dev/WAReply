@@ -22,6 +22,7 @@ import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
+import com.wareply.app.rules.ChatIdMigration
 import com.wareply.app.rules.ChatIdShape
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
@@ -81,6 +82,8 @@ class ReplyListener : NotificationListenerService() {
             handler = Handler(worker.looper)
         }
         session = ListenerSession(System.currentTimeMillis())
+        // Fix the moment chat ids came into use as early as possible, so later opt-outs are never copied by name.
+        handler?.post { prefs.idsSince() }
         connectionState.value = true
         if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "listener connected")
     }
@@ -296,7 +299,8 @@ class ReplyListener : NotificationListenerService() {
         if (BuildConfig.DEBUG) Log.i(TAG, "Chat id shape: ${ChatIdShape.of(chat.id)}")
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
-        prefs.updateOptedOut { it.copy(chat.legacyKey, chat.key) }
+        val since = prefs.idsSince()
+        prefs.updateOptedOut { ChatIdMigration.copyOptOut(it, chat, since, System.currentTimeMillis()) }
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
@@ -341,6 +345,7 @@ class ReplyListener : NotificationListenerService() {
                         ?.takeIf { it.isNotBlank() && it.length <= Conversation.MAX_ID }
                     latest to Conversation(
                         group, if (group) title?.toString() else null, name?.toString(), number, ChatPackages.kind(packageName)?.name, id,
+                        source = packageName,
                     )
                 }
             }

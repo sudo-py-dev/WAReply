@@ -829,6 +829,9 @@
     <string name="home_status_off">האוטומציה כבויה</string>
     <string name="home_status_last">אחרון: %1$s, %2$s</string>
     <string name="home_status_none">עדיין אין הודעות</string>
+    <string name="home_status_no_rule_on">כל הכללים כבויים, כך שאף אחד לא מקבל תשובה</string>
+    <string name="review_who_row">כובה בעדכון. בדקו מי מקבל תשובות.</string>
+    <string name="review_who_editor">עדכון כיבה את הכלל הזה. רשימת צ׳אטים קובעת עכשיו לבדה מי מקבל תשובות, והגדרת השולח כבר לא מצמצמת אותה. פתחו את \"מי מקבל תשובות\" כדי לבדוק, ואז הפעילו את הכלל מחדש.</string>
     <string name="today_title">היום</string>
     <string name="today_replied">נענו: %1$d</string>
     <string name="today_empty">עוד אין פעילות היום</string>

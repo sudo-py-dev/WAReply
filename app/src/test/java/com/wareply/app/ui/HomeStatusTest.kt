@@ -1,5 +1,6 @@
 package com.wareply.app.ui
 
+import com.wareply.app.rules.Rule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,6 +19,22 @@ class HomeStatusTest {
     @Test fun `a switched off app is off, and everything fine is ok`() {
         assertEquals(HomeStatus.OFF, homeStatus(access = true, connected = true, enabled = false))
         assertEquals(HomeStatus.OK, homeStatus(access = true, connected = true, enabled = true))
+    }
+
+    @Test fun `with every rule off it does not say replies are on`() {
+        assertEquals(HomeStatus.NO_RULE_ON, homeStatus(access = true, connected = true, enabled = true, anyRuleOn = false))
+        // The switch and access problems still come first.
+        assertEquals(HomeStatus.OFF, homeStatus(access = true, connected = true, enabled = false, anyRuleOn = false))
+        assertEquals(HomeStatus.NO_ACCESS, homeStatus(access = false, connected = true, enabled = true, anyRuleOn = false))
+        assertFalse(HomeStatus.NO_RULE_ON.isError)
+    }
+
+    @Test fun `follow-ups alone do not count as a rule that is on`() {
+        val parent = Rule(id = "p", trigger = "menu", enabled = false)
+        val child = Rule(id = "c", parentId = "p", trigger = "1")
+        assertFalse(anyRuleOn(listOf(parent, child)))
+        assertTrue(anyRuleOn(listOf(parent.copy(enabled = true), child)))
+        assertFalse(anyRuleOn(emptyList()))
     }
 
     @Test fun `only access problems are errors`() {

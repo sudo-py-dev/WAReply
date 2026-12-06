@@ -5,6 +5,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- A chat list entry that holds a number now also matches a chat whose WhatsApp id carries that number, so a picked contact keeps matching after it is renamed. Ids that hide the number ("@lid") and group ids are not used for this.
+- A contact picked from the phone keeps its number even when it was saved the local way (such as 050-123-4567): the contacts app's international form is used, else the phone's country code is added.
+- Home's status card says "Every rule is off" instead of "on" when automation is on but no rule is switched on.
 - The Who page starts with a summary line of what is set, in the same words as the rule editor's Who row.
 - In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints that have a longer explanation now end in a "More" link instead of a separate info icon.
 - A contact picked for a chat list is kept as its name and number together. It matches a chat shown by either one, the list shows the name with the number under it, and entries saved earlier keep working.
@@ -18,11 +21,17 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon now follows the trigger.
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
 
+### Changed
+- Backup files are now version 2. Restoring a version 1 file turns off and marks any rule that used both a list of chats and a sender setting, the same as on update (see below). Older WAReply versions cannot read version 2 files.
+
 ### Fixed
+- Rules that used both "Reply only to these chats" and a sender setting (saved contacts, or numbers not in contacts) are turned off once on update and marked "Turned off by an update" on Home and in the editor, because the list now decides on its own and such a rule could otherwise start answering people it skipped before. The mark goes when the rule's Who page is opened; turn the rule back on after checking. Rules for groups only are not affected.
+- A name-based opt-out is copied to a chat's id only if it was made before this version first ran, and only during the first 30 days. Before, every later chat with the same name inherited it. The name-based entry itself stays, for chats that have no id.
+- A chat id is now tied to the app's package, not just its kind, so two WhatsApp clones with the same chat id are two chats. Very long package names are hashed so the key still fits the opt-out list.
 - Condition pages save as you go and have only the back arrow: the Done button is gone, so every one behaves the same way.
 - The doodle pattern is drawn only on Home (when switched on), no longer behind the editor, settings, statistics or other pages.
 - A sender WhatsApp shows as "~Name" is now treated as not saved, and a leading "~" or spaces no longer fool the number check.
-- When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set may now reply to senders the sender setting used to skip.
+- When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set are turned off for review (see above).
 - When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
 - A chat id is now tied to the chat app: the same id from WhatsApp and WhatsApp Business is two chats.
 - The rule editor no longer shows the "How it looks on Home" card at the top.
