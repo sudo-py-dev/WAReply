@@ -5,43 +5,32 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
-- A chat list entry that holds a number now also matches a chat whose WhatsApp id carries that number, so a picked contact keeps matching after it is renamed. Ids that hide the number ("@lid") and group ids are not used for this.
-- A contact picked from the phone keeps its number even when it was saved the local way (such as 050-123-4567): the contacts app's international form is used, else the phone's country code is added.
-- Home's status card says "Every rule is off" instead of "on" when automation is on but no rule is switched on.
-- The Who page starts with a summary line of what is set, in the same words as the rule editor's Who row.
-- In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints that have a longer explanation now end in a "More" link instead of a separate info icon.
-- A contact picked for a chat list is kept as its name and number together. It matches a chat shown by either one, the list shows the name with the number under it, and entries saved earlier keep working.
-- Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
-- Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are also offered to TalkBack on the handle. Both are hidden while searching.
-- The accent color is now blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
+- Home has a status card: it says whether replies are working, shows the last logged message, and holds the automation switch (no longer in the top bar). When notification access is lost the card turns red and a tap reconnects the service or opens the access page. With automation on but every rule off, it says so instead of "on".
 - Home has a Today card with the replies sent today and the last three log entries. Messages with no Reply button, a pause or the rate limit are marked in red. Tap it to open the reply log.
-- Search and the on/off filter on Home appear once there are six or more rules.
-- Home has a status card: it says whether replies are working, shows the last logged message, and holds the automation switch. When notification access is lost the card turns red and a tap reconnects the service or opens the access page. The switch is no longer in the top bar.
-- Settings > Appearance > Doodle background: the faint pattern behind the rule list is now a choice and is off by default.
-- Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon now follows the trigger.
+- Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon follows the trigger.
+- Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are offered to TalkBack on the handle. Both are hidden while searching.
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
+- Reply log rows for messages that got no reply have a "Why?" button that opens the check page. The row keeps showing the stored reason, since the log never keeps message text.
+- The Who page starts with a summary line of what is set, in the same words as the rule editor's Who row.
+- A contact picked for a chat list is kept as its name and number together, and keeps its number even when it was saved the local way (such as 050-123-4567). It matches a chat shown by either one, including a renamed contact whose WhatsApp chat id carries the number ("@lid" and group ids are not used for this). Entries saved earlier keep working.
+- Settings > Appearance > Doodle background: the pattern is now a choice, off by default, and drawn only on Home.
 
 ### Changed
-- Backup files are now version 2. Restoring a version 1 file turns off and marks any rule that used both a list of chats and a sender setting, the same as on update (see below). Older WAReply versions cannot read version 2 files.
+- The accent color is blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
+- Home: the setup checklist is gone; the status card and, on a new install, the access banner take its place. Search and the on/off filter appear once there are six or more rules.
+- Condition pages save as you go and have only the back arrow.
+- In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints with a longer explanation end in a "More" link instead of a separate info icon.
+- When "Reply only to these chats" has names, the list alone decides who gets replies and the sender setting is greyed out with a note (before, both applied). Rules that used both are turned off once on update and marked "Turned off by an update" on Home and in the editor, so none silently starts answering people it skipped before; the mark goes when the rule's Who page is opened. Rules for groups only are not affected.
+- Backup files are version 2. Restoring a version 1 file applies the same review to its rules. Older WAReply versions cannot read version 2 files.
 
 ### Fixed
-- Rules that used both "Reply only to these chats" and a sender setting (saved contacts, or numbers not in contacts) are turned off once on update and marked "Turned off by an update" on Home and in the editor, because the list now decides on its own and such a rule could otherwise start answering people it skipped before. The mark goes when the rule's Who page is opened; turn the rule back on after checking. Rules for groups only are not affected.
-- A name-based opt-out is copied to a chat's id only if it was made before this version first ran, and only during the first 30 days. Before, every later chat with the same name inherited it. The name-based entry itself stays, for chats that have no id.
-- A chat id is now tied to the app's package, not just its kind, so two WhatsApp clones with the same chat id are two chats. Very long package names are hashed so the key still fits the opt-out list.
-- Condition pages save as you go and have only the back arrow: the Done button is gone, so every one behaves the same way.
-- The doodle pattern is drawn only on Home (when switched on), no longer behind the editor, settings, statistics or other pages.
-- A sender WhatsApp shows as "~Name" is now treated as not saved, and a leading "~" or spaces no longer fool the number check.
-- When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set are turned off for review (see above).
-- When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
-- A chat id is now tied to the chat app: the same id from WhatsApp and WhatsApp Business is two chats.
-- The rule editor no longer shows the "How it looks on Home" card at the top.
-- Home no longer shows the "How it works" setup checklist next to the status card. The status card fixes lost notification access and turns automation back on; the access banner covers a new install without rules.
-- The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
-- A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
-- The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
-- A contact who has the same name as you now gets replies. Your own messages are told apart by their sender, not by a name match.
+- A chat is recognised by the id its app gives it, tied to the app's package, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out, and the same id in two apps or clones is two chats. History saved under the old name moves over once. A name-based opt-out is copied to the id only if it was made before this version first ran, and only in the first 30 days, so a later chat with the same name does not inherit it; the name-based entry stays for chats without an id. Without an id, chats are told apart by name and number as before.
+- The pause after a reply and the per-minute limit count only replies that were really sent. A dropped reply (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
 - When a reply has several messages and WhatsApp replaces its notification between them, the next message is sent with the chat's new Reply button instead of being lost. If there is none, the log shows "only part of the reply was sent" and how many went out.
+- A contact who has the same name as you now gets replies. Your own messages are told apart by their sender, not by a name match.
+- A sender WhatsApp shows as "~Name" is treated as not saved, and a leading "~" or spaces no longer fool the number check.
 - A change to the opted-out list is seen by the next notification at once, without restarting the service.
+- The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
 
 ## 0.1.2
 

@@ -73,11 +73,6 @@ class AppPrefs(context: Context) {
         get() = EventTarget.entries.firstOrNull { it.name == preferences.getString(AUTOMATION_EVENTS, null) } ?: EventTarget.OFF
         set(value) = preferences.edit { putString(AUTOMATION_EVENTS, value.name) }
 
-    /** Whether the first-run checklist was finished. Null on installs from before it existed. */
-    var setupFinished: Boolean?
-        get() = if (preferences.contains(SETUP_FINISHED)) preferences.getBoolean(SETUP_FINISHED, false) else null
-        set(value) = preferences.edit { if (value == null) remove(SETUP_FINISHED) else putBoolean(SETUP_FINISHED, value) }
-
     /** What a new rule starts with. See RuleDefaults. */
     var ruleDefaults: com.wareply.app.rules.Rule
         get() = com.wareply.app.rules.RuleDefaults.decode(preferences.getString(RULE_DEFAULTS, null))
@@ -278,7 +273,6 @@ class AppPrefs(context: Context) {
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
         const val DOODLE = "doodle"
-        const val SETUP_FINISHED = "setup_finished"
         const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"
         const val AI_KEY_SEALED = "ai_key_sealed"

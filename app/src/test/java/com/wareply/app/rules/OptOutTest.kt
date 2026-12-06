@@ -47,7 +47,8 @@ class OptOutTest {
     }
 
     @Test fun `the list survives storage and bad input`() {
-        val back = OptOuts.decode(OptOuts.encode(listOf("a b", "+1555")))
+        // The older format: one key per line, no labels or dates.
+        val back = OptOuts.decode("a b\n+1555")
         assertEquals(listOf("a b", "+1555"), back.toList())
         assertEquals(0, OptOuts.decode("").size)
         assertEquals(0, OptOuts.decode("x".repeat(500)).size)

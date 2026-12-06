@@ -16,7 +16,6 @@ import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.RuleWizard
-import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
@@ -128,8 +127,6 @@ data class UiState(
     val pendingRestore: List<Rule>? = null,
     /** Settings and its sub-pages, opened from the rule list. */
     val screens: List<Page> = emptyList(),
-    /** True once the first-run checklist was finished; true until loaded so it never flashes. */
-    val setupFinished: Boolean = true,
     /** The goal chosen on the rule list before the wizard opened, so it starts at the next question. */
     val wizardGoal: WizardGoal? = null,
 ) {
@@ -153,17 +150,6 @@ data class UiState(
 
     /** How deep the open rule sits: 0 for a top-level rule. */
     val depth: Int get() = (stack.size - 1).coerceAtLeast(0)
-}
-
-/**
- * The editor stack once [parent] is saved: its page shows the follow-ups, with a new [child] on top.
- * The save finishes in the background, so the user may have left the editor by then; the stack
- * is then left alone instead of reading an editor that is gone.
- */
-internal fun openFollowUp(stack: List<Draft>, parent: Rule, child: Rule): List<Draft> {
-    val top = stack.lastOrNull()
-    if (top == null || top.rule.id != parent.id) return stack
-    return stack.dropLast(1) + top.copy(rule = parent, original = parent, page = Page.FOLLOW_UPS) + Draft(child, null)
 }
 
 /**
@@ -199,25 +185,11 @@ class AppViewModel @JvmOverloads constructor(
 
     init {
         viewModelScope.launch {
-            val (settings, finished) = withContext(io) {
-                val settings = store.read()
-                val prefs = AppPrefs(application)
-                val finished = SetupSteps.finished(prefs.setupFinished, settings.rules.size)
-                prefs.setupFinished = finished
-                settings to finished
-            }
+            val settings = withContext(io) { store.read() }
             saves.reload(settings)
-            state.update { it.copy(loaded = true, settings = settings, setupFinished = finished) }
+            state.update { it.copy(loaded = true, settings = settings) }
         }
         refreshStats()
-    }
-
-    /** Hides the first-run checklist for good, once every step is done. */
-    fun finishSetup() {
-        if (state.value.setupFinished) return
-        state.update { it.copy(setupFinished = true) }
-        val app = getApplication<Application>()
-        viewModelScope.launch(io) { AppPrefs(app).setupFinished = true }
     }
 
     /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */

@@ -59,14 +59,4 @@ class StableChatIdTest {
         assertEquals(5000L, store.lastReply("r1", "i:x"))
         assertFalse(store.moveChat("d:Dana", "i:x"))
     }
-
-    @Test fun `an opt-out follows a rename and stays one entry`() {
-        val chats = OptOuts(listOf("d:Dana", "d:Sam"))
-        assertTrue(chats.rename("d:Dana", "i:shortcut-1"))
-        assertTrue("i:shortcut-1" in chats)
-        assertFalse("d:Dana" in chats)
-        assertTrue("d:Sam" in chats)
-        assertFalse(chats.rename("d:Dana", "i:shortcut-1"))
-        assertEquals(2, chats.size)
-    }
 }
