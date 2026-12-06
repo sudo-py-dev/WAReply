@@ -9,6 +9,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Home: a two-step setup checklist and one starter list for the first rule. Back from a starter returns to Home, and "Start from scratch" opens a blank rule.
 - Cards, banners and the add button on Home fade and move with the same motion as the rules.
 - Follow-ups open in place with an Advanced section: how their answer is matched, the wait before replying and the time limit. Adding a reply is a plus row.
+- AI replies: once the key is added, the settings page lists the models the key can use and lets you pick one. Typing a model still works.
 - The notification icon is the WAReply mark, sized to fill the status bar icon.
 - Cold start: no orange banner flash, and the first window is dark in dark mode.
 - Internal cleanup with no change in behavior: unused code, strings and imports removed, and spacing values shared.
