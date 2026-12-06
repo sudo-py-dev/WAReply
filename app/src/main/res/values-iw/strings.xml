@@ -812,6 +812,7 @@
     <string name="opted_out_clear_text">כל הצ׳אטים ברשימה יקבלו שוב תשובות.</string>
     <string name="opted_out_clear_confirm">ניקוי</string>
     <string name="log_parts_sent">הודעות שנשלחו: %1$d, מתוכננות: %2$d. WhatsApp הסיר את כפתור התשובה.</string>
+    <string name="log_fallback">המקור המקוון לא ענה, ולכן נשלחה במקומו התשובה שכתבתם.</string>
     <string name="doodle_setting">רקע דוגלים</string>
     <string name="doodle_setting_info">תבנית עדינה מאחורי רשימת הכללים</string>
     <string name="trigger_chip_keyword">מילת מפתח: %1$s</string>

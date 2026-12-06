@@ -97,6 +97,7 @@ object PendingReplies {
             take(id)?.onDrop?.invoke()
             return
         }
+        StayAwake.forAtLeast(app, delayMillis)
         if (AppPrefs(app).pendingNotifications) {
             show(app, id, chatLabel, preview, delayMillis)
             // A cancel or clear that ran before the notification was published could not remove it.
@@ -126,6 +127,7 @@ object PendingReplies {
             entry.onDrop()
             dismiss(context.applicationContext, id)
         }
+        StayAwake.release()
     }
 
     internal fun cancel(context: Context, id: Int) {
