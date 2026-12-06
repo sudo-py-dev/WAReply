@@ -24,6 +24,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Backup files are version 2. Restoring a version 1 file applies the same review to its rules. Older WAReply versions cannot read version 2 files.
 
 ### Fixed
+- A busy phone no longer greets old chats again. Which chats were already greeted or answered once is now kept apart from the pause history, for the 10,000 most recently active chats; before, those marks were dropped with the pause history once it held about 500 chats.
 - A chat is recognised by the id its app gives it, tied to the app's package, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out, and the same id in two apps or clones is two chats. History saved under the old name moves over once. A name-based opt-out is copied to the id only if it was made before this version first ran, and only in the first 30 days, so a later chat with the same name does not inherit it; the name-based entry stays for chats without an id. Without an id, chats are told apart by name and number as before.
 - The pause after a reply and the per-minute limit count only replies that were really sent. A dropped reply (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
 - Settings and Statistics are tabs, so they no longer show a back arrow. The system back button still returns to Rules, and pushed pages keep their arrow.
