@@ -536,7 +536,6 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
                 Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
                 Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             }
-            Text(stringResource(R.string.access_needed), style = MaterialTheme.typography.bodyMedium)
             FilledTonalButton(
                 contentPadding = UiSize.buttonPadding,
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -550,29 +549,12 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
 }
 
 /**
- * The empty rule list: one question with the kinds of rule to start from. Each choice opens the
+ * The empty rule list: one heading with the kinds of rule to start from. Each choice opens the
  * wizard at its next question. A quiet link under it opens the full editor on a blank rule.
  */
 @Composable
 private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-        Column(
-            Modifier.fillMaxWidth().padding(top = Space.l, bottom = Space.s),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
-            Text(
-                stringResource(R.string.rules_empty_title),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         CardSurface {
             Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
                 Text(
