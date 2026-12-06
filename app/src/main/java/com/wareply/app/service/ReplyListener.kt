@@ -54,8 +54,8 @@ import kotlin.random.Random
 
 class ReplyListener : NotificationListenerService() {
     private val store by lazy { RuleStore(applicationContext) }
+    private val saved by lazy { HistoryStore(applicationContext) }
     private val history by lazy {
-        val saved = HistoryStore(applicationContext)
         PendingHistory(saved, { rule, chat, at, once -> saved.record(rule, chat, at, once) })
     }
     private val stats by lazy { StatsStore(applicationContext) }
@@ -166,6 +166,7 @@ class ReplyListener : NotificationListenerService() {
         val incoming = read(event.packageName, notification) ?: return
         val (message, chat) = incoming
 
+        moveToStableKey(chat)
         val now = System.currentTimeMillis()
         if (!session.accepts(message.timestamp, now)) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
@@ -278,6 +279,20 @@ class ReplyListener : NotificationListenerService() {
         }
     }
 
+    private val movedChats = LinkedHashMap<String, Long>()
+
+    /**
+     * A chat that has a stable id takes over what was saved under its old name-based key (pauses, first-message marks,
+     * opt-outs), once per chat. After that a rename no longer resets them.
+     */
+    private fun moveToStableKey(chat: Conversation) {
+        if (chat.id == null || chat.key in movedChats) return
+        remember(movedChats, chat.key, 1L)
+        saved.moveChat(chat.legacyKey, chat.key)
+        val chats = optedOut()
+        if (chats.rename(chat.legacyKey, chat.key)) saveOptedOut(chats)
+    }
+
     private var optedOutChats: OptOuts? = null
 
     /** The chats that opted out. Read once, then kept; all notifications run on one thread. */
@@ -325,7 +340,11 @@ class ReplyListener : NotificationListenerService() {
                 } else {
                     val number = sender.uri?.takeIf { it.length <= Rule.MAX_NAME_ENTRY }?.let(Uri::parse)?.takeIf { it.scheme == "tel" }
                         ?.schemeSpecificPart?.let(RuleEngine::phoneNumber)
-                    latest to Conversation(group, if (group) title?.toString() else null, name?.toString(), number, ChatPackages.kind(packageName)?.name)
+                    val id = (NotificationCompat.getShortcutId(notification) ?: NotificationCompat.getLocusId(notification)?.id)
+                        ?.takeIf { it.isNotBlank() && it.length <= Conversation.MAX_ID }
+                    latest to Conversation(
+                        group, if (group) title?.toString() else null, name?.toString(), number, ChatPackages.kind(packageName)?.name, id,
+                    )
                 }
             }
         } catch (_: RuntimeException) {
