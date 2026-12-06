@@ -387,26 +387,6 @@ class AppViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Saves the open rule, since a follow-up needs a stored parent, then opens a new follow-up.
-     * Its keyword is the next number, ready for a numbered menu.
-     */
-    fun addFollowUp() {
-        val parent = validated() ?: return
-        val settings = state.value.settings
-        if (settings.rules.size + (if (settings.rules.none { it.id == parent.id }) 2 else 1) > Rule.MAX_RULES) return
-        if (state.value.depth >= Rule.MAX_DEPTH) return
-        val next = (RuleTree.children(settings.rules, parent.id).size + 1).toString()
-        val child = Rule(
-            id = UUID.randomUUID().toString(),
-            parentId = parent.id,
-            kind = TriggerKind.TEXT,
-            matchType = MatchType.EXACT,
-            trigger = next,
-        )
-        persist(settings.copy(rules = upsert(settings.rules, parent))) { s -> s.copy(stack = openFollowUp(s.stack, parent, child)) }
-    }
-
-    /**
      * Adds a follow-up, or changes the follow-up [id], from the quick form: what the person sends and
      * the reply. Only the first reply is edited here, so extra replies set in the full editor stay.
      * The open rule is saved first, since a follow-up needs a stored parent. Returns false when the
