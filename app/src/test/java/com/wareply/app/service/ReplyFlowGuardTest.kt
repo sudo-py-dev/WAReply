@@ -68,7 +68,7 @@ class ReplyFlowGuardTest {
         val listener = source("service/ReplyListener.kt")
         assertTrue(listener.contains("NotificationCompat.getShortcutId(notification)"))
         assertTrue(listener.contains("NotificationCompat.getLocusId(notification)"))
-        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("allowed(chat.key)"))
+        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("guard.check(chat.key"))
     }
 
     @Test fun `a cut-short reply is logged with how many parts went out`() {
