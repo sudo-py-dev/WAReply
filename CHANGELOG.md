@@ -2,6 +2,15 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.1-beta.1
+
+### Fixed
+- A reply you just sent is saved to the history before the app moves on, so killing the app right after a reply cannot make a chat get answered twice.
+- Replies waiting to be sent stay counted until their mark is stored, and a Google Sheet is never downloaded twice at the same moment.
+
+### Changed
+- Everything from 0.1.1-alpha.1, with no other changes.
+
 ## 0.1.1-alpha.1
 
 ### Changed
