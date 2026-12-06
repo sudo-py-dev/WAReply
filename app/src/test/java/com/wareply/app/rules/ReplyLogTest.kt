@@ -23,6 +23,13 @@ class ReplyLogTest {
         assertEquals(26L, entries.last().at)
     }
 
+    @Test fun aFallbackReplyIsKeptAndOlderEntriesReadAsNormalReplies() {
+        val fallback = LogEntry(5, "Dana", outcome = Outcome.REPLIED, ruleName = "AI", fallback = true)
+        assertTrue(ReplyLog.decode(ReplyLog.encode(listOf(fallback))).single().fallback)
+        // Entries written before the flag existed have no such field.
+        assertFalse(ReplyLog.decode("""[{"at":4,"chat":"Dana","outcome":"REPLIED"}]""").single().fallback)
+    }
+
     @Test fun encodingRoundTrips() {
         val original = listOf(
             LogEntry(3, "Team", group = true, outcome = Outcome.NO_RULE, verdict = Verdict.NO_TEXT_MATCH),

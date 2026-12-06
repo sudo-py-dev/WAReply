@@ -27,9 +27,10 @@ class ManifestTest {
         assertFalse(config.contains("src=\"user\""))
     }
 
-    @Test fun `the app asks for no more than two permissions and does not back up`() {
+    // WAKE_LOCK holds the CPU only while a delayed reply waits; Android grants it at install without asking.
+    @Test fun `the app asks for no more than these three permissions and does not back up`() {
         val permissions = Regex("<uses-permission android:name=\"([^\"]+)\"").findAll(manifest).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET"), permissions)
+        assertEquals(setOf("android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET", "android.permission.WAKE_LOCK"), permissions)
         assertTrue(manifest.contains("android:allowBackup=\"false\""))
     }
 

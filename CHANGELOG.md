@@ -48,6 +48,11 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - A sender WhatsApp shows as "~Name" is treated as not saved, and a leading "~" or spaces no longer fool the number check.
 - A change to the opted-out list is seen by the next notification at once, without restarting the service.
 - The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
+- A delayed reply, and the pause between the parts of a multi-part reply, now take the time you set while the screen is off. Before, the wait stopped while the phone slept, so a one-minute delay could turn into many minutes. WAReply keeps the phone awake only while a reply waits (the new Wake lock permission, granted at install).
+- The delay is counted from the incoming message. Time spent waiting on a web server, AI, Google Sheet or Dialogflow is no longer added on top of it.
+- A slow or unreachable reply log address no longer holds up web, AI, sheet or Dialogflow replies: log copies have their own queue and are skipped when it is full.
+- The reply log marks replies where the online source did not answer and your written reply was sent instead. Before, they looked like normal replies.
+- Web server headers (which often hold a token) are stored encrypted with the phone's Keystore key, like the AI key. Headers saved by an earlier version are encrypted on first start. On a phone whose Keystore does not work they are not stored.
 
 ## 0.1.2
 

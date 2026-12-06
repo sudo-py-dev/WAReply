@@ -34,12 +34,17 @@ class SafeWorker(private val executor: Executor = shared) {
         private const val THREADS = 2
         private const val QUEUE = 16
 
-        private val shared: Executor by lazy {
+        private val shared: Executor by lazy { pool("WAReply network", THREADS, QUEUE) }
+
+        /**
+         * A pool of [threads] daemon threads that end when idle. Work beyond [queue] waiting tasks is
+         * refused at once, so [run] answers with the fallback instead of waiting behind it.
+         */
+        fun pool(name: String, threads: Int, queue: Int): Executor =
             ThreadPoolExecutor(
-                THREADS, THREADS, 30L, TimeUnit.SECONDS, ArrayBlockingQueue(QUEUE),
-                { task -> Thread(task, "WAReply network").apply { isDaemon = true } },
+                threads, threads, 30L, TimeUnit.SECONDS, ArrayBlockingQueue(queue),
+                { task -> Thread(task, name).apply { isDaemon = true } },
                 ThreadPoolExecutor.AbortPolicy(),
             ).apply { allowCoreThreadTimeOut(true) }
-        }
     }
 }

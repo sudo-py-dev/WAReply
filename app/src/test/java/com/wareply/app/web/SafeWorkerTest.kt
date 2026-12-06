@@ -36,6 +36,28 @@ class SafeWorkerTest {
     }
 
     @Test
+    fun aFullPoolAnswersWithTheFallbackAtOnceInsteadOfWaiting() {
+        val pool = SafeWorker.pool("test pool", threads = 1, queue = 1)
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val started = java.util.concurrent.CountDownLatch(1)
+        val worker = SafeWorker(pool)
+        try {
+            worker.run("fallback", {
+                started.countDown()
+                gate.await()
+                "busy"
+            }) {}
+            started.await()
+            worker.run("fallback", { "queued" }) {}
+            var got: String? = null
+            worker.run("fallback", { "answer" }) { got = it }
+            assertEquals("fallback", got)
+        } finally {
+            gate.countDown()
+        }
+    }
+
+    @Test
     fun runsTheWorkOnTheExecutorNotTheCaller() {
         val queued = ArrayList<Runnable>()
         var got: String? = null

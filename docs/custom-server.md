@@ -55,6 +55,7 @@ If the answer is anything else, WAReply sends the rule's own written replies ins
 - The address must start with `https://`. It cannot contain a user name or password.
 - Redirects are never followed. Answer from the address you entered.
 - To prove a request came from your phone, add a header in the rule, one `Name: value` per line, such as `Authorization: Bearer your-token`. Up to 10 headers. `Host`, `Content-Type`, `Content-Length`, `Transfer-Encoding`, `Connection` and `Expect` are set by WAReply and cannot be changed.
+- On the phone, headers are stored encrypted with a key from the Android Keystore, like the AI key. If the phone's Keystore does not work they are not stored, so set them again after fixing it.
 - Headers are never written into a backup file. Importing a backup removes the address and the headers, so a file from someone else cannot send your messages anywhere.
 - Limits: 8 seconds to connect, 8 seconds of silence, 15 seconds in total, and an answer of at most 16 KB.
 - Your server sees the messages you route to it. Use an address you control, and keep its token private.
