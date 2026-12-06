@@ -6,7 +6,6 @@ package com.wareply.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ShortText
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Bolt
@@ -280,14 +278,10 @@ private fun ReplyTypePill(rule: Rule, kind: ReplyKind, change: ((Rule) -> Rule) 
     }
 }
 
-/** The quiet actions under the reply fields: insert a placeholder and format at the start, add a reply at the end. */
+/** The quiet actions under the reply fields: insert a placeholder and format at the start, then a row to add a reply. */
 @Composable
 private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onFormat: (Format) -> Unit, onAdd: () -> Unit) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onInsert, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                 Icon(Icons.Outlined.DataObject, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -296,13 +290,7 @@ private fun ReplyTools(canAdd: Boolean, onInsert: () -> Unit, onFormat: (Format)
             }
             FormatMenu(onFormat)
         }
-        if (canAdd) {
-            TextButton(onClick = onAdd, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                Text(stringResource(R.string.add_reply))
-            }
-        }
+        if (canAdd) AddButton(stringResource(R.string.add_reply), onAdd, Modifier.fillMaxWidth())
     }
 }
 
