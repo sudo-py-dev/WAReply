@@ -17,6 +17,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Settings > Reply safeguards > Opted-out chats: see the chats that opted out with your stop word and when, let one back in, or clear the list after a confirmation. Backup files still hold rules only, so the list is not in them (see PRIVACY.md).
 
 ### Fixed
+- A sender WhatsApp shows as "~Name" is now treated as not saved, and a leading "~" or spaces no longer fool the number check.
+- When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set may now reply to senders the sender setting used to skip.
 - When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
 - A chat id is now tied to the chat app: the same id from WhatsApp and WhatsApp Business is two chats.
 - The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
