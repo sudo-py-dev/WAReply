@@ -76,6 +76,7 @@ private fun Outcome.label(): Int = when (this) {
     Outcome.EXCEPTION -> R.string.outcome_exception
     Outcome.FILTERED -> R.string.outcome_filtered
     Outcome.OPTED_OUT -> R.string.outcome_opted_out
+    Outcome.PARTIAL_REPLY -> R.string.outcome_partial
 }
 
 private fun Verdict.label(): Int = when (this) {
@@ -150,7 +151,7 @@ private fun LogRow(entry: LogEntry) {
     val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
     val (icon, accent) = when (entry.outcome) {
         Outcome.REPLIED -> Icons.Outlined.CheckCircle to Accent.ORGANIZE
-        Outcome.NO_REPLY_BUTTON -> Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT
+        Outcome.NO_REPLY_BUTTON, Outcome.PARTIAL_REPLY -> Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT
         else -> Icons.Outlined.Info to Accent.ACTION
     }
     Row(
@@ -168,12 +169,13 @@ private fun LogRow(entry: LogEntry) {
                 style = MaterialTheme.typography.labelLarge,
                 color = when (entry.outcome) {
                     Outcome.REPLIED -> MaterialTheme.colorScheme.primary
-                    Outcome.NO_REPLY_BUTTON -> MaterialTheme.colorScheme.error
+                    Outcome.NO_REPLY_BUTTON, Outcome.PARTIAL_REPLY -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
             )
             entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, "\u2068$it\u2069")) }
             entry.verdict?.let { Hint(stringResource(it.label())) }
+            if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
             Hint(time)
         }
     }

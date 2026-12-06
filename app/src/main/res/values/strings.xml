@@ -790,4 +790,6 @@
     <string name="automation_step_macro_event">Add a macro with the trigger Intent Received.</string>
     <string name="automation_step_event_action">Set its action to the one shown above.</string>
     <string name="automation_step_event_extras">Your task can read the extras listed above by their names.</string>
+    <string name="outcome_partial">No reply: only part of the reply was sent</string>
+    <string name="log_parts_sent">%1$d of %2$d messages were sent before WhatsApp withdrew the Reply button</string>
 </resources>

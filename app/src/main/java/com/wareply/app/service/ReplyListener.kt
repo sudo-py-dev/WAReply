@@ -25,6 +25,7 @@ import com.wareply.app.automation.Automation
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.LogEntry
+import com.wareply.app.rules.MultiPartReply
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptCommand
 import com.wareply.app.rules.OptOut
@@ -235,7 +236,8 @@ class ReplyListener : NotificationListenerService() {
                     onDrop = { release() },
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
-                    if (live() && send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))) {
+                    val gaps = RuleEngine.gaps(rule, texts.size, Random.Default)
+                    if (live() && send(action, Reply(event.packageName, chat, chatLabel, rule), texts, 0, worker, session, gaps)) {
                         history.commit(hold)
                         guard.sent(chat.key, SystemClock.elapsedRealtime())
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
@@ -421,7 +423,7 @@ class ReplyListener : NotificationListenerService() {
     /** Hands one reply to WhatsApp and schedules the rest. False when it could not be handed over. */
     private fun send(
         action: ReplyAction,
-        ruleId: String,
+        reply: Reply,
         texts: List<String>,
         index: Int,
         worker: Handler,
@@ -429,19 +431,33 @@ class ReplyListener : NotificationListenerService() {
         gaps: List<Long>,
     ): Boolean {
         if (index >= texts.size || !hasAccess(session) || !store.read().enabled) return false
+        val used = MultiPartReply<ReplyAction>({ current, part -> handOver(current, texts[part]) }, { freshAction(reply) }).send(action, index)
+        if (used == null) {
+            if (index > 0) {
+                val rule = ReplyLog.label(ruleLabel(reply.rule))
+                val entry = LogEntry(System.currentTimeMillis(), reply.label, reply.chat.group, Outcome.PARTIAL_REPLY, rule, null, index, texts.size)
+                log.add(entry)
+            }
+            return false
+        }
+        // One answer counts once, however many messages it sends.
+        if (index == 0) stats.recordReplied(reply.rule.id)
+        if (index + 1 < texts.size && session === this.session) {
+            worker.postDelayed({
+                send(used, reply, texts, index + 1, worker, session, gaps)
+            }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
+        }
+        return true
+    }
+
+    /** Sends one text through the reply action. False when the chat app withdrew the action. */
+    private fun handOver(action: ReplyAction, text: String): Boolean {
         try {
             val intent = Intent()
-            val results = Bundle().apply { putCharSequence(action.input.resultKey, texts[index]) }
+            val results = Bundle().apply { putCharSequence(action.input.resultKey, text) }
             RemoteInput.addResultsToIntent(arrayOf(action.input), intent, results)
             RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
             action.target.send(this, 0, intent)
-            // One answer counts once, however many messages it sends.
-            if (index == 0) stats.recordReplied(ruleId)
-            if (index + 1 < texts.size && session === this.session) {
-                worker.postDelayed({
-                    send(action, ruleId, texts, index + 1, worker, session, gaps)
-                }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
-            }
             return true
         } catch (_: PendingIntent.CanceledException) {
             // WhatsApp withdrew the action before the reply could be sent.
@@ -452,6 +468,20 @@ class ReplyListener : NotificationListenerService() {
         }
         return false
     }
+
+    /** The reply action of the chat's current notification, for when the one used so far was replaced. Null if there is none. */
+    private fun freshAction(reply: Reply): ReplyAction? = try {
+        activeNotifications.orEmpty()
+            .filter { it.packageName == reply.packageName && read(it.packageName, it.notification)?.second?.key == reply.chat.key }
+            .firstNotNullOfOrNull { replyAction(it.packageName, it.notification) }
+    } catch (_: SecurityException) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    /** What the later parts of a reply need to find the chat again and to log. */
+    private class Reply(val packageName: String, val chat: Conversation, val label: String, val rule: Rule)
 
     private class ReplyAction(val target: PendingIntent, val input: RemoteInput)
 
