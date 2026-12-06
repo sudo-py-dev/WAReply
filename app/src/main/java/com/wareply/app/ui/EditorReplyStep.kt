@@ -213,7 +213,7 @@ private fun ReplyKind.title(): String = stringResource(
     },
 )
 
-private fun ReplyKind.icon(): ImageVector = when (this) {
+internal fun ReplyKind.icon(): ImageVector = when (this) {
     ReplyKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
     ReplyKind.AI -> Icons.Outlined.AutoAwesome
     ReplyKind.SHEET -> Icons.Outlined.TableChart
