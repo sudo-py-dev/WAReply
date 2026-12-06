@@ -833,4 +833,7 @@
     <string name="home_status_off">האוטומציה כבויה</string>
     <string name="home_status_last">אחרון: %1$s, %2$s</string>
     <string name="home_status_none">עדיין אין הודעות</string>
+    <string name="today_title">היום</string>
+    <string name="today_replied">נענו: %1$d</string>
+    <string name="today_empty">עוד אין פעילות היום</string>
 </resources>
