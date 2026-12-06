@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -22,6 +25,11 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
+/** Whether the rule list shows the pattern. Settings > Appearance changes it; the choice is kept in [com.wareply.app.AppPrefs.doodle]. */
+object DoodleSetting {
+    var on by mutableStateOf(false)
+}
+
 /** How strong the pattern's ink is. It was 0.06; Eli asked for it quieter. */
 internal const val DOODLE_ALPHA = 0.04f
 
@@ -30,9 +38,14 @@ internal const val DOODLE_ALPHA = 0.04f
  * To remove it, replace the call with a plain Box.
  */
 @Composable
-fun DoodleBackground(modifier: Modifier = Modifier, contentAlignment: Alignment = Alignment.TopStart, content: @Composable BoxScope.() -> Unit) {
+fun DoodleBackground(
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    enabled: Boolean = true,
+    content: @Composable BoxScope.() -> Unit,
+) {
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DOODLE_ALPHA)
-    Box(modifier.drawBehind { drawDoodles(ink) }, contentAlignment = contentAlignment, content = content)
+    Box(if (enabled) modifier.drawBehind { drawDoodles(ink) } else modifier, contentAlignment = contentAlignment, content = content)
 }
 
 private fun DrawScope.drawDoodles(ink: Color) {

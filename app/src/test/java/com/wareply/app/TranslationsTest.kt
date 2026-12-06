@@ -51,4 +51,19 @@ class TranslationsTest {
             assertTrue("${folder.name}: no em dashes in UI text", strings.values.none { '—' in it })
         }
     }
+
+    /** Text written for the list-redesign screens must really be Hebrew and Arabic, not the English left in place. */
+    @Test fun newHomeStringsAreWrittenInTheRightScript() {
+        val prefixes = listOf(
+            "trigger_chip_", "badge_", "home_status_", "today_", "opted_out_", "reorder_handle", "doodle_setting",
+            "log_why", "preview_title", "rule_switch_turn_",
+        )
+        val scripts = mapOf("values-iw" to Regex("[\\u0590-\\u05FF]"), "values-ar" to Regex("[\\u0600-\\u06FF]"))
+        for ((folder, script) in scripts) {
+            val (strings, _) = catalog(folder)
+            val checked = strings.filterKeys { key -> prefixes.any { key.startsWith(it) } }
+            assertTrue("$folder: no new strings found", checked.isNotEmpty())
+            for ((key, value) in checked) assertTrue("$folder/$key is not in its own script", script.containsMatchIn(value))
+        }
+    }
 }
