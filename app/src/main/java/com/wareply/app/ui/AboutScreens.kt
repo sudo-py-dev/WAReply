@@ -130,6 +130,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
             Hint(stringResource(if (Updates.enabled) R.string.privacy_network_github else R.string.privacy_network_store))
             PrivacyFact(stringResource(R.string.privacy_web_title), stringResource(R.string.privacy_web))
             PrivacyFact(stringResource(R.string.privacy_ai_title), stringResource(R.string.privacy_ai))
+            PrivacyFact(stringResource(R.string.privacy_dialogflow_title), stringResource(R.string.privacy_dialogflow))
             PrivacyFact(stringResource(R.string.privacy_sheets_title), stringResource(R.string.privacy_sheets))
             PrivacyFact(stringResource(R.string.privacy_webhook_title), stringResource(R.string.privacy_webhook))
         }

@@ -57,6 +57,7 @@ enum class Page {
     ABOUT,
     CRASH_REPORT,
     AI,
+    DIALOGFLOW,
     PRIVACY,
     LICENSES,
     WIZARD,

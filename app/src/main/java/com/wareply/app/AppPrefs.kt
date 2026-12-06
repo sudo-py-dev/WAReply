@@ -202,6 +202,32 @@ class AppPrefs(context: Context) {
             }
         }
 
+    /**
+     * The user's Dialogflow service account (client email, private key, project). Sealed with the
+     * Keystore key like the AI key, never backed up or logged, and not stored at all when the Keystore
+     * is unusable. Setting null removes it.
+     */
+    internal var dialogflowAccount: com.wareply.app.web.Dialogflow.Account?
+        get() = synchronized(dialogflowLock) {
+            val sealed = preferences.getString(DIALOGFLOW_SEALED, null) ?: return@synchronized null
+            val plain = KeystoreKey.get()?.let { SecretBox.open(it, sealed) } ?: return@synchronized null
+            com.wareply.app.web.Dialogflow.parseAccount(plain)
+        }
+        set(value) = synchronized(dialogflowLock) {
+            val sealed = value?.let { KeystoreKey.get()?.let { key -> SecretBox.seal(key, com.wareply.app.web.Dialogflow.encode(value)) } }
+            preferences.edit { if (sealed == null) remove(DIALOGFLOW_SEALED) else putString(DIALOGFLOW_SEALED, sealed) }
+            com.wareply.app.web.DialogflowClient.forget()
+        }
+
+    /** The language code Dialogflow gets with each question, such as "en" or "he". */
+    var dialogflowLanguage: String
+        get() = preferences.getString(DIALOGFLOW_LANGUAGE, null)?.takeIf(com.wareply.app.web.Dialogflow::validLanguage)
+            ?: com.wareply.app.web.Dialogflow.DEFAULT_LANGUAGE
+        set(value) = preferences.edit { putString(DIALOGFLOW_LANGUAGE, value.trim()) }
+
+    internal fun dialogflowConfig(): com.wareply.app.web.DialogflowConfig? =
+        dialogflowAccount?.let { com.wareply.app.web.DialogflowConfig(it, dialogflowLanguage) }
+
     fun newToken(): String {
         val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
         return com.wareply.app.automation.Automation.tokenFrom(bytes).also { automationToken = it }
@@ -209,6 +235,9 @@ class AppPrefs(context: Context) {
 
     private companion object {
         val aiLock = Any()
+        val dialogflowLock = Any()
+        const val DIALOGFLOW_SEALED = "dialogflow_account_sealed"
+        const val DIALOGFLOW_LANGUAGE = "dialogflow_language"
         const val THEME_MODE = "theme_mode"
         const val LANGUAGE = "language"
         const val AI_KEY_HOST = "ai_key_host"
