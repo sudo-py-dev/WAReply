@@ -225,6 +225,7 @@
     <string name="follow_up_answer_hint">בדרך כלל מספר או מילה קצרה, כמו 1 או כן</string>
     <string name="follow_up_replies">WAReply עונה</string>
     <string name="follow_up_delete">מחיקה</string>
+    <string name="advanced">מתקדם</string>
     <string name="goto_switch">להשתמש בתשובות של כלל אחר</string>
     <string name="goto_switch_desc">למשל, כדי לחזור לתפריט הראשי</string>
     <string name="time_limit">מגבלת זמן</string>
