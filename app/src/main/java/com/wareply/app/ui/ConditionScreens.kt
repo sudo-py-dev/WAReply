@@ -36,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -201,7 +200,7 @@ private fun ChatList(
             keyboardActions = KeyboardActions(onDone = { addTyped() }),
         )
         HintRow(hint, title, stringResource(R.string.who_lists_help))
-        OutlinedButton(
+        TextButton(
             onClick = pick, enabled = !full,
             modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
@@ -401,11 +400,11 @@ private fun TimeWindow(
             }
             if (!allDay) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    OutlinedButton(onClick = { onEdit(true) }, contentPadding = UiSize.buttonPadding) {
+                    TextButton(onClick = { onEdit(true) }, contentPadding = UiSize.buttonPadding) {
                         Text(formatMinute(window.start, locale), style = MaterialTheme.typography.titleMedium)
                     }
                     Text("–", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = { onEdit(false) }, contentPadding = UiSize.buttonPadding) {
+                    TextButton(onClick = { onEdit(false) }, contentPadding = UiSize.buttonPadding) {
                         Text(formatMinute(window.end, locale), style = MaterialTheme.typography.titleMedium)
                     }
                 }
@@ -572,7 +571,7 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
                 }
             }
             if (choice == PauseChoice.UNTIL) {
-                OutlinedButton(onClick = { pickingTime = true }, contentPadding = UiSize.buttonPadding) {
+                TextButton(onClick = { pickingTime = true }, contentPadding = UiSize.buttonPadding) {
                     Text(stringResource(R.string.pause_until_value, formatMinute(rule.pauseUntil.coerceAtLeast(0), locale)))
                 }
             }

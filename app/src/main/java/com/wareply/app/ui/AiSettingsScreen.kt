@@ -36,12 +36,12 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -174,7 +174,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             )
         }
         val canTest = key.isNotBlank() && model.isNotBlank() && WebReply.validUrl(endpoint) && test != AiTest.Running
-        FilledTonalButton(
+        TextButton(
             onClick = {
                 test = AiTest.Running
                 val address = endpoint
