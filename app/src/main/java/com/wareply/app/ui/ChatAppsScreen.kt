@@ -4,6 +4,7 @@ package com.wareply.app.ui
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +29,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
@@ -94,7 +98,7 @@ fun ChatAppsScreen(vm: AppViewModel) {
                         stringResource(R.string.chat_apps_whatsapp),
                         stringResource(R.string.chat_apps_whatsapp_info),
                         sources.whatsapp,
-                        leading = { PackageIcon(whatsapp) },
+                        leading = { PackageIcon(whatsapp, Icons.Outlined.Smartphone) },
                     ) { change(sources.copy(whatsapp = it)) }
                 },
                 {
@@ -103,7 +107,7 @@ fun ChatAppsScreen(vm: AppViewModel) {
                         stringResource(R.string.chat_apps_business),
                         stringResource(R.string.chat_apps_business_info),
                         sources.business,
-                        leading = { PackageIcon(business) },
+                        leading = { PackageIcon(business, Icons.Outlined.Business) },
                     ) { change(sources.copy(business = it)) }
                 },
             ),
@@ -132,7 +136,7 @@ private fun InstalledPackageRow(app: InstalledChatApp) {
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PackageIcon(app)
+        PackageIcon(app, Icons.Outlined.Apps)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
             Text(app.label, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
             Hint(ltr(app.packageName))
@@ -141,8 +145,20 @@ private fun InstalledPackageRow(app: InstalledChatApp) {
 }
 
 @Composable
-private fun PackageIcon(app: InstalledChatApp?) {
-    Box(Modifier.size(UiSize.listIconSize)) {
-        if (app != null) Image(app.icon, contentDescription = null, modifier = Modifier.fillMaxSize())
+private fun PackageIcon(app: InstalledChatApp?, fallback: ImageVector) {
+    Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
+        if (app != null) {
+            Image(app.icon, contentDescription = null, modifier = Modifier.fillMaxSize())
+        } else {
+            // The app is not installed, so there is no icon to read: draw a plain tile so the rows line up.
+            Box(
+                Modifier.fillMaxSize().clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(fallback, contentDescription = null, modifier = Modifier.fillMaxSize(FALLBACK_GLYPH), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
+
+private const val FALLBACK_GLYPH = 0.6f

@@ -21,10 +21,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The system's phone-number picker; returns the picked row, or null when cancelled. */
+/**
+ * The system's phone-number picker; returns the picked row, or null when cancelled. The intent names only the phone
+ * contact type, with no data URI, so only apps that pick contacts can answer it and no file picker is offered.
+ */
 private class PickPhone : ActivityResultContract<Unit, Uri?>() {
     override fun createIntent(context: Context, input: Unit) =
-        Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+        Intent(Intent.ACTION_PICK).setType(ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE)
 
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
         intent?.data?.takeIf { resultCode == Activity.RESULT_OK }
