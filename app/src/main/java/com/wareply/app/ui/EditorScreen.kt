@@ -279,7 +279,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Box(Modifier.padding(horizontal = Space.l)) { ConditionRows(rule, state, vm) }
+                Column(Modifier.padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) { ConditionRows(rule, state, vm) }
             }
         }
     }
