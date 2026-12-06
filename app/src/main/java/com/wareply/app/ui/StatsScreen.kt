@@ -91,7 +91,7 @@ private const val TOP_RULES = 5
 
 @Composable
 fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
-    val stats = state.stats ?: Stats()
+    val stats = state.stats ?: state.statsCache ?: Stats()
     val today = LocalDate.now()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     // The system picker chooses where the file goes, so an existing file is never overwritten silently.

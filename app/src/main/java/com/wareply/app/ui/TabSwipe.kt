@@ -78,5 +78,5 @@ internal fun TabPager(pager: PagerState, current: Page, onSelect: (Page) -> Unit
             if (tab != latestCurrent) latestSelect(tab)
         }
     }
-    HorizontalPager(state = pager, key = { TabSwipe.order[it] }) { index -> content(TabSwipe.order[index]) }
+    HorizontalPager(state = pager, beyondViewportPageCount = 1, key = { TabSwipe.order[it] }) { index -> content(TabSwipe.order[index]) }
 }
