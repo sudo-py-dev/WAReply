@@ -16,11 +16,8 @@
     <string name="status_off">Off</string>
     <string name="switch_on">On</string>
     <string name="access_title">Notification access is off</string>
-    <string name="access_needed">Allow access so WAReply can answer WhatsApp messages.</string>
     <string name="access_allow">Allow access</string>
-    <string name="rules_empty_title">Set up your first auto-reply</string>
-    <string name="rules_empty">Pick what you need below. You can change everything later.</string>
-    <string name="start_blank">Start from scratch</string>
+    <string name="start_blank">Create your own rule</string>
     <string name="rule_limit">Rule limit reached (%d).</string>
     <string name="rule_on">On</string>
     <string name="rule_off">Off</string>
