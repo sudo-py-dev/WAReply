@@ -2,6 +2,30 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## 0.1.2
+
+### Added
+- Swipe left and right on the main screen to move between Home, Statistics and Settings. It is a pager: the page follows your finger and snaps into place.
+- Dialogflow ES reply type: a rule can send the message to your own Dialogflow ES agent and reply with its answer. Add your service account file in Settings, pick a language and press Test. The account is stored sealed on the phone and is never included in backups.
+- AI replies: once the key is added, the settings page lists the models the key can use and lets you pick one. Typing a model still works.
+- Automation pages with the Tasker and MacroDroid commands and events that WAReply supports.
+- A guide for the custom server option (docs/custom-server.md) and a small example server to run locally (examples/custom-server).
+
+### Changed
+- A new look in the chat-app style: flat rows that run edge to edge, a quieter doodle background with more shapes, a darker palette, a round add button, and one dialog style everywhere.
+- Home: a two-step setup checklist and one starter list for the first rule. Back from a starter returns to Home, and "Start from scratch" opens a blank rule.
+- Rule rows are formatted more clearly.
+- Follow-ups open in place with an Advanced section: how their answer is matched, the wait before replying and the time limit. Adding a reply is a plus row.
+- Cards, banners and the add button on Home fade and move with the same motion as the rules.
+- The notification icon is the WAReply mark, sized to fill the status bar icon.
+- Cold start: no orange banner flash, and the first window is dark in dark mode.
+- Tests now run the custom server request and answer code against a real local server.
+
+### Fixed
+- A reply you just sent is saved to the history before the app moves on, so killing the app right after a reply cannot make a chat get answered twice.
+- Replies waiting to be sent stay counted until their mark is stored, and a Google Sheet is never downloaded twice at the same moment.
+- Swiping quickly between tabs no longer makes a page jump back.
+
 ## 0.1.2-alpha.1
 
 ### Added

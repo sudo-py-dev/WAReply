@@ -16,7 +16,7 @@ Android 9+ · Open source · No ads or WAReply account
 
 ## Install
 
-1. Open [GitHub Releases](https://github.com/sudo-py-dev/WAReply/releases) on your phone and select the newest release. WAReply is currently in alpha, so releases are marked **Pre-release**.
+1. Open [GitHub Releases](https://github.com/sudo-py-dev/WAReply/releases) on your phone and select the newest release. Releases of alpha and beta builds are marked **Pre-release**.
 2. Under **Assets**, download `WAReply-<version>.apk` for the GitHub build. Its matching `.sha256` file is available to verify the download.
 3. Open the APK. If Android asks, allow your browser or file manager to install apps from that source.
 
