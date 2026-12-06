@@ -29,7 +29,9 @@ class HistoryStore(
 
     override fun isNewChat(chatKey: String): Boolean = synchronized(lock) {
         separateMarks()
-        !marks.contains(SEEN + hash(chatKey))
+        val seen = SEEN + hash(chatKey)
+        // Until the move to the marks store has succeeded, a mark may still be in the old file; never greet such a chat again.
+        !marks.contains(seen) && !preferences.contains(seen)
     }
 
     override fun lastReply(ruleId: String, chatKey: String): Long? = synchronized(lock) {
