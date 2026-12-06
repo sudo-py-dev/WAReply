@@ -35,7 +35,7 @@ WAReply checks rules from top to bottom and uses the first match. Put specific r
 - **Choose what triggers a reply.** Match a keyword or pattern, answer every message, or greet a chat the first time it writes.
 - **Choose who gets a reply and when.** Filter contacts or groups, set active hours, add a delay, or pause replies in a chat.
 - **Build a numbered menu.** Send “1 for hours, 2 for directions,” then use **Follow-up rules** to add a keyword for each number. A follow-up applies in the same chat after the menu reply, within the time limit you set.
-- **Connect an online reply source.** Use an AI provider with your own key, a web endpoint, or a Google Sheet.
+- **Connect an online reply source.** Use an AI provider with your own key, a web endpoint ([how your server connects](docs/custom-server.md)), or a Google Sheet.
 - **Manage your rules.** Back up and restore your rules, track reply counts, and use light or dark mode in English, Hebrew, or Arabic.
 
 ## Troubleshooting
