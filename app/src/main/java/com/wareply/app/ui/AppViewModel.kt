@@ -121,6 +121,8 @@ data class UiState(
     val notice: Notice? = null,
     /** Statistics, loaded while the statistics page is open. */
     val stats: Stats? = null,
+    /** The last statistics read, kept while the statistics page is closed so swiping to it shows numbers at once. */
+    val statsCache: Stats? = null,
     /** Rules read from a backup file, waiting for the user to choose Replace or Add. */
     val pendingRestore: List<Rule>? = null,
     /** Settings and its sub-pages, opened from the rule list. */
@@ -206,6 +208,7 @@ class AppViewModel @JvmOverloads constructor(
             saves.reload(settings)
             state.update { it.copy(loaded = true, settings = settings, setupFinished = finished) }
         }
+        refreshStats()
     }
 
     /** Hides the first-run checklist for good, once every step is done. */
@@ -476,7 +479,7 @@ class AppViewModel @JvmOverloads constructor(
             Page.STATS -> {
                 // The tab is current at once, with empty numbers until the saved ones arrive, so the pager and
                 // the selected tab never disagree while a fast swipe is still settling.
-                state.update { it.copy(screens = emptyList(), stats = it.stats ?: Stats()) }
+                state.update { it.copy(screens = emptyList(), stats = it.stats ?: it.statsCache ?: Stats()) }
                 openStats()
             }
 
@@ -484,18 +487,21 @@ class AppViewModel @JvmOverloads constructor(
         }
     }
 
-    fun openStats() {
+    fun openStats() = refreshStats()
+
+    /** Reads the saved numbers into the cache, and into the open page if the statistics tab is still the one open. */
+    private fun refreshStats() {
         viewModelScope.launch {
             val stats = withContext(io) { statsStore.read() }
-            // Only while the statistics tab is still the one open; a late read must not bring it back.
-            state.update { if (it.stack.isEmpty() && it.stats != null) it.copy(stats = stats) else it }
+            // A late read must not bring the page back after the user left it.
+            state.update { if (it.stack.isEmpty() && it.stats != null) it.copy(stats = stats, statsCache = stats) else it.copy(statsCache = stats) }
         }
     }
 
     fun resetStats() {
         viewModelScope.launch {
             withContext(io) { statsStore.clear() }
-            state.update { if (it.stats != null) it.copy(stats = Stats()) else it }
+            state.update { if (it.stats != null) it.copy(stats = Stats(), statsCache = Stats()) else it.copy(statsCache = Stats()) }
         }
     }
 
