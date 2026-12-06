@@ -310,6 +310,7 @@ private fun SearchBar(
                         onClick = { filterOpen = true },
                         modifier = Modifier.semantics { stateDescription = filterLabel },
                         shape = MaterialTheme.shapes.medium,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                             contentColor = if (active) {
@@ -403,6 +404,7 @@ private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
     val canAdd = current + count <= Rule.MAX_RULES
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = vm::cancelRestore,
         icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
         title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
