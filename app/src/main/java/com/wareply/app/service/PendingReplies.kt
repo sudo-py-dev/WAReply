@@ -155,7 +155,7 @@ object PendingReplies {
         )
         val seconds = ((delayMillis + 999) / 1000).toInt()
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_wareply_glyph)
+            .setSmallIcon(R.drawable.ic_stat_wareply)
             .setContentTitle(context.getString(R.string.pending_title, chatLabel))
             .setContentText(preview.take(MAX_PREVIEW))
             .setSubText(context.getString(R.string.pending_in, context.resources.getQuantityString(R.plurals.seconds, seconds, seconds)))

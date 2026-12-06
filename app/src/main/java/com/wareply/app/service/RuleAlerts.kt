@@ -32,7 +32,7 @@ object RuleAlerts {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_wareply_glyph)
+            .setSmallIcon(R.drawable.ic_stat_wareply)
             .setContentTitle(context.getString(R.string.rule_alert_title, ruleLabel))
             .setContentText(context.getString(R.string.rule_alert_text, chatLabel))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

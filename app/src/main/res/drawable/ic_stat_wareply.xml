@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification mark: the app glyph cropped to its own bounds so it fills the 24dp status bar
+     icon. The launcher glyph keeps a wide safe zone, which made it draw small and read as a plain
+     rounded square here. Single white shape, the bolt is a cut-out, alpha only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="52" android:viewportHeight="52">
+    <group android:translateX="-28" android:translateY="-29">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M44,30H64A14,14 0 0 1 78,44V56A14,14 0 0 1 64,70H47L38.2,77.6Q35,80.2 35,76.2V68.5Q30,65 30,56V44A14,14 0 0 1 44,30Z M57.5,37L45,52H52.5L50,63L63,48H55.5Z" />
+    </group>
+</vector>
