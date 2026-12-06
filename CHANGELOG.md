@@ -5,6 +5,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- Home has a Today card with the replies sent today and the last three log entries. Messages with no Reply button, a pause or the rate limit are marked in red. Tap it to open the reply log.
+- Search and the on/off filter on Home appear once there are six or more rules.
 - Home has a status card: it says whether replies are working, shows the last logged message, and holds the automation switch. When notification access is lost the card turns red and a tap reconnects the service or opens the access page. The switch is no longer in the top bar.
 - Settings > Appearance > Doodle background: the faint pattern behind the rule list is now a choice and is off by default.
 - Every rule on Home shows a chip for its trigger (every message, first message, a keyword, a pattern) and small marks for a schedule, chat limits, a delay, an online reply or silent mode. The round icon now follows the trigger.
