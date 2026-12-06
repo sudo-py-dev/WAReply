@@ -2,6 +2,7 @@
 package com.wareply.app.rules
 
 import kotlinx.serialization.Serializable
+import java.security.MessageDigest
 
 /** What makes a rule answer. */
 @Serializable
@@ -144,6 +145,11 @@ data class Rule(
     val aiPrompt: String = "",
     /** Ask the user's own Dialogflow ES agent for the reply. Needs the service account in Settings (github build only). */
     val dialogflow: Boolean = false,
+    /**
+     * Turned off by an update that changed who the rule answers (see [WhoReview]). The rule says so on Home and in the
+     * editor until the user opens its Who page.
+     */
+    val reviewWho: Boolean = false,
 ) {
     val isFollowUp: Boolean get() = parentId != null
 
@@ -192,20 +198,53 @@ data class Conversation(
      * a contact or group is renamed, so it is the first choice for [key].
      */
     val id: String? = null,
+    /**
+     * The package of the chat app that posted the message. Two clones share the [app] kind CLONE, so the package, not the
+     * kind, tells their chats apart in [key].
+     */
+    val source: String? = null,
 ) {
     /**
      * A stable key for this chat, used for pauses, opt-outs and first-message tracking. An id only means something inside the app
-     * that gave it, so the app is part of the key: the same id from two apps is two chats.
+     * that gave it, so the app's package is part of the key: the same id from two apps, clones included, is two chats.
      */
     val key: String
-        get() = id?.let { "i:${app.orEmpty()}/$it" } ?: legacyKey
+        get() = id?.let { "i:$scope/$it" } ?: legacyKey
+
+    /** The package, or a short hash of it when it is too long for the key to fit the opt-out list; the kind without a package. */
+    private val scope: String
+        get() {
+            val pkg = source ?: return app.orEmpty()
+            if (pkg.length <= MAX_SOURCE) return pkg
+            val hash = MessageDigest.getInstance("SHA-256").digest(pkg.toByteArray())
+            return "#" + hash.take(8).joinToString("") { "%02x".format(it) }
+        }
 
     /** The key built from names and numbers alone: used when there is no [id], and to find history saved before ids were used. */
     val legacyKey: String
         get() = if (group) "g:${title.orEmpty()}" else "d:${number ?: sender.orEmpty()}"
 
+    /**
+     * The sender's number inside a private chat's id, such as "972501234567@s.whatsapp.net". Saved contacts show a name,
+     * and WhatsApp rarely sends a tel: address, so this is often the only number there is. Hidden-number ids ("@lid") and
+     * group ids hold no phone number and give null.
+     */
+    val idNumber: String?
+        get() {
+            val chatId = id ?: return null
+            if (group || ChatIdShape.of(chatId) != ChatIdShape.PHONE) return null
+            return RuleEngine.phoneNumber("+" + chatId.substringBefore('@'))
+        }
+
+    /** Every number known for the sender: from the notification, from the chat id, or a sender shown as a number. */
+    val numbers: List<String>
+        get() = listOfNotNull(number, idNumber, sender?.let(RuleEngine::phoneNumber)).distinct()
+
     companion object {
         /** Longest chat id kept; a longer one is ignored so a stored key stays within the opt-out list limit. */
         const val MAX_ID = 100
+
+        /** Longest package kept as it is in [key]: "i:", the package, "/" and the id fit [OptOuts.MAX_KEY]. */
+        internal const val MAX_SOURCE = OptOuts.MAX_KEY - MAX_ID - 3
     }
 }

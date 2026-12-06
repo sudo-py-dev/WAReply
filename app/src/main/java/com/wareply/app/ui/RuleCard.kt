@@ -163,6 +163,12 @@ fun RuleCard(
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (rule.reviewWho) {
+                        Text(
+                            stringResource(R.string.review_who_row), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 ChatSwitch(
                     checked = rule.enabled,

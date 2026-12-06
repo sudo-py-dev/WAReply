@@ -14,7 +14,9 @@ private data class BackupFile(val app: String = "", val version: Int = 0, val ru
 
 object Backup {
     const val APP = "WAReply"
-    const val VERSION = 1
+
+    /** 2: a list of chats alone decides who gets replies. Rules from version 1 files go through [WhoReview]. */
+    const val VERSION = 2
 
     /** Larger than any valid backup (50 rules at their limits), small enough to read at once. */
     const val MAX_BYTES = 1024 * 1024
@@ -56,9 +58,10 @@ object Backup {
             return null
         }
         if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
-        return RuleStore.linked(
+        val rules = RuleStore.linked(
             RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) }),
         )
+        return if (file.version < 2) WhoReview.mark(rules) else rules
     }
 
     /**
