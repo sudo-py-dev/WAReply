@@ -4,6 +4,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.3-alpha.1
+
 ### Added
 - Home has a status card: it says whether replies are working, shows the last logged message, and holds the automation switch (no longer in the top bar). When notification access is lost the card turns red and a tap reconnects the service or opens the access page. With automation on but every rule off, it says so instead of "on".
 - Home has a Today card with the replies sent today and the last three log entries. Messages with no Reply button, a pause or the rate limit are marked in red. Tap it to open the reply log.
