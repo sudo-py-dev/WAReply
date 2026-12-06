@@ -839,4 +839,5 @@
     <string name="reorder_handle">שינוי סדר: %1$s</string>
     <string name="rule_switch_turn_off">כיבוי הכלל %1$s</string>
     <string name="rule_switch_turn_on">הפעלת הכלל %1$s</string>
+    <string name="log_why">למה?</string>
 </resources>
