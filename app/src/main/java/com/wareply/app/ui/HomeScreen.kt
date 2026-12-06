@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -96,7 +95,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -287,12 +285,11 @@ private fun SearchBar(
     var filterOpen by remember { mutableStateOf(false) }
     val filterLabel = stringResource(filter.label())
     val active = filter != RuleSearch.Filter.ALL
-    ChatTextField(
+    SearchField(
         value = query,
         onValueChange = { onQuery(it.take(Rule.MAX_TRIGGER)) },
         modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        label = { Text(stringResource(R.string.search_rules)) },
+        placeholder = { Text(stringResource(R.string.search_rules)) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -341,7 +338,6 @@ private fun SearchBar(
                 }
             }
         },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
 }
 
