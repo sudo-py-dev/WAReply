@@ -879,4 +879,6 @@
     <string name="today_replied">تم الرد: %1$d</string>
     <string name="today_empty">لا شيء اليوم بعد</string>
     <string name="reorder_handle">إعادة ترتيب %1$s</string>
+    <string name="rule_switch_turn_off">إيقاف القاعدة %1$s</string>
+    <string name="rule_switch_turn_on">تشغيل القاعدة %1$s</string>
 </resources>
