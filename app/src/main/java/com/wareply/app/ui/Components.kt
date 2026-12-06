@@ -455,7 +455,7 @@ internal fun ChatTextField(
 
 /** A switch with a check in the thumb while on and a green track, driven by the row around it. */
 @Composable
-fun ChatSwitch(checked: Boolean, enabled: Boolean = true, modifier: Modifier = Modifier, onChange: ((Boolean) -> Unit)? = null) {
+fun ChatSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onChange: ((Boolean) -> Unit)? = null) {
     Switch(
         checked = checked,
         onCheckedChange = onChange,
