@@ -111,9 +111,9 @@ import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.brandGreen
 import com.wareply.app.update.Updates
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /**
  * The state of the app in one card: what it is doing, what it did last, and the master switch. An access problem is shown
@@ -266,7 +266,9 @@ fun HomeScreen(
                 if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.settle(this, motion)) { UpdateBanner() } }
                 // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (state.loaded && !accessGranted && !showSetup && rules.isEmpty()) item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup && rules.isEmpty()) {
+                    item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
+                }
                 if (state.loaded && rules.isNotEmpty()) {
                     item(key = "status") { Box(inset.settle(this, motion)) { StatusCard(state, accessGranted, vm, openAccessSettings) } }
                 }

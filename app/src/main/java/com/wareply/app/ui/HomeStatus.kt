@@ -7,11 +7,8 @@ internal enum class HomeStatus { OK, NO_ACCESS, DISCONNECTED, OFF }
 /** Access comes first, then a listener Android never bound, then the master switch. */
 internal fun homeStatus(access: Boolean, connected: Boolean, enabled: Boolean): HomeStatus = when {
     !access -> HomeStatus.NO_ACCESS
-
     !connected -> HomeStatus.DISCONNECTED
-
     !enabled -> HomeStatus.OFF
-
     else -> HomeStatus.OK
 }
 
