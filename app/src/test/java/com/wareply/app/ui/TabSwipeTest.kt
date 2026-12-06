@@ -18,6 +18,22 @@ class TabSwipeTest {
         assertEquals(0, TabSwipe.indexOf(Page.EDITOR))
     }
 
+    @Test fun `the pager follows the selected tab only when it is at rest on another tab`() {
+        assertTrue(TabSwipe.shouldFollow(Page.HOME, settled = 2, moving = false))
+        assertTrue(TabSwipe.shouldFollow(Page.SETTINGS, settled = 0, moving = false))
+    }
+
+    @Test fun `a stale selected tab never pulls a moving pager back`() {
+        // The fast swipe 1 then 2 then 3: the app still says the second tab while the pager heads to the third.
+        assertFalse(TabSwipe.shouldFollow(Page.STATS, settled = 2, moving = true))
+        assertFalse(TabSwipe.shouldFollow(Page.STATS, settled = 1, moving = true))
+    }
+
+    @Test fun `nothing moves when both already agree or the page is not a tab`() {
+        assertFalse(TabSwipe.shouldFollow(Page.STATS, settled = 1, moving = false))
+        assertFalse(TabSwipe.shouldFollow(Page.EDITOR, settled = 1, moving = false))
+    }
+
     // Compose is not available to unit tests, so the wiring is pinned in the source.
     private val main = File("src/main/java/com/wareply/app/MainActivity.kt").readText()
 
