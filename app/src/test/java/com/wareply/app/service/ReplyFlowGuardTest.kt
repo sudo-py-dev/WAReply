@@ -39,7 +39,8 @@ class ReplyFlowGuardTest {
 
     @Test fun `queued network jobs check that replies are still on before calling out`() {
         val listener = source("service/ReplyListener.kt")
-        assertEquals(3, Regex("if \\(!live\\(\\)\\)").findAll(listener).count())
+        // The web, Dialogflow, AI and sheet jobs each check before calling out.
+        assertEquals(4, Regex("if \\(!live\\(\\)\\)").findAll(listener).count())
     }
 
     @Test fun `cancelling a waiting reply releases its hold and a late notification is removed`() {
@@ -61,7 +62,7 @@ class ReplyFlowGuardTest {
         assertTrue(disconnect.indexOf("session = null") in 0 until disconnect.indexOf("removeCallbacksAndMessages"))
         assertTrue(listener.contains("session === this.session && accessGranted(this)"))
         assertTrue(listener.contains("texts.isEmpty() || !live()"))
-        assertTrue(listener.contains("worker.post { later(texts) }"))
+        assertTrue(listener.contains("worker.post { later(answer) }"))
     }
 
     @Test fun `the listener reads the chat id and moves old history to it`() {

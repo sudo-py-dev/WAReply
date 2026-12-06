@@ -227,12 +227,16 @@ class ReplyListener : NotificationListenerService() {
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
         val live = { hasAccess(session) && store.read().enabled }
-        val later = { texts: List<String> ->
+        // The rule's delay counts from now, so time spent waiting on a server is not added on top of it.
+        val asked = SystemClock.elapsedRealtime()
+        val later = { answer: Answer ->
+            val texts = answer.texts
             if (texts.isEmpty() || !live()) {
                 release()
             } else {
+                val delay = RuleEngine.remainingDelay(plan.delaySeconds * 1000L, SystemClock.elapsedRealtime() - asked)
                 PendingReplies.schedule(
-                    this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L,
+                    this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), delay,
                     onDrop = { release() },
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
@@ -240,7 +244,12 @@ class ReplyListener : NotificationListenerService() {
                     if (live() && send(action, Reply(event.packageName, chat, chatLabel, rule), texts, 0, worker, session, gaps)) {
                         history.commit(hold)
                         guard.sent(chat.key, SystemClock.elapsedRealtime())
-                        log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
+                        log.add(
+                            LogEntry(
+                                System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule)),
+                                fallback = answer.fallback,
+                            ),
+                        )
                         logReply(body, texts, chat, rule)
                         announce(chat, rule)
                         if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), chatLabel)
@@ -252,40 +261,50 @@ class ReplyListener : NotificationListenerService() {
             }
         }
         // Return to the listener worker before scheduling, so late results see the current session.
-        val deliver = { texts: List<String> ->
-            if (!worker.post { later(texts) }) release()
+        val deliver = { answer: Answer ->
+            if (!worker.post { later(answer) }) release()
         }
+        // The rule's own replies: as planned, or standing in for an online answer that did not come.
+        val written = Answer(plan.texts, fallback = false)
+        val failed = Answer(plan.texts, fallback = true)
         val webUrl = rule.webUrl
         if (WebReply.validUrl(webUrl)) {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
-            network.run(plan.texts, { if (!live()) plan.texts else WebReply.choose(WebClient.fetch(webUrl, payload, headers), plan.texts) }, deliver)
+            network.run(failed, {
+                if (!live()) written else WebClient.fetch(webUrl, payload, headers).let { Answer(WebReply.choose(it, plan.texts), fallback = it.isEmpty()) }
+            }, deliver)
             return
         }
         val dialogflow = if (rule.dialogflow) prefs.dialogflowConfig() else null
         if (dialogflow != null) {
-            network.run(plan.texts, {
-                if (live()) DialogflowClient.ask(dialogflow, chat.key, body)?.let(::listOf) ?: plan.texts else plan.texts
+            network.run(failed, {
+                if (!live()) written else DialogflowClient.ask(dialogflow, chat.key, body)?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
             return
         }
         val ai = if (rule.aiPrompt.isNotBlank()) prefs.aiConfig() else null
         if (ai != null && AiReply.ready(ai.key, ai.endpoint, ai.model, rule.aiPrompt)) {
             val request = AiReply.requestBody(ai.model, rule.aiPrompt, body, ai.endpoint)
-            network.run(plan.texts, {
-                if (!live()) plan.texts else WebClient.ask(ai.endpoint, ai.key, request)?.let(::listOf) ?: plan.texts
+            network.run(failed, {
+                if (!live()) written else WebClient.ask(ai.endpoint, ai.key, request)?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
-            network.run(plan.texts, {
-                if (!live()) return@run plan.texts
-                SheetReply.find(sheetRows(sheetUrl), body)
-                    ?.let { listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)) } ?: plan.texts
+            network.run(failed, {
+                if (!live()) return@run written
+                // No rows means the sheet could not be read. A sheet without a matching row is a normal "no answer".
+                val rows = sheetRows(sheetUrl)
+                if (rows.isEmpty()) return@run failed
+                SheetReply.find(rows, body)?.let { Answer(listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale))) } ?: written
             }, deliver)
         } else {
-            later(plan.texts)
+            later(written)
         }
     }
+
+    /** The texts to send, and whether they are the rule's own replies standing in for an online answer that failed. */
+    private class Answer(val texts: List<String>, val fallback: Boolean = false)
 
     private val movedChats = LinkedHashMap<String, Long>()
 
@@ -377,7 +396,8 @@ class ReplyListener : NotificationListenerService() {
         val payload = WebReply.logPayload(
             body, texts.joinToString("\n"), chat.sender, chat.title, chat.number, ruleLabel(rule), System.currentTimeMillis(),
         )
-        network.run(Unit, { WebClient.post(url, payload) }, {})
+        // Its own queue: a slow log address must never hold up the servers that write replies.
+        logNetwork.run(Unit, { WebClient.post(url, payload) }, {})
     }
 
     /** Tells the app the user chose, if any, that a reply went out. Never carries names or text. */
@@ -437,9 +457,11 @@ class ReplyListener : NotificationListenerService() {
         // One answer counts once, however many messages it sends.
         if (index == 0) stats.recordReplied(reply.rule.id)
         if (index + 1 < texts.size && session === this.session) {
+            val gap = gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS }
+            StayAwake.forAtLeast(this, gap)
             worker.postDelayed({
                 send(used, reply, texts, index + 1, worker, session, gaps)
-            }, REPLY_CALLBACK, gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS })
+            }, REPLY_CALLBACK, gap)
         }
         return true
     }
@@ -516,6 +538,9 @@ class ReplyListener : NotificationListenerService() {
         private const val MAX_NOTIFICATION_MESSAGES = 25
         private const val MAX_EVENT_KEY = 512
         private val REPLY_CALLBACK = Any()
+
+        /** One worker with a short queue for the reply log; when it is full a log copy is skipped, never a reply. */
+        private val logNetwork = SafeWorker(SafeWorker.pool("WAReply log", threads = 1, queue = 8))
 
         private fun CharSequence?.exceedsNameLimit(): Boolean = this != null && length > Rule.MAX_NAME_ENTRY
 

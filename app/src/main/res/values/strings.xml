@@ -798,6 +798,7 @@
     <string name="opted_out_clear_text">Every chat on the list will get replies again.</string>
     <string name="opted_out_clear_confirm">Clear</string>
     <string name="log_parts_sent">Messages sent: %1$d, planned: %2$d. WhatsApp withdrew the Reply button.</string>
+    <string name="log_fallback">The online source did not answer, so your written reply was sent instead.</string>
     <string name="doodle_setting">Doodle background</string>
     <string name="doodle_setting_info">A faint pattern behind the rule list</string>
     <string name="trigger_chip_keyword">keyword: %1$s</string>
