@@ -459,6 +459,12 @@ fun ChatSwitch(checked: Boolean, enabled: Boolean = true) {
         checked = checked,
         onCheckedChange = null,
         enabled = enabled,
+        colors = SwitchDefaults.colors(
+            checkedTrackColor = MaterialTheme.colorScheme.primary,
+            checkedThumbColor = MaterialTheme.colorScheme.background,
+            checkedIconColor = MaterialTheme.colorScheme.primary,
+            checkedBorderColor = Color.Transparent,
+        ),
         thumbContent = if (checked) {
             { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
         } else {
