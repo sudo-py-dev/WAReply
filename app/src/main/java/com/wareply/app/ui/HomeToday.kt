@@ -40,9 +40,9 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /** The Today card shows this many log entries. */
 internal const val TODAY_ENTRIES = 3
