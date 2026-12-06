@@ -455,10 +455,11 @@ internal fun ChatTextField(
 
 /** A switch with a check in the thumb while on and a green track, driven by the row around it. */
 @Composable
-fun ChatSwitch(checked: Boolean, enabled: Boolean = true) {
+fun ChatSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onChange: ((Boolean) -> Unit)? = null) {
     Switch(
         checked = checked,
-        onCheckedChange = null,
+        onCheckedChange = onChange,
+        modifier = modifier,
         enabled = enabled,
         colors = SwitchDefaults.colors(
             checkedTrackColor = MaterialTheme.colorScheme.primary,
