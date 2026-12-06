@@ -128,8 +128,8 @@ class DialogflowTest {
         val text = body["queryInput"]!!.jsonObject["text"]!!.jsonObject["text"]!!.jsonPrimitive.content
         assertEquals(256, text.codePointCount(0, text.length))
         assertEquals(512, text.length)
-        assertEquals("en", Json.parseToJsonElement(Dialogflow.requestBody("x", "")).jsonObject["queryInput"]!!
-            .jsonObject["text"]!!.jsonObject["languageCode"]!!.jsonPrimitive.content)
+        val blank = Json.parseToJsonElement(Dialogflow.requestBody("x", "")).jsonObject
+        assertEquals("en", blank["queryInput"]!!.jsonObject["text"]!!.jsonObject["languageCode"]!!.jsonPrimitive.content)
     }
 
     @Test fun `the agent text is the reply and anything else is no reply`() {
