@@ -14,6 +14,7 @@ private data class BackupFile(val app: String = "", val version: Int = 0, val ru
 
 object Backup {
     const val APP = "WAReply"
+
     /** 2: a list of chats alone decides who gets replies. Rules from version 1 files go through [WhoReview]. */
     const val VERSION = 2
 
