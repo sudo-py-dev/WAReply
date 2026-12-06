@@ -30,7 +30,9 @@ class ReplyFlowGuardTest {
         val sendAt = callback.indexOf("send(action")
         val commitAt = callback.indexOf("history.commit(hold)")
         assertTrue(sendAt in 0 until commitAt)
-        assertTrue(callback.contains("onDrop = { history.release(hold) }"))
+        assertTrue("the pause starts only after the send", sendAt in 0 until callback.indexOf("guard.sent("))
+        assertTrue(callback.contains("onDrop = { release() }"))
+        assertTrue(listener.contains("history.release(hold)\n            guard.dropped(chat.key)"))
         val send = listener.substringAfter("private fun send(").substringBefore("private class ReplyAction")
         assertTrue(send.indexOf("!hasAccess(session)") in 0 until send.indexOf("action.target.send("))
     }
@@ -60,5 +62,20 @@ class ReplyFlowGuardTest {
         assertTrue(listener.contains("session === this.session && accessGranted(this)"))
         assertTrue(listener.contains("texts.isEmpty() || !live()"))
         assertTrue(listener.contains("worker.post { later(texts) }"))
+    }
+
+    @Test fun `the listener reads the chat id and moves old history to it`() {
+        val listener = source("service/ReplyListener.kt")
+        assertTrue(listener.contains("NotificationCompat.getShortcutId(notification)"))
+        assertTrue(listener.contains("NotificationCompat.getLocusId(notification)"))
+        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("guard.check(chat.key"))
+    }
+
+    @Test fun `a cut-short reply is logged with how many parts went out`() {
+        val listener = source("service/ReplyListener.kt")
+        val send = listener.substringAfter("private fun send(").substringBefore("private class ReplyAction")
+        assertTrue(send.contains("MultiPartReply<ReplyAction>"))
+        assertTrue(send.contains("Outcome.PARTIAL_REPLY"))
+        assertTrue(send.contains("freshAction(reply)"))
     }
 }
