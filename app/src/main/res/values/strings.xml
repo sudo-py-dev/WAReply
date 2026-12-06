@@ -541,11 +541,7 @@
     <string name="automation_events_title">Reply notifications for apps</string>
     <string name="automation_events_info">Choose which app to notify after WAReply sends a reply.</string>
     <string name="automation_events_off">Off</string>
-    <string name="setup_title">How it works</string>
-    <string name="setup_intro">WAReply reads your WhatsApp notifications on this phone and answers with the rules you set. Nothing leaves your phone unless a rule uses AI or the web.</string>
-    <string name="setup_access">Allow notification access</string>
     <string name="setup_rule">Add your first rule</string>
-    <string name="setup_on">Turn automation on</string>
     <string name="setup_step_done">Done</string>
     <string name="setup_step_todo">Not done yet</string>
     <string name="online_web">Web server</string>
