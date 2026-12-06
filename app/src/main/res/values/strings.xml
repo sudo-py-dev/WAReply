@@ -814,4 +814,9 @@
     <string name="badge_delay">Waits before replying</string>
     <string name="badge_online">Online reply</string>
     <string name="badge_silent">Silent: sends no reply</string>
+    <string name="home_status_ok">Automatic replies are on</string>
+    <string name="home_status_lost">Notification access lost, tap to fix</string>
+    <string name="home_status_off">Automation is off</string>
+    <string name="home_status_last">Last: %1$s, %2$s</string>
+    <string name="home_status_none">No messages yet</string>
 </resources>
