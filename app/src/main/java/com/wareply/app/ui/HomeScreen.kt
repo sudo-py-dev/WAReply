@@ -3,6 +3,7 @@
 
 package com.wareply.app.ui
 
+import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -94,43 +96,86 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
+import com.wareply.app.rules.LogEntry
+import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
 import com.wareply.app.rules.SetupStep
 import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.WizardGoal
+import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.brandGreen
 import com.wareply.app.update.Updates
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
- * The automation switch, compact in the top bar next to the app name: a short state word and a switch,
- * read as "WAReply on". The whole pill toggles. Missing notification access has its own banner below.
+ * The state of the app in one card: what it is doing, what it did last, and the master switch. An access problem is shown
+ * in red and a tap on the text fixes it: the listener is asked to reconnect, or the access page opens.
  */
 @Composable
-private fun AutomationToggle(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
+private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
+    val context = LocalContext.current
+    val connected by ReplyListener.connection.collectAsStateWithLifecycle()
+    var last by remember { mutableStateOf<LogEntry?>(null) }
+    LaunchedEffect(connected, state.statsCache, state.settings.enabled) {
+        last = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read().firstOrNull() }
+    }
     val on = state.settings.enabled
-    val name = stringResource(R.string.automation)
+    val status = homeStatus(accessGranted, connected, on)
     val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.clip(MaterialTheme.shapes.extraLarge)
-            .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) }
-            .semantics { contentDescription = name }
-            .heightIn(min = UiSize.touchTarget)
-            .padding(horizontal = Space.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
-    ) {
-        Text(
-            stringResource(if (on) R.string.switch_on else R.string.status_off),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (on) colors.primary else colors.onSurfaceVariant,
+    val name = stringResource(R.string.automation)
+    val title = stringResource(
+        when (status) {
+            HomeStatus.OK -> R.string.home_status_ok
+            HomeStatus.NO_ACCESS, HomeStatus.DISCONNECTED -> R.string.home_status_lost
+            HomeStatus.OFF -> R.string.home_status_off
+        },
+    )
+    val detail = last?.let {
+        stringResource(
+            R.string.home_status_last,
+            stringResource(it.outcome.label()),
+            DateUtils.getRelativeTimeSpanString(it.at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
         )
-        ChatSwitch(on)
+    } ?: stringResource(R.string.home_status_none)
+    val reconnect = { ReplyListener.reconnect(context) }
+    val fix: (() -> Unit)? = when (status) {
+        HomeStatus.NO_ACCESS -> openAccessSettings
+        HomeStatus.DISCONNECTED -> reconnect
+        else -> null
+    }
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = if (status.isError) colors.errorContainer else colors.surfaceContainerHigh) {
+        Row(Modifier.fillMaxWidth().padding(start = Space.m, top = Space.s, bottom = Space.s, end = Space.s), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (status.isError) Icons.Outlined.NotificationsOff else Icons.Outlined.CheckCircle, contentDescription = null,
+                tint = if (status.isError) colors.onErrorContainer else colors.primary,
+            )
+            Column(
+                Modifier.weight(1f).padding(horizontal = Space.m).heightIn(min = UiSize.touchTarget)
+                    .let { if (fix != null) it.clickable(role = Role.Button, onClick = fix) else it },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(title, style = MaterialTheme.typography.titleSmall, color = if (status.isError) colors.onErrorContainer else colors.onSurface)
+                Text(
+                    detail, style = MaterialTheme.typography.bodySmall,
+                    color = if (status.isError) colors.onErrorContainer else colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                Modifier.clip(MaterialTheme.shapes.extraLarge)
+                    .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) }
+                    .semantics { contentDescription = name }
+                    .heightIn(min = UiSize.touchTarget).padding(horizontal = Space.s),
+                contentAlignment = Alignment.Center,
+            ) { ChatSwitch(on) }
+        }
     }
 }
 
@@ -195,7 +240,6 @@ fun HomeScreen(
                 title = { AppTitle() },
                 scrollBehavior = scroll,
                 actions = {
-                    if (state.loaded && rules.isNotEmpty()) AutomationToggle(state, accessGranted, vm, openAccessSettings)
                     HomeMenu(state, vm)
                 },
             )
@@ -222,7 +266,10 @@ fun HomeScreen(
                 if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.settle(this, motion)) { UpdateBanner() } }
                 // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (state.loaded && !accessGranted && !showSetup) item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup && rules.isEmpty()) item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && rules.isNotEmpty()) {
+                    item(key = "status") { Box(inset.settle(this, motion)) { StatusCard(state, accessGranted, vm, openAccessSettings) } }
+                }
                 if (showSetup) {
                     item(key = "setup") {
                         Box(inset.settle(this, motion)) {

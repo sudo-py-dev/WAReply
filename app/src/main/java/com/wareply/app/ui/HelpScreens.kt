@@ -66,7 +66,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-private fun Outcome.label(): Int = when (this) {
+internal fun Outcome.label(): Int = when (this) {
     Outcome.REPLIED -> R.string.outcome_replied
     Outcome.AUTOMATION_OFF -> R.string.outcome_automation_off
     Outcome.COOLDOWN -> R.string.outcome_cooldown
