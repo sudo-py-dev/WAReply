@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -126,7 +127,7 @@ fun RuleCard(
                 ChatSwitch(
                     checked = rule.enabled,
                     onChange = { vm.setRuleEnabled(rule.id, it) },
-                    modifier = Modifier.padding(start = Space.s).semantics {
+                    modifier = Modifier.padding(start = Space.s).scale(RULE_SWITCH_SCALE).semantics {
                         contentDescription = title
                         stateDescription = if (rule.enabled) on else off
                     },
@@ -181,3 +182,6 @@ fun RuleCard(
         }
     }
 }
+
+/** The rule switch is drawn smaller than the master switch in the header; its touch area stays the same. */
+private const val RULE_SWITCH_SCALE = 0.75f
