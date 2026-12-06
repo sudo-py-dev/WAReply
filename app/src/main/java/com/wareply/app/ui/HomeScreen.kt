@@ -30,14 +30,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -104,8 +102,6 @@ import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
-import com.wareply.app.rules.SetupStep
-import com.wareply.app.rules.SetupSteps
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.ui.theme.Space
@@ -230,10 +226,6 @@ fun HomeScreen(
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
     var fabHeight by remember { mutableIntStateOf(0) }
     val fabClearance = if (showFab) with(LocalDensity.current) { fabHeight.toDp() } else 0.dp
-    // The checklist has two steps, access and automation; adding the first rule is the starter list's job. It stays until both are done once.
-    val setupDone = accessGranted && state.settings.enabled
-    val showSetup = state.loaded && !state.setupFinished && !setupDone
-    LaunchedEffect(state.loaded, setupDone) { if (state.loaded && setupDone) vm.finishSetup() }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
@@ -265,28 +257,14 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.settle(this, motion)) { UpdateBanner() } }
-                // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
-                // The checklist asks for access itself, so the banner would say it twice.
-                if (state.loaded && !accessGranted && !showSetup && rules.isEmpty()) {
+                // Without rules there is no status card yet, so this banner is the one place that asks for access.
+                if (state.loaded && !accessGranted && rules.isEmpty()) {
                     item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
                     item(key = "status") { Box(inset.settle(this, motion)) { StatusCard(state, accessGranted, vm, openAccessSettings) } }
                 }
-                if (showSetup) {
-                    item(key = "setup") {
-                        Box(inset.settle(this, motion)) {
-                            SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
-                                when (step) {
-                                    SetupStep.ACCESS -> openAccessSettings()
-                                    SetupStep.RULE -> vm.openWizard()
-                                    SetupStep.TURN_ON -> if (accessGranted) vm.setEnabled(true) else openAccessSettings()
-                                }
-                            }
-                        }
-                    }
-                }
-                if (state.loaded && rules.isNotEmpty() && !showSetup) {
+                if (state.loaded && rules.isNotEmpty()) {
                     item(key = "today") { Box(inset.settle(this, motion)) { TodayCard { vm.openScreen(Page.LOG) } } }
                 }
                 // Search and the filter only earn their room once the list is long.
@@ -295,10 +273,9 @@ fun HomeScreen(
                         Box(inset.settle(this, motion)) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
                     }
                 }
-                // The checklist already explains the app, so the welcome text shows only without it.
                 if (state.loaded && rules.isEmpty()) {
                     item(key = "first") {
-                        Box(inset.settle(this, motion)) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
+                        Box(inset.settle(this, motion)) { FirstRule(onGoal = vm::openWizard, onBlank = vm::newRule) }
                     }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
@@ -562,79 +539,28 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
 }
 
 /**
- * What the app does, in one line, and the first-run steps. Each step that is not done yet can be
- * tapped to do it; turning on waits for the first rule.
- */
-@Composable
-private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, onStep: (SetupStep) -> Unit) {
-    val steps = listOf(
-        SetupStep.ACCESS to R.string.setup_access,
-        SetupStep.TURN_ON to R.string.setup_on,
-    )
-    val colors = MaterialTheme.colorScheme
-    val doneLabel = stringResource(R.string.setup_step_done)
-    val todoLabel = stringResource(R.string.setup_step_todo)
-    CardSurface {
-        Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
-            Column(Modifier.padding(horizontal = Space.l, vertical = Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                Text(stringResource(R.string.setup_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            }
-            steps.forEach { (step, label) ->
-                val done = SetupSteps.isDone(step, accessGranted, ruleCount, enabled)
-                val active = SetupSteps.canStart(step, accessGranted, ruleCount, enabled)
-                Row(
-                    Modifier.fillMaxWidth()
-                        .then(if (active) Modifier.clickable(role = Role.Button) { onStep(step) } else Modifier)
-                        .heightIn(min = UiSize.touchTarget)
-                        .padding(horizontal = Space.l, vertical = Space.s)
-                        .semantics(mergeDescendants = true) { stateDescription = if (done) doneLabel else todoLabel },
-                    horizontalArrangement = Arrangement.spacedBy(Space.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        if (done) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                        contentDescription = null,
-                        tint = if (done) colors.primary else colors.outline,
-                    )
-                    Text(
-                        stringResource(label),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (active) colors.onSurface else colors.onSurfaceVariant,
-                    )
-                    if (active) Chevron()
-                }
-            }
-        }
-    }
-}
-
-/**
  * The empty rule list: one question with the kinds of rule to start from. Each choice opens the
  * wizard at its next question. A quiet link under it opens the full editor on a blank rule.
  */
 @Composable
-private fun FirstRule(showIntro: Boolean, onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
-        if (showIntro) {
-            Column(
-                Modifier.fillMaxWidth().padding(top = Space.l, bottom = Space.s),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Space.s),
-            ) {
-                Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
-                Text(
-                    stringResource(R.string.rules_empty_title),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        Column(
+            Modifier.fillMaxWidth().padding(top = Space.l, bottom = Space.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            Image(painterResource(R.drawable.ic_wareply), contentDescription = null, modifier = Modifier.size(UiSize.emptyStateIcon))
+            Text(
+                stringResource(R.string.rules_empty_title),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                stringResource(R.string.rules_empty), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         CardSurface {
             Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
