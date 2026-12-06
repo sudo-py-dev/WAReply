@@ -35,8 +35,9 @@ class SenderListTest {
     }
 
     @Test fun `with a list the sender setting is not used`() {
-        val chat = direct("~Dana")
-        assertTrue(RuleEngine.appliesTo(rule(ContactFilter.SAVED, only = listOf("Dana")), chat))
+        val chat = direct(null, number = "+972541234567")
+        assertFalse(RuleEngine.isSavedContact(chat))
+        assertTrue(RuleEngine.appliesTo(rule(ContactFilter.SAVED, only = listOf("+972 54-123-4567")), chat))
         assertFalse(RuleEngine.appliesTo(rule(ContactFilter.SAVED, only = listOf("Someone")), chat))
     }
 
