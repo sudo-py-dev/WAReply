@@ -39,3 +39,5 @@ connections, in every build:
 
 **Your control.** Turn off notification access in Android settings at any time. Back up
 your rules to a file you choose. Uninstalling WAReply deletes everything it saved.
+
+Debug builds write one log line per chat with the kind of id the chat app gave it (a phone id, a hidden-number id, a group id or other), never the id. A chat the app first names with a phone id and later with a hidden-number id has two keys, so it can be migrated twice and its pauses may start over once.

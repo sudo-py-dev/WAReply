@@ -22,6 +22,7 @@ import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
+import com.wareply.app.rules.ChatIdShape
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.LogEntry
@@ -286,14 +287,16 @@ class ReplyListener : NotificationListenerService() {
     private val movedChats = LinkedHashMap<String, Long>()
 
     /**
-     * A chat that has a stable id takes over what was saved under its old name-based key (pauses, first-message marks,
-     * opt-outs), once per chat. After that a rename no longer resets them.
+     * A chat that has a stable id takes over what was saved under its old name-based key, once per chat. History (pauses,
+     * first-message marks) moves; opt-outs are copied, because two chats with one name share the old key and both must stay
+     * opted out. The user can remove the wrong one in the Opted-out chats screen. After that a rename no longer resets anything.
      */
     private fun moveToStableKey(chat: Conversation) {
         if (chat.id == null || chat.key in movedChats) return
+        if (BuildConfig.DEBUG) Log.d(TAG, "Chat id shape: ${ChatIdShape.of(chat.id)}")
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
-        prefs.updateOptedOut { it.rename(chat.legacyKey, chat.key) }
+        prefs.updateOptedOut { it.copy(chat.legacyKey, chat.key) }
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
