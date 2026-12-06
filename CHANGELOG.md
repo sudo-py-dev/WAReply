@@ -4,6 +4,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.3-alpha.2
+
 ### Changed
 - The first screen after install is quieter: the large app icon and the extra title and sentence are gone, so the only heading is "Add your first rule". The notification access banner drops its second sentence and keeps the Allow access button. The last row of the starter list now reads "Create your own rule".
 - The reply log reads like a conversation: each reply is a pair of bubbles, the message that arrived (chat name and time) and the reply (rule and time, with double ticks), with a date pill between days. The log still keeps no message text.
