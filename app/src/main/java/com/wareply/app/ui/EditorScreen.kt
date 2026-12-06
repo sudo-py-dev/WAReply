@@ -63,13 +63,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -351,7 +349,7 @@ private val STEP_BADGE = 32.dp
 /** A compact outlined choice for a step heading, like "Contains" or "Text", that opens its options. */
 @Composable
 internal fun StepPill(label: String, description: String, onClick: () -> Unit) {
-    OutlinedButton(
+    TextButton(
         onClick = onClick,
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.heightIn(min = UiSize.touchTarget).semantics { contentDescription = description },

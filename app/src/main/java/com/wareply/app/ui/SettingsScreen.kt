@@ -13,7 +13,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,7 +77,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -493,20 +491,18 @@ private fun ThemeRow(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit) {
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = UiSize.listRowMinHeight)
-                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .selectable(selected = chosen, role = Role.RadioButton) { changeTheme(option) }
                     .padding(horizontal = Space.l, vertical = Space.s),
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val tint = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                val tint = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 // Same width as the palette icon above, so icons and labels line up with the row's title.
                 Box(Modifier.size(UiSize.listIconSize), contentAlignment = Alignment.Center) {
                     Icon(option.icon, contentDescription = null, tint = tint)
                 }
                 Text(
                     stringResource(option.label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
-                    color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                 )
                 if (chosen) Icon(Icons.Filled.Check, contentDescription = null, tint = tint)
             }
