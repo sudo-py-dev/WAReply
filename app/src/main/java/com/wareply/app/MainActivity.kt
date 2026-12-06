@@ -15,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
@@ -38,8 +39,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -82,10 +85,12 @@ import com.wareply.app.ui.ReplySafeguardsScreen
 import com.wareply.app.ui.RuleWizardScreen
 import com.wareply.app.ui.SettingsScreen
 import com.wareply.app.ui.StatsScreen
+import com.wareply.app.ui.TabSwipe
 import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.UpdateDialog
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
+import com.wareply.app.ui.tabSwipe
 import com.wareply.app.ui.theme.AppTheme
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.Updates
@@ -202,16 +207,26 @@ class MainActivity : ComponentActivity() {
         val tabs = state.page in setOf(Page.HOME, Page.STATS, Page.SETTINGS)
         val motion = MaterialTheme.motionScheme
         val entryOffset = with(LocalDensity.current) { Space.s.roundToPx() }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         // Keep the outgoing page's data during its exit. The content key keeps draft edits from animating as navigation.
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).then(if (tabs) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+            Box(
+                Modifier.weight(1f)
+                    .then(if (tabs) Modifier.consumeWindowInsets(WindowInsets.navigationBars).tabSwipe(state.page, vm::openTab) else Modifier),
+            ) {
                 AnimatedContent(
                     targetState = state,
                     contentKey = { it.page to it.draft?.id },
                     modifier = Modifier.fillMaxSize(),
                     transitionSpec = {
-                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { entryOffset }) togetherWith
-                            fadeOut(motion.fastEffectsSpec())
+                        // Between two tabs the new page slides in from the side it sits on; other pages rise a little.
+                        val side = TabSwipe.slideSign(initialState.page, targetState.page, rtl)
+                        val enter = if (side == 0) {
+                            slideInVertically(motion.fastSpatialSpec()) { entryOffset }
+                        } else {
+                            slideInHorizontally(motion.fastSpatialSpec()) { side * entryOffset * 4 }
+                        }
+                        (fadeIn(motion.defaultEffectsSpec()) + enter) togetherWith fadeOut(motion.fastEffectsSpec())
                     },
                     label = "page",
                 ) { pageState ->
