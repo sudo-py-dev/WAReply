@@ -474,7 +474,9 @@ class AppViewModel @JvmOverloads constructor(
             Page.SETTINGS -> state.update { it.copy(screens = listOf(Page.SETTINGS), stats = null) }
 
             Page.STATS -> {
-                state.update { it.copy(screens = emptyList()) }
+                // The tab is current at once, with empty numbers until the saved ones arrive, so the pager and
+                // the selected tab never disagree while a fast swipe is still settling.
+                state.update { it.copy(screens = emptyList(), stats = it.stats ?: Stats()) }
                 openStats()
             }
 
@@ -485,7 +487,8 @@ class AppViewModel @JvmOverloads constructor(
     fun openStats() {
         viewModelScope.launch {
             val stats = withContext(io) { statsStore.read() }
-            state.update { if (it.stack.isEmpty()) it.copy(stats = stats) else it }
+            // Only while the statistics tab is still the one open; a late read must not bring it back.
+            state.update { if (it.stack.isEmpty() && it.stats != null) it.copy(stats = stats) else it }
         }
     }
 
