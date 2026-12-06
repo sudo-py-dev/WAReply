@@ -722,7 +722,9 @@
     <string name="wizard_groups_on">On</string>
     <string name="wizard_groups_off">Off</string>
     <string name="wizard_closed_hint">Pick the days and hours you are closed. WAReply replies during them.</string>
-    <string name="wizard_review_trigger">Replies to</string>
+    <string name="wizard_review_any">Respond to any message</string>
+    <string name="wizard_review_first">Respond to first messages</string>
+    <string name="wizard_review_text">Respond to messages containing: %1$s</string>
     <string name="wizard_review_reply">Says</string>
     <string name="wizard_review_safe">Wait before replying: %1$s. Time before answering the same person again: %2$s. You can change both in the editor.</string>
     <string name="wizard_created">Rule added</string>

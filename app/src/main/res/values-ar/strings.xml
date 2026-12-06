@@ -774,7 +774,9 @@
     <string name="wizard_groups_on">مفعّل</string>
     <string name="wizard_groups_off">متوقف</string>
     <string name="wizard_closed_hint">اختر الأيام والساعات التي تكون فيها مغلقًا. سترد WAReply خلالها.</string>
-    <string name="wizard_review_trigger">ترد على</string>
+    <string name="wizard_review_any">الرد على أي رسالة</string>
+    <string name="wizard_review_first">الرد على الرسائل الأولى</string>
+    <string name="wizard_review_text">الرد على الرسائل التي تحتوي على: %1$s</string>
     <string name="wizard_review_reply">الرد</string>
     <string name="wizard_review_safe">الانتظار قبل الرد: %1$s. الوقت قبل الرد على الشخص نفسه مجددًا: %2$s. يمكنك تغيير الاثنين في المحرر.</string>
     <string name="wizard_created">تمت إضافة القاعدة</string>
