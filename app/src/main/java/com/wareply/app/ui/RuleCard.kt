@@ -12,14 +12,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -66,7 +69,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -160,12 +162,24 @@ fun RuleCard(
     // Surface's own onClick clips the ripple to the card's rounded corners.
     Surface(
         onClick = { vm.edit(rule.id) },
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.small,
+        color = Color.Transparent,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
+            // A round leading mark with the kind of trigger, like a contact's picture in a chat list.
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.size(UiSize.touchTarget)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(UiSize.iconL))
+                }
+            }
+            Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Icon(triggerIcon, contentDescription = null, tint = triggerColor, modifier = Modifier.size(UiSize.iconXs))
                     Text(
@@ -190,11 +204,6 @@ fun RuleCard(
                         }
                     }
                 }
-                Text(highlighted(title, query), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
-                    highlighted(firstReply, query), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
                 hint?.let {
                     Text(
                         stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
@@ -234,9 +243,9 @@ fun RuleCard(
                     }
                 }
             }
-            Switch(
+            ChatSwitch(
                 checked = rule.enabled,
-                onCheckedChange = { vm.setRuleEnabled(rule.id, it) },
+                onChange = { vm.setRuleEnabled(rule.id, it) },
                 modifier = Modifier.padding(start = Space.s).semantics {
                     contentDescription = title
                     stateDescription = if (rule.enabled) on else off
