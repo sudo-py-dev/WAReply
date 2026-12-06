@@ -24,7 +24,7 @@ Instructions for coding agents. Read DEVELOPMENT.md for the layout and build set
 ## Before you finish
 
 ```sh
-./ktlint 'app/src/**/*.kt' '**/*.kts'   # ktlint 1.8.0, rules in .editorconfig
+./ktlint 'app/src/**/*.kt' '**/*.kts'   # ktlint 1.8.0, rules in .editorconfig; the binary is not in the repo, see .github/workflows/build.yml for the download
 ./gradlew testGithubDebugUnitTest lintGithubDebug
 ```
 
