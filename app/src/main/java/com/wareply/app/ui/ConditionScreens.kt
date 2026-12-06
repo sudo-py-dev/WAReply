@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -30,7 +28,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -137,8 +134,14 @@ internal fun RecipientOptions(rule: Rule, problems: List<RuleProblem>, change: (
     ChatList(stringResource(R.string.only_these), stringResource(R.string.only_these_info), rule.only, invalid) { list ->
         change { it.copy(only = list) }
     }
-    ChatList(stringResource(R.string.never_these), stringResource(R.string.never_these_info), rule.ignore, invalid) { list ->
-        change { it.copy(ignore = list) }
+    // The skip list is rarely needed, so it stays behind a link until it is used or already has names.
+    var showSkip by rememberSaveable { mutableStateOf(false) }
+    if (showSkip || rule.ignore.isNotEmpty()) {
+        ChatList(stringResource(R.string.never_these), stringResource(R.string.never_these_info), rule.ignore, invalid) { list ->
+            change { it.copy(ignore = list) }
+        }
+    } else {
+        TextButton(onClick = { showSkip = true }, Modifier.padding(horizontal = Space.s)) { Text(stringResource(R.string.add_exception)) }
     }
 }
 
@@ -191,10 +194,11 @@ private fun ChatList(
             placeholder = { Text(stringResource(R.string.name_entry)) },
             enabled = !full,
             singleLine = true,
-            trailingIcon = if (entry.isNotBlank()) {
-                { FieldIconButton(Icons.Filled.Add, stringResource(R.string.add_chat)) { addTyped() } }
-            } else {
-                null
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (entry.isNotBlank()) FieldIconButton(Icons.Filled.Add, stringResource(R.string.add_chat)) { addTyped() }
+                    FieldIconButton(Icons.Outlined.Contacts, stringResource(R.string.add_from_contacts), enabled = !full) { pick() }
+                }
             },
             isError = error != null,
             supportingText = (error ?: R.string.list_full.takeIf { full })?.let { message ->
@@ -204,15 +208,6 @@ private fun ChatList(
             keyboardActions = KeyboardActions(onDone = { addTyped() }),
         )
         HintRow(hint, title, stringResource(R.string.who_lists_help))
-        TextButton(
-            onClick = pick, enabled = !full,
-            modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
-            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-        ) {
-            Icon(Icons.Outlined.Contacts, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(stringResource(R.string.add_from_contacts))
-        }
         // A list can hold 50 chats, so: newest first, a short preview, and the field above filters as you type.
         if (names.isNotEmpty()) {
             Column {

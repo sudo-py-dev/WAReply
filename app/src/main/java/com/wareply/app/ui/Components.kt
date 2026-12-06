@@ -82,9 +82,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -359,14 +363,21 @@ fun Hint(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** A short explanation with an info button at its end that opens a longer one, titled [title]. */
+/** A short explanation that ends in a "More" link, which opens a longer one titled [title]. The link is part of the line. */
 @Composable
 fun HintRow(text: String, title: String, help: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        Hint(text, Modifier.weight(1f))
-        InfoButton { open = true }
-    }
+    val more = stringResource(R.string.hint_more)
+    val link = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    Text(
+        buildAnnotatedString {
+            append(text)
+            append(" ")
+            withStyle(link) { append(more) }
+        },
+        modifier.fillMaxWidth().clickable(onClickLabel = more, role = Role.Button) { open = true },
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     if (open) InfoSheet(title, listOf(help), onDismiss = { open = false })
 }
 
