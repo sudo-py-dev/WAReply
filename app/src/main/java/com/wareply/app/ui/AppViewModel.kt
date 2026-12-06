@@ -43,6 +43,7 @@ enum class Page {
     DELAY,
     RULE_DEFAULTS,
     REPLY_SAFEGUARDS,
+    OPTED_OUT,
     CHAT_APPS,
     PAUSE,
     FOLLOW_UPS,
