@@ -219,6 +219,7 @@
     <string name="follow_up_answer_hint">Usually a number or a short word, like 1 or yes</string>
     <string name="follow_up_replies">WAReply replies</string>
     <string name="follow_up_delete">Delete</string>
+    <string name="advanced">Advanced</string>
     <string name="goto_switch">Use another rule\'s replies</string>
     <string name="goto_switch_desc">For example, to go back to the main menu</string>
     <string name="time_limit">Time limit</string>
