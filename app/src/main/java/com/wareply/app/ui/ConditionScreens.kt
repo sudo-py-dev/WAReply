@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,15 +31,13 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -315,7 +314,6 @@ fun WhenScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit)
                     }
                     Hint(stringResource(R.string.hours_info))
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 PhoneStates(rule, change)
             }
         }
@@ -372,13 +370,9 @@ private fun TimeWindow(
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(
-                    selected = allDay,
-                    onClick = { onChange(if (allDay) window.copy(start = 9 * 60, end = 17 * 60) else window.copy(start = 0, end = 0)) },
-                    label = { Text(stringResource(R.string.all_day)) },
-                    modifier = Modifier.heightIn(min = UiSize.touchTarget),
-                )
-                Spacer(Modifier.weight(1f))
+                CheckChoice(allDay, stringResource(R.string.all_day), Modifier.weight(1f)) {
+                    onChange(if (allDay) window.copy(start = 9 * 60, end = 17 * 60) else window.copy(start = 0, end = 0))
+                }
                 if (removable) {
                     IconButton(onClick = onRemove) {
                         Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.remove_times))
@@ -423,7 +417,7 @@ private fun TimeWindow(
 @Composable
 private fun PhoneStates(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     Text(stringResource(R.string.phone_title), style = MaterialTheme.typography.titleMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+    Column(Modifier.fillMaxWidth()) {
         listOf(
             PhoneState.LOCKED to R.string.phone_locked,
             PhoneState.CHARGING to R.string.phone_charging,
@@ -432,12 +426,7 @@ private fun PhoneStates(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             PhoneState.CAR_MODE to R.string.phone_car,
         ).forEach { (state, label) ->
             val on = state in rule.phone
-            FilterChip(
-                selected = on,
-                onClick = { change { it.copy(phone = if (on) it.phone - state else it.phone + state) } },
-                label = { Text(stringResource(label)) },
-                modifier = Modifier.heightIn(min = UiSize.touchTarget),
-            )
+            CheckChoice(on, stringResource(label)) { change { it.copy(phone = if (on) it.phone - state else it.phone + state) } }
         }
     }
     Hint(stringResource(R.string.phone_info))
@@ -485,7 +474,7 @@ internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             slider.startValue = rule.delayMin.toFloat()
             slider.endValue = rule.delayMax.toFloat()
         }
-        RangeSlider(
+        ChatRangeSlider(
             state = slider,
             onValueChange = { range ->
                 slider.startValue = range.start
@@ -621,6 +610,19 @@ fun PauseScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -> Unit
             change { it.copy(pauseUntil = minute, pauseMinutes = 0, once = false) }
             pickingTime = false
         }
+    }
+}
+
+/** One option that can be on or off, as a plain checkbox row like the radio rows. */
+@Composable
+fun CheckChoice(checked: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget).toggleable(value = checked, role = Role.Checkbox) { onClick() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

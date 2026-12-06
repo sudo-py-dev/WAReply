@@ -71,7 +71,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -373,7 +372,7 @@ private fun SimilarityControl(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         trackRange = Rule.MIN_SIMILARITY.toFloat()..Rule.MAX_SIMILARITY.toFloat(),
     )
     LaunchedEffect(rule.similarity) { slider.value = rule.similarity.toFloat() }
-    Slider(
+    ChatSlider(
         state = slider,
         onValueChange = { value ->
             slider.value = value
