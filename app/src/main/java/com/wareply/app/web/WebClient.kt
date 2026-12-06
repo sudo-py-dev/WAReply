@@ -19,6 +19,11 @@ internal object WebClient {
     fun fetchAnswer(url: String, payload: String, headers: List<Pair<String, String>> = emptyList()): WebAnswer {
         if (!WebReply.validUrl(url)) return WebAnswer(null, emptyList())
         val target = urlOf(url) ?: return WebAnswer(null, emptyList())
+        return answerFrom(target, payload, headers)
+    }
+
+    /** The request and answer handling after the address was accepted. Tests call it with a local address. */
+    internal fun answerFrom(target: URL, payload: String, headers: List<Pair<String, String>>): WebAnswer {
         val result = HttpCore.exchange(target, payload.toByteArray(Charsets.UTF_8), headers)
         val body = result.body ?: return WebAnswer(result.code, emptyList())
         return WebAnswer(result.code, WebReply.parse(HttpCore.decode(body, result.contentType)))
