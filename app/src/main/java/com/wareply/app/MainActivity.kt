@@ -227,9 +227,7 @@ class MainActivity : ComponentActivity() {
                         TabSwipe.isTab(page) && draft == null -> TabPager(pager, page, vm::openTab) { tab ->
                             when (tab) {
                                 Page.STATS -> StatsScreen(pageState, vm, snackbar)
-
                                 Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
-
                                 else -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
                             }
                         }
