@@ -30,7 +30,9 @@ class ReplyFlowGuardTest {
         val sendAt = callback.indexOf("send(action")
         val commitAt = callback.indexOf("history.commit(hold)")
         assertTrue(sendAt in 0 until commitAt)
-        assertTrue(callback.contains("onDrop = { history.release(hold) }"))
+        assertTrue("the pause starts only after the send", sendAt in 0 until callback.indexOf("guard.sent("))
+        assertTrue(callback.contains("onDrop = { release() }"))
+        assertTrue(listener.contains("history.release(hold)\n            guard.dropped(chat.key)"))
         val send = listener.substringAfter("private fun send(").substringBefore("private class ReplyAction")
         assertTrue(send.indexOf("!hasAccess(session)") in 0 until send.indexOf("action.target.send("))
     }
@@ -66,6 +68,6 @@ class ReplyFlowGuardTest {
         val listener = source("service/ReplyListener.kt")
         assertTrue(listener.contains("NotificationCompat.getShortcutId(notification)"))
         assertTrue(listener.contains("NotificationCompat.getLocusId(notification)"))
-        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("allowed(chat.key)"))
+        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("guard.check(chat.key"))
     }
 }

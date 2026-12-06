@@ -31,6 +31,7 @@ import com.wareply.app.rules.OptOut
 import com.wareply.app.rules.OptOuts
 import com.wareply.app.rules.Outcome
 import com.wareply.app.rules.PendingHistory
+import com.wareply.app.rules.ReplyGuard
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
@@ -67,8 +68,7 @@ class ReplyListener : NotificationListenerService() {
     private val intake = Semaphore(MAX_PENDING_NOTIFICATIONS)
     private val answered = LinkedHashMap<String, Long>()
     private val logged = LinkedHashMap<String, Long>()
-    private val chatCooldown = LinkedHashMap<String, Long>()
-    private val recentSends = ArrayDeque<Long>()
+    private val guard = ReplyGuard()
 
     @Volatile private var session: ListenerSession? = null
 
@@ -92,6 +92,7 @@ class ReplyListener : NotificationListenerService() {
             worker.post {
                 PendingReplies.clear(this, worker)
                 history.releaseAll()
+                guard.clearInFlight()
             }
         }
     }
@@ -185,10 +186,10 @@ class ReplyListener : NotificationListenerService() {
         }
         val lastReply = applyOptOut(chat, body)
         if (!lastReply && chat.key in optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
-        when (allowed(chat.key)) {
-            Guard.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
-            Guard.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
-            Guard.OK -> Unit
+        when (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits)) {
+            ReplyGuard.Result.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
+            ReplyGuard.Result.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
+            ReplyGuard.Result.OK -> Unit
         }
 
         val local = LocalDateTime.now()
@@ -213,31 +214,35 @@ class ReplyListener : NotificationListenerService() {
         if (plan.texts.isEmpty()) return
 
         remember(answered, event.key, message.timestamp)
-        remember(chatCooldown, chat.key, SystemClock.elapsedRealtime())
-        recentSends.addLast(SystemClock.elapsedRealtime())
-        // Counts as answered while it waits, so a delayed rule cannot fire twice. It is stored for
-        // good only when the reply is really sent.
+        // Counts as answered while it waits, so a delayed rule cannot fire twice, and the chat is blocked from starting
+        // a second reply. The pause and the per-minute budget start only when the reply is really sent.
         val hold = history.hold(rule.id, chat.key, now, rule.once)
+        guard.begin(chat.key)
+        val release = {
+            history.release(hold)
+            guard.dropped(chat.key)
+        }
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
         val live = { hasAccess(session) && store.read().enabled }
         val later = { texts: List<String> ->
             if (texts.isEmpty() || !live()) {
-                history.release(hold)
+                release()
             } else {
                 PendingReplies.schedule(
                     this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), plan.delaySeconds * 1000L,
-                    onDrop = { history.release(hold) },
+                    onDrop = { release() },
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
                     if (live() && send(action, rule.id, texts, 0, worker, session, RuleEngine.gaps(rule, texts.size, Random.Default))) {
                         history.commit(hold)
+                        guard.sent(chat.key, SystemClock.elapsedRealtime())
                         log.add(LogEntry(System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule))))
                         logReply(body, texts, chat, rule)
                         announce(chat, rule)
                         if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), chatLabel)
                     } else {
-                        history.release(hold)
+                        release()
                         if (live()) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
                     }
                 }
@@ -245,7 +250,7 @@ class ReplyListener : NotificationListenerService() {
         }
         // Return to the listener worker before scheduling, so late results see the current session.
         val deliver = { texts: List<String> ->
-            if (!worker.post { later(texts) }) history.release(hold)
+            if (!worker.post { later(texts) }) release()
         }
         val webUrl = rule.webUrl
         if (WebReply.validUrl(webUrl)) {
@@ -368,17 +373,6 @@ class ReplyListener : NotificationListenerService() {
         }
     }
 
-    private enum class Guard { OK, COOLDOWN, RATE_LIMIT }
-
-    /** Guards against reply loops with another bot and against flooding WhatsApp. */
-    private fun allowed(chatKey: String): Guard {
-        val elapsed = SystemClock.elapsedRealtime()
-        val limits = prefs.loopLimits
-        if (chatCooldown[chatKey]?.let { elapsed - it < limits.cooldownMs } == true) return Guard.COOLDOWN
-        while (recentSends.isNotEmpty() && elapsed - recentSends.first() > RATE_WINDOW_MS) recentSends.removeFirst()
-        return if (recentSends.size < limits.perMinute) Guard.OK else Guard.RATE_LIMIT
-    }
-
     /** Sends a copy of the reply to the user's own log address, when one is set. Never delays the reply. */
     private fun logReply(body: String, texts: List<String>, chat: Conversation, rule: Rule) {
         val url = prefs.logUrl
@@ -492,7 +486,6 @@ class ReplyListener : NotificationListenerService() {
         /** Marks a notification posted by the debug fake chat. */
         const val FAKE_CHAT_EXTRA = "com.wareply.app.FAKE_CHAT"
         private const val TAG = "WAReply"
-        private const val RATE_WINDOW_MS = 60_000L
         private const val MAX_REMEMBERED = 256
         private const val MAX_PENDING_NOTIFICATIONS = 8
         private const val MAX_NOTIFICATION_MESSAGES = 25
