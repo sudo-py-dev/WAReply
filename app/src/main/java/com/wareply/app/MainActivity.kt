@@ -74,6 +74,7 @@ import com.wareply.app.ui.LogScreen
 import com.wareply.app.ui.MainTabs
 import com.wareply.app.ui.MoreOptionsScreen
 import com.wareply.app.ui.Notice
+import com.wareply.app.ui.OptedOutScreen
 import com.wareply.app.ui.Page
 import com.wareply.app.ui.PauseScreen
 import com.wareply.app.ui.PhoneStatus
