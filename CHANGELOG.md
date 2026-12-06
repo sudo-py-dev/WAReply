@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+- In the rule editor, the warning above the conditions (chat list set while the sender is not Everyone, or a rule turned off by an update) no longer draws on top of the "Who gets replies" row. It now sits in its own space above the rows, at any font size and in right-to-left languages.
+
 ## 0.1.3-alpha.1
 
 ### Added
