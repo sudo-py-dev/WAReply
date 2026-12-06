@@ -134,6 +134,11 @@ class AppPrefs(context: Context) {
             ?: NeverReply.parse(preferences.getString(NEVER_REPLY, "").orEmpty())
         set(value) = preferences.edit { putString(NEVER_REPLY_ENTRIES, NeverReply.encode(value)) }
 
+    /** The faint doodle pattern behind the rule list. Off by default. */
+    var doodle: Boolean
+        get() = preferences.getBoolean(DOODLE, false)
+        set(value) = preferences.edit { putBoolean(DOODLE, value) }
+
     /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
     var pendingNotifications: Boolean
         get() = preferences.getBoolean(PENDING_NOTIFICATIONS, false)
@@ -263,6 +268,7 @@ class AppPrefs(context: Context) {
         const val LOOP_COOLDOWN = "loop_cooldown_seconds"
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
+        const val DOODLE = "doodle"
         const val SETUP_FINISHED = "setup_finished"
         const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"

@@ -69,6 +69,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -443,6 +444,14 @@ private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, ch
                     Icons.Outlined.Language, stringResource(R.string.app_language), stringResource(language.label),
                     onClick = { picking = true },
                 )
+            },
+            {
+                val prefs = AppPrefs(LocalContext.current)
+                LaunchedEffect(Unit) { DoodleSetting.on = prefs.doodle }
+                SwitchRow(Icons.Outlined.Palette, stringResource(R.string.doodle_setting), stringResource(R.string.doodle_setting_info), DoodleSetting.on) {
+                    prefs.doodle = it
+                    DoodleSetting.on = it
+                }
             },
         ),
     )
