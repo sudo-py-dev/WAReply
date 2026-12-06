@@ -51,7 +51,10 @@ internal fun RulePreview(rule: Rule, modifier: Modifier = Modifier) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
                         TriggerChipView(trigger)
                         badges.forEach { badge ->
-                            Icon(badge.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(BADGE_SIZE))
+                            Icon(
+                                badge.icon(), contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(BADGE_SIZE),
+                            )
                         }
                     }
                 }
