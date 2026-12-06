@@ -433,8 +433,8 @@
     <string name="check_subtitle">فحص إعدادات الرد</string>
     <string name="log_title">سجل الردود</string>
     <string name="log_subtitle">نشاط الردود الأخير</string>
-    <string name="log_info">يبقى سجل الردود الأخيرة على هذا الهاتف. لا يتضمن السجل نص الرسائل.</string>
-    <string name="log_empty">لا يوجد شيء بعد. ستظهر الرسائل هنا بعد تفعيل الردود التلقائية.</string>
+    <string name="log_info">الردود المرسلة من هذا الهاتف، من الأحدث إلى الأقدم. لا يتضمن السجل نص الرسائل.</string>
+    <string name="log_empty">لا توجد ردود بعد. ستظهر الردود المرسلة هنا.</string>
     <string name="log_unknown_chat">محادثة غير معروفة</string>
     <string name="log_message_in">وصلت رسالة</string>
     <string name="log_rule">القاعدة: %1$s</string>
@@ -872,7 +872,7 @@
     <string name="home_status_lost">فُقد الوصول إلى الإشعارات، اضغط للإصلاح</string>
     <string name="home_status_off">الأتمتة متوقفة</string>
     <string name="home_status_last">الأخير: %1$s، %2$s</string>
-    <string name="home_status_none">لا توجد رسائل بعد</string>
+    <string name="home_status_none">لا توجد ردود بعد</string>
     <string name="home_status_no_rule_on">كل القواعد متوقفة، لذا لن يتلقى أحد ردًا</string>
     <string name="review_who_row">أوقفه تحديث. تحقق ممن يتلقى الردود.</string>
     <string name="review_who_editor">أوقف تحديثٌ هذه القاعدة. أصبحت قائمة المحادثات وحدها تحدد من يتلقى الردود، ولم يعد إعداد المرسل يضيّقها. افتح \"من يتلقى الردود\" للتحقق، ثم شغّل القاعدة مرة أخرى.</string>

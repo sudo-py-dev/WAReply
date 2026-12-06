@@ -57,6 +57,22 @@ object ReplyLog {
 
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
+    /** True for an entry that belongs in the log: a reply that was sent, whole or cut short. */
+    fun isSent(entry: LogEntry): Boolean = entry.outcome == Outcome.REPLIED || entry.outcome == Outcome.PARTIAL_REPLY
+
+    /** [entries] without anything that was not a sent reply, order kept. */
+    fun onlySent(entries: List<LogEntry>): List<LogEntry> = entries.filter(::isSent)
+
+    /**
+     * The entries the Doesn't work? check looks at, newest first: the sent replies plus, when a message once came without a usable
+     * Reply button, one entry for it. [noButtonAt] is that time, or 0 when it never happened.
+     */
+    fun forCheckup(sent: List<LogEntry>, noButtonAt: Long): List<LogEntry> {
+        if (noButtonAt <= 0L) return sent
+        val marker = LogEntry(noButtonAt, "", outcome = Outcome.NO_REPLY_BUTTON)
+        return (sent + marker).sortedByDescending { it.at }
+    }
+
     /** A short label without line breaks or control characters. */
     fun label(text: String?): String =
         text.orEmpty().filterNot { it.isISOControl() }.trim().take(MAX_LABEL)

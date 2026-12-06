@@ -381,8 +381,8 @@
     <string name="check_subtitle">Check reply setup</string>
     <string name="log_title">Reply log</string>
     <string name="log_subtitle">Recent reply activity</string>
-    <string name="log_info">Recent reply activity stays on this phone. The log excludes message text.</string>
-    <string name="log_empty">Nothing yet. Messages show up here after you turn on automatic replies.</string>
+    <string name="log_info">Replies sent from this phone, newest first. The log excludes message text.</string>
+    <string name="log_empty">No replies yet. Sent replies show up here.</string>
     <string name="log_unknown_chat">Unknown chat</string>
     <string name="log_message_in">Message received</string>
     <string name="log_rule">Rule: %1$s</string>
@@ -816,7 +816,7 @@
     <string name="home_status_lost">Notification access lost, tap to fix</string>
     <string name="home_status_off">Automation is off</string>
     <string name="home_status_last">Last: %1$s, %2$s</string>
-    <string name="home_status_none">No messages yet</string>
+    <string name="home_status_none">No replies yet</string>
     <string name="home_status_no_rule_on">Every rule is off, so nothing gets a reply</string>
     <string name="review_who_row">Turned off by an update. Check who gets replies.</string>
     <string name="review_who_editor">An update turned this rule off. A list of chats now decides who gets replies on its own, and the sender setting no longer narrows it. Open Who gets replies to check, then turn the rule back on.</string>

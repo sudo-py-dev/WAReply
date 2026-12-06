@@ -418,20 +418,16 @@ class ReplyListener : NotificationListenerService() {
     private fun ruleLabel(rule: Rule): String =
         rule.name.ifBlank { RuleEngine.keywords(rule.trigger).firstOrNull().orEmpty() }
 
-    /** Logs a message that got no reply, once per message even when WhatsApp updates its notification. */
+    /**
+     * The log holds only replies that were sent. A message that got none leaves no entry; only a missing Reply button is noted
+     * (its time, once per message), so the Doesn't work? check can still tell the user.
+     */
+    @Suppress("UNUSED_PARAMETER")
     private fun record(key: String, timestamp: Long, chat: Conversation, outcome: Outcome, rule: Rule? = null, verdict: Verdict? = null) {
+        if (outcome != Outcome.NO_REPLY_BUTTON) return
         if (timestamp <= (logged[key] ?: 0L)) return
         remember(logged, key, timestamp)
-        log.add(
-            LogEntry(
-                System.currentTimeMillis(),
-                ReplyLog.label(chat.title ?: chat.sender),
-                chat.group,
-                outcome,
-                rule?.let { ReplyLog.label(ruleLabel(it)) },
-                verdict,
-            ),
-        )
+        log.noteNoReplyButton(System.currentTimeMillis())
     }
 
     /** Hands one reply to WhatsApp and schedules the rest. False when it could not be handed over. */

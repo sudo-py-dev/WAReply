@@ -229,7 +229,7 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
     var recent by remember { mutableStateOf(emptyList<LogEntry>()) }
     val connected by ReplyListener.connection.collectAsStateWithLifecycle()
     val prefs = remember(context) { AppPrefs(context) }
-    LaunchedEffect(round, phone, connected) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read() } }
+    LaunchedEffect(round, phone, connected) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).readForCheckup() } }
     val rules = state.settings.rules
     val findings = remember(round, recent, phone, connected, state.settings) {
         Checkup.diagnose(
