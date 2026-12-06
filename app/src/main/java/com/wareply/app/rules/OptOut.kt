@@ -17,6 +17,14 @@ class OptOuts(initial: Collection<String> = emptyList()) {
 
     fun remove(chat: String) = chats.remove(chat)
 
+    /** Moves an opt-out from [old] to [new] keeping its place in the list. True when [old] had opted out. */
+    fun rename(old: String, new: String): Boolean {
+        if (old == new || old !in chats) return false
+        chats.remove(old)
+        add(new)
+        return true
+    }
+
     fun toList(): List<String> = chats.toList()
 
     val size get() = chats.size
