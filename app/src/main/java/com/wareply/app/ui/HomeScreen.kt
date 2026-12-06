@@ -215,13 +215,13 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.then(settle(motion))) { UpdateBanner() } }
+                if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.settle(this, motion)) { UpdateBanner() } }
                 // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (state.loaded && !accessGranted && !showSetup) item(key = "access") { Box(inset.then(settle(motion))) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup) item(key = "access") { Box(inset.settle(this, motion)) { AccessBanner(openAccessSettings) } }
                 if (showSetup) {
                     item(key = "setup") {
-                        Box(inset.then(settle(motion))) {
+                        Box(inset.settle(this, motion)) {
                             SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
                                 when (step) {
                                     SetupStep.ACCESS -> openAccessSettings()
@@ -234,19 +234,19 @@ fun HomeScreen(
                 }
                 if (state.loaded && rules.isNotEmpty()) {
                     item(key = "search") {
-                        Box(inset.then(settle(motion))) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
+                        Box(inset.settle(this, motion)) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
                     }
                 }
                 // The checklist already explains the app, so the welcome text shows only without it.
                 if (state.loaded && rules.isEmpty()) {
                     item(key = "first") {
-                        Box(inset.then(settle(motion))) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
+                        Box(inset.settle(this, motion)) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
                     }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
                     item(key = "nomatch") {
-                        Box(inset.then(settle(motion))) {
+                        Box(inset.settle(this, motion)) {
                             NoRulesMatch {
                                 focusManager.clearFocus()
                                 query = ""
@@ -260,7 +260,7 @@ fun HomeScreen(
                     RuleCard(
                         rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
                         canDuplicate = rules.size < Rule.MAX_RULES, vm = vm, query = query,
-                        modifier = settle(motion),
+                        modifier = Modifier.settle(this, motion),
                     )
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES), inset) }
@@ -270,11 +270,13 @@ fun HomeScreen(
 }
 
 /** How list items settle in, out and into a new place: the same fast motion for the rules and for the cards around them. */
-private fun LazyItemScope.settle(motion: MotionScheme): Modifier = Modifier.animateItem(
-    fadeInSpec = motion.fastEffectsSpec(),
-    placementSpec = motion.fastSpatialSpec(),
-    fadeOutSpec = motion.fastEffectsSpec(),
-)
+private fun Modifier.settle(scope: LazyItemScope, motion: MotionScheme): Modifier = with(scope) {
+    animateItem(
+        fadeInSpec = motion.fastEffectsSpec(),
+        placementSpec = motion.fastSpatialSpec(),
+        fadeOutSpec = motion.fastEffectsSpec(),
+    )
+}
 
 /** A search field and an on/off filter for the rule list. */
 @Composable
