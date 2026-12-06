@@ -30,6 +30,7 @@ import com.wareply.app.rules.OptCommand
 import com.wareply.app.rules.OptOut
 import com.wareply.app.rules.OptOuts
 import com.wareply.app.rules.Outcome
+import com.wareply.app.rules.OwnMessage
 import com.wareply.app.rules.PendingHistory
 import com.wareply.app.rules.ReplyGuard
 import com.wareply.app.rules.ReplyLog
@@ -339,7 +340,7 @@ class ReplyListener : NotificationListenerService() {
                 val user = style?.user?.name
                 val title = style?.conversationTitle
                 if (style == null || sender == null || name.exceedsNameLimit() || user.exceedsNameLimit() ||
-                    (group && title.exceedsNameLimit()) || name?.toString() == user?.toString()
+                    (group && title.exceedsNameLimit()) || OwnMessage.isOwn(sender.key, style.user.key)
                 ) {
                     null
                 } else {
