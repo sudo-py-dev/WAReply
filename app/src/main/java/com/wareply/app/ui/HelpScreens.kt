@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -129,9 +128,7 @@ fun LogScreen(vm: AppViewModel) {
         }
     }
     if (confirm) {
-        AlertDialog(
-            shape = MaterialTheme.shapes.medium,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ChatDialog(
             onDismissRequest = { confirm = false },
             icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
             title = { Text(stringResource(R.string.log_clear_title)) },

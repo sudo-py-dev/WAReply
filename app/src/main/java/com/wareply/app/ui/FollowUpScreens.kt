@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -171,9 +170,7 @@ private fun FollowUpDialog(
     var answer by rememberSaveable(form.id) { mutableStateOf(form.answer) }
     var reply by rememberSaveable(form.id) { mutableStateOf(form.reply) }
     val valid = answer.isNotBlank() && answer.length <= Rule.MAX_TRIGGER && reply.isNotBlank() && reply.length <= Rule.MAX_REPLY
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (form.id == null) R.string.new_follow_up else R.string.follow_up)) },
         text = {

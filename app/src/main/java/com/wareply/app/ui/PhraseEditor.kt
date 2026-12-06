@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -98,9 +97,7 @@ internal fun PhraseDialog(
     val error = if (phrase.isNotEmpty()) errorFor(phrase) else null
     val valid = phrase.isNotEmpty() && error == null
     val focus = remember { FocusRequester() }
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (original.isEmpty()) R.string.phrase_add else R.string.phrase_edit)) },
         text = {

@@ -9,7 +9,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -133,9 +132,7 @@ private fun AutomationCommands(prefs: AppPrefs) {
     )
 
     if (replacing) {
-        AlertDialog(
-            shape = MaterialTheme.shapes.medium,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ChatDialog(
             onDismissRequest = { replacing = false },
             title = { Text(stringResource(R.string.automation_new_token)) },
             text = { Text(stringResource(R.string.automation_replace_info)) },

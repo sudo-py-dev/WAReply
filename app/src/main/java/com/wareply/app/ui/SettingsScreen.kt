@@ -53,7 +53,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -442,9 +441,7 @@ private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, ch
         ),
     )
     if (picking) {
-        AlertDialog(
-            shape = MaterialTheme.shapes.medium,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ChatDialog(
             onDismissRequest = { picking = false },
             icon = { Icon(Icons.Outlined.Language, contentDescription = null) },
             title = { Text(stringResource(R.string.app_language)) },
@@ -598,9 +595,7 @@ fun UpdateDialog() {
     val scope = rememberCoroutineScope()
     val downloading = Updates.status == Updates.Status.DOWNLOADING
     val ready = Updates.status == Updates.Status.READY
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = { if (!downloading) Updates.hidePrompt() },
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
         title = { Text(stringResource(R.string.update_title, ltr(release.version.toString()))) },
