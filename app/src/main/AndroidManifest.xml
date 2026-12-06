@@ -5,6 +5,9 @@
     <!-- Only for online replies (web server, AI, Google Sheets) and the reply log address, and only
          once the user sets one up. The GitHub build also uses it to check for updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Keeps the CPU running only while a delayed reply waits (at most a few minutes), so the delay is
+         real time. Granted at install, never asked for. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />

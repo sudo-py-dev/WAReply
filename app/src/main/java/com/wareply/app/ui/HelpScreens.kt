@@ -150,7 +150,7 @@ private fun LogRow(entry: LogEntry, why: () -> Unit) {
     val context = LocalContext.current
     val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
     val (icon, accent) = when (entry.outcome) {
-        Outcome.REPLIED -> Icons.Outlined.CheckCircle to Accent.ORGANIZE
+        Outcome.REPLIED -> if (entry.fallback) Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT else Icons.Outlined.CheckCircle to Accent.ORGANIZE
         Outcome.NO_REPLY_BUTTON, Outcome.PARTIAL_REPLY -> Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT
         else -> Icons.Outlined.Info to Accent.ACTION
     }
@@ -176,6 +176,7 @@ private fun LogRow(entry: LogEntry, why: () -> Unit) {
             entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, "\u2068$it\u2069")) }
             entry.verdict?.let { Hint(stringResource(it.label())) }
             if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
+            if (entry.outcome == Outcome.REPLIED && entry.fallback) Hint(stringResource(R.string.log_fallback))
             Hint(time)
             // The log keeps no message text, so the stored verdict stays on the row; the check page can test a message.
             if (hasWhy(entry.outcome)) TextButton(onClick = why) { Text(stringResource(R.string.log_why)) }

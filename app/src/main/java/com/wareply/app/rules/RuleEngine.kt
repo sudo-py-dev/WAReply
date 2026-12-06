@@ -471,6 +471,10 @@ object RuleEngine {
 
     const val BETWEEN_REPLIES_MS = 1_500L
 
+    /** What is left of a [delayMillis] wait after [spentMillis] already went by, for example on a server's answer. */
+    fun remainingDelay(delayMillis: Long, spentMillis: Long): Long =
+        (delayMillis - spentMillis.coerceAtLeast(0L)).coerceAtLeast(0L)
+
     fun fill(
         template: String,
         chat: Conversation,

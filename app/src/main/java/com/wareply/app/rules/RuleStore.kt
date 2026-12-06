@@ -4,28 +4,72 @@ package com.wareply.app.rules
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import com.wareply.app.secret.KeystoreSecrets
+import com.wareply.app.secret.Secrets
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 
 data class RuleSettings(val rules: List<Rule> = emptyList(), val enabled: Boolean = false)
 
-class RuleStore internal constructor(private val preferences: SharedPreferences) {
+/**
+ * Web headers often hold a server token, so they are never part of the rules text: they are sealed with [secrets] under their
+ * own key, like the AI key. When nothing can be sealed they are not stored at all, never in the clear.
+ */
+class RuleStore internal constructor(
+    private val preferences: SharedPreferences,
+    private val secrets: Secrets = KeystoreSecrets,
+) {
     constructor(context: Context) : this(context.getSharedPreferences("reply_rule", Context.MODE_PRIVATE))
 
     private var cachedSource: String? = null
+    private var cachedSealed: String? = null
     private var cached = Decoded(emptyList(), lost = false)
+
+    /** The rules text still holds headers in the clear, as saved before headers were sealed. */
+    private var plainHeaders = false
 
     fun read(): RuleSettings = synchronized(LOCK) { readLocked() }
 
     private fun readLocked(): RuleSettings {
         val source = preferences.getString(KEY_RULES, null)
-        if (source != cachedSource) {
-            cached = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
-            cachedSource = source
-        }
+        val sealed = preferences.getString(KEY_HEADERS, null)
+        if (source != cachedSource || sealed != cachedSealed) load(source, sealed)
         if (!preferences.getBoolean(KEY_WHO_REVIEWED, false)) reviewWhoOnce()
+        if (plainHeaders) sealHeadersOnce()
         return RuleSettings(cached.rules, preferences.getBoolean(KEY_ENABLED, false) && cached.rules.isNotEmpty())
+    }
+
+    private fun load(source: String?, sealed: String?) {
+        val decoded = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
+        plainHeaders = decoded.rules.any { it.webHeaders.isNotEmpty() }
+        val opened = sealed?.let(secrets::open)?.let(::decodeHeaders).orEmpty()
+        cached = decoded.copy(rules = withHeaders(decoded.rules, opened))
+        cachedSource = source
+        cachedSealed = sealed
+    }
+
+    private fun reload() = load(preferences.getString(KEY_RULES, null), preferences.getString(KEY_HEADERS, null))
+
+    /** [editor] with [rules] written: the rules text without headers, and the headers sealed under their own key. */
+    private fun putRules(editor: SharedPreferences.Editor, rules: List<Rule>): SharedPreferences.Editor {
+        val headers = headersOf(rules)
+        val sealed = if (headers.isEmpty()) null else secrets.seal(json.encodeToString(HEADER_MAP, headers))
+        editor.putString(KEY_RULES, encode(rules.map { it.copy(webHeaders = "") }))
+        return if (sealed == null) editor.remove(KEY_HEADERS) else editor.putString(KEY_HEADERS, sealed)
+    }
+
+    /**
+     * Moves headers that an older version kept in the rules text under the sealed key, once. Like [reviewWhoOnce] it waits
+     * while part of the stored text did not load, and the next save that keeps that text aside seals them.
+     */
+    // commit() on purpose: the clear text must stay until the sealed copy was written with it.
+    @SuppressLint("UseKtx", "ApplySharedPref")
+    private fun sealHeadersOnce() {
+        if (cached.lost) return
+        if (putRules(preferences.edit(), cached.rules).commit()) reload()
     }
 
     /**
@@ -41,11 +85,7 @@ class RuleStore internal constructor(private val preferences: SharedPreferences)
             return
         }
         if (cached.lost) return
-        val encoded = encode(marked)
-        if (preferences.edit().putString(KEY_RULES, encoded).putBoolean(KEY_WHO_REVIEWED, true).commit()) {
-            cached = Decoded(marked, lost = false)
-            cachedSource = encoded
-        }
+        if (putRules(preferences.edit(), marked).putBoolean(KEY_WHO_REVIEWED, true).commit()) reload()
     }
 
     /**
@@ -79,8 +119,7 @@ class RuleStore internal constructor(private val preferences: SharedPreferences)
         readLocked()
         val editor = preferences.edit()
         toKeep(cachedSource, cached, alreadyKept = preferences.contains(KEY_KEPT))?.let { editor.putString(KEY_KEPT, it) }
-        return editor
-            .putString(KEY_RULES, encode(settings.rules))
+        return putRules(editor, settings.rules)
             .putBoolean(KEY_ENABLED, settings.enabled)
             .remove(LEGACY_RULES)
             .commit()
@@ -105,6 +144,29 @@ class RuleStore internal constructor(private val preferences: SharedPreferences)
         private const val LEGACY_RULES = "rules"
         private const val KEY_KEPT = "rules_unreadable"
         private const val KEY_WHO_REVIEWED = "who_list_decides_reviewed"
+        private const val KEY_HEADERS = "web_headers_sealed"
+
+        private val HEADER_MAP = MapSerializer(String.serializer(), String.serializer())
+
+        /** The web headers of [rules] by rule id, as they are sealed. Rules without headers are left out. */
+        internal fun headersOf(rules: List<Rule>): Map<String, String> =
+            rules.associate { it.id to text(it.webHeaders, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true) }
+                .filterValues { it.isNotBlank() }
+
+        /** [rules] with their opened headers back. A rule whose own text still holds headers (an older version's) keeps them. */
+        internal fun withHeaders(rules: List<Rule>, headers: Map<String, String>): List<Rule> =
+            rules.map { rule ->
+                headers[rule.id]?.let { rule.copy(webHeaders = text(it, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true)) } ?: rule
+            }
+
+        private fun decodeHeaders(opened: String): Map<String, String> =
+            try {
+                json.decodeFromString(HEADER_MAP, opened)
+            } catch (_: SerializationException) {
+                emptyMap()
+            } catch (_: IllegalArgumentException) {
+                emptyMap()
+            }
 
         private val json = Json {
             ignoreUnknownKeys = true

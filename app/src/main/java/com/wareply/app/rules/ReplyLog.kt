@@ -44,6 +44,8 @@ data class LogEntry(
     /** For [Outcome.PARTIAL_REPLY]: how many messages were sent, and how many the reply had. */
     val partsSent: Int = 0,
     val partsTotal: Int = 0,
+    /** For [Outcome.REPLIED]: the online source (web, AI, sheet, Dialogflow) failed, so the rule's own replies were sent. */
+    val fallback: Boolean = false,
 )
 
 object ReplyLog {
