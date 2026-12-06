@@ -34,22 +34,6 @@ private class PickPhone : ActivityResultContract<Unit, Uri?>() {
         intent?.data?.takeIf { resultCode == Activity.RESULT_OK }
 }
 
-/**
- * A button that adds a contact to a list. WhatsApp shows saved contacts by the name saved on the
- * phone, so the name is what gets added; a contact without a name falls back to its number.
- * [onPicked] gets null when the contact could not be read.
- */
-@Composable
-fun ContactPickerIconButton(enabled: Boolean, onPicked: (String?) -> Unit) {
-    val pick = rememberContactPicker(onPicked)
-    FieldIconButton(
-        icon = Icons.Outlined.Contacts,
-        label = stringResource(R.string.choose_contact),
-        onClick = pick,
-        enabled = enabled,
-    )
-}
-
 /** Opens the system contact picker; [onPicked] gets the entry, or null when the contact could not be read. */
 @Composable
 fun rememberContactPicker(onPicked: (String?) -> Unit): () -> Unit {
