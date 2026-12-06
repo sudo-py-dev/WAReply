@@ -45,7 +45,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -402,9 +401,7 @@ private fun HomeMenu(state: UiState, vm: AppViewModel) {
 @Composable
 private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
     val canAdd = current + count <= Rule.MAX_RULES
-    AlertDialog(
-        shape = MaterialTheme.shapes.medium,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ChatDialog(
         onDismissRequest = vm::cancelRestore,
         icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
         title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
