@@ -138,7 +138,7 @@ fun SubPage(
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
@@ -154,7 +154,7 @@ fun SubPage(
 fun SectionHeader(text: String) {
     Text(
         text,
-        Modifier.padding(start = Space.l, top = Space.l, bottom = Space.xs).semantics { heading() },
+        Modifier.fullBleed().padding(start = Space.l, top = Space.l, bottom = Space.xs).semantics { heading() },
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
