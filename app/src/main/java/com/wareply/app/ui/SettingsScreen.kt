@@ -138,7 +138,7 @@ fun SubPage(
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
@@ -154,7 +154,7 @@ fun SubPage(
 fun SectionHeader(text: String) {
     Text(
         text,
-        Modifier.padding(start = Space.l, top = Space.l, bottom = Space.xs).semantics { heading() },
+        Modifier.fullBleed().padding(start = Space.l, top = Space.l, bottom = Space.xs).semantics { heading() },
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -444,6 +444,7 @@ private fun AppearanceRows(mode: ThemeMode, changeTheme: (ThemeMode) -> Unit, ch
     if (picking) {
         AlertDialog(
             shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             onDismissRequest = { picking = false },
             icon = { Icon(Icons.Outlined.Language, contentDescription = null) },
             title = { Text(stringResource(R.string.app_language)) },
@@ -599,6 +600,7 @@ fun UpdateDialog() {
     val ready = Updates.status == Updates.Status.READY
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = { if (!downloading) Updates.hidePrompt() },
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
         title = { Text(stringResource(R.string.update_title, ltr(release.version.toString()))) },

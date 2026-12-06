@@ -258,7 +258,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
                     .padding(top = Space.s, bottom = Space.xl),
@@ -569,6 +569,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
     var name by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text(stringResource(R.string.rename)) },
@@ -591,6 +592,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
 fun DiscardDialog(onKeep: () -> Unit, onDiscard: () -> Unit) {
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onKeep,
         icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
         title = { Text(stringResource(R.string.discard_title)) },

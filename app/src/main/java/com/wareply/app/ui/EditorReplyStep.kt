@@ -266,6 +266,7 @@ private fun ReplyTypePill(rule: Rule, kind: ReplyKind, change: ((Rule) -> Rule) 
     pending?.let { next ->
         AlertDialog(
             shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.type_change_title)) },
             text = { Text(stringResource(R.string.online_reset_info)) },

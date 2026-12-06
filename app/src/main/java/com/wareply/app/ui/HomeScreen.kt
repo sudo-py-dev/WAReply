@@ -191,8 +191,8 @@ fun HomeScreen(
     val showFab = state.loaded && rules.isNotEmpty() && rules.size < Rule.MAX_RULES
     var fabHeight by remember { mutableIntStateOf(0) }
     val fabClearance = if (showFab) with(LocalDensity.current) { fabHeight.toDp() } else 0.dp
-    val setupDone = SetupSteps.pending(accessGranted, rules.size, state.settings.enabled).isEmpty()
-    // The checklist stays until every step is done once, so the last two steps can show as done too.
+    // The checklist has two steps, access and automation; adding the first rule is the starter list's job. It stays until both are done once.
+    val setupDone = accessGranted && state.settings.enabled
     val showSetup = state.loaded && !state.setupFinished && !setupDone
     LaunchedEffect(state.loaded, setupDone) { if (state.loaded && setupDone) vm.finishSetup() }
     Scaffold(
@@ -217,7 +217,7 @@ fun HomeScreen(
     ) { padding ->
         // Rows run edge to edge; everything else keeps the page margin.
         val inset = Modifier.padding(horizontal = Space.l)
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -227,8 +227,9 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 if (Updates.canInstall && Updates.release != null) item { Box(inset) { UpdateBanner() } }
+                // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (!accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
                 if (showSetup) {
                     item {
                         Box(inset) {
@@ -403,6 +404,7 @@ private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
     val canAdd = current + count <= Rule.MAX_RULES
     AlertDialog(
         shape = MaterialTheme.shapes.medium,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = vm::cancelRestore,
         icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
         title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
@@ -515,7 +517,6 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
 private fun SetupCard(accessGranted: Boolean, ruleCount: Int, enabled: Boolean, onStep: (SetupStep) -> Unit) {
     val steps = listOf(
         SetupStep.ACCESS to R.string.setup_access,
-        SetupStep.RULE to R.string.setup_rule,
         SetupStep.TURN_ON to R.string.setup_on,
     )
     val colors = MaterialTheme.colorScheme
@@ -586,15 +587,12 @@ private fun FirstRule(showIntro: Boolean, onGoal: (WizardGoal) -> Unit, onBlank:
         CardSurface {
             Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
                 Text(
-                    stringResource(R.string.wizard_q_goal),
+                    stringResource(R.string.setup_rule),
                     Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
-                GoalChoices(onGoal)
+                StarterChoices(onGoal, onBlank)
             }
-        }
-        TextButton(onClick = onBlank, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = UiSize.touchTarget)) {
-            Text(stringResource(R.string.start_blank))
         }
     }
 }

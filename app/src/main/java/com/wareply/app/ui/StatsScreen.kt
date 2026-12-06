@@ -117,7 +117,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
@@ -163,6 +163,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     if (confirmReset) {
         AlertDialog(
             shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             onDismissRequest = { confirmReset = false },
             icon = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.stats_reset_title)) },
