@@ -99,6 +99,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         migrateAppLanguage()
         themeMode = AppPrefs(this).themeMode
+        // Read before the first frame, so a warning for "not allowed" never shows just because the real state is not read yet.
+        phone = readPhoneStatus()
         if (savedInstanceState == null && !skipsCrashReport(intent) &&
             CrashGuard.hasReport(this)
         ) {
@@ -301,6 +303,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun readPhoneStatus() = PhoneStatus(
+        access = ReplyListener.accessGranted(this),
+        unrestrictedBattery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+        replyAlertsAvailable = PendingReplies.alertsAvailable(this),
+    )
+
     private val reconnect = Runnable { ReplyListener.reconnect(applicationContext) }
 
     override fun onPause() {
@@ -310,12 +318,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val access = ReplyListener.accessGranted(this)
-        phone = PhoneStatus(
-            access = access,
-            unrestrictedBattery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
-            replyAlertsAvailable = PendingReplies.alertsAvailable(this),
-        )
+        phone = readPhoneStatus()
+        val access = phone.access
         // Give Android a moment to connect the listener on its own before forcing a reconnect.
         window.decorView.removeCallbacks(reconnect)
         if (access) window.decorView.postDelayed(reconnect, 1_500)
