@@ -140,7 +140,7 @@
     <string name="only_these">Reply only to these chats</string>
     <string name="section_expanded">Expanded</string>
     <string name="section_collapsed">Collapsed</string>
-    <string name="only_these_info">Leave empty to use the settings above.</string>
+    <string name="only_these_info">When this list has names, only they get replies and the sender setting above is not used. Leave empty to use the settings above.</string>
     <string name="who_groups_and_saved">Groups and saved contacts</string>
     <string name="who_groups_and_unknown">Groups and unknown numbers</string>
     <string name="never_these">Skip these chats</string>
@@ -827,4 +827,6 @@
     <string name="rule_switch_turn_on">Turn rule %1$s on</string>
     <string name="log_why">Why?</string>
     <string name="preview_title">How it looks on Home</string>
+    <string name="only_list_decides">The list below decides who gets replies</string>
+    <string name="only_list_overrides">The chat list decides who gets replies, so the sender setting is not used. Set the sender to Everyone or empty the list.</string>
 </resources>

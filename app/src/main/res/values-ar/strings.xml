@@ -140,7 +140,7 @@
     <string name="only_these">الرد على هذه المحادثات فقط</string>
     <string name="section_expanded">موسّع</string>
     <string name="section_collapsed">مطوي</string>
-    <string name="only_these_info">اترك القائمة فارغة لاستخدام الإعدادات أعلاه.</string>
+    <string name="only_these_info">عندما تحتوي هذه القائمة على أسماء، يتلقى هؤلاء فقط الردود ولا يُستخدم إعداد المرسل أعلاه. اتركها فارغة لاستخدام الإعدادات أعلاه.</string>
     <string name="who_groups_and_saved">المجموعات وجهات الاتصال المحفوظة</string>
     <string name="who_groups_and_unknown">المجموعات والأرقام غير المعروفة</string>
     <string name="never_these">تجاهل هذه المحادثات</string>
@@ -883,4 +883,6 @@
     <string name="rule_switch_turn_on">تشغيل القاعدة %1$s</string>
     <string name="log_why">لماذا؟</string>
     <string name="preview_title">كيف تظهر في الشاشة الرئيسية</string>
+    <string name="only_list_decides">القائمة أدناه تحدد من يتلقى الردود</string>
+    <string name="only_list_overrides">قائمة المحادثات تحدد من يتلقى الردود، لذا لا يُستخدم إعداد المرسل. اختر "الجميع" أو أفرغ القائمة.</string>
 </resources>

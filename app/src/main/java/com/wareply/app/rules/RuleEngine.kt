@@ -273,9 +273,13 @@ object RuleEngine {
         }
     }
 
-    /** A sender is a saved contact when WhatsApp shows a name instead of a phone number. */
-    fun isSavedContact(chat: Conversation): Boolean =
-        !chat.sender.isNullOrBlank() && phoneNumber(chat.sender) == null
+    /** A sender is a saved contact when WhatsApp shows a name instead of a phone number, or a number written with a leading "~". */
+    fun isSavedContact(chat: Conversation): Boolean {
+        val sender = chat.sender?.trim().orEmpty()
+        // WhatsApp writes "~Name" for a sender who is not in the phone's contacts, so it is never a saved name.
+        if (sender.isEmpty() || sender.startsWith('~')) return false
+        return phoneNumber(sender) == null
+    }
 
     /** Whether [chat] is named in [entries]: a +number, a group name, or a contact name. */
     fun listed(entries: List<String>, chat: Conversation): Boolean = entries.any { entry ->
@@ -309,7 +313,8 @@ object RuleEngine {
         }
         if (!inScope) return false
         if (rule.apps.isNotEmpty() && chat.app != null && chat.app !in rule.apps) return false
-        if (!chat.group && rule.contacts != ContactFilter.EVERYONE) {
+        // A list of chats decides on its own who gets replies; the sender setting only applies without one.
+        if (!chat.group && rule.only.isEmpty() && rule.contacts != ContactFilter.EVERYONE) {
             if (isSavedContact(chat) != (rule.contacts == ContactFilter.SAVED)) return false
         }
         if (listed(rule.ignore, chat)) return false
