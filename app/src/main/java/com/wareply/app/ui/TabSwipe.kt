@@ -1,65 +1,64 @@
-// Swiping sideways on a main screen moves to the next or previous bottom tab. The decision is plain
-// logic so it can be tested; the gesture only measures how far the finger went.
+// The three main tabs as a pager: the next tab follows the finger, then settles on the nearest tab.
+// The bottom bar and the pager stay in step in both directions. Only the tab to be shown next to the
+// current one is composed while dragging, and the pager reads the layout direction, so Hebrew and
+// Arabic swipe the other way.
 package com.wareply.app.ui
 
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import kotlin.math.abs
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 
 internal object TabSwipe {
     /** The tabs in the order of the bottom bar. */
     val order = listOf(Page.HOME, Page.STATS, Page.SETTINGS)
 
-    /** True when a finger that moved [dx] pixels asks for the next tab. Right to left layouts mirror it. */
-    fun forward(dx: Float, rtl: Boolean): Boolean = if (rtl) dx > 0f else dx < 0f
+    /** The pager index of [page], or 0 when it is not a tab. */
+    fun indexOf(page: Page): Int = order.indexOf(page).coerceAtLeast(0)
 
-    /** The tab next to [current] in that direction, or null at either end or when [current] is not a tab. */
-    fun neighbour(current: Page, forward: Boolean): Page? {
-        val index = order.indexOf(current)
-        if (index < 0) return null
-        return order.getOrNull(if (forward) index + 1 else index - 1)
-    }
-
-    /** The tab a swipe of [totalDx] pixels leads to, or null when it was too short or there is no such tab. */
-    fun target(current: Page, totalDx: Float, thresholdPx: Float, rtl: Boolean): Page? {
-        if (abs(totalDx) < thresholdPx) return null
-        return neighbour(current, forward(totalDx, rtl))
-    }
-
-    /** Which way a page slides in: 1 from the right edge, -1 from the left, 0 when either page is not a tab. */
-    fun slideSign(from: Page, to: Page, rtl: Boolean): Int {
-        val a = order.indexOf(from)
-        val b = order.indexOf(to)
-        if (a < 0 || b < 0 || a == b) return 0
-        val forward = b > a
-        return if (forward != rtl) 1 else -1
-    }
+    fun isTab(page: Page): Boolean = page in order
 }
 
+/** The pager's state, starting on [current]. Create it where the bottom bar is, so the bar can follow the drag. */
+@Composable
+internal fun rememberTabPager(current: Page): PagerState =
+    rememberPagerState(initialPage = TabSwipe.indexOf(current)) { TabSwipe.order.size }
+
+/** The tab the pager is heading to, for the bottom bar to mark while the finger is still moving. */
+internal fun PagerState.shownTab(): Page = TabSwipe.order[targetPage.coerceIn(0, TabSwipe.order.lastIndex)]
+
 /**
- * Lets a long sideways drag change tab. Anything inside that handles a sideways drag itself, such as a
- * text field selection or a scrolling strip, takes the drag first and no tab change happens.
+ * Shows [content] for each tab in a pager. A bar tap or any other change of [current] animates to that
+ * tab, and a finished swipe reports the new tab through [onSelect]. A child that handles its own
+ * sideways drag keeps it, and there is no wrap-around.
  */
 @Composable
-internal fun Modifier.tabSwipe(current: Page, onSelect: (Page) -> Unit): Modifier {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val threshold = with(LocalDensity.current) { 96.dp.toPx() }
-    val latest by rememberUpdatedState(onSelect)
-    return pointerInput(current, rtl, threshold) {
-        var total = 0f
-        detectHorizontalDragGestures(
-            onDragStart = { total = 0f },
-            onDragEnd = { TabSwipe.target(current, total, threshold, rtl)?.let(latest) },
-            onDragCancel = { total = 0f },
-            onHorizontalDrag = { _, amount -> total += amount },
-        )
+internal fun TabPager(pager: PagerState, current: Page, onSelect: (Page) -> Unit, content: @Composable (Page) -> Unit) {
+    val latestCurrent by rememberUpdatedState(current)
+    val latestSelect by rememberUpdatedState(onSelect)
+    var placed by remember { mutableStateOf(false) }
+    LaunchedEffect(current) {
+        val index = TabSwipe.indexOf(current)
+        if (!placed) {
+            // Coming back from another page: jump to the tab, do not slide across the others.
+            placed = true
+            pager.scrollToPage(index)
+        } else if (pager.targetPage != index) {
+            pager.animateScrollToPage(index)
+        }
     }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { index ->
+            val tab = TabSwipe.order[index.coerceIn(0, TabSwipe.order.lastIndex)]
+            if (tab != latestCurrent) latestSelect(tab)
+        }
+    }
+    HorizontalPager(state = pager, key = { TabSwipe.order[it] }) { index -> content(TabSwipe.order[index]) }
 }
