@@ -74,6 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -242,10 +243,26 @@ fun ConditionRow(icon: ImageVector, title: String, value: String, accent: Accent
     SettingRow(icon, title, value, onClick = onClick, accent = accent)
 }
 
+/**
+ * Lets a row spread over the page margin the screen puts around its content, so its tap area and highlight run edge to edge
+ * while the icon and text keep the row's own 16dp inset.
+ */
+internal fun Modifier.fullBleed(margin: Dp = Space.l): Modifier = layout { measurable, constraints ->
+    val extra = margin.roundToPx()
+    if (!constraints.hasBoundedWidth) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    } else {
+        val width = constraints.maxWidth + 2 * extra
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+    }
+}
+
 /** Rows grouped on one rounded surface, separated by thin dividers. */
 @Composable
 fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, dividerInset: Dp = UiSize.listTextInset) {
-    CardSurface(modifier) {
+    CardSurface(modifier.fullBleed()) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
