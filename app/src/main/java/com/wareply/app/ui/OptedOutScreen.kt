@@ -52,14 +52,6 @@ fun OptedOutScreen(vm: AppViewModel) {
                         if (index > 0) HorizontalDivider()
                         val name = chat.displayName.ifBlank { stringResource(R.string.opted_out_unknown) }
                         ListItem(
-                            headlineContent = {
-                                Text(name, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
-                            },
-                            supportingContent = if (chat.at > 0L) {
-                                { Text(stringResource(R.string.opted_out_since, formatDay(context, chat.at))) }
-                            } else {
-                                null
-                            },
                             trailingContent = {
                                 IconButton(onClick = {
                                     prefs.updateOptedOut { it.remove(chat.key) }
@@ -69,7 +61,12 @@ fun OptedOutScreen(vm: AppViewModel) {
                                 }
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        )
+                        ) {
+                            Column {
+                                Text(name, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                                if (chat.at > 0L) Hint(stringResource(R.string.opted_out_since, formatDay(context, chat.at)))
+                            }
+                        }
                     }
                 }
             }
