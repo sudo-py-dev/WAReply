@@ -1,8 +1,8 @@
 package com.wareply.app.ui
 
-import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class RuleSwitchSizeTest {
     private val card = File("src/main/java/com/wareply/app/ui/RuleCard.kt").readText()
