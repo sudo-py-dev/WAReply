@@ -22,13 +22,16 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
+/** How strong the pattern's ink is. It was 0.06; Eli asked for it quieter. */
+internal const val DOODLE_ALPHA = 0.04f
+
 /**
  * A very faint tiled pattern of simple outlined doodles behind [content]. All shapes are drawn here, so there are no image assets.
  * To remove it, replace the call with a plain Box.
  */
 @Composable
 fun DoodleBackground(modifier: Modifier = Modifier, contentAlignment: Alignment = Alignment.TopStart, content: @Composable BoxScope.() -> Unit) {
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DOODLE_ALPHA)
     Box(modifier.drawBehind { drawDoodles(ink) }, contentAlignment = contentAlignment, content = content)
 }
 
@@ -50,6 +53,12 @@ private fun DrawScope.drawDoodles(ink: Color) {
                     check(Offset(tile * 0.46f, tile * 0.66f), 16.dp.toPx(), ink, style)
                     circle(Offset(tile * 0.84f, tile * 0.82f), 5.dp.toPx(), ink, style)
                     star(Offset(tile * 0.30f, tile * 0.90f), 7.dp.toPx(), ink, style)
+                    plus(Offset(tile * 0.42f, tile * 0.36f), 7.dp.toPx(), ink, style)
+                    diamond(Offset(tile * 0.40f, tile * 0.10f), 8.dp.toPx(), ink, style)
+                    triangle(Offset(tile * 0.07f, tile * 0.82f), 11.dp.toPx(), ink, style)
+                    heart(Offset(tile * 0.68f, tile * 0.80f), 8.dp.toPx(), ink, style)
+                    circle(Offset(tile * 0.54f, tile * 0.50f), 3.dp.toPx(), ink, style)
+                    circle(Offset(tile * 0.93f, tile * 0.12f), 4.dp.toPx(), ink, style)
                 }
             }
         }
@@ -98,6 +107,46 @@ private fun DrawScope.check(start: Offset, size: Float, ink: Color, style: Strok
         moveTo(start.x, start.y)
         lineTo(start.x + size * 0.35f, start.y + size * 0.35f)
         lineTo(start.x + size, start.y - size * 0.45f)
+    }
+    drawPath(path, ink, style = style)
+}
+
+private fun DrawScope.plus(center: Offset, arm: Float, ink: Color, style: Stroke) {
+    val path = Path().apply {
+        moveTo(center.x - arm, center.y)
+        lineTo(center.x + arm, center.y)
+        moveTo(center.x, center.y - arm)
+        lineTo(center.x, center.y + arm)
+    }
+    drawPath(path, ink, style = style)
+}
+
+private fun DrawScope.diamond(center: Offset, radius: Float, ink: Color, style: Stroke) {
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        lineTo(center.x + radius * 0.7f, center.y)
+        lineTo(center.x, center.y + radius)
+        lineTo(center.x - radius * 0.7f, center.y)
+        close()
+    }
+    drawPath(path, ink, style = style)
+}
+
+private fun DrawScope.triangle(topLeft: Offset, size: Float, ink: Color, style: Stroke) {
+    val path = Path().apply {
+        moveTo(topLeft.x + size / 2, topLeft.y)
+        lineTo(topLeft.x + size, topLeft.y + size * 0.85f)
+        lineTo(topLeft.x, topLeft.y + size * 0.85f)
+        close()
+    }
+    drawPath(path, ink, style = style)
+}
+
+private fun DrawScope.heart(center: Offset, size: Float, ink: Color, style: Stroke) {
+    val path = Path().apply {
+        moveTo(center.x, center.y + size * 0.9f)
+        cubicTo(center.x - size * 1.4f, center.y + size * 0.1f, center.x - size * 0.7f, center.y - size * 0.9f, center.x, center.y - size * 0.3f)
+        cubicTo(center.x + size * 0.7f, center.y - size * 0.9f, center.x + size * 1.4f, center.y + size * 0.1f, center.x, center.y + size * 0.9f)
     }
     drawPath(path, ink, style = style)
 }
