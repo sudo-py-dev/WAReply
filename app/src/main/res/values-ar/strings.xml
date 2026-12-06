@@ -597,11 +597,7 @@
     <string name="automation_events_title">إشعار التطبيقات بعد الرد</string>
     <string name="automation_events_info">اختر التطبيق الذي يتلقى إشعارًا بعد أن يرسل WAReply ردًا.</string>
     <string name="automation_events_off">متوقف</string>
-    <string name="setup_title">كيف يعمل</string>
-    <string name="setup_intro">يقرأ WAReply إشعارات واتساب على هذا الهاتف ويرد وفق القواعد التي تضعها. لا يخرج شيء من هاتفك إلا إذا كانت القاعدة تستخدم الذكاء الاصطناعي أو الويب.</string>
-    <string name="setup_access">السماح بالوصول إلى الإشعارات</string>
     <string name="setup_rule">أضف قاعدتك الأولى</string>
-    <string name="setup_on">شغّل الأتمتة</string>
     <string name="setup_step_done">تم</string>
     <string name="setup_step_todo">لم يتم بعد</string>
     <string name="online_web">خادم</string>
