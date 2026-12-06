@@ -384,6 +384,7 @@
     <string name="log_info">Recent reply activity stays on this phone. The log excludes message text.</string>
     <string name="log_empty">Nothing yet. Messages show up here after you turn on automatic replies.</string>
     <string name="log_unknown_chat">Unknown chat</string>
+    <string name="log_message_in">Message received</string>
     <string name="log_rule">Rule: %1$s</string>
     <string name="log_clear">Clear log</string>
     <string name="log_clear_title">Clear the reply log?</string>
