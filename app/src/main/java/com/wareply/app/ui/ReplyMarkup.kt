@@ -62,7 +62,7 @@ object ReplyMarkup {
         val mark = format.mark
         if (open > 0 && word(text[open - 1])) return -1
         val first = open + mark.length
-        if (first >= to || text[first].isWhitespace() && format != Format.MONO) return -1
+        if (first >= to || (text[first].isWhitespace() && format != Format.MONO)) return -1
         var j = first
         while (j < to) {
             if (format != Format.MONO && text[j] == '\n') return -1
