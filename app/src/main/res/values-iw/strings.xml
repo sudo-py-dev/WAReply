@@ -300,7 +300,6 @@
     </plurals>
 
     <!-- Contact picker -->
-    <string name="choose_contact">בחירה מאנשי הקשר</string>
     <string name="contact_unreadable">לא ניתן לקרוא את איש הקשר. אפשר להקליד את השם במקום.</string>
 
     <!-- Settings -->

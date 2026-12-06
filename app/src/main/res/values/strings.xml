@@ -287,7 +287,6 @@
     </plurals>
 
     <!-- Contact picker -->
-    <string name="choose_contact">Choose from contacts</string>
     <string name="contact_unreadable">Couldn\'t read that contact. Type the name instead.</string>
 
     <!-- Settings -->
