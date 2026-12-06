@@ -825,4 +825,5 @@
     <string name="reorder_handle">Reorder %1$s</string>
     <string name="rule_switch_turn_off">Turn rule %1$s off</string>
     <string name="rule_switch_turn_on">Turn rule %1$s on</string>
+    <string name="log_why">Why?</string>
 </resources>

@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Added
+- Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
 - Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are also offered to TalkBack on the handle. Both are hidden while searching.
 - The accent color is now blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
 - Home has a Today card with the replies sent today and the last three log entries. Messages with no Reply button, a pause or the rate limit are marked in red. Tap it to open the reply log.

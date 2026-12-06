@@ -122,7 +122,7 @@ fun LogScreen(vm: AppViewModel) {
                 }
                 days.values.forEach { day ->
                     SectionHeader(DateUtils.formatDateTime(context, day.first().at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH))
-                    RowGroup(day.map { entry -> { LogRow(entry) } })
+                    RowGroup(day.map { entry -> { LogRow(entry) { vm.openScreen(Page.CHECK) } } })
                 }
             }
         }
@@ -146,7 +146,7 @@ fun LogScreen(vm: AppViewModel) {
 }
 
 @Composable
-private fun LogRow(entry: LogEntry) {
+private fun LogRow(entry: LogEntry, why: () -> Unit) {
     val context = LocalContext.current
     val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
     val (icon, accent) = when (entry.outcome) {
@@ -177,9 +177,14 @@ private fun LogRow(entry: LogEntry) {
             entry.verdict?.let { Hint(stringResource(it.label())) }
             if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
             Hint(time)
+            // The log keeps no message text, so the stored verdict stays on the row; the check page can test a message.
+            if (hasWhy(entry.outcome)) TextButton(onClick = why) { Text(stringResource(R.string.log_why)) }
         }
     }
 }
+
+/** A reply needs no explanation; every other outcome can offer one. */
+internal fun hasWhy(outcome: Outcome): Boolean = outcome != Outcome.REPLIED
 
 /** What to fix when replies are not sent, and a way to test a message against the rules. */
 @Composable
