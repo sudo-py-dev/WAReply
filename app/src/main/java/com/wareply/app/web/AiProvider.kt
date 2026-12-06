@@ -51,6 +51,27 @@ enum class AiProvider(val title: String, val endpoint: String, val model: String
         fun protocolOf(endpoint: String): AiProtocol =
             if (host(endpoint) == CLAUDE.host || path(endpoint).endsWith("/v1/messages")) AiProtocol.ANTHROPIC else AiProtocol.OPENAI
 
+        /**
+         * The address of the provider's model list, next to its chat address ("/chat/completions" or
+         * "/messages" becomes "/models"). Null when the address is not a valid https one or has neither ending.
+         */
+        fun modelsUrl(endpoint: String): String? {
+            val text = endpoint.trim()
+            if (!WebReply.validUrl(text)) return null
+            val uri = try {
+                URI(text)
+            } catch (_: URISyntaxException) {
+                return null
+            }
+            val path = uri.path.orEmpty().trimEnd('/')
+            val base = when {
+                path.endsWith("/chat/completions") -> path.removeSuffix("/chat/completions")
+                path.endsWith("/messages") -> path.removeSuffix("/messages")
+                else -> return null
+            }
+            return URI(uri.scheme, uri.authority, "$base/models", null, null).toString()
+        }
+
         /** OpenAI's newer models refuse the old token limit field. */
         fun usesCompletionTokens(endpoint: String): Boolean = host(endpoint) == OPENAI.host
     }

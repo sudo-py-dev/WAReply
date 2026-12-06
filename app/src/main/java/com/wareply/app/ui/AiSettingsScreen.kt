@@ -2,6 +2,7 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -52,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -61,11 +64,22 @@ import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.web.AiModels
 import com.wareply.app.web.AiProvider
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** What the model lookup is doing: nothing to ask yet, asking, or an answer (empty names mean it could not list them). */
+private sealed interface ModelLookup {
+    data object Idle : ModelLookup
+    data object Running : ModelLookup
+    data class Done(val models: List<String>) : ModelLookup
+}
 
 private sealed interface AiTest {
     data object Idle : AiTest
@@ -85,6 +99,24 @@ fun AiSettingsScreen(vm: AppViewModel) {
     var info by remember { mutableStateOf<InfoTopic?>(null) }
     var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
     val worker = remember { SafeWorker() }
+    var lookup by remember { mutableStateOf<ModelLookup>(ModelLookup.Idle) }
+    // Once a key and address are in place, ask the provider which models the key can use. The short wait
+    // lets typing or pasting finish first, and a new key or address cancels the one before.
+    LaunchedEffect(key, endpoint) {
+        if (!AiReply.validKey(key) || AiProvider.modelsUrl(endpoint) == null) {
+            lookup = ModelLookup.Idle
+            return@LaunchedEffect
+        }
+        lookup = ModelLookup.Running
+        delay(LOOKUP_DELAY_MS)
+        val listing = withContext(Dispatchers.IO) { AiModels.list(endpoint, key) }
+        lookup = ModelLookup.Done(listing.models)
+        // A blank model takes the first suggestion, so the page works right after the key is added.
+        if (model.isBlank() && listing.models.isNotEmpty()) {
+            model = listing.models.first()
+            prefs.aiModel = model
+        }
+    }
     LaunchedEffect(keyState) {
         snapshotFlow { keyState.text.toString() }.collect { text ->
             if (text != key) {
@@ -147,6 +179,11 @@ fun AiSettingsScreen(vm: AppViewModel) {
             singleLine = true,
             supportingText = { Text(stringResource(R.string.ai_model_hint)) },
         )
+        ModelSuggestions(lookup) { choice ->
+            model = choice
+            prefs.aiModel = choice
+            test = AiTest.Idle
+        }
         if (provider == AiProvider.CUSTOM) {
             val bad = !WebReply.validUrl(endpoint)
             ChatTextField(
@@ -283,6 +320,45 @@ private fun ProviderPicker(provider: AiProvider, onSelect: (AiProvider) -> Unit)
         }
     }
 }
+
+/** The models the key can use: a menu to pick one, or a quiet line while looking or when none could be listed. */
+@Composable
+private fun ModelSuggestions(lookup: ModelLookup, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    when (lookup) {
+        ModelLookup.Idle -> Unit
+
+        ModelLookup.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
+            Text(stringResource(R.string.ai_models_looking), style = MaterialTheme.typography.bodyMedium)
+        }
+
+        is ModelLookup.Done -> if (lookup.models.isEmpty()) {
+            Hint(stringResource(R.string.ai_models_none))
+        } else {
+            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.Memory, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(pluralStringResource(R.plurals.ai_models_pick, lookup.models.size, lookup.models.size))
+                }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    lookup.models.forEach { name ->
+                        DropdownMenuItem(
+                            text = { Text(name) },
+                            onClick = {
+                                open = false
+                                onPick(name)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val LOOKUP_DELAY_MS = 800L
 
 @Composable
 private fun InfoRow(icon: ImageVector, text: String) {
