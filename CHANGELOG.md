@@ -8,7 +8,6 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - The Who page starts with a summary line of what is set, in the same words as the rule editor's Who row.
 - In a chat list the contacts button is an icon at the end of the name field, and "Skip these chats" stays behind "+ Add an exception" until it has names. Hints that have a longer explanation now end in a "More" link instead of a separate info icon.
 - A contact picked for a chat list is kept as its name and number together. It matches a chat shown by either one, the list shows the name with the number under it, and entries saved earlier keep working.
-- The rule editor shows a live preview of the rule's row on Home at the top, so a new trigger, reply or option shows at once.
 - Reply log rows for messages that got no reply have a "Why?" button. It opens the check page, where a message can be tested against the rules. The row keeps showing the stored reason, since the log never keeps message text.
 - Rules on Home show their position number and a drag handle to reorder them (touch and hold the handle, then drag). Move up and move down stay in the long-press menu and are also offered to TalkBack on the handle. Both are hidden while searching.
 - The accent color is now blue instead of WhatsApp green, in the light and dark themes. The "WA" in the title keeps the brand green.
@@ -26,6 +25,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - When "Reply only to these chats" has names, the sender setting is greyed out with a note, the editor warns if one was set, and the list alone decides who gets replies (before, both applied). Existing rules with both set may now reply to senders the sender setting used to skip.
 - When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
 - A chat id is now tied to the chat app: the same id from WhatsApp and WhatsApp Business is two chats.
+- The rule editor no longer shows the "How it looks on Home" card at the top.
 - The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
 - A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
 - The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
