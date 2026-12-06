@@ -240,9 +240,9 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
                         },
                 ) {
                     val slot = size.width / days.size
-                    val bar = minOf(12.dp.toPx(), (slot - 8.dp.toPx()) / 2)
-                    val gap = 2.dp.toPx()
-                    val radius = 4.dp.toPx()
+                    val bar = minOf(12.dp.toPx(), (slot - Space.s.toPx()) / 2)
+                    val gap = Space.xxs.toPx()
+                    val radius = Space.xs.toPx()
                     val hairline = 1.dp.toPx()
                     // Gridlines at the top tick and the baseline only: the readout carries exact values.
                     drawLine(grid, Offset(0f, hairline / 2), Offset(size.width, hairline / 2), hairline)

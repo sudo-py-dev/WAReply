@@ -515,7 +515,7 @@ fun ChatSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean
 private val CHAT_FIELD_MIN_HEIGHT = 64.dp
 
 private val SLIDER_THUMB = DpSize(20.dp, 20.dp)
-private val SLIDER_TRACK = 4.dp
+private val SLIDER_TRACK = Space.xs
 
 /** A plain thin track with one small round thumb, no tick dots and no end markers. */
 @Composable
