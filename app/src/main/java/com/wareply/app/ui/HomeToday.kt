@@ -50,7 +50,6 @@ internal const val TODAY_ENTRIES = 3
 /** Outcomes that mean a message got no reply and the user may want to look at why. */
 internal fun needsAttention(outcome: Outcome): Boolean = when (outcome) {
     Outcome.NO_REPLY_BUTTON, Outcome.COOLDOWN, Outcome.RATE_LIMIT, Outcome.PARTIAL_REPLY -> true
-
     else -> false
 }
 
@@ -88,14 +87,23 @@ internal fun TodayCard(openLog: () -> Unit) {
             entries.forEach { entry ->
                 val attention = needsAttention(entry.outcome)
                 val tint = if (attention) colors.error else colors.onSurfaceVariant
-                Row(Modifier.heightIn(min = UiSize.iconL), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
-                    if (attention) Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = tint, modifier = Modifier.size(UiSize.iconM))
+                Row(
+                    Modifier.heightIn(min = UiSize.iconL),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (attention) {
+                        Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = tint, modifier = Modifier.size(UiSize.iconM))
+                    }
                     Text(
                         entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) },
                         style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
-                    Text(stringResource(entry.outcome.label()), style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(entry.outcome.label()), style = MaterialTheme.typography.bodySmall, color = tint,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                     Text(
                         DateUtils.getRelativeTimeSpanString(entry.at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
                         style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant,
