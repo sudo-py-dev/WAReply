@@ -829,4 +829,6 @@
     <string name="preview_title">How it looks on Home</string>
     <string name="only_list_decides">The list below decides who gets replies</string>
     <string name="only_list_overrides">The chat list decides who gets replies, so the sender setting is not used. Set the sender to Everyone or empty the list.</string>
+    <string name="hint_more">More</string>
+    <string name="add_exception">+ Add an exception</string>
 </resources>
