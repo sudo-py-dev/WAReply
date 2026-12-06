@@ -161,11 +161,11 @@ private fun ChatList(
         val phone = RuleEngine.phoneNumber(value)
         val normalized = phone ?: value
         val known = ChatEntry.parts(normalized).map { (RuleEngine.phoneNumber(it) ?: it).lowercase() }
+        val duplicate = names.any { old -> ChatEntry.parts(old).any { (RuleEngine.phoneNumber(it) ?: it).lowercase() in known } }
         error = when {
             candidate == null -> R.string.contact_unreadable
             value.startsWith('+') && phone == null -> R.string.number_invalid
-            names.any { old -> ChatEntry.parts(old).any { (RuleEngine.phoneNumber(it) ?: it).lowercase() in known } } ->
-                R.string.already_listed
+            duplicate -> R.string.already_listed
             full -> R.string.list_full
             else -> null
         }
