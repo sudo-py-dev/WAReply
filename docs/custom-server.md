@@ -2,7 +2,7 @@
 
 A rule can ask your own server for the reply. Set the reply type to **Web server**, enter an https address, and press **Test**. WAReply sends each matching message to your server and sends back what it answers. The rule's written replies stay as the fallback.
 
-This option is in the GitHub build.
+This option is in the GitHub build. A small server to try it with is in [examples/custom-server](../examples/custom-server/README.md).
 
 ## What your server receives
 
