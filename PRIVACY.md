@@ -12,8 +12,8 @@ contact picker shares only that one contact; WAReply has no contacts permission.
 **What is saved.** Your rules and settings are saved in WAReply's private storage. To pause
 chats and greet new ones, it keeps a history made only of hashes and times, never
 names or messages: pauses for up to a week, and which chats were already greeted or answered once for up to
-the 10,000 most recently active chats. Statistics are counts only. The reply log keeps up to 100 recent messages as a time,
-the sender or group name and what happened, never the message text, and you can clear it in
+the 10,000 most recently active chats. Statistics are counts only. The reply log keeps up to 100 recent replies that were sent, as a time,
+the sender or group name and the rule, never the message text, plus the time of the last message that came without a Reply button, and you can clear it in
 Settings. Chats that opted out with your stop word are kept on the phone as a list of chat keys, a date and a short label.
 A chat key is the chat's name or number, or the id WhatsApp gives the chat, which for most chats contains the
 phone number; Settings shows the list and lets you remove one or clear it. Backup files contain rules only,
