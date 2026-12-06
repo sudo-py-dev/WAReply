@@ -26,6 +26,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - When a chat first gets a stable id, its opt-out is now copied to the new key instead of moved, so two chats with the same name that shared one opt-out both stay opted out. Remove the wrong one in Settings > Reply safeguards > Opted-out chats.
 - A chat id is now tied to the chat app: the same id from WhatsApp and WhatsApp Business is two chats.
 - The rule editor no longer shows the "How it looks on Home" card at the top.
+- Home no longer shows the "How it works" setup checklist next to the status card. The status card fixes lost notification access and turns automation back on; the access banner covers a new install without rules.
 - The switch on each rule row is announced by TalkBack as "Turn rule NAME off" or "on", not just the name.
 - A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
 - The pause after a reply and the per-minute limit now count only replies that were really sent. A reply that is dropped (the web answer failed, automation was switched off, there was no reply button) no longer makes the next message in that chat show as "pause". A chat with a reply still waiting cannot start a second one.
