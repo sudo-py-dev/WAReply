@@ -20,7 +20,7 @@
     <string name="access_allow">מתן גישה</string>
     <string name="rules_empty_title">בואו נגדיר מענה אוטומטי ראשון</string>
     <string name="rules_empty">בחרו למטה מה צריך. אפשר לשנות הכול אחר כך.</string>
-    <string name="start_blank">או להתחיל מכלל ריק</string>
+    <string name="start_blank">להתחיל מאפס</string>
     <string name="rule_limit">הגעת למגבלת הכללים (%d).</string>
     <string name="rule_on">פועל</string>
     <string name="rule_off">כבוי</string>
