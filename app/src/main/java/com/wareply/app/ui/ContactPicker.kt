@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.wareply.app.rules.ChatEntry
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ private fun readContact(context: Context, uri: Uri): String? = try {
         null,
     )?.use { cursor ->
         if (!cursor.moveToFirst()) return@use null
-        contactEntry(cursor.getString(0), cursor.getString(1))
+        ChatEntry.compose(cursor.getString(0), cursor.getString(1))
     }
 } catch (_: SecurityException) {
     null
