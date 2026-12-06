@@ -82,10 +82,14 @@ import com.wareply.app.ui.ReplySafeguardsScreen
 import com.wareply.app.ui.RuleWizardScreen
 import com.wareply.app.ui.SettingsScreen
 import com.wareply.app.ui.StatsScreen
+import com.wareply.app.ui.TabPager
+import com.wareply.app.ui.TabSwipe
 import com.wareply.app.ui.TimeLimitScreen
 import com.wareply.app.ui.UpdateDialog
 import com.wareply.app.ui.WhenScreen
 import com.wareply.app.ui.WhoScreen
+import com.wareply.app.ui.rememberTabPager
+import com.wareply.app.ui.shownTab
 import com.wareply.app.ui.theme.AppTheme
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.Updates
@@ -202,12 +206,14 @@ class MainActivity : ComponentActivity() {
         val tabs = state.page in setOf(Page.HOME, Page.STATS, Page.SETTINGS)
         val motion = MaterialTheme.motionScheme
         val entryOffset = with(LocalDensity.current) { Space.s.roundToPx() }
+        val pager = rememberTabPager(state.page)
         // Keep the outgoing page's data during its exit. The content key keeps draft edits from animating as navigation.
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).then(if (tabs) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
                 AnimatedContent(
                     targetState = state,
-                    contentKey = { it.page to it.draft?.id },
+                    // The three tabs share one key: the pager moves between them, so only other pages animate as navigation.
+                    contentKey = { (if (TabSwipe.isTab(it.page)) Page.HOME else it.page) to it.draft?.id },
                     modifier = Modifier.fillMaxSize(),
                     transitionSpec = {
                         (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { entryOffset }) togetherWith
@@ -218,9 +224,13 @@ class MainActivity : ComponentActivity() {
                     val page = pageState.page
                     val draft = pageState.draft
                     when {
-                        page == Page.STATS -> StatsScreen(pageState, vm, snackbar)
-
-                        page == Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
+                        TabSwipe.isTab(page) && draft == null -> TabPager(pager, page, vm::openTab) { tab ->
+                            when (tab) {
+                                Page.STATS -> StatsScreen(pageState, vm, snackbar)
+                                Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
+                                else -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+                            }
+                        }
 
                         page == Page.AI -> AiSettingsScreen(vm)
 
@@ -277,7 +287,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            if (tabs) MainTabs(state.page, vm::openTab)
+            if (tabs) MainTabs(pager.shownTab(), vm::openTab)
         }
         UpdateDialog()
         // Each time WAReply comes to the front, not only when it starts; the schedule limits it to once an hour.
