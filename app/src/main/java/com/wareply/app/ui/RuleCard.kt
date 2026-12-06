@@ -257,11 +257,11 @@ fun RuleCard(
 /** The rule switch is drawn smaller than the master switch in the header; its touch area stays the same. */
 private const val RULE_SWITCH_SCALE = 0.75f
 
-private val BADGE_SIZE = 16.dp
+internal val BADGE_SIZE = 16.dp
 private val RULE_NUMBER_WIDTH = 24.dp
 
 @Composable
-private fun TriggerChipView(info: TriggerInfo) {
+internal fun TriggerChipView(info: TriggerInfo) {
     val text = when (info.chip) {
         TriggerChip.ANY -> stringResource(R.string.trigger_chip_any)
 
@@ -285,14 +285,14 @@ private fun TriggerChipView(info: TriggerInfo) {
     }
 }
 
-private fun TriggerInfo.icon(): ImageVector = when (chip) {
+internal fun TriggerInfo.icon(): ImageVector = when (chip) {
     TriggerChip.ANY -> Icons.Outlined.Forum
     TriggerChip.FIRST -> Icons.Outlined.PersonAdd
     TriggerChip.KEYWORD -> Icons.Outlined.TextFields
     TriggerChip.PATTERN -> Icons.Outlined.Code
 }
 
-private fun RuleBadge.icon(): ImageVector = when (this) {
+internal fun RuleBadge.icon(): ImageVector = when (this) {
     RuleBadge.SCHEDULE -> Icons.Outlined.Schedule
     RuleBadge.CHATS -> Icons.Outlined.Groups
     RuleBadge.DELAY -> Icons.Outlined.HourglassEmpty
@@ -300,7 +300,7 @@ private fun RuleBadge.icon(): ImageVector = when (this) {
     RuleBadge.SILENT -> Icons.Outlined.NotificationsOff
 }
 
-private fun RuleBadge.label(): Int = when (this) {
+internal fun RuleBadge.label(): Int = when (this) {
     RuleBadge.SCHEDULE -> R.string.badge_schedule
     RuleBadge.CHATS -> R.string.badge_chats
     RuleBadge.DELAY -> R.string.badge_delay
