@@ -111,11 +111,11 @@ data class PhoneStatus(
     val replyAlertsAvailable: Boolean = true,
 )
 
-/** A page with a back arrow, a title and a scrolling column of content that stays above the keyboard. */
+/** A page with a back arrow (none when [onBack] is null, as on the tab pages), a title and a scrolling column that stays above the keyboard. */
 @Composable
 fun SubPage(
     title: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     snackbar: SnackbarHostState? = null,
     spacing: Dp = Space.s,
     actions: @Composable RowScope.() -> Unit = {},
@@ -128,8 +128,10 @@ fun SubPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 title = { Text(title) },
@@ -275,7 +277,7 @@ fun SettingsScreen(
     changeTheme: (ThemeMode) -> Unit,
     changeLanguage: (AppLanguage) -> Unit,
 ) {
-    SubPage(stringResource(R.string.settings), vm::back) {
+    SubPage(stringResource(R.string.settings), null) {
         AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
         PhoneSetupRows(status, vm, openAccessSettings)

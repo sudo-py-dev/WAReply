@@ -25,6 +25,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Backup files are now version 2. Restoring a version 1 file turns off and marks any rule that used both a list of chats and a sender setting, the same as on update (see below). Older WAReply versions cannot read version 2 files.
 
 ### Fixed
+- Settings and Statistics are tabs, so they no longer show a back arrow. The system back button still returns to Rules, and pushed pages keep their arrow.
 - Rules that used both "Reply only to these chats" and a sender setting (saved contacts, or numbers not in contacts) are turned off once on update and marked "Turned off by an update" on Home and in the editor, because the list now decides on its own and such a rule could otherwise start answering people it skipped before. The mark goes when the rule's Who page is opened; turn the rule back on after checking. Rules for groups only are not affected.
 - A name-based opt-out is copied to a chat's id only if it was made before this version first ran, and only during the first 30 days. Before, every later chat with the same name inherited it. The name-based entry itself stays, for chats that have no id.
 - A chat id is now tied to the app's package, not just its kind, so two WhatsApp clones with the same chat id are two chats. Very long package names are hashed so the key still fits the opt-out list.
