@@ -485,7 +485,7 @@ private fun RulePhraseList(trigger: String, onChange: (String) -> Unit) {
     }
 }
 
-private fun MatchType.icon(): ImageVector = when (this) {
+internal fun MatchType.icon(): ImageVector = when (this) {
     MatchType.EXACT -> Icons.Outlined.Adjust
     MatchType.CONTAINS -> Icons.Outlined.FindInPage
     MatchType.STARTS_WITH -> Icons.AutoMirrored.Outlined.ShortText

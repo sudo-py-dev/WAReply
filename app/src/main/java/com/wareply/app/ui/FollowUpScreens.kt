@@ -1,11 +1,14 @@
 // Follow-up replies: answers that only apply right after a rule replied, such as the options of a menu.
 package com.wareply.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,7 +17,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -23,8 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,17 +43,15 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.wareply.app.R
+import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 
-/** Which follow-up the quick form edits: [id] null adds a new one starting from [answer]. */
-private data class FollowUpForm(val id: String?, val answer: String, val reply: String)
-
 /**
  * The follow-up replies of the open rule, laid out as a conversation: what WAReply sends, then one row
- * per answer the person may send and the reply to it. Each row opens a short form with just those two
- * fields; the full editor is one tap further for everything else.
+ * per answer the person may send and the reply to it. Each row opens in place with those two
+ * fields and an Advanced section: how the answer is matched, the wait and the time limit.
  */
 @Composable
 fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel) {
@@ -55,7 +59,8 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
     val children = state.followUps(rule.id)
     // A rule can point at another rule's follow-ups instead of having its own, like a menu that loops back.
     var goTo by rememberSaveable(rule.id) { mutableStateOf(rule.goTo != null) }
-    var form by rememberSaveable(rule.id, stateSaver = formSaver) { mutableStateOf<FollowUpForm?>(null) }
+    // The follow-up open for editing: its id, or empty for a new one. Only one is open at a time.
+    var open by rememberSaveable(rule.id) { mutableStateOf<String?>(null) }
     val title = stringResource(R.string.follow_ups)
     ConditionPage(title, vm::back, snackbar) {
         SectionCard(null) {
@@ -77,18 +82,41 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
         if (!goTo) {
             if (children.isNotEmpty()) {
                 CardSurface {
-                    Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = Space.s).animateContentSize()) {
                         children.forEach { child ->
-                            FollowUpRow(child) { form = FollowUpForm(child.id, child.trigger, child.replies.firstOrNull().orEmpty()) }
+                            if (open == child.id) {
+                                FollowUpEditor(
+                                    child, child.trigger,
+                                    onSave = { edit ->
+                                        if (vm.changeFollowUp(child.id) { edit.applyTo(it) }) open = null
+                                    },
+                                    onCancel = { open = null },
+                                    onMore = { open = null; vm.edit(child.id) },
+                                    onDelete = { open = null; vm.delete(child.id) },
+                                )
+                            } else {
+                                FollowUpRow(child) { open = child.id }
+                            }
                         }
                     }
+                }
+            }
+            if (open == "") {
+                CardSurface {
+                    FollowUpEditor(
+                        null, (children.size + 1).toString(),
+                        onSave = { edit -> if (vm.saveFollowUp(null, edit.answer, edit.reply)) open = null },
+                        onCancel = { open = null },
+                        onMore = null,
+                        onDelete = null,
+                    )
                 }
             }
             val room = state.settings.rules.size + (if (state.isNew) 2 else 1) <= Rule.MAX_RULES
             if (room) {
                 AddButton(
                     stringResource(R.string.add_follow_up),
-                    { form = FollowUpForm(null, (children.size + 1).toString(), "") },
+                    { open = "" },
                     Modifier.fillMaxWidth(),
                     enabled = !state.saving,
                     prominent = children.isEmpty(),
@@ -112,21 +140,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
         }
         if (goTo) GoToRule(state, rule, vm)
     }
-    form?.let { current ->
-        FollowUpDialog(
-            current,
-            onDismiss = { form = null },
-            onSave = { answer, reply -> if (vm.saveFollowUp(current.id, answer, reply)) form = null },
-            onMore = current.id?.let { id -> { form = null; vm.edit(id) } },
-            onDelete = current.id?.let { id -> { form = null; vm.delete(id) } },
-        )
-    }
 }
-
-private val formSaver = listSaver<FollowUpForm?, String>(
-    save = { form -> form?.let { listOf(it.id.orEmpty(), it.answer, it.reply) } ?: emptyList() },
-    restore = { list -> if (list.size == 3) FollowUpForm(list[0].ifEmpty { null }, list[1], list[2]) else null },
-)
 
 /** One follow-up as "they send [answer] → WAReply replies [text]". */
 @Composable
@@ -158,54 +172,117 @@ private fun FollowUpRow(child: Rule, onClick: () -> Unit) {
     }
 }
 
-/** The quick form: what the person sends and what WAReply answers. Everything else is in the full editor. */
+/** What the open follow-up card holds: the answer, the reply and the advanced options. */
+private data class FollowUpEdit(val answer: String, val reply: String, val match: MatchType, val low: Int, val high: Int, val minutes: Int) {
+    fun applyTo(rule: Rule): Rule = rule.copy(
+        trigger = answer.trim(),
+        replies = listOf(reply) + rule.replies.drop(1),
+        matchType = match,
+        delayMin = low,
+        delayMax = high,
+        followUpMinutes = minutes,
+    )
+}
+
+/**
+ * A follow-up opened in place: what the person sends and what WAReply answers, with the rarer options
+ * folded under Advanced. A new follow-up ([child] null) has only the two fields; the rest keep their defaults.
+ */
 @Composable
-private fun FollowUpDialog(
-    form: FollowUpForm,
-    onDismiss: () -> Unit,
-    onSave: (answer: String, reply: String) -> Unit,
+private fun FollowUpEditor(
+    child: Rule?,
+    suggested: String,
+    onSave: (FollowUpEdit) -> Unit,
+    onCancel: () -> Unit,
     onMore: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    var answer by rememberSaveable(form.id) { mutableStateOf(form.answer) }
-    var reply by rememberSaveable(form.id) { mutableStateOf(form.reply) }
+    var answer by rememberSaveable(child?.id) { mutableStateOf(suggested) }
+    var reply by rememberSaveable(child?.id) { mutableStateOf(child?.replies?.firstOrNull().orEmpty()) }
+    var match by rememberSaveable(child?.id) { mutableStateOf(child?.matchType ?: MatchType.EXACT) }
+    var low by rememberSaveable(child?.id) { mutableIntStateOf(child?.delayMin ?: 0) }
+    var high by rememberSaveable(child?.id) { mutableIntStateOf(child?.delayMax ?: 0) }
+    var minutes by rememberSaveable(child?.id) { mutableIntStateOf(child?.followUpMinutes ?: DEFAULT_MINUTES) }
+    var advanced by rememberSaveable(child?.id) { mutableStateOf(false) }
+    var picking by rememberSaveable(child?.id) { mutableStateOf(false) }
     val valid = answer.isNotBlank() && answer.length <= Rule.MAX_TRIGGER && reply.isNotBlank() && reply.length <= Rule.MAX_REPLY
-    ChatDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (form.id == null) R.string.new_follow_up else R.string.follow_up)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                ChatTextField(
-                    value = answer,
-                    onValueChange = { if (it.length <= Rule.MAX_TRIGGER) answer = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.follow_up_answer)) },
-                    supportingText = { Text(stringResource(R.string.follow_up_answer_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                )
-                ChatTextField(
-                    value = reply,
-                    onValueChange = { if (it.length <= Rule.MAX_REPLY) reply = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.follow_up_replies)) },
-                    minLines = 3,
-                    maxLines = 6,
-                )
-                if (onMore != null || onDelete != null) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        onMore?.let { TextButton(onClick = it) { Text(stringResource(R.string.more_options)) } }
-                        onDelete?.let {
-                            TextButton(onClick = it) { Text(stringResource(R.string.follow_up_delete), color = MaterialTheme.colorScheme.error) }
-                        }
+    Column(Modifier.fillMaxWidth().padding(Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        ChatTextField(
+            value = answer,
+            onValueChange = { if (it.length <= Rule.MAX_TRIGGER) answer = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.follow_up_answer)) },
+            supportingText = { Text(stringResource(R.string.follow_up_answer_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+        )
+        ChatTextField(
+            value = reply,
+            onValueChange = { if (it.length <= Rule.MAX_REPLY) reply = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.follow_up_replies)) },
+            minLines = 3,
+            maxLines = 6,
+        )
+        if (child != null) {
+            TextButton(onClick = { advanced = !advanced }) {
+                Text(stringResource(R.string.advanced))
+                Icon(if (advanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+            }
+            AnimatedVisibility(advanced) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Text(stringResource(R.string.match_question), style = MaterialTheme.typography.labelLarge)
+                    StepPill(stringResource(match.label()), stringResource(R.string.match_mode, stringResource(match.label()))) { picking = true }
+                    Text(stringResource(R.string.delay_wait), style = MaterialTheme.typography.labelLarge)
+                    ChoiceChips(
+                        (DELAY_PRESETS + (low to high)).distinct().map { (first, last) ->
+                            (first to last) to if (last == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, first, last)
+                        },
+                        low to high,
+                    ) { (first, last) ->
+                        low = first
+                        high = last
                     }
+                    Text(stringResource(R.string.time_limit_title), style = MaterialTheme.typography.labelLarge)
+                    ChoiceChips(
+                        (listOf(5, 10, 30, 60, 24 * 60) + minutes).distinct().sorted().map { it to pauseSummary(it) },
+                        minutes,
+                    ) { minutes = it }
+                    onMore?.let { TextButton(onClick = it) { Text(stringResource(R.string.more_options)) } }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = { onSave(answer, reply) }, enabled = valid) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            if (onDelete != null) {
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.follow_up_delete), color = MaterialTheme.colorScheme.error) }
+            } else {
+                Spacer(Modifier)
+            }
+            Row {
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { onSave(FollowUpEdit(answer, reply, match, low, high, minutes)) }, enabled = valid) {
+                    Text(stringResource(R.string.save))
+                }
+            }
+        }
+    }
+    if (picking) {
+        OptionSheet(
+            title = stringResource(R.string.match_question),
+            options = MatchType.entries.map { type ->
+                SheetOption(type, stringResource(type.label()), stringResource(type.description()), type.icon())
+            },
+            selected = match,
+            onDismiss = { picking = false },
+        ) { type ->
+            match = type
+            picking = false
+        }
+    }
 }
+
+private const val DEFAULT_MINUTES = 10
+private val DELAY_PRESETS = listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180)
 
 /** Picks the rule whose follow-ups answer after this one: any other rule that has follow-ups. */
 @Composable

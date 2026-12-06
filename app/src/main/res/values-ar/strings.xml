@@ -243,6 +243,7 @@
     <string name="follow_up_answer_hint">عادةً رقم أو كلمة قصيرة، مثل 1 أو نعم</string>
     <string name="follow_up_replies">يرد WAReply</string>
     <string name="follow_up_delete">حذف</string>
+    <string name="advanced">متقدم</string>
     <string name="goto_switch">استخدام ردود قاعدة أخرى</string>
     <string name="goto_switch_desc">مثلًا، للعودة إلى القائمة الرئيسية</string>
     <string name="time_limit">المهلة</string>
