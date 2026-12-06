@@ -538,6 +538,13 @@
     <string name="ai_show_key">הצגת המפתח</string>
     <string name="ai_hide_key">הסתרת המפתח</string>
     <string name="ai_model_hint">שמות המודלים משתנים. אם הבדיקה נכשלת, בדקו ברשימת המודלים של החברה.</string>
+    <string name="ai_models_looking">מחפש את המודלים שהמפתח מאפשר</string>
+    <string name="ai_models_none">אין רשימת מודלים למפתח הזה. הקלידו שם מודל.</string>
+    <plurals name="ai_models_pick">
+        <item quantity="one">מודל אחד זמין. הקישו לבחירה</item>
+        <item quantity="two">%d מודלים זמינים. הקישו לבחירה</item>
+        <item quantity="other">%d מודלים זמינים. הקישו לבחירה</item>
+    </plurals>
     <string name="ai_test">בדיקת חיבור</string>
     <string name="ai_testing">בודק…</string>
     <string name="ai_test_ok">עובד. תשובות AI מוכנות.</string>
