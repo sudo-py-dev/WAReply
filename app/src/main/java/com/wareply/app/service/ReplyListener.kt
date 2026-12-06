@@ -29,7 +29,6 @@ import com.wareply.app.rules.MultiPartReply
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptCommand
 import com.wareply.app.rules.OptOut
-import com.wareply.app.rules.OptOuts
 import com.wareply.app.rules.Outcome
 import com.wareply.app.rules.OwnMessage
 import com.wareply.app.rules.PendingHistory
@@ -141,15 +140,12 @@ class ReplyListener : NotificationListenerService() {
     private fun applyOptOut(chat: Conversation, body: String): Boolean {
         var lastReply = false
         when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
-            OptCommand.RESUME -> optedOut().let { if (it.remove(chat.key)) saveOptedOut(it) }
+            OptCommand.RESUME -> prefs.updateOptedOut { it.remove(chat.key) }
 
             OptCommand.STOP -> {
                 // This message is still answered, so a rule can send a last reply. Later ones are not.
-                val chats = optedOut()
-                if (chat.key !in chats) {
-                    chats.add(chat.key)
-                    saveOptedOut(chats)
-                    lastReply = true
+                lastReply = prefs.updateOptedOut { chats ->
+                    (chat.key !in chats).also { if (it) chats.add(chat.key, ReplyLog.label(chat.title ?: chat.sender), System.currentTimeMillis()) }
                 }
             }
 
@@ -187,7 +183,7 @@ class ReplyListener : NotificationListenerService() {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
         val lastReply = applyOptOut(chat, body)
-        if (!lastReply && chat.key in optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
+        if (!lastReply && chat.key in prefs.optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
         when (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits)) {
             ReplyGuard.Result.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
             ReplyGuard.Result.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
@@ -297,17 +293,7 @@ class ReplyListener : NotificationListenerService() {
         if (chat.id == null || chat.key in movedChats) return
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
-        val chats = optedOut()
-        if (chats.rename(chat.legacyKey, chat.key)) saveOptedOut(chats)
-    }
-
-    private var optedOutChats: OptOuts? = null
-
-    /** The chats that opted out. Read once, then kept; all notifications run on one thread. */
-    private fun optedOut(): OptOuts = optedOutChats ?: OptOuts.decode(prefs.optedOutChats).also { optedOutChats = it }
-
-    private fun saveOptedOut(chats: OptOuts) {
-        prefs.optedOutChats = OptOuts.encode(chats.toList())
+        prefs.updateOptedOut { it.rename(chat.legacyKey, chat.key) }
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
