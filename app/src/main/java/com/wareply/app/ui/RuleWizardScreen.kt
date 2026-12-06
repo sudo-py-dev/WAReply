@@ -349,8 +349,13 @@ private fun OptionsStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Uni
 private fun ReviewStep(rule: Rule, options: Int?) {
     CardSurface {
         Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
-            val trigger = if (rule.kind == TriggerKind.TEXT) rule.trigger else triggerSummary(rule)
-            SettingRow(Icons.Outlined.Info, stringResource(R.string.wizard_review_trigger), trigger)
+            // One line that says both the kind of message and what happens.
+            val trigger = when (rule.kind) {
+                TriggerKind.ANY -> stringResource(R.string.wizard_review_any)
+                TriggerKind.FIRST_MESSAGE -> stringResource(R.string.wizard_review_first)
+                TriggerKind.TEXT -> stringResource(R.string.wizard_review_text, rule.trigger)
+            }
+            SettingRow(Icons.Outlined.Info, trigger)
             SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_review_reply), rule.replies.first())
             options?.let {
                 SettingRow(

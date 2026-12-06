@@ -735,7 +735,9 @@
     <string name="wizard_groups_on">פועל</string>
     <string name="wizard_groups_off">כבוי</string>
     <string name="wizard_closed_hint">בחרו את הימים והשעות שבהם אתם סגורים. בזמנים האלה WAReply יענה.</string>
-    <string name="wizard_review_trigger">עונה על</string>
+    <string name="wizard_review_any">להגיב לכל הודעה</string>
+    <string name="wizard_review_first">להגיב להודעות ראשונות</string>
+    <string name="wizard_review_text">להגיב להודעות שמכילות: %1$s</string>
     <string name="wizard_review_reply">התשובה</string>
     <string name="wizard_review_safe">המתנה לפני תשובה: %1$s. זמן עד תשובה נוספת לאותו אדם: %2$s. אפשר לשנות את שניהם בעורך.</string>
     <string name="wizard_created">הכלל נוסף</string>
