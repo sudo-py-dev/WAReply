@@ -80,4 +80,21 @@ class ReplyLogTest {
         val fields = LogEntry::class.java.declaredFields.map { it.name }.toSet()
         assertFalse("body" in fields || "text" in fields || "message" in fields)
     }
+
+    @Test fun onlySentRepliesStayInTheLog() {
+        val mixed = Outcome.entries.mapIndexed { i, o -> entry(i.toLong(), outcome = o) }
+        val kept = ReplyLog.onlySent(mixed).map { it.outcome }
+        assertEquals(setOf(Outcome.REPLIED, Outcome.PARTIAL_REPLY), kept.toSet())
+        assertEquals(2, kept.size)
+    }
+
+    @Test fun theCheckupSeesAMissingReplyButtonWithoutAnyChatDetail() {
+        val sent = listOf(entry(5), entry(1))
+        assertEquals(sent, ReplyLog.forCheckup(sent, 0L))
+        val withNote = ReplyLog.forCheckup(sent, 3L)
+        assertEquals(listOf(5L, 3L, 1L), withNote.map { it.at })
+        val note = withNote[1]
+        assertEquals(Outcome.NO_REPLY_BUTTON, note.outcome)
+        assertEquals("", note.chat)
+    }
 }

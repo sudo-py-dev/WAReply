@@ -394,9 +394,10 @@
     <string name="check_subtitle">בדיקת הגדרות המענה</string>
     <string name="log_title">יומן תשובות</string>
     <string name="log_subtitle">פעילות מענה אחרונה</string>
-    <string name="log_info">יומן התשובות האחרונות נשאר במכשיר הזה. תוכן ההודעות אינו נשמר ביומן.</string>
-    <string name="log_empty">עדיין אין כלום. הודעות יופיעו כאן אחרי שתפעילו תשובות אוטומטיות.</string>
+    <string name="log_info">תשובות שנשלחו מהמכשיר הזה, מהחדשה לישנה. תוכן ההודעות אינו נשמר ביומן.</string>
+    <string name="log_empty">עדיין אין תשובות. תשובות שנשלחו יופיעו כאן.</string>
     <string name="log_unknown_chat">צ׳אט לא מוכר</string>
+    <string name="log_message_in">התקבלה הודעה</string>
     <string name="log_rule">כלל: %1$s</string>
     <string name="log_clear">ניקוי היומן</string>
     <string name="log_clear_title">לנקות את יומן התשובות?</string>
@@ -829,7 +830,7 @@
     <string name="home_status_lost">הגישה להתראות אבדה, הקש לתיקון</string>
     <string name="home_status_off">האוטומציה כבויה</string>
     <string name="home_status_last">אחרון: %1$s, %2$s</string>
-    <string name="home_status_none">עדיין אין הודעות</string>
+    <string name="home_status_none">עדיין אין תשובות</string>
     <string name="home_status_no_rule_on">כל הכללים כבויים, כך שאף אחד לא מקבל תשובה</string>
     <string name="review_who_row">כובה בעדכון. בדקו מי מקבל תשובות.</string>
     <string name="review_who_editor">עדכון כיבה את הכלל הזה. רשימת צ׳אטים קובעת עכשיו לבדה מי מקבל תשובות, והגדרת השולח כבר לא מצמצמת אותה. פתחו את \"מי מקבל תשובות\" כדי לבדוק, ואז הפעילו את הכלל מחדש.</string>
