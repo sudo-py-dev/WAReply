@@ -52,4 +52,13 @@ class TabSwipeTest {
         assertFalse(pager.contains("detectHorizontalDragGestures"))
         assertFalse(pager.contains("% "))
     }
+
+    @Test fun `statistics show the cached numbers at once and neighbours stay composed`() {
+        val dir = "src/main/java/com/wareply/app/ui/"
+        val model = File(dir + "AppViewModel.kt").readText()
+        assertTrue(model.contains("stats = it.stats ?: it.statsCache ?: Stats()"))
+        assertTrue(model.contains("        refreshStats()\n    }"))
+        assertTrue(File(dir + "StatsScreen.kt").readText().contains("state.stats ?: state.statsCache ?: Stats()"))
+        assertTrue(File(dir + "TabSwipe.kt").readText().contains("beyondViewportPageCount = 1"))
+    }
 }
