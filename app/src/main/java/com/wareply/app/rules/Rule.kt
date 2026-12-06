@@ -187,8 +187,22 @@ data class Conversation(
     val number: String?,
     /** Which chat app the message came from, as a [Rule.APP_KINDS] name, when known. */
     val app: String? = null,
+    /**
+     * The id the chat app gives this chat (its notification shortcut or locus id), when it gives one. It stays the same when
+     * a contact or group is renamed, so it is the first choice for [key].
+     */
+    val id: String? = null,
 ) {
-    /** A stable key for this chat, used for pauses and first-message tracking. */
+    /** A stable key for this chat, used for pauses, opt-outs and first-message tracking. */
     val key: String
+        get() = id?.let { "i:$it" } ?: legacyKey
+
+    /** The key built from names and numbers alone: used when there is no [id], and to find history saved before ids were used. */
+    val legacyKey: String
         get() = if (group) "g:${title.orEmpty()}" else "d:${number ?: sender.orEmpty()}"
+
+    companion object {
+        /** Longest chat id kept; a longer one is ignored so a stored key stays within the opt-out list limit. */
+        const val MAX_ID = 100
+    }
 }

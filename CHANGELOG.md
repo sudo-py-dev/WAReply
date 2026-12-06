@@ -2,6 +2,11 @@
 
 All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
+## Unreleased
+
+### Fixed
+- A chat is now recognised by the id the chat app gives it when there is one, so renaming a contact or group no longer resets its pauses, first-message marks or opt-out. What was saved under the old name moves over once. Without an id, chats are told apart by name and number as before.
+
 ## 0.1.2
 
 ### Added
