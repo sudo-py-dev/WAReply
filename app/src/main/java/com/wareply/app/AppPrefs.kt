@@ -98,6 +98,17 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(OPTED_OUT, "").orEmpty()
         set(value) = preferences.edit { putString(OPTED_OUT, value.take(com.wareply.app.rules.OptOuts.MAX_STORED)) }
 
+    /** The opted-out chats, read fresh each time so a change made on the settings page is seen by the next notification. */
+    fun optedOut(): com.wareply.app.rules.OptOuts = com.wareply.app.rules.OptOuts.decode(optedOutChats)
+
+    /** Reads, changes and saves the opted-out chats in one step, so the listener and the settings page cannot overwrite each other. */
+    fun <T> updateOptedOut(change: (com.wareply.app.rules.OptOuts) -> T): T = synchronized(OPT_OUT_LOCK) {
+        val chats = optedOut()
+        val result = change(chats)
+        optedOutChats = chats.encoded()
+        result
+    }
+
     /** The pause between replies in one chat and the most replies per minute. Always within range. */
     var loopLimits: com.wareply.app.rules.LoopLimits
         get() = com.wareply.app.rules.LoopLimits.of(
@@ -122,6 +133,11 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(NEVER_REPLY_ENTRIES, null)?.let(NeverReply::decode)
             ?: NeverReply.parse(preferences.getString(NEVER_REPLY, "").orEmpty())
         set(value) = preferences.edit { putString(NEVER_REPLY_ENTRIES, NeverReply.encode(value)) }
+
+    /** The faint doodle pattern behind the rule list. Off by default. */
+    var doodle: Boolean
+        get() = preferences.getBoolean(DOODLE, false)
+        set(value) = preferences.edit { putBoolean(DOODLE, value) }
 
     /** Show a notification for each delayed reply, with Send now and Cancel. Off by default. */
     var pendingNotifications: Boolean
@@ -245,12 +261,14 @@ class AppPrefs(context: Context) {
         const val OPT_OUT_WORD = "opt_out_word"
         const val OPT_IN_WORD = "opt_in_word"
         const val OPTED_OUT = "opted_out_chats"
+        val OPT_OUT_LOCK = Any()
         const val NEVER_REPLY = "never_reply"
         const val NEVER_REPLY_ENTRIES = "never_reply_entries"
         const val CHAT_SOURCES = "chat_sources"
         const val LOOP_COOLDOWN = "loop_cooldown_seconds"
         const val LOOP_PER_MINUTE = "loop_per_minute"
         const val PENDING_NOTIFICATIONS = "pending_notifications"
+        const val DOODLE = "doodle"
         const val SETUP_FINISHED = "setup_finished"
         const val LOG_URL = "log_url"
         const val AI_KEY = "ai_key"
