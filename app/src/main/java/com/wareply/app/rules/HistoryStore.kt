@@ -63,7 +63,7 @@ class HistoryStore(private val preferences: SharedPreferences) : ReplyHistory {
      * Moves everything saved for the chat key [old] (seen mark, last turn, pauses and once-per-chat marks of every rule) to
      * [new], for a chat that now has a stable id. Entries already saved under [new] win. Returns true when something moved.
      */
-    @SuppressLint("UseKtx")
+    @SuppressLint("UseKtx", "ApplySharedPref")
     fun moveChat(old: String, new: String): Boolean = synchronized(lock) {
         if (old == new) return false
         val from = hash(old)
