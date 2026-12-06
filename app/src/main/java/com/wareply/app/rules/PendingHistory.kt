@@ -24,9 +24,12 @@ class PendingHistory(
     }
 
     /** The reply was sent: move its mark into the stored history. */
+    @Synchronized
     fun commit(id: Long) {
-        val hold = synchronized(this) { holds.remove(id) } ?: return
+        val hold = holds[id] ?: return
+        // Saved before the hold is dropped, under the same lock, so a reader always sees one of the two.
         save(hold.ruleId, hold.chatKey, hold.at, hold.once)
+        holds.remove(id)
     }
 
     /** The reply will not be sent: forget its mark. */

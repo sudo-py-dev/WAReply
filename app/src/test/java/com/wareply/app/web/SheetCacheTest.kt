@@ -132,4 +132,33 @@ class SheetCacheTest {
             workers.shutdownNow()
         }
     }
+
+    @Test fun `a sheet being downloaded keeps its lock while many other sheets come and go`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val slowCalls = AtomicInteger()
+        val slow = SheetCache({ now }) { url ->
+            if (url == "slow") {
+                slowCalls.incrementAndGet()
+                started.countDown()
+                release.await(5, TimeUnit.SECONDS)
+            }
+            "price,Ten"
+        }
+        val workers = Executors.newFixedThreadPool(2)
+        try {
+            val first = workers.submit { slow.rows("slow") }
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            repeat(SheetCache.MAX_SHEETS * 2) { slow.rows("other$it") }
+            val second = workers.submit { slow.rows("slow") }
+            Thread.sleep(100)
+            release.countDown()
+            first.get(5, TimeUnit.SECONDS)
+            second.get(5, TimeUnit.SECONDS)
+            assertEquals("one download shared by both callers", 1, slowCalls.get())
+        } finally {
+            release.countDown()
+            workers.shutdownNow()
+        }
+    }
 }

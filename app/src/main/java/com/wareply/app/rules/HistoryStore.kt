@@ -53,11 +53,12 @@ class HistoryStore(context: Context) : ReplyHistory {
         if (stamps.size > MAX_ENTRIES) {
             stamps.sortedBy { it.second }.take(stamps.size - MAX_ENTRIES).forEach { editor.remove(it.first) }
         }
-        editor.apply()
+        // Written to disk before returning: a process kill right after a send must not lose the mark.
+        editor.commit()
     }
 
     @SuppressLint("UseKtx")
-    fun clear() = synchronized(lock) { preferences.edit().clear().apply() }
+    fun clear() = synchronized(lock) { preferences.edit().clear().commit() }
 
     private companion object {
         const val SEEN = "seen:"
