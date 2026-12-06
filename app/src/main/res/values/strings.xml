@@ -791,8 +791,6 @@
     <string name="automation_step_event_action">Set its action to the one shown above.</string>
     <string name="automation_step_event_extras">Your task can read the extras listed above by their names.</string>
     <string name="outcome_partial">No reply: only part of the reply was sent</string>
-<<<<<<< HEAD
-    <string name="log_parts_sent">%1$d of %2$d messages were sent before WhatsApp withdrew the Reply button</string>
     <string name="opted_out_title">Opted-out chats</string>
     <string name="opted_out_summary">Chats that asked for no replies</string>
     <string name="opted_out_info">These chats sent your stop word, so they get no replies. Remove one to answer it again.</string>
@@ -803,7 +801,5 @@
     <string name="opted_out_clear_title">Clear the list?</string>
     <string name="opted_out_clear_text">Every chat on the list will get replies again.</string>
     <string name="opted_out_clear_confirm">Clear</string>
-=======
     <string name="log_parts_sent">Messages sent: %1$d, planned: %2$d. WhatsApp withdrew the Reply button.</string>
->>>>>>> multipart-retry
 </resources>
