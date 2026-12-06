@@ -802,4 +802,14 @@
     <string name="opted_out_clear_text">Every chat on the list will get replies again.</string>
     <string name="opted_out_clear_confirm">Clear</string>
     <string name="log_parts_sent">Messages sent: %1$d, planned: %2$d. WhatsApp withdrew the Reply button.</string>
+    <string name="trigger_chip_keyword">keyword: %1$s</string>
+    <string name="trigger_chip_keywords_more">keyword: %1$s +%2$d</string>
+    <string name="trigger_chip_any">Every message</string>
+    <string name="trigger_chip_first">First message</string>
+    <string name="trigger_chip_pattern">Pattern</string>
+    <string name="badge_schedule">Has a schedule</string>
+    <string name="badge_chats">Limited to some chats</string>
+    <string name="badge_delay">Waits before replying</string>
+    <string name="badge_online">Online reply</string>
+    <string name="badge_silent">Silent: sends no reply</string>
 </resources>

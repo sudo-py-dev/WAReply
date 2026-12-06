@@ -858,4 +858,14 @@
     <string name="opted_out_clear_text">ستتلقى كل محادثة في القائمة ردودًا من جديد.</string>
     <string name="opted_out_clear_confirm">مسح</string>
     <string name="log_parts_sent">الرسائل المرسلة: %1$d، المخطط لها: %2$d. سحب WhatsApp زر الرد.</string>
+    <string name="trigger_chip_keyword">كلمة: %1$s</string>
+    <string name="trigger_chip_keywords_more">كلمة: %1$s +%2$d</string>
+    <string name="trigger_chip_any">كل رسالة</string>
+    <string name="trigger_chip_first">أول رسالة</string>
+    <string name="trigger_chip_pattern">نمط</string>
+    <string name="badge_schedule">له جدول زمني</string>
+    <string name="badge_chats">مقيّد بمحادثات معينة</string>
+    <string name="badge_delay">ينتظر قبل الرد</string>
+    <string name="badge_online">رد عبر الإنترنت</string>
+    <string name="badge_silent">صامت: لا يرسل ردًا</string>
 </resources>
