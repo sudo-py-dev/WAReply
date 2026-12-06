@@ -149,6 +149,13 @@ private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
         followUps == 0 -> stringResource(R.string.none)
         else -> pluralStringResource(R.plurals.follow_up_count, followUps, followUps)
     }
+    if (ListOverridesSenders.applies(rule)) {
+        Text(
+            stringResource(R.string.only_list_overrides),
+            Modifier.padding(horizontal = Space.l).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+        )
+    }
     RowGroup(
         buildList<@Composable () -> Unit> {
             if (rule.isFollowUp) {
