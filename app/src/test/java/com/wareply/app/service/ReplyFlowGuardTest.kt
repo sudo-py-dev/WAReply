@@ -61,4 +61,11 @@ class ReplyFlowGuardTest {
         assertTrue(listener.contains("texts.isEmpty() || !live()"))
         assertTrue(listener.contains("worker.post { later(texts) }"))
     }
+
+    @Test fun `the listener reads the chat id and moves old history to it`() {
+        val listener = source("service/ReplyListener.kt")
+        assertTrue(listener.contains("NotificationCompat.getShortcutId(notification)"))
+        assertTrue(listener.contains("NotificationCompat.getLocusId(notification)"))
+        assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("allowed(chat.key)"))
+    }
 }

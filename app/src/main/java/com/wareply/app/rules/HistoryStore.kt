@@ -5,10 +5,12 @@ package com.wareply.app.rules
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import java.security.MessageDigest
 
-class HistoryStore(context: Context) : ReplyHistory {
-    private val preferences = context.getSharedPreferences("reply_history", Context.MODE_PRIVATE)
+class HistoryStore(private val preferences: SharedPreferences) : ReplyHistory {
+    constructor(context: Context) : this(context.getSharedPreferences("reply_history", Context.MODE_PRIVATE))
+
     private val lock = Any()
 
     override fun isNewChat(chatKey: String): Boolean =
@@ -55,6 +57,38 @@ class HistoryStore(context: Context) : ReplyHistory {
         }
         // Written to disk before returning: a process kill right after a send must not lose the mark.
         editor.commit()
+    }
+
+    /**
+     * Moves everything saved for the chat key [old] (seen mark, last turn, pauses and once-per-chat marks of every rule) to
+     * [new], for a chat that now has a stable id. Entries already saved under [new] win. Returns true when something moved.
+     */
+    @SuppressLint("UseKtx", "ApplySharedPref")
+    fun moveChat(old: String, new: String): Boolean = synchronized(lock) {
+        if (old == new) return false
+        val from = hash(old)
+        val to = hash(new)
+        val editor = preferences.edit()
+        var moved = false
+        preferences.all.forEach { (key, value) ->
+            val target = when {
+                key == SEEN + from -> SEEN + to
+                key == TURN + from -> TURN + to
+                (key.startsWith(LAST) || key.startsWith(ONCE)) && key.endsWith(":$from") -> key.removeSuffix(from) + to
+                else -> null
+            } ?: return@forEach
+            if (!preferences.contains(target)) {
+                when (value) {
+                    is Long -> editor.putLong(target, value)
+                    is String -> editor.putString(target, value)
+                    else -> Unit
+                }
+            }
+            editor.remove(key)
+            moved = true
+        }
+        if (moved) editor.commit()
+        moved
     }
 
     @SuppressLint("UseKtx")
