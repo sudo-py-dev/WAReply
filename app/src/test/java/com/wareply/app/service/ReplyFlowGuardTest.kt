@@ -70,4 +70,12 @@ class ReplyFlowGuardTest {
         assertTrue(listener.contains("NotificationCompat.getLocusId(notification)"))
         assertTrue(listener.indexOf("moveToStableKey(chat)") in 0 until listener.indexOf("guard.check(chat.key"))
     }
+
+    @Test fun `a cut-short reply is logged with how many parts went out`() {
+        val listener = source("service/ReplyListener.kt")
+        val send = listener.substringAfter("private fun send(").substringBefore("private class ReplyAction")
+        assertTrue(send.contains("MultiPartReply<ReplyAction>"))
+        assertTrue(send.contains("Outcome.PARTIAL_REPLY"))
+        assertTrue(send.contains("freshAction(reply)"))
+    }
 }

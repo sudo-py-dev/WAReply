@@ -846,4 +846,6 @@
     <string name="automation_step_macro_event">أضف ماكرو بالمشغّل Intent Received.</string>
     <string name="automation_step_event_action">اضبط إجراءه كما هو معروض أعلاه.</string>
     <string name="automation_step_event_extras">يمكن لمهمتك قراءة الإضافات المذكورة أعلاه بأسمائها.</string>
+    <string name="outcome_partial">تم إرسال جزء فقط من الرد</string>
+    <string name="log_parts_sent">الرسائل المرسلة: %1$d، المخطط لها: %2$d. سحب WhatsApp زر الرد.</string>
 </resources>
