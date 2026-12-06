@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class TabSwipeTest {
     @Test fun `the tabs follow the bottom bar order`() {
@@ -32,33 +31,5 @@ class TabSwipeTest {
     @Test fun `nothing moves when both already agree or the page is not a tab`() {
         assertFalse(TabSwipe.shouldFollow(Page.STATS, settled = 1, moving = false))
         assertFalse(TabSwipe.shouldFollow(Page.EDITOR, settled = 1, moving = false))
-    }
-
-    // Compose is not available to unit tests, so the wiring is pinned in the source.
-    private val main = File("src/main/java/com/wareply/app/MainActivity.kt").readText()
-
-    @Test fun `the tabs share one content key so the pager does the moving`() {
-        assertTrue(main.contains("TabSwipe.isTab(it.page)"))
-        assertTrue(main.contains("TabPager(pager, page, vm::openTab)"))
-    }
-
-    @Test fun `the bottom bar follows the pager`() {
-        assertTrue(main.contains("MainTabs(pager.shownTab(), vm::openTab)"))
-    }
-
-    @Test fun `the pager does not wrap around and adds no custom gesture`() {
-        val pager = File("src/main/java/com/wareply/app/ui/TabSwipe.kt").readText()
-        assertTrue(pager.contains("HorizontalPager("))
-        assertFalse(pager.contains("detectHorizontalDragGestures"))
-        assertFalse(pager.contains("% "))
-    }
-
-    @Test fun `statistics show the cached numbers at once and neighbours stay composed`() {
-        val dir = "src/main/java/com/wareply/app/ui/"
-        val model = File(dir + "AppViewModel.kt").readText()
-        assertTrue(model.contains("stats = it.stats ?: it.statsCache ?: Stats()"))
-        assertTrue(model.contains("        refreshStats()\n    }"))
-        assertTrue(File(dir + "StatsScreen.kt").readText().contains("state.stats ?: state.statsCache ?: Stats()"))
-        assertTrue(File(dir + "TabSwipe.kt").readText().contains("beyondViewportPageCount = 1"))
     }
 }

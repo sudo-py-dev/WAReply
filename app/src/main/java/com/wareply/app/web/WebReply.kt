@@ -148,18 +148,6 @@ object WebReply {
         }
     }
 
-    /** Return to written replies without changing the rule's triggers, messages or reply mode. */
-    fun writtenOnly(rule: Rule): Rule = rule.copy(webUrl = "", webHeaders = "", aiPrompt = "", sheetUrl = "", dialogflow = false)
-
-    /** The source to show first: the first one the rule already uses, or the web server for a new rule. */
-    fun firstSource(rule: Rule): Source = when {
-        rule.webUrl.isNotBlank() -> Source.WEB
-        rule.aiPrompt.isNotBlank() -> Source.AI
-        rule.sheetUrl.isNotBlank() -> Source.SHEET
-        rule.dialogflow -> Source.DIALOGFLOW
-        else -> Source.WEB
-    }
-
     /** What the Test button found. */
     enum class Check { BAD_ADDRESS, BAD_HEADERS, OFFLINE, REJECTED, NOT_FOUND, LIMIT, SERVER, NO_ANSWER, OK }
 

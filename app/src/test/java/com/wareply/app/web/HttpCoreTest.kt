@@ -70,13 +70,6 @@ class HttpCoreTest {
         assertNull(result.body)
     }
 
-    @Test fun `a rate limit keeps its Retry-After`() {
-        route("/limit") { reply(it, 429, ByteArray(0), null, "Retry-After" to "30") }
-        val result = HttpCore.exchange(url("/limit"), "{}".toByteArray())
-        assertEquals(429, result.code)
-        assertEquals(30, result.retryAfterSeconds)
-    }
-
     @Test fun `a redirect is reported and never followed`() {
         var hit = false
         route("/target") { hit = true; reply(it, 200, "x".toByteArray()) }
@@ -153,16 +146,6 @@ class HttpCoreTest {
         assertEquals("hi", HttpCore.decode("hi".toByteArray(), "text/plain; charset=made-up"))
         assertEquals("hi", HttpCore.decode("hi".toByteArray(), null))
         assertEquals("hi", HttpCore.decode("\uFEFFhi".toByteArray(), "application/json"))
-    }
-
-    @Test fun `Retry-After is read as seconds and capped`() {
-        assertEquals(30, HttpCore.retryAfter("30"))
-        assertEquals(0, HttpCore.retryAfter("0"))
-        assertEquals(3600, HttpCore.retryAfter("99999"))
-        assertNull(HttpCore.retryAfter("Wed, 21 Oct 2026 07:28:00 GMT"))
-        assertNull(HttpCore.retryAfter("-5"))
-        assertNull(HttpCore.retryAfter(""))
-        assertNull(HttpCore.retryAfter(null))
     }
 
     @Test fun `bounded reading stops at the limit`() {

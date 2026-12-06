@@ -24,9 +24,9 @@ The GitHub build can check for updates in the app.
 
 ## First reply
 
-1. Open WAReply and tap **Allow notification access**. Android uses this permission to let WAReply read incoming WhatsApp notifications and reply through their **Reply** action.
+1. Open WAReply and tap **Allow access**. Android uses this permission to let WAReply read incoming WhatsApp notifications and reply through their **Reply** action.
 2. Tap **Add your first rule** or choose a starter example. Pick which messages should match, write your reply, and save the rule.
-3. Tap **Turn automation on** in the setup checklist. Ask someone to send a matching message while WhatsApp is in the background, then check the **Reply log** in WAReply.
+3. Turn on **Automatic replies** in the status card at the top of Home. Ask someone to send a matching message while WhatsApp is in the background, then check the **Reply log** in WAReply.
 
 WAReply checks rules from top to bottom and uses the first match. Put specific rules above catch-all rules.
 
