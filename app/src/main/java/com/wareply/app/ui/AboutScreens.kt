@@ -3,17 +3,15 @@
 
 package com.wareply.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BugReport
@@ -27,11 +25,8 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -170,6 +165,12 @@ private val libraries = listOf(
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    open?.let { index ->
+        // One title only: the library's name replaces the page title, and back returns to the list.
+        BackHandler { open = null }
+        LicenseText(libraries[index]) { open = null }
+        return
+    }
     SubPage(stringResource(R.string.licenses), onBack) {
         Text(
             stringResource(R.string.licenses_info), Modifier.padding(horizontal = Space.l, vertical = Space.s),
@@ -186,11 +187,10 @@ fun LicensesScreen(onBack: () -> Unit) {
             },
         )
     }
-    open?.let { index -> LicenseSheet(libraries[index]) { open = null } }
 }
 
 @Composable
-private fun LicenseSheet(library: Library, onDismiss: () -> Unit) {
+private fun LicenseText(library: Library, onBack: () -> Unit) {
     val resources = LocalResources.current
     val text by produceState<String?>(null, library.text) {
         value = withContext(Dispatchers.IO) {
@@ -201,19 +201,14 @@ private fun LicenseSheet(library: Library, onDismiss: () -> Unit) {
             }
         }
     }
-    val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = Space.xl, vertical = Space.s)) {
-            Text(library.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            Text(library.license, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            // License texts are English legal text, always left to right.
-            Text(
-                text.orEmpty(),
-                Modifier.padding(top = Space.l, bottom = Space.l),
-                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    SubPage(library.name, onBack) {
+        Text(library.license, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        // License texts are English legal text, always left to right.
+        Text(
+            text.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
