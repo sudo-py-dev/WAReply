@@ -76,6 +76,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -93,6 +94,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleSearch
@@ -171,6 +173,8 @@ fun HomeScreen(
     openAccessSettings: () -> Unit,
 ) {
     val rules = state.settings.rules
+    val prefs = AppPrefs(LocalContext.current)
+    LaunchedEffect(Unit) { DoodleSetting.on = prefs.doodle }
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(RuleSearch.Filter.ALL) }
     val focusManager = LocalFocusManager.current
@@ -206,7 +210,7 @@ fun HomeScreen(
     ) { padding ->
         // Rows run edge to edge; everything else keeps the page margin.
         val inset = Modifier.padding(horizontal = Space.l)
-        DoodleBackground(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        DoodleBackground(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter, enabled = DoodleSetting.on) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxSize(),
                 contentPadding = PaddingValues(
