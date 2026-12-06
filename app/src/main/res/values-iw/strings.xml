@@ -804,4 +804,6 @@
     <string name="automation_step_macro_event">הוסיפו מאקרו עם הטריגר Intent Received.</string>
     <string name="automation_step_event_action">הגדירו את הפעולה כמו שמוצג למעלה.</string>
     <string name="automation_step_event_extras">המשימה שלכם יכולה לקרוא את התוספות שברשימה לפי שמן.</string>
+    <string name="outcome_partial">נשלח רק חלק מהתשובה</string>
+    <string name="log_parts_sent">נשלחו %1$d מתוך %2$d הודעות לפני ש־WhatsApp הסיר את כפתור התשובה</string>
 </resources>
