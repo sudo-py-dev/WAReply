@@ -436,6 +436,7 @@
     <string name="log_info">يبقى سجل الردود الأخيرة على هذا الهاتف. لا يتضمن السجل نص الرسائل.</string>
     <string name="log_empty">لا يوجد شيء بعد. ستظهر الرسائل هنا بعد تفعيل الردود التلقائية.</string>
     <string name="log_unknown_chat">محادثة غير معروفة</string>
+    <string name="log_message_in">وصلت رسالة</string>
     <string name="log_rule">القاعدة: %1$s</string>
     <string name="log_clear">مسح السجل</string>
     <string name="log_clear_title">مسح سجل الردود؟</string>

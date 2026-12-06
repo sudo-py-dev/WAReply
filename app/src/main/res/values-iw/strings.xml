@@ -397,6 +397,7 @@
     <string name="log_info">יומן התשובות האחרונות נשאר במכשיר הזה. תוכן ההודעות אינו נשמר ביומן.</string>
     <string name="log_empty">עדיין אין כלום. הודעות יופיעו כאן אחרי שתפעילו תשובות אוטומטיות.</string>
     <string name="log_unknown_chat">צ׳אט לא מוכר</string>
+    <string name="log_message_in">התקבלה הודעה</string>
     <string name="log_rule">כלל: %1$s</string>
     <string name="log_clear">ניקוי היומן</string>
     <string name="log_clear_title">לנקות את יומן התשובות?</string>

@@ -4,22 +4,26 @@ package com.wareply.app.ui
 import android.content.pm.PackageManager
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,8 +40,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
@@ -57,7 +63,6 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
-import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.Dispatchers
@@ -121,8 +126,8 @@ fun LogScreen(vm: AppViewModel) {
                     list.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
                 }
                 days.values.forEach { day ->
-                    SectionHeader(DateUtils.formatDateTime(context, day.first().at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH))
-                    RowGroup(day.map { entry -> { LogRow(entry) { vm.openScreen(Page.CHECK) } } })
+                    DayChip(DateUtils.formatDateTime(context, day.first().at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH))
+                    day.forEach { entry -> LogThread(entry) { vm.openScreen(Page.CHECK) } }
                 }
             }
         }
@@ -145,42 +150,71 @@ fun LogScreen(vm: AppViewModel) {
     }
 }
 
+/** The date between two days of the log, as a small centered pill. */
 @Composable
-private fun LogRow(entry: LogEntry, why: () -> Unit) {
+private fun DayChip(text: String) {
+    Box(Modifier.fillMaxWidth().padding(top = Space.s), contentAlignment = Alignment.Center) {
+        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Text(
+                text, Modifier.padding(horizontal = Space.m, vertical = Space.xs),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private val IncomingShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
+private val OutgoingShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
+
+/**
+ * One message as a small conversation: the message that arrived on the start side, and what WAReply did about it on the end side.
+ * The log keeps no message text, so the first bubble only says who wrote and when.
+ */
+@Composable
+private fun LogThread(entry: LogEntry, why: () -> Unit) {
     val context = LocalContext.current
     val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
-    val (icon, accent) = when (entry.outcome) {
-        Outcome.REPLIED -> if (entry.fallback) Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT else Icons.Outlined.CheckCircle to Accent.ORGANIZE
-        Outcome.NO_REPLY_BUTTON, Outcome.PARTIAL_REPLY -> Icons.Outlined.ErrorOutline to Accent.HIGHLIGHT
-        else -> Icons.Outlined.Info to Accent.ACTION
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.m),
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-    ) {
-        AccentIcon(icon, accent)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            Text(
-                entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) },
-                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
-            )
-            Text(
-                stringResource(entry.outcome.label()),
-                style = MaterialTheme.typography.labelLarge,
-                color = when (entry.outcome) {
-                    Outcome.REPLIED -> MaterialTheme.colorScheme.primary
-                    Outcome.NO_REPLY_BUTTON, Outcome.PARTIAL_REPLY -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-            entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, "\u2068$it\u2069")) }
-            entry.verdict?.let { Hint(stringResource(it.label())) }
-            if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
-            if (entry.outcome == Outcome.REPLIED && entry.fallback) Hint(stringResource(R.string.log_fallback))
-            Hint(time)
-            // The log keeps no message text, so the stored verdict stays on the row; the check page can test a message.
-            if (hasWhy(entry.outcome)) TextButton(onClick = why) { Text(stringResource(R.string.log_why)) }
+    val colors = MaterialTheme.colorScheme
+    val sent = entry.outcome == Outcome.REPLIED || entry.outcome == Outcome.PARTIAL_REPLY
+    val problem = entry.outcome == Outcome.NO_REPLY_BUTTON || entry.outcome == Outcome.PARTIAL_REPLY || (entry.outcome == Outcome.REPLIED && entry.fallback)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+        Surface(
+            shape = IncomingShape, color = colors.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(0.82f).align(Alignment.Start),
+        ) {
+            Column(Modifier.padding(horizontal = Space.m, vertical = Space.s).semantics(mergeDescendants = true) {}) {
+                Text(
+                    entry.chat.ifBlank { stringResource(R.string.log_unknown_chat) },
+                    style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Content),
+                    color = colors.primary,
+                )
+                Text(stringResource(R.string.log_message_in), style = MaterialTheme.typography.bodyMedium)
+                Text(time, Modifier.align(Alignment.End), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            }
         }
+        Surface(
+            shape = OutgoingShape,
+            color = if (sent) colors.primaryContainer else colors.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth(0.82f).align(Alignment.End),
+        ) {
+            Column(Modifier.padding(horizontal = Space.m, vertical = Space.s).semantics(mergeDescendants = true) {}) {
+                Text(
+                    stringResource(entry.outcome.label()),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (problem) colors.error else colors.onSurface,
+                )
+                entry.ruleName?.takeIf { it.isNotBlank() }?.let { Hint(stringResource(R.string.log_rule, "\u2068$it\u2069")) }
+                entry.verdict?.let { Hint(stringResource(it.label())) }
+                if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
+                if (entry.outcome == Outcome.REPLIED && entry.fallback) Hint(stringResource(R.string.log_fallback))
+                Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    if (sent) Icon(Icons.Outlined.DoneAll, contentDescription = null, Modifier.size(16.dp), tint = colors.primary)
+                }
+            }
+        }
+        // The log keeps no message text, so the stored verdict stays in the bubble; the check page can test a message.
+        if (hasWhy(entry.outcome)) TextButton(onClick = why, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.log_why)) }
     }
 }
 
