@@ -5,6 +5,9 @@ package com.wareply.app.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -192,8 +197,8 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            if (showFab) {
-                // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+            // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+            AnimatedVisibility(showFab, enter = fadeIn(motion.fastEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec())) {
                 NewRuleButton({ vm.openWizard() }, Modifier.onSizeChanged { fabHeight = it.height })
             }
         },
@@ -210,13 +215,13 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                if (Updates.canInstall && Updates.release != null) item { Box(inset) { UpdateBanner() } }
+                if (Updates.canInstall && Updates.release != null) item(key = "update") { Box(inset.then(settle(motion))) { UpdateBanner() } }
                 // Nothing is known about setup until the rules load, so the banner waits; otherwise it flashes before the checklist replaces it.
                 // The checklist asks for access itself, so the banner would say it twice.
-                if (state.loaded && !accessGranted && !showSetup) item { Box(inset) { AccessBanner(openAccessSettings) } }
+                if (state.loaded && !accessGranted && !showSetup) item(key = "access") { Box(inset.then(settle(motion))) { AccessBanner(openAccessSettings) } }
                 if (showSetup) {
-                    item {
-                        Box(inset) {
+                    item(key = "setup") {
+                        Box(inset.then(settle(motion))) {
                             SetupCard(accessGranted, rules.size, state.settings.enabled) { step ->
                                 when (step) {
                                     SetupStep.ACCESS -> openAccessSettings()
@@ -228,18 +233,20 @@ fun HomeScreen(
                     }
                 }
                 if (state.loaded && rules.isNotEmpty()) {
-                    item {
-                        Box(inset) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
+                    item(key = "search") {
+                        Box(inset.then(settle(motion))) { SearchBar(query, filter, onQuery = { query = it }, onFilter = { filter = it }) }
                     }
                 }
                 // The checklist already explains the app, so the welcome text shows only without it.
                 if (state.loaded && rules.isEmpty()) {
-                    item { Box(inset) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) } }
+                    item(key = "first") {
+                        Box(inset.then(settle(motion))) { FirstRule(showIntro = !showSetup, onGoal = vm::openWizard, onBlank = vm::newRule) }
+                    }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
                 if (searching && topLevel.isEmpty() && rules.isNotEmpty()) {
-                    item {
-                        Box(inset) {
+                    item(key = "nomatch") {
+                        Box(inset.then(settle(motion))) {
                             NoRulesMatch {
                                 focusManager.clearFocus()
                                 query = ""
@@ -253,11 +260,7 @@ fun HomeScreen(
                     RuleCard(
                         rule, if (searching) 0 else index, if (searching) 1 else topLevel.size,
                         canDuplicate = rules.size < Rule.MAX_RULES, vm = vm, query = query,
-                        modifier = Modifier.animateItem(
-                            fadeInSpec = motion.fastEffectsSpec(),
-                            placementSpec = motion.fastSpatialSpec(),
-                            fadeOutSpec = motion.fastEffectsSpec(),
-                        ),
+                        modifier = settle(motion),
                     )
                 }
                 if (rules.size >= Rule.MAX_RULES) item { Text(stringResource(R.string.rule_limit, Rule.MAX_RULES), inset) }
@@ -265,6 +268,13 @@ fun HomeScreen(
         }
     }
 }
+
+/** How list items settle in, out and into a new place: the same fast motion for the rules and for the cards around them. */
+private fun LazyItemScope.settle(motion: MotionScheme): Modifier = Modifier.animateItem(
+    fadeInSpec = motion.fastEffectsSpec(),
+    placementSpec = motion.fastSpatialSpec(),
+    fadeOutSpec = motion.fastEffectsSpec(),
+)
 
 /** A search field and an on/off filter for the rule list. */
 @Composable
