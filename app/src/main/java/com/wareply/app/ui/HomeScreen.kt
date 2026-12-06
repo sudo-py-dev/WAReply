@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -125,7 +126,7 @@ private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel,
         last = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read().firstOrNull() }
     }
     val on = state.settings.enabled
-    val status = homeStatus(accessGranted, connected, on)
+    val status = homeStatus(accessGranted, connected, on, anyRuleOn(state.settings.rules))
     val colors = MaterialTheme.colorScheme
     val name = stringResource(R.string.automation)
     val title = stringResource(
@@ -133,6 +134,7 @@ private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel,
             HomeStatus.OK -> R.string.home_status_ok
             HomeStatus.NO_ACCESS, HomeStatus.DISCONNECTED -> R.string.home_status_lost
             HomeStatus.OFF -> R.string.home_status_off
+            HomeStatus.NO_RULE_ON -> R.string.home_status_no_rule_on
         },
     )
     val detail = last?.let {
@@ -151,8 +153,17 @@ private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel,
     Surface(shape = MaterialTheme.shapes.extraLarge, color = if (status.isError) colors.errorContainer else colors.surfaceContainerHigh) {
         Row(Modifier.fillMaxWidth().padding(start = Space.m, top = Space.s, bottom = Space.s, end = Space.s), verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                if (status.isError) Icons.Outlined.NotificationsOff else Icons.Outlined.CheckCircle, contentDescription = null,
-                tint = if (status.isError) colors.onErrorContainer else colors.primary,
+                when {
+                    status.isError -> Icons.Outlined.NotificationsOff
+                    status == HomeStatus.OK -> Icons.Outlined.CheckCircle
+                    else -> Icons.Outlined.PauseCircle
+                },
+                contentDescription = null,
+                tint = when {
+                    status.isError -> colors.onErrorContainer
+                    status == HomeStatus.OK -> colors.primary
+                    else -> colors.onSurfaceVariant
+                },
             )
             Column(
                 Modifier.weight(1f).padding(horizontal = Space.m).heightIn(min = UiSize.touchTarget)

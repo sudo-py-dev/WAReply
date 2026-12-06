@@ -9,13 +9,18 @@ object ChatIdShape {
      */
     fun of(id: String): String {
         val at = id.lastIndexOf('@')
-        if (at < 0) return "other"
+        if (at < 0) return OTHER
         val local = id.substring(0, at)
         return when (id.substring(at + 1)) {
-            "s.whatsapp.net" -> if (local.isNotEmpty() && local.all { it.isDigit() }) "phone-jid" else "other"
-            "lid" -> "lid"
-            "g.us" -> "group-jid"
-            else -> "other"
+            "s.whatsapp.net" -> if (local.isNotEmpty() && local.all { it.isDigit() }) PHONE else OTHER
+            "lid" -> HIDDEN
+            "g.us" -> GROUP
+            else -> OTHER
         }
     }
+
+    const val PHONE = "phone-jid"
+    const val HIDDEN = "lid"
+    const val GROUP = "group-jid"
+    const val OTHER = "other"
 }

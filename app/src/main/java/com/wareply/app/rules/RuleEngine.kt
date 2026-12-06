@@ -290,13 +290,13 @@ object RuleEngine {
         fun same(value: String?): Boolean =
             if ('*' in name) wildcard(name, normalize(value.orEmpty())) else name == normalize(value.orEmpty())
         when {
-            number != null -> number == chat.number || number == chat.sender?.let(::phoneNumber)
+            number != null -> number in chat.numbers
 
             name.isEmpty() || name.all { it == '*' } -> false
 
             name.startsWith('+') && '*' in name -> {
                 val digits = name.filterNot { it in " -.()" }
-                listOfNotNull(chat.number, chat.sender?.let(::phoneNumber)).any { wildcard(digits, it) }
+                chat.numbers.any { wildcard(digits, it) }
             }
 
             chat.group -> same(chat.title) || same(chat.sender)

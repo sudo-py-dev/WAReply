@@ -99,6 +99,10 @@ fun WhoScreen(
     change: ((Rule) -> Rule) -> Unit,
     onDone: () -> Unit,
 ) {
+    // Opening this page is the review an update asked for: the mark goes, and the rule stays off until the user turns it on.
+    LaunchedEffect(rule.id) {
+        if (rule.reviewWho) change { it.copy(reviewWho = false) }
+    }
     ConditionPage(stringResource(R.string.who), onDone) {
         // The same words as the rule's Who row in the editor, so the page opens with what is currently set.
         Text(

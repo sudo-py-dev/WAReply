@@ -3,14 +3,16 @@ package com.wareply.app.rules
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 
 data class RuleSettings(val rules: List<Rule> = emptyList(), val enabled: Boolean = false)
 
-class RuleStore(context: Context) {
-    private val preferences = context.getSharedPreferences("reply_rule", Context.MODE_PRIVATE)
+class RuleStore internal constructor(private val preferences: SharedPreferences) {
+    constructor(context: Context) : this(context.getSharedPreferences("reply_rule", Context.MODE_PRIVATE))
+
     private var cachedSource: String? = null
     private var cached = Decoded(emptyList(), lost = false)
 
@@ -22,7 +24,28 @@ class RuleStore(context: Context) {
             cached = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
             cachedSource = source
         }
+        if (!preferences.getBoolean(KEY_WHO_REVIEWED, false)) reviewWhoOnce()
         return RuleSettings(cached.rules, preferences.getBoolean(KEY_ENABLED, false) && cached.rules.isNotEmpty())
+    }
+
+    /**
+     * Runs [WhoReview] once over the stored rules. When part of the stored text did not load it waits: writing the readable
+     * part alone would drop the rest, and the normal save path keeps that text aside first.
+     */
+    // commit() on purpose: the flag must not be set unless the marked rules were written with it.
+    @SuppressLint("UseKtx", "ApplySharedPref")
+    private fun reviewWhoOnce() {
+        val marked = WhoReview.mark(cached.rules)
+        if (marked == cached.rules) {
+            preferences.edit().putBoolean(KEY_WHO_REVIEWED, true).commit()
+            return
+        }
+        if (cached.lost) return
+        val encoded = encode(marked)
+        if (preferences.edit().putString(KEY_RULES, encoded).putBoolean(KEY_WHO_REVIEWED, true).commit()) {
+            cached = Decoded(marked, lost = false)
+            cachedSource = encoded
+        }
     }
 
     /**
@@ -81,6 +104,7 @@ class RuleStore(context: Context) {
         private const val KEY_ENABLED = "enabled"
         private const val LEGACY_RULES = "rules"
         private const val KEY_KEPT = "rules_unreadable"
+        private const val KEY_WHO_REVIEWED = "who_list_decides_reviewed"
 
         private val json = Json {
             ignoreUnknownKeys = true

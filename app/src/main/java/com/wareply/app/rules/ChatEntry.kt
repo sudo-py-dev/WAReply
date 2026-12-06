@@ -18,6 +18,16 @@ object ChatEntry {
         }
     }
 
+    /**
+     * The international number for a picked contact: the one the contacts app already normalized, else the saved one when
+     * it has a country code, else the saved one passed through [toInternational] (which adds the phone's country code to a
+     * local number such as 050-123-4567). Null when none of them is a valid international number.
+     */
+    fun bestNumber(normalized: String?, raw: String?, toInternational: (String) -> String?): String? =
+        normalized?.let(RuleEngine::phoneNumber)
+            ?: raw?.let(RuleEngine::phoneNumber)
+            ?: raw?.takeIf { it.isNotBlank() && it.length <= Rule.MAX_NAME_ENTRY }?.let(toInternational)?.let(RuleEngine::phoneNumber)
+
     /** The name part: the text before the number of a combined entry, or the entry itself. */
     fun name(entry: String): String = split(entry).first
 
