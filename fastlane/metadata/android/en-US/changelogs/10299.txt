@@ -1,0 +1,1 @@
+Swipe between Home, Statistics and Settings. Dialogflow ES replies, model picker for AI replies, automation pages, a custom server guide, a quieter chat-app look and fixes so a reply is never sent twice.
