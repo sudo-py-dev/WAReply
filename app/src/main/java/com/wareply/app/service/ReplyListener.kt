@@ -293,7 +293,7 @@ class ReplyListener : NotificationListenerService() {
      */
     private fun moveToStableKey(chat: Conversation) {
         if (chat.id == null || chat.key in movedChats) return
-        if (BuildConfig.DEBUG) Log.d(TAG, "Chat id shape: ${ChatIdShape.of(chat.id)}")
+        if (BuildConfig.DEBUG) Log.i(TAG, "Chat id shape: ${ChatIdShape.of(chat.id)}")
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
         prefs.updateOptedOut { it.copy(chat.legacyKey, chat.key) }
