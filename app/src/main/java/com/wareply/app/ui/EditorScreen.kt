@@ -259,7 +259,6 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                         modifier = Modifier.padding(horizontal = Space.l).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                RulePreview(rule)
                 TriggerStep(rule, state.problems, vm::change)
                 ReplyStep(rule, state.problems, vm::change)
                 FlowRow(
