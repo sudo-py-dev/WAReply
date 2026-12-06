@@ -407,6 +407,23 @@ class AppViewModel @JvmOverloads constructor(
         return true
     }
 
+    /**
+     * Changes a stored follow-up of the open rule with [edit], saving the open rule first like [saveFollowUp].
+     * Returns false when the follow-up is not found or the result is not valid, so its form stays open.
+     */
+    fun changeFollowUp(id: String, edit: (Rule) -> Rule): Boolean {
+        val parent = validated() ?: return false
+        val settings = state.value.settings
+        val existing = settings.rules.firstOrNull { it.id == id && it.parentId == parent.id } ?: return false
+        val child = RuleStore.sanitize(edit(existing))
+        if (RuleEngine.problems(child).isNotEmpty()) return false
+        persist(settings.copy(rules = upsert(upsert(settings.rules, parent), child))) { s ->
+            val top = s.stack.lastOrNull()
+            if (top == null || top.rule.id != parent.id) s else s.copy(stack = s.stack.dropLast(1) + top.copy(rule = parent, original = parent))
+        }
+        return true
+    }
+
     fun noticeShown() = state.update { it.copy(notice = null) }
 
     /** Opens the step-by-step setup, unless the rule list is already full. A [goal] skips the first question. */
