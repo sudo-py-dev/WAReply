@@ -213,8 +213,11 @@ private val BADGE_SIZE = 16.dp
 private fun TriggerChipView(info: TriggerInfo) {
     val text = when (info.chip) {
         TriggerChip.ANY -> stringResource(R.string.trigger_chip_any)
+
         TriggerChip.FIRST -> stringResource(R.string.trigger_chip_first)
+
         TriggerChip.PATTERN -> stringResource(R.string.trigger_chip_pattern)
+
         TriggerChip.KEYWORD ->
             if (info.more > 0) {
                 stringResource(R.string.trigger_chip_keywords_more, info.keyword.orEmpty(), info.more)
