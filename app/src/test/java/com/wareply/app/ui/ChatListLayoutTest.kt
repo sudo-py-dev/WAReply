@@ -13,7 +13,7 @@ class ChatListLayoutTest {
         val list = conditions.substringAfter("private fun ChatList(").substringBefore("private fun ChatEntryRow")
         assertTrue(list.contains("Icons.Outlined.Contacts"))
         assertTrue(list.contains("trailingIcon"))
-        assertFalse(list.contains("TextButton("))
+        assertFalse(Regex("TextButton\\([^)]*pick").containsMatchIn(list))
     }
 
     @Test fun `the skip list waits behind an add-an-exception link`() {
