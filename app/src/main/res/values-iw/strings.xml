@@ -555,11 +555,7 @@
     <string name="automation_events_title">עדכון אפליקציה אחרי תשובה</string>
     <string name="automation_events_info">בחרו איזו אפליקציה תקבל עדכון אחרי ש־WAReply שולח תשובה.</string>
     <string name="automation_events_off">כבוי</string>
-    <string name="setup_title">איך זה עובד</string>
-    <string name="setup_intro">WAReply קורא את התראות הוואטסאפ בטלפון הזה ועונה לפי הכללים שלכם. שום דבר לא יוצא מהטלפון, אלא אם כלל משתמש ב-AI או באינטרנט.</string>
-    <string name="setup_access">לאפשר גישה להתראות</string>
     <string name="setup_rule">להוסיף את הכלל הראשון</string>
-    <string name="setup_on">להפעיל את האוטומציה</string>
     <string name="setup_step_done">בוצע</string>
     <string name="setup_step_todo">עוד לא בוצע</string>
     <string name="online_web">שרת</string>
@@ -840,7 +836,6 @@
     <string name="rule_switch_turn_off">כיבוי הכלל %1$s</string>
     <string name="rule_switch_turn_on">הפעלת הכלל %1$s</string>
     <string name="log_why">למה?</string>
-    <string name="preview_title">כך זה נראה במסך הבית</string>
     <string name="only_list_decides">הרשימה למטה קובעת מי מקבל תשובות</string>
     <string name="only_list_overrides">רשימת הצ׳אטים קובעת מי מקבל תשובות, ולכן הגדרת השולח לא בשימוש. בחרו "כולם" או רוקנו את הרשימה.</string>
     <string name="hint_more">עוד</string>
