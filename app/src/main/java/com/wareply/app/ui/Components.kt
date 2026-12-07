@@ -1,5 +1,5 @@
 // Shared building blocks: step cards, section cards, condition rows and option sheets.
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.wareply.app.ui
 
@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -386,6 +389,16 @@ fun HintRow(text: String, title: String, help: String, modifier: Modifier = Modi
 fun <T> ChoiceChips(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup()) {
         options.forEach { (value, label) -> Choice(selected = value == selected, label = label) { onSelect(value) } }
+    }
+}
+
+/** Short options as chips that wrap onto as many lines as they need. Each chip is on or off; the caller decides what that means. */
+@Composable
+fun <T> ChipRow(options: List<Pair<T, String>>, isSelected: (T) -> Boolean, onClick: (T) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        options.forEach { (value, label) ->
+            FilterChip(selected = isSelected(value), onClick = { onClick(value) }, label = { Text(label) })
+        }
     }
 }
 
