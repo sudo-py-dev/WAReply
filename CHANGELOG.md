@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+- The rule editor fits more on one screen: the numbered step cards use less padding and spacing, so the "Only if" rows start higher. Nothing changes in what the editor does.
+
 ## 0.1.3-alpha.2
 
 ### Changed
