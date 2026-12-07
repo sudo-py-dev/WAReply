@@ -657,7 +657,7 @@
     <string name="goto_info">Pick a rule. Its follow-up replies answer the person\'s next message.</string>
     <string name="goto_empty">No other rule has follow-up replies yet. Add some to a rule first.</string>
     <string name="goto_value">Uses %s</string>
-    <string name="more_conditions">Conditions</string>
+    <string name="more_conditions">Replying and alerts</string>
     <string name="chance_title">Reply only sometimes</string>
     <string name="chance_value">%d%% of messages</string>
     <string name="alert_title">Priority notification</string>
