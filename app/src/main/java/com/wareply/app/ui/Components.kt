@@ -68,6 +68,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -191,8 +192,13 @@ internal fun DisclosureIcon(expanded: Boolean) {
 @Composable
 internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     // Flat, like a chat list: the rows sit straight on the screen and thin dividers separate them.
-    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = Color.Transparent, content = content)
+    // The rule editor and its pages set LocalTonalCards, so there each card is a solid, clearly separated block.
+    val tone = if (LocalTonalCards.current) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = tone, content = content)
 }
+
+/** True where cards are drawn as solid tonal blocks (the rule editor and its pages) instead of flat. */
+internal val LocalTonalCards = compositionLocalOf { false }
 
 /** A "+ something" button with Material's 18dp button icon; [prominent] for an empty screen's main action. */
 @Composable
@@ -237,7 +243,8 @@ fun StepCard(
 @Composable
 fun SectionCard(title: String?, content: @Composable ColumnScope.() -> Unit) {
     CardSurface {
-        Column(Modifier.fillMaxWidth().padding(vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        val inset = if (LocalTonalCards.current) Space.l else 0.dp
+        Column(Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             // No title where the page or section heading above already names the card.
             title?.let { Text(it, Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall) }
             content()
@@ -288,12 +295,16 @@ internal fun Modifier.fullBleed(margin: Dp = Space.l): Modifier = layout { measu
 /** Rows grouped on one rounded surface, separated by thin dividers. */
 @Composable
 fun RowGroup(rows: List<@Composable () -> Unit>, modifier: Modifier = Modifier, dividerInset: Dp = UiSize.listTextInset) {
-    CardSurface(modifier.fullBleed()) {
+    val tonal = LocalTonalCards.current
+    CardSurface(if (tonal) modifier else modifier.fullBleed()) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
                     // No visible line between rows, like a chat app's settings; the gap still separates them.
-                    HorizontalDivider(Modifier.padding(start = dividerInset, end = Space.l), color = Color.Transparent)
+                    HorizontalDivider(
+                        Modifier.padding(start = dividerInset, end = Space.l),
+                        color = if (tonal) MaterialTheme.colorScheme.outlineVariant else Color.Transparent,
+                    )
                 }
                 row()
             }
