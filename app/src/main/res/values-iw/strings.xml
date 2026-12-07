@@ -668,7 +668,7 @@
     <string name="goto_info">בחרו כלל. תשובות ההמשך שלו יענו להודעה הבאה של האדם.</string>
     <string name="goto_empty">לאף כלל אחר עדיין אין תשובות המשך. קודם הוסיפו תשובות המשך לכלל.</string>
     <string name="goto_value">לפי %s</string>
-    <string name="more_conditions">תנאים</string>
+    <string name="more_conditions">תשובות והתראות</string>
     <string name="chance_title">לענות רק לפעמים</string>
     <string name="chance_value">%d%% מההודעות</string>
     <string name="alert_title">התראה בעדיפות גבוהה</string>
