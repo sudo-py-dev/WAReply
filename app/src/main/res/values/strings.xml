@@ -129,11 +129,8 @@
     <string name="who_unknown">Unknown numbers</string>
     <string name="senders">Private chat senders</string>
     <string name="everyone">Everyone</string>
-    <string name="sender_everyone_desc">Anyone who writes to you</string>
     <string name="sender_saved">Saved contacts</string>
-    <string name="sender_saved_desc">Only people saved in your phone\'s contacts</string>
     <string name="sender_unknown">Numbers not in contacts</string>
-    <string name="sender_unknown_desc">Only people you haven\'t saved, like new customers</string>
     <string name="only_these">Reply only to these chats</string>
     <string name="section_expanded">Expanded</string>
     <string name="section_collapsed">Collapsed</string>

@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+- The Who page is shorter: the summary line on top is gone (the Who row in the editor already shows it) and the sender choices (Everyone, Saved contacts, Unknown numbers) lose their second line.
+
 ## 0.1.3-alpha.2
 
 ### Changed
