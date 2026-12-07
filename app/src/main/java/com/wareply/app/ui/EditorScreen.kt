@@ -66,6 +66,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -255,31 +256,33 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
-                    .padding(top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(Space.m),
-            ) {
-                if (state.problems.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = Space.l).semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-                TriggerStep(rule, state.problems, vm::change)
-                ReplyStep(rule, state.problems, vm::change)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                    itemVerticalAlignment = Alignment.Bottom,
-                    modifier = Modifier.padding(horizontal = Space.l).padding(top = Space.s),
+            CompositionLocalProvider(LocalTonalCards provides true) {
+                Column(
+                    Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(scroll)
+                        .padding(top = Space.s, bottom = Space.xl),
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
                 ) {
-                    Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (state.problems.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.fix_problems), color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = Space.l).semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    TriggerStep(rule, state.problems, vm::change)
+                    ReplyStep(rule, state.problems, vm::change)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Space.s),
+                        itemVerticalAlignment = Alignment.Bottom,
+                        modifier = Modifier.padding(horizontal = Space.l).padding(top = Space.s),
+                    ) {
+                        Text(stringResource(R.string.only_if), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            stringResource(R.string.optional), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Column(Modifier.padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) { ConditionRows(rule, state, vm) }
                 }
-                Column(Modifier.padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.m)) { ConditionRows(rule, state, vm) }
             }
         }
     }
@@ -300,14 +303,14 @@ internal fun EditorStep(
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CardSurface(Modifier.fillMaxWidth()) {
+    CardSurface(Modifier.fillMaxWidth().padding(horizontal = Space.l)) {
         Column(
             Modifier.fillMaxWidth()
                 .animateContentSize(
                     animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                     alignment = Alignment.TopStart,
                 )
-                .padding(Space.m),
+                .padding(horizontal = Space.l, vertical = Space.m),
             verticalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             Row(

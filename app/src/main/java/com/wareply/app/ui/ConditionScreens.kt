@@ -46,6 +46,7 @@ import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -89,7 +90,7 @@ fun ConditionPage(
     content: @Composable () -> Unit,
 ) = SubPage(
     title, onDone, snackbar, spacing = Space.m,
-) { content() }
+) { CompositionLocalProvider(LocalTonalCards provides true) { content() } }
 
 @Composable
 fun WhoScreen(
