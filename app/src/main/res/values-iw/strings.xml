@@ -129,11 +129,8 @@
     <string name="who_unknown">מספרים לא מוכרים</string>
     <string name="senders">שולחים בצ׳אט פרטי</string>
     <string name="everyone">כולם</string>
-    <string name="sender_everyone_desc">כל מי שכותב לכם</string>
     <string name="sender_saved">אנשי קשר שמורים</string>
-    <string name="sender_saved_desc">רק מי ששמור באנשי הקשר בטלפון</string>
     <string name="sender_unknown">מספרים שלא שמורים</string>
-    <string name="sender_unknown_desc">רק מי שלא שמרתם, כמו לקוחות חדשים</string>
     <string name="only_these">להשיב רק לצ׳אטים האלה</string>
     <string name="section_expanded">פתוח</string>
     <string name="section_collapsed">סגור</string>
