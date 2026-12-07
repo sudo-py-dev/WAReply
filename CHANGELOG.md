@@ -6,6 +6,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ### Changed
 - The rule editor fits more on one screen: the numbered step cards use less padding and spacing, so the "Only if" rows start higher. Nothing changes in what the editor does.
+- The Who page is shorter: the summary line on top is gone (the Who row in the editor already shows it) and the sender choices (Everyone, Saved contacts, Unknown numbers) lose their second line.
 
 ## 0.1.3-alpha.2
 
