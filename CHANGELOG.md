@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+- Short choices take less room: the phone states on the When page (locked, charging, silent, do not disturb, car mode) and the delay presets are chips that wrap, instead of one row each. Same options and behavior.
+
 ## 0.1.3-alpha.2
 
 ### Changed

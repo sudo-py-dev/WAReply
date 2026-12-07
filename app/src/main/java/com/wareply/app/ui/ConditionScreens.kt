@@ -428,18 +428,16 @@ private fun TimeWindow(
 @Composable
 private fun PhoneStates(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     Text(stringResource(R.string.phone_title), style = MaterialTheme.typography.titleMedium)
-    Column(Modifier.fillMaxWidth()) {
+    ChipRow(
         listOf(
-            PhoneState.LOCKED to R.string.phone_locked,
-            PhoneState.CHARGING to R.string.phone_charging,
-            PhoneState.SILENT to R.string.phone_silent,
-            PhoneState.DO_NOT_DISTURB to R.string.phone_dnd,
-            PhoneState.CAR_MODE to R.string.phone_car,
-        ).forEach { (state, label) ->
-            val on = state in rule.phone
-            CheckChoice(on, stringResource(label)) { change { it.copy(phone = if (on) it.phone - state else it.phone + state) } }
-        }
-    }
+            PhoneState.LOCKED to stringResource(R.string.phone_locked),
+            PhoneState.CHARGING to stringResource(R.string.phone_charging),
+            PhoneState.SILENT to stringResource(R.string.phone_silent),
+            PhoneState.DO_NOT_DISTURB to stringResource(R.string.phone_dnd),
+            PhoneState.CAR_MODE to stringResource(R.string.phone_car),
+        ),
+        isSelected = { it in rule.phone },
+    ) { state -> change { it.copy(phone = if (state in it.phone) it.phone - state else it.phone + state) } }
     Hint(stringResource(R.string.phone_info))
 }
 
@@ -498,11 +496,11 @@ internal fun DelayOptions(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
             Hint(pluralStringResource(R.plurals.seconds, Rule.MAX_DELAY, Rule.MAX_DELAY))
         }
         val presets = listOf(0 to 0, 5 to 15, 30 to 60, 60 to 180)
-        ChoiceChips(
+        ChipRow(
             presets.map { (low, high) ->
                 (low to high) to if (high == 0) stringResource(R.string.off) else stringResource(R.string.seconds_range, low, high)
             },
-            (rule.delayMin to rule.delayMax).takeIf { it in presets },
+            isSelected = { it == (rule.delayMin to rule.delayMax) },
         ) { (low, high) -> change { it.copy(delayMin = low, delayMax = high) } }
         HintRow(stringResource(R.string.delay_info), title, stringResource(R.string.delay_help))
     }
