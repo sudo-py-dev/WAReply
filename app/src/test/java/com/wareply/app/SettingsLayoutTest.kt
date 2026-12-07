@@ -23,7 +23,7 @@ class SettingsLayoutTest {
     }
 
     @Test fun chatNamesAndKeywordsOnHomeFollowTheirOwnDirection() {
-        listOf("RuleCard.kt", "HomeToday.kt").forEach { name ->
+        listOf("RuleCard.kt").forEach { name ->
             assertTrue("$name must set TextDirection.Content", source(name).contains("TextDirection.Content"))
         }
     }

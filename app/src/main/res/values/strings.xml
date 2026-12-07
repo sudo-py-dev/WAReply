@@ -814,9 +814,6 @@
     <string name="home_status_no_rule_on">Every rule is off, so nothing gets a reply</string>
     <string name="review_who_row">Turned off by an update. Check who gets replies.</string>
     <string name="review_who_editor">An update turned this rule off. A list of chats now decides who gets replies on its own, and the sender setting no longer narrows it. Open Who gets replies to check, then turn the rule back on.</string>
-    <string name="today_title">Today</string>
-    <string name="today_replied">Replied: %1$d</string>
-    <string name="today_empty">Nothing yet today</string>
     <string name="reorder_handle">Reorder %1$s</string>
     <string name="rule_switch_turn_off">Turn rule %1$s off</string>
     <string name="rule_switch_turn_on">Turn rule %1$s on</string>
