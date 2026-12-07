@@ -54,8 +54,6 @@ fun MoreOptionsScreen(rule: Rule, change: ((Rule) -> Rule) -> Unit, onDone: () -
                 )
             }
             Hint(stringResource(R.string.chance_help))
-        }
-        SectionCard(stringResource(R.string.alert_title)) {
             SwitchRow(
                 Icons.Outlined.NotificationsActive,
                 stringResource(R.string.alert_title),

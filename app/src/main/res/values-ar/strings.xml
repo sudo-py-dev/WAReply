@@ -710,7 +710,7 @@
     <string name="goto_info">اختر قاعدة. ردود المتابعة الخاصة بها ترد على رسالة الشخص التالية.</string>
     <string name="goto_empty">لا توجد قاعدة أخرى لها ردود متابعة بعد. أضف ردودًا لقاعدة أولًا.</string>
     <string name="goto_value">يستخدم %s</string>
-    <string name="more_conditions">الشروط</string>
+    <string name="more_conditions">الردود والتنبيهات</string>
     <string name="chance_title">الرد أحيانًا فقط</string>
     <string name="chance_value">%d%% من الرسائل</string>
     <string name="alert_title">إشعار عالي الأولوية</string>
