@@ -8,6 +8,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - The rule editor fits more on one screen: the numbered step cards use less padding and spacing, so the "Only if" rows start higher. Nothing changes in what the editor does.
 - The Who page is shorter: the summary line on top is gone (the Who row in the editor already shows it) and the sender choices (Everyone, Saved contacts, Unknown numbers) lose their second line.
 - More options has one card less: the priority notification switch now sits with the chance switch, under one heading ("Replying and alerts"). Same switches and behavior.
+- Short choices take less room: the phone states on the When page (locked, charging, silent, do not disturb, car mode) and the delay presets are chips that wrap, instead of one row each. Same options and behavior.
 
 ## 0.1.3-alpha.2
 
