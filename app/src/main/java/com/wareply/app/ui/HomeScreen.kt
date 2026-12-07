@@ -279,9 +279,6 @@ fun HomeScreen(
                 if (state.loaded && rules.isNotEmpty()) {
                     item(key = "status") { Box(inset.settle(this, motion)) { StatusCard(state, accessGranted, vm, openAccessSettings) } }
                 }
-                if (state.loaded && rules.isNotEmpty()) {
-                    item(key = "today") { Box(inset.settle(this, motion)) { TodayCard { vm.openScreen(Page.LOG) } } }
-                }
                 // Search and the filter only earn their room once the list is long.
                 if ((state.loaded && showSearch(rules.size)) || searching) {
                     item(key = "search") {

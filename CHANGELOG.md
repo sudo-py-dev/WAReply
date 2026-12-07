@@ -5,6 +5,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ## Unreleased
 
 ### Changed
+- Home: the Today card is gone, the reply log button in the top bar replaces it.
 - Home: a reply log button in the top bar opens the log in one tap.
 - The bottom tabs show a filled icon for the current tab and an outlined icon for the others, with a short fade and pop when you switch. The animation follows the system animation setting (off when animations are off).
 - The rule editor and its pages (Who, When, Delay, Pause, Follow-up rules, More options) draw each card as a solid, rounded block that stands out from the page, and the Only if rows form one rounded list with thin dividers between rows. The rest of the app keeps its flat look.
