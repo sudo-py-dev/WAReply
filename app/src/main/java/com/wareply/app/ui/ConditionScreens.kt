@@ -60,7 +60,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -104,11 +103,6 @@ fun WhoScreen(
         if (rule.reviewWho) change { it.copy(reviewWho = false) }
     }
     ConditionPage(stringResource(R.string.who), onDone) {
-        // The same words as the rule's Who row in the editor, so the page opens with what is currently set.
-        Text(
-            whoSummary(rule), Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-        )
         RecipientOptions(rule, problems, change)
     }
 }
@@ -662,16 +656,16 @@ fun Choice(
     }
 }
 
-/** Which private-chat senders get the reply, each option with a line saying who that is. */
+/** Which private-chat senders get the reply. */
 @Composable
 internal fun SenderChoices(selected: ContactFilter, enabled: Boolean = true, onSelect: (ContactFilter) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup()) {
         listOf(
-            Triple(ContactFilter.EVERYONE, R.string.everyone, R.string.sender_everyone_desc),
-            Triple(ContactFilter.SAVED, R.string.sender_saved, R.string.sender_saved_desc),
-            Triple(ContactFilter.UNKNOWN, R.string.sender_unknown, R.string.sender_unknown_desc),
-        ).forEach { (filter, label, desc) ->
-            Choice(selected == filter, stringResource(label), stringResource(desc), enabled = enabled) { onSelect(filter) }
+            ContactFilter.EVERYONE to R.string.everyone,
+            ContactFilter.SAVED to R.string.sender_saved,
+            ContactFilter.UNKNOWN to R.string.sender_unknown,
+        ).forEach { (filter, label) ->
+            Choice(selected == filter, stringResource(label), enabled = enabled) { onSelect(filter) }
         }
     }
 }
