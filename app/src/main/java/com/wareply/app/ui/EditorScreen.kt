@@ -307,8 +307,8 @@ internal fun EditorStep(
                     animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                     alignment = Alignment.TopStart,
                 )
-                .padding(Space.l),
-            verticalArrangement = Arrangement.spacedBy(Space.m),
+                .padding(Space.m),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
