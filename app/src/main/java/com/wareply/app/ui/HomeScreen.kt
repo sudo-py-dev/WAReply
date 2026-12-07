@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Search
@@ -244,6 +245,9 @@ fun HomeScreen(
                 title = { AppTitle() },
                 scrollBehavior = scroll,
                 actions = {
+                    IconButton(onClick = { vm.openScreen(Page.LOG) }, enabled = state.loaded) {
+                        Icon(Icons.Outlined.History, contentDescription = stringResource(R.string.log_title))
+                    }
                     HomeMenu(state, vm)
                 },
             )
