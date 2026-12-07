@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+- More options has one card less: the priority notification switch now sits with the chance switch, under one heading ("Replying and alerts"). Same switches and behavior.
+
 ## 0.1.3-alpha.2
 
 ### Changed
