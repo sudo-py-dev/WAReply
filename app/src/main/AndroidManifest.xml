@@ -11,7 +11,14 @@
     <!-- Keeps the CPU running only while a delayed reply waits (at most a few minutes), so the delay is
          real time. Granted at install, never asked for. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Only to dictate a rule description on the AI draft page, asked for on the first tap of the
+         microphone. Audio goes to the phone's speech recognizer, never to WAReply or the AI. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <queries>
+        <!-- The phone's speech recognizer, so the microphone shows only when one is installed. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
         <!-- Discover launcher-visible clones whose package names are not known at build time. -->

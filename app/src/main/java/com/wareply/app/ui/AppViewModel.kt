@@ -19,8 +19,11 @@ import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
+import com.wareply.app.web.AiDraft
+import com.wareply.app.web.WebClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +66,7 @@ enum class Page {
     PRIVACY,
     LICENSES,
     WIZARD,
+    DRAFT,
 }
 
 /** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
@@ -102,6 +106,14 @@ enum class Notice {
     STATS_FAILED,
     CREATED,
     CREATED_OFF,
+    DRAFT_ADDED,
+}
+
+/** The describe-a-rule call: nothing yet, waiting for the provider, or a failure the user can act on. */
+sealed interface DraftCall {
+    data object Idle : DraftCall
+    data object Running : DraftCall
+    data class Failed(val failure: AiDraft.Failure) : DraftCall
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
@@ -129,6 +141,10 @@ data class UiState(
     val screens: List<Page> = emptyList(),
     /** The goal chosen on the rule list before the wizard opened, so it starts at the next question. */
     val wizardGoal: WizardGoal? = null,
+    /** Rules the AI made from a description, waiting for the user to review them on the draft page. */
+    val pendingDraft: List<Rule>? = null,
+    /** The AI call behind the draft page. It lives here, so turning the phone keeps it running. */
+    val draftCall: DraftCall = DraftCall.Idle,
 ) {
     private val top: Draft? get() = stack.lastOrNull()
     val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
@@ -181,6 +197,7 @@ class AppViewModel @JvmOverloads constructor(
     private var lastDeleted: List<Pair<Int, Rule>> = emptyList()
     private var lastCreated: String? = null
     private var beforeRestore: List<Rule>? = null
+    private var drafting: Job? = null
     val ui: StateFlow<UiState> = state.asStateFlow()
 
     init {
@@ -424,6 +441,82 @@ class AppViewModel @JvmOverloads constructor(
         val updated = withNewRule(settings, clean, children) ?: return
         lastCreated = clean.id
         persist(updated, createdNotice(settings.enabled)) { s -> s.copy(screens = s.screens.filterNot { it == Page.WIZARD }) }
+    }
+
+    /** Opens the describe-a-rule page fresh, unless the rule list is already full. An older run is dropped. */
+    fun openDraft() {
+        if (state.value.settings.rules.size >= Rule.MAX_RULES) return
+        drafting?.cancel()
+        drafting = null
+        state.update { it.copy(pendingDraft = null, draftCall = DraftCall.Idle) }
+        openScreen(Page.DRAFT)
+    }
+
+    /**
+     * Asks the user's AI provider for rules that do what [description] says, in the tone and
+     * language of [style]. One unusable answer is sent back for a single fix. The result waits for
+     * review; nothing is saved. A result that arrives after the user left the page is dropped.
+     */
+    fun generateDraft(description: String, style: AiDraft.Style = AiDraft.Style()) {
+        val current = state.value
+        if (current.draftCall == DraftCall.Running || current.pendingDraft != null || description.isBlank()) return
+        val prefs = AppPrefs(getApplication<Application>())
+        val key = prefs.aiKey
+        val endpoint = prefs.aiEndpoint
+        val model = prefs.aiModel
+        val existing = current.settings.rules.size
+        state.update { it.copy(draftCall = DraftCall.Running) }
+        drafting = viewModelScope.launch {
+            val outcome = withContext(io) {
+                AiDraft.generate(model, description, endpoint, existing, style) { body -> WebClient.probeRaw(endpoint, key, body) }
+            }
+            state.update { s ->
+                if (Page.DRAFT !in s.screens) {
+                    s.copy(draftCall = DraftCall.Idle)
+                } else {
+                    when (outcome) {
+                        is AiDraft.Outcome.Ready -> s.copy(draftCall = DraftCall.Idle, pendingDraft = outcome.rules)
+                        is AiDraft.Outcome.Failed -> s.copy(draftCall = DraftCall.Failed(outcome.failure))
+                    }
+                }
+            }
+        }
+    }
+
+    /** Drops the reviewed rules without saving, so the user can rephrase and try again. */
+    fun dismissDraft() = state.update { it.copy(pendingDraft = null, draftCall = DraftCall.Idle) }
+
+    /** Removes one rule from the review, with its follow-ups. An empty review closes. */
+    fun removeDraftRule(id: String) = state.update { s ->
+        val draft = s.pendingDraft ?: return@update s
+        val gone = RuleTree.family(draft, id)
+        // A goTo into the removed family is dropped when the rules are merged.
+        s.copy(pendingDraft = draft.filterNot { it.id in gone }.ifEmpty { null }, draftCall = DraftCall.Idle)
+    }
+
+    /**
+     * Adds the reviewed rules after the current ones, like a restore: fresh ids, follow-ups kept, one Undo.
+     * The rules were cleaned and checked when the answer was read; the merge can only fail on the rule budget,
+     * when rules were added meanwhile. Then the review stays open with the error, so the user can drop some.
+     * The wizard closes too when the page was opened from it.
+     */
+    fun saveDraft() {
+        val draft = state.value.pendingDraft ?: return
+        val settings = state.value.settings
+        val rules = Backup.merge(settings.rules, draft)
+        if (rules == null) {
+            state.update { it.copy(draftCall = DraftCall.Failed(AiDraft.Failure.TOO_MANY)) }
+            return
+        }
+        beforeRestore = settings.rules
+        state.update {
+            it.copy(
+                pendingDraft = null,
+                draftCall = DraftCall.Idle,
+                screens = it.screens.filterNot { page -> page == Page.DRAFT || page == Page.WIZARD },
+            )
+        }
+        persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.DRAFT_ADDED)
     }
 
     /** Closes the wizard and opens the full editor on the rule it built, to change more options before saving. */

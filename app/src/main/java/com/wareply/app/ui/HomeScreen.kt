@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
@@ -235,6 +236,20 @@ private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** The smaller, quieter button above [NewRuleButton]: describe a rule in words and the AI drafts it. */
+@Composable
+private fun DraftRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FloatingActionButton(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.size(UiSize.touchTarget),
+    ) {
+        Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(R.string.draft_button), modifier = Modifier.size(UiSize.iconM))
+    }
+}
+
 @Composable
 fun HomeScreen(
     state: UiState,
@@ -273,8 +288,16 @@ fun HomeScreen(
         },
         floatingActionButton = {
             // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+            // Above it a smaller button opens the describe-a-rule page, which drafts rules with the user's AI.
             AnimatedVisibility(showFab, enter = fadeIn(motion.fastEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec())) {
-                NewRuleButton({ vm.openWizard() }, Modifier.onSizeChanged { fabHeight = it.height })
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
+                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
+                ) {
+                    DraftRuleButton(onClick = vm::openDraft)
+                    NewRuleButton(onClick = { vm.openWizard() })
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -311,7 +334,7 @@ fun HomeScreen(
                 }
                 if (state.loaded && rules.isEmpty()) {
                     item(key = "first") {
-                        Box(inset.settle(this, motion)) { FirstRule(onGoal = vm::openWizard, onBlank = vm::newRule) }
+                        Box(inset.settle(this, motion)) { FirstRule(onGoal = vm::openWizard, onBlank = vm::newRule, onDescribe = vm::openDraft) }
                     }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
@@ -593,10 +616,10 @@ private fun BackgroundNotificationBanner(allowBackgroundNotification: () -> Unit
 
 /**
  * The empty rule list: one heading with the kinds of rule to start from. Each choice opens the
- * wizard at its next question. A quiet link under it opens the full editor on a blank rule.
+ * wizard at its next question. Quiet links under it describe a rule for the AI or open the full editor on a blank rule.
  */
 @Composable
-private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit, onDescribe: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
         CardSurface {
             Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
@@ -605,7 +628,7 @@ private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
                     Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
-                StarterChoices(onGoal, onBlank)
+                StarterChoices(onGoal, onBlank, onDescribe)
             }
         }
     }
