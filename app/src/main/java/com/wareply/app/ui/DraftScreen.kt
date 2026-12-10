@@ -310,14 +310,10 @@ private fun PrivacyNote(provider: String, model: String) {
     }
 }
 
-/**
- * A sent message: the user's description, a reply a rule would send, or a style's sample. In a chat it sits on
- * the end side, with free space before it; [inChat] false keeps it where it is, as in the style sheet.
- */
+/** A sent message, the user's description or a reply a rule would send, on the end side with free space before it. */
 @Composable
-private fun OutgoingBubble(text: AnnotatedString, inChat: Boolean = true) {
-    val place = if (inChat) Modifier.fillMaxWidth().padding(start = BUBBLE_INSET) else Modifier
-    Row(place, horizontalArrangement = Arrangement.End) {
+private fun OutgoingBubble(text: AnnotatedString) {
+    Row(Modifier.fillMaxWidth().padding(start = BUBBLE_INSET), horizontalArrangement = Arrangement.End) {
         Surface(shape = outgoingShape, color = MaterialTheme.colorScheme.primaryContainer) {
             Text(
                 text,
@@ -524,7 +520,7 @@ private fun ActionButton(action: BarAction, retry: Boolean, enabled: Boolean, on
     }
 }
 
-/** The reply style, as a chip that opens a sheet of styles, each with a sample reply as a chat bubble. */
+/** The reply style, as a chip that opens a sheet of styles, each with a sample reply under its name. */
 @Composable
 private fun ToneChip(tone: AiDraft.Tone, enabled: Boolean, modifier: Modifier, onSelect: (AiDraft.Tone) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -534,12 +530,10 @@ private fun ToneChip(tone: AiDraft.Tone, enabled: Boolean, modifier: Modifier, o
         ChoiceSheet(heading, onDismiss = { open = false }) {
             ChoiceGroup {
                 AiDraft.Tone.entries.forEach { option ->
-                    ChoiceRow(stringResource(option.label()), chosen = option == tone, onClick = {
+                    ChoiceRow(stringResource(option.label()), chosen = option == tone, detail = stringResource(option.detail()), onClick = {
                         open = false
                         onSelect(option)
-                    }) {
-                        option.sample()?.let { OutgoingBubble(AnnotatedString(stringResource(it)), inChat = false) }
-                    }
+                    })
                 }
             }
         }
@@ -606,30 +600,33 @@ private fun ChoiceSheet(title: String, onDismiss: () -> Unit, content: @Composab
 
 @Composable
 private fun ChoiceGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = Space.s), verticalArrangement = Arrangement.spacedBy(Space.xxs), content = content)
+    Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = Space.s), content = content)
 }
 
-/** One choice: a radio and its name, the chosen one on a tinted background, with optional detail under the name. */
+/** One choice: a radio, its name and an optional grey line under it, like a row in the phone's settings. */
 @Composable
-private fun ChoiceRow(text: String, chosen: Boolean, onClick: () -> Unit, detail: @Composable ColumnScope.() -> Unit = {}) {
+private fun ChoiceRow(text: String, chosen: Boolean, onClick: () -> Unit, detail: String? = null) {
     Row(
         Modifier.fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .clip(MaterialTheme.shapes.medium)
             .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = UiSize.touchTarget)
+            .heightIn(min = UiSize.touchTarget + Space.s)
             .padding(horizontal = Space.m, vertical = Space.s),
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = chosen, onClick = null)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            Text(
-                text,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-            )
-            detail()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            detail?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -643,10 +640,10 @@ private fun AiDraft.Tone.label(): Int = when (this) {
     AiDraft.Tone.BRIEF -> R.string.draft_tone_brief
 }
 
-/** A sample reply in this tone; none for matching the description, which has no fixed sound. */
+/** The grey line under a style: a sample reply in it, or for matching the description, what that means. */
 @StringRes
-private fun AiDraft.Tone.sample(): Int? = when (this) {
-    AiDraft.Tone.AUTO -> null
+private fun AiDraft.Tone.detail(): Int = when (this) {
+    AiDraft.Tone.AUTO -> R.string.draft_tone_auto_detail
     AiDraft.Tone.PROFESSIONAL -> R.string.draft_tone_professional_sample
     AiDraft.Tone.EVERYDAY -> R.string.draft_tone_everyday_sample
     AiDraft.Tone.FRIENDLY -> R.string.draft_tone_friendly_sample

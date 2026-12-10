@@ -599,6 +599,7 @@
     <string name="draft_idea_welcome_text">לברך מי שכותב לנו בפעם הראשונה, להציג את העסק בשורה אחת ולשאול איך אפשר לעזור.</string>
     <string name="draft_style">סגנון התשובות</string>
     <string name="draft_tone_auto">כמו בתיאור שלי</string>
+    <string name="draft_tone_auto_detail">לפי הסגנון שבו כתבת את התיאור</string>
     <string name="draft_tone_professional">מקצועי</string>
     <string name="draft_tone_professional_sample">תודה על פנייתכם. נחזור אליכם בהקדם האפשרי.</string>
     <string name="draft_tone_everyday">יומיומי</string>
