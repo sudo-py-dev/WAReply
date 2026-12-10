@@ -169,12 +169,12 @@ private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
                 add { EditorRow(Icons.Outlined.Timer, stringResource(R.string.time_limit), limit) { vm.open(Page.TIME_LIMIT) } }
             }
             add { EditorRow(Icons.Outlined.Group, stringResource(R.string.who), who) { vm.open(Page.WHO) } }
-            add { EditorRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time, Accent.HIGHLIGHT) { vm.open(Page.WHEN) } }
-            add { EditorRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay, Accent.HIGHLIGHT) { vm.open(Page.DELAY) } }
-            add { EditorRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause, Accent.HIGHLIGHT) { vm.open(Page.PAUSE) } }
+            add { EditorRow(Icons.Outlined.Schedule, stringResource(R.string.when_title), time) { vm.open(Page.WHEN) } }
+            add { EditorRow(Icons.Outlined.HourglassEmpty, stringResource(R.string.delay), delay) { vm.open(Page.DELAY) } }
+            add { EditorRow(Icons.Outlined.PauseCircle, stringResource(R.string.pause), pause) { vm.open(Page.PAUSE) } }
             if (state.depth < Rule.MAX_DEPTH) {
                 add {
-                    EditorRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), followUpValue, Accent.ACTION) {
+                    EditorRow(Icons.Outlined.AccountTree, stringResource(R.string.follow_ups), followUpValue) {
                         vm.open(Page.FOLLOW_UPS)
                     }
                 }
@@ -187,9 +187,9 @@ private fun ConditionRows(rule: Rule, state: UiState, vm: AppViewModel) {
 
 private val EDITOR_ROW_TEXT_INSET = Space.l + UiSize.iconL + Space.l
 
-/** A compact one-line row: the value sits at the end so the whole rule reads at a glance. */
+/** A compact one-line row: the value sits at the end so the whole rule reads at a glance. Every row's icon has the same colour. */
 @Composable
-private fun EditorRow(icon: ImageVector, title: String, value: String, accent: Accent = Accent.ORGANIZE, onClick: () -> Unit) {
+private fun EditorRow(icon: ImageVector, title: String, value: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = UiSize.listRowMinHeight)
             .clickable(role = Role.Button, onClick = onClick)
@@ -198,12 +198,13 @@ private fun EditorRow(icon: ImageVector, title: String, value: String, accent: A
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.accent(accent).ink)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.accent(Accent.ORGANIZE).ink)
         Text(title, style = MaterialTheme.typography.titleMedium)
+        // One line, so a long value such as a schedule never makes its row taller than the rest; the page it opens shows it whole.
         Text(
             value, Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Chevron()
     }
