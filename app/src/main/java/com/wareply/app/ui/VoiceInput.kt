@@ -21,35 +21,41 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +64,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -65,6 +73,8 @@ import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import kotlinx.coroutines.delay
+import java.util.Locale
 
 /** One page's dictation: whether it is listening, what it has heard so far, and why it last stopped. */
 @Stable
@@ -276,102 +286,109 @@ fun rememberDictator(onText: (String) -> Unit): Dictator {
     return dictator
 }
 
-/** The microphone at the end of the description field: asks for the microphone once, then listens or stops. */
+/** What a tap on the microphone does: asks for the microphone once, then listens in the app's language. */
 @Composable
-fun MicButton(dictator: Dictator, enabled: Boolean) {
+fun rememberListen(dictator: Dictator): () -> Unit {
     val context = LocalContext.current
     val language = LocalConfiguration.current.locales[0].toLanguageTag()
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) dictator.start(language) else dictator.denied()
     }
-    IconButton(
-        onClick = {
-            when {
-                dictator.listening -> dictator.stop()
+    return {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            dictator.start(language)
+        } else {
+            ask.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+}
 
-                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED ->
-                    dictator.start(language)
-
-                else -> ask.launch(Manifest.permission.RECORD_AUDIO)
-            }
-        },
-        enabled = enabled,
+/**
+ * The message box while listening, like a chat app's voice note: a bin that drops the take, a red dot
+ * that beats with the voice, the time so far, and the words heard so far.
+ */
+@Composable
+fun ListeningBar(dictator: Dictator, modifier: Modifier = Modifier) {
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(SECOND_MILLIS)
+            seconds++
+        }
+    }
+    val beat by rememberInfiniteTransition(label = "recording").animateFloat(
+        initialValue = 1f,
+        targetValue = 0.35f,
+        animationSpec = infiniteRepeatable(tween(BEAT_MILLIS), RepeatMode.Reverse),
+        label = "recording dot",
+    )
+    val grow by animateFloatAsState(1f + dictator.level * 0.6f, label = "voice level")
+    Row(
+        modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            if (dictator.listening) Icons.Outlined.Stop else Icons.Outlined.Mic,
-            contentDescription = stringResource(if (dictator.listening) R.string.voice_stop else R.string.voice_start),
-            tint = if (dictator.listening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        IconButton(onClick = dictator::cancel) {
+            Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.cancel), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Box(Modifier.size(UiSize.iconL), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(RECORDING_DOT).scale(grow).alpha(beat).background(MaterialTheme.colorScheme.error, CircleShape))
+        }
+        Text(
+            "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60),
+            Modifier.padding(horizontal = Space.s),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            dictator.partial.ifEmpty { stringResource(R.string.voice_listening) },
+            Modifier.weight(1f).padding(end = Space.l),
+            style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+            color = if (dictator.partial.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-/** Under the field: a pulse with the words heard so far while listening, or why listening stopped. */
+/** Above the message box while listening: that it stops by itself, and who turns the voice into text. */
 @Composable
-fun DictationStatus(dictator: Dictator) {
+fun ListeningNote(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.voice_auto_stop) + " " +
+            stringResource(if (BuildConfig.ON_DEVICE_SPEECH) R.string.voice_privacy_device else R.string.voice_privacy_service),
+        modifier.fillMaxWidth().padding(horizontal = Space.m),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Why listening stopped, with the way out: the app's settings for the microphone, or OK. */
+@Composable
+fun DictationProblem(dictator: Dictator) {
     val context = LocalContext.current
-    val error = dictator.error
-    when {
-        dictator.listening -> Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        ) {
-            Row(
-                Modifier.padding(Space.m),
-                horizontalArrangement = Arrangement.spacedBy(Space.m),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Pulse(dictator.level)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
-                    Text(
-                        dictator.partial.ifEmpty { stringResource(R.string.voice_listening) },
-                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                    Text(
-                        stringResource(R.string.voice_auto_stop) + " " +
-                            stringResource(if (BuildConfig.ON_DEVICE_SPEECH) R.string.voice_privacy_device else R.string.voice_privacy_service),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-                TextButton(onClick = dictator::stop) { Text(stringResource(R.string.voice_done)) }
-            }
-        }
-
-        error != null -> Row(
-            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(error.message()),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-            if (error == DictationError.PERMISSION) {
-                TextButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.voice_open_settings)) }
-            } else {
-                TextButton(onClick = dictator::dismissError) { Text(stringResource(R.string.voice_dismiss)) }
-            }
+    val error = dictator.error ?: return
+    Row(
+        Modifier.fillMaxWidth().padding(start = Space.m).semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(error.message()),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (error == DictationError.PERMISSION) {
+            TextButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.voice_open_settings)) }
+        } else {
+            TextButton(onClick = dictator::dismissError) { Text(stringResource(R.string.voice_dismiss)) }
         }
     }
 }
 
-/** A microphone dot that grows with the voice. */
-@Composable
-private fun Pulse(level: Float) {
-    val grow by animateFloatAsState(1f + level * 0.5f, label = "voice level")
-    Box(Modifier.size(UiSize.avatar), contentAlignment = Alignment.Center) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), modifier = Modifier.size(UiSize.avatar).scale(grow)) {}
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconL)) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Mic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(UiSize.iconXs))
-            }
-        }
-    }
-}
+private const val SECOND_MILLIS = 1_000L
+private const val BEAT_MILLIS = 600
+private val RECORDING_DOT = 10.dp
 
 private fun DictationError.message(): Int = when (this) {
     DictationError.NOTHING_HEARD -> R.string.voice_error_nothing

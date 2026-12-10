@@ -595,7 +595,6 @@
     <string name="voice_start">Speak your description</string>
     <string name="voice_stop">Stop listening</string>
     <string name="voice_listening">Listening… speak now</string>
-    <string name="voice_done">Done</string>
     <string name="voice_dismiss">OK</string>
     <string name="voice_auto_stop">Stops by itself when you stop talking.</string>
     <string name="voice_privacy_device">Recognized on your phone. Your voice never leaves it.</string>
