@@ -628,7 +628,8 @@
         <item quantity="many">%d قاعدة للمراجعة</item>
         <item quantity="other">%d قاعدة للمراجعة</item>
     </plurals>
-    <string name="draft_review_note">لم يُحفظ شيء بعد. تبدأ القواعد الجديدة متوقفة: فعّل كل واحدة عندما تبدو صحيحة.</string>
+    <string name="draft_review_note">لم يُحفظ شيء بعد. تبدأ القواعد متوقفة. فعّل الخيارات التي تريدها من قواعد المتابعة، ثم فعّل القائمة.</string>
+    <string name="draft_incomplete_menu">لا تزال إحدى القوائم تعرض خيارًا بلا رد متابعة مطابق. احذف تلك القائمة أو ارجع وأنشئ مسودة جديدة.</string>
     <string name="draft_change">تعديل</string>
     <string name="draft_remove_rule">إزالة %1$s</string>
     <string name="draft_added">أُضيفت القواعد</string>

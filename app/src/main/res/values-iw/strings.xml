@@ -580,7 +580,8 @@
         <item quantity="two">%d כללים לבדיקה</item>
         <item quantity="other">%d כללים לבדיקה</item>
     </plurals>
-    <string name="draft_review_note">שום דבר עוד לא נשמר. כללים חדשים מתחילים כבויים: הדליקו כל אחד כשהוא נראה לכם נכון.</string>
+    <string name="draft_review_note">שום דבר עוד לא נשמר. הכללים מתחילים כבויים. בתפריטים, הפעילו את האפשרויות הרצויות תחת כללי המשך ורק אז הפעילו את התפריט.</string>
+    <string name="draft_incomplete_menu">בתפריט עדיין יש אפשרות בלי כלל המשך מתאים. הסירו את התפריט הזה או חזרו וצרו טיוטה חדשה.</string>
     <string name="draft_change">עריכה</string>
     <string name="draft_remove_rule">הסרת %1$s</string>
     <string name="draft_added">הכללים נוספו</string>

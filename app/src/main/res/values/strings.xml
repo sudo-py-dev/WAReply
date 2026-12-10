@@ -564,7 +564,8 @@
         <item quantity="one">%d rule to check</item>
         <item quantity="other">%d rules to check</item>
     </plurals>
-    <string name="draft_review_note">Nothing is saved yet. New rules start turned off: turn each one on when it looks right.</string>
+    <string name="draft_review_note">Nothing is saved yet. Rules start off. For menus, turn on the choices you want under Follow-up rules, then turn on the menu.</string>
+    <string name="draft_incomplete_menu">A menu still offers a choice without a matching follow-up. Remove that menu or go back and draft the rules again.</string>
     <string name="draft_change">Edit</string>
     <string name="draft_remove_rule">Remove %1$s</string>
     <string name="draft_added">Rules added</string>

@@ -7,10 +7,14 @@ package com.wareply.app.web
 
 import com.wareply.app.rules.Backup
 import com.wareply.app.rules.MatchResult
+import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.PhoneState
+import com.wareply.app.rules.ReplyMode
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
+import com.wareply.app.rules.RuleTree
+import com.wareply.app.rules.TriggerKind
 import com.wareply.app.rules.boundedRuleJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -131,8 +135,8 @@ object AiDraft {
     private val MENUS =
         "Menus: the reply of the rule that opens a menu lists its options, one per line, numbered from 1 (\"1. Opening hours\"). " +
             "Every option a reply offers must be a child rule of that rule, with matchType EXACT " +
-            "and a trigger of the number and the option's word exactly as the reply writes it (\"1, hours\"), " +
-            "in the reply's own script: never spell a word in another alphabet. " +
+            "and a trigger containing the number only (\"trigger\":\"1\"). " +
+            "Keep the translated option label in the menu reply, never in the trigger. Do not add the label as a second keyword. " +
             "Never offer an option, a \"back\" choice included, that has no child rule, and never give a child an option it cannot reach. " +
             "Open the main menu with a top-level TEXT rule whose keywords are greetings and the word menu, never with kind ANY, " +
             "which would send the menu in reply to every message. To greet new chats with it too, add a FIRST_MESSAGE rule with the same reply " +
@@ -235,7 +239,7 @@ object AiDraft {
     private const val PHONE_DIGITS = 9
 
     /** A numbered menu line, "1. Hours" or "2) Prices"; a time such as 09:00 is not one. */
-    private val OPTION = Regex("^\\s*(\\d{1,2})\\s*[.):-]\\s+\\D", RegexOption.MULTILINE)
+    private val OPTION = Regex("^\\s*(\\p{Nd}{1,2})\\s*[.):-]\\s+[^\\s\\p{Nd}]")
 
     /** The most items named in one piece of feedback, so a bad answer cannot grow the retry. */
     private const val MAX_FEEDBACK_ITEMS = 10
@@ -255,44 +259,31 @@ object AiDraft {
         return (links + phones).distinct().take(MAX_FEEDBACK_ITEMS).toList()
     }
 
-    /**
-     * Numbered options a reply offers that no follow-up answers, as "rule name: option n". Matches
-     * [RuleEngine.activeFollowUps]: the children of the rule that replied, or of its goTo target,
-     * get the next message. A reply with fewer than two numbered lines is not a menu.
-     */
-    internal fun missingOptions(rules: List<Rule>): List<String> {
-        val ids = rules.mapTo(HashSet()) { it.id }
-        return rules.asSequence().flatMap { rule ->
-            val owner = rule.goTo?.takeIf { it in ids } ?: rule.id
-            val children = rules.filter { it.parentId == owner }
-            rule.replies.asSequence().flatMap { reply ->
-                val offered = OPTION.findAll(reply).map { it.groupValues[1] }.distinct().toList()
-                if (offered.size < 2) {
-                    emptyList()
-                } else {
-                    offered.filter { choice -> children.none { RuleEngine.matchesText(it, choice) == MatchResult.MATCH } }
-                        .map { choice -> rule.name.ifBlank { rule.id } + ": option " + choice }
-                }
+    /** Numbered menu choices that do not have exactly one exact, numeric-only follow-up to answer them. */
+    internal fun badMenuOptions(rules: List<Rule>): List<String> = rules.asSequence().flatMap { rule ->
+        // Links have already been checked. Just like at runtime, goTo can hand off to another menu's children.
+        val children = rules.filter { it.parentId == (rule.goTo ?: rule.id) }
+        val replies = if (rule.replyMode == ReplyMode.ALL) listOf(rule.replies.joinToString("\n")) else rule.replies
+        replies.asSequence().flatMap { reply ->
+            val offered = reply.lineSequence().mapNotNull { OPTION.find(it)?.groupValues?.get(1) }.distinct().toList()
+            if (offered.size < 2 && children.isEmpty()) {
+                emptyList()
+            } else {
+                offered.filter { choice ->
+                    val child = children.filter { RuleEngine.matchesText(it, choice) == MatchResult.MATCH }.singleOrNull()
+                    child == null || child.silent || child.kind != TriggerKind.TEXT || child.matchType != MatchType.EXACT || child.trigger.trim() != choice
+                }.map { choice -> rule.name.ifBlank { rule.id } + ": option " + choice }
             }
-        }.distinct().take(MAX_FEEDBACK_ITEMS).toList()
-    }
+        }
+    }.distinct().take(MAX_FEEDBACK_ITEMS).toList()
 
-    /** Feedback for usable rules that make up contact details or offer menu options nothing answers, or null. */
+    /** Feedback for usable rules that make up contact details, or null. */
     internal fun contentFeedback(rules: List<Rule>, description: String): String? {
         val invented = inventedDetails(rules, cleanDescription(description))
-        val missing = missingOptions(rules)
-        if (invented.isEmpty() && missing.isEmpty()) return null
-        return buildString {
-            append("Fix these problems and answer again with the JSON only. ")
-            if (invented.isNotEmpty()) {
-                append("These are not in the description, so replace each with a placeholder in square brackets: ")
-                append(invented.joinToString(", ")).append(". ")
-            }
-            if (missing.isNotEmpty()) {
-                append("These menu options have no child rule that answers them; add the child or remove the option: ")
-                append(missing.joinToString("; ")).append(". ")
-            }
-        }.trim()
+        if (invented.isEmpty()) return null
+        return "Fix these problems and answer again with the JSON only. " +
+            "These are not in the description, so replace each with a placeholder in square brackets: " +
+            invented.joinToString(", ") + "."
     }
 
     private val GUARD =
@@ -312,7 +303,7 @@ object AiDraft {
     enum class Reason { EMPTY, NOT_JSON, INVALID, TOO_MANY, PROBLEMS }
 
     /** Why a whole run failed, in terms the page can show. */
-    enum class Failure { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, READ, EMPTY, PROBLEMS, TOO_MANY }
+    enum class Failure { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, READ, EMPTY, PROBLEMS, INCOMPLETE_MENU, TOO_MANY }
 
     /** How a whole run ended, retry included. */
     sealed interface Outcome {
@@ -364,10 +355,9 @@ object AiDraft {
     /**
      * Blocking. Asks the provider through [send], and on an unusable answer sends the reason back
      * once for a fix; a second unusable answer ends the run. Transport failures (key, limit, server,
-     * offline) end it at once, because asking again would fail the same way. Usable rules in another
-     * language than the one the user picked, with made-up contact details or with menu options
-     * nothing answers also get the fix; if the fix is unusable, the first rules are kept, since the
-     * user reviews them anyway. Never throws.
+     * offline) end it at once, because asking again would fail the same way. Structurally bad drafts
+     * are never shown. Usable rules with a language or contact-detail concern get the fix too; if
+     * that fails, the first structurally sound rules can still be shown for review. Never throws.
      */
     internal fun generate(
         model: String,
@@ -431,7 +421,7 @@ object AiDraft {
     fun read(answer: String, existing: Int): Result {
         val candidates = candidates(answer)
         if (candidates.isEmpty()) return Result.Failed(Reason.NOT_JSON, NOT_JSON_FEEDBACK)
-        val rules = candidates.firstNotNullOfOrNull { Backup.read(it) }
+        val rules = candidates.firstNotNullOfOrNull { Backup.readDraft(it) }
             ?: return Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
         if (rules.isEmpty()) {
             return Result.Failed(Reason.EMPTY, "The rules array must hold at least one rule.")
@@ -440,7 +430,9 @@ object AiDraft {
         if (rules.size > room) {
             return Result.Failed(Reason.TOO_MANY, "Too many rules: use at most ${room.coerceAtLeast(1)}.")
         }
-        val problems = rules.flatMap { rule ->
+        structureFeedback(rules)?.let { return Result.Failed(Reason.PROBLEMS, it) }
+        val cleaned = rules.map(Backup::clean)
+        val problems = cleaned.flatMap { rule ->
             RuleEngine.problems(rule).map { problem -> (rule.name.ifBlank { rule.id }) to problem }
         }
         if (problems.isNotEmpty()) {
@@ -460,12 +452,36 @@ object AiDraft {
             }
             return Result.Failed(Reason.PROBLEMS, feedback)
         }
-        return Result.Ready(rules.map { it.copy(enabled = false) })
+        menuFeedback(cleaned)?.let { return Result.Failed(Reason.PROBLEMS, it) }
+        return Result.Ready(cleaned.map { it.copy(enabled = false) })
+    }
+
+    /** Reviews can remove rules, so check links and numbered choices again on the final set before saving. */
+    internal fun reviewIsValid(rules: List<Rule>): Boolean = structureFeedback(rules) == null && menuFeedback(rules) == null
+
+    private fun structureFeedback(rules: List<Rule>): String? {
+        val ids = rules.mapTo(HashSet()) { it.id }
+        if (ids.size != rules.size) {
+            return "Every rule needs a unique id. Answer again with the complete JSON only."
+        }
+        if (RuleTree.connected(rules).size != rules.size || rules.any { it.goTo != null && (it.goTo !in ids || it.goTo == it.id) }) {
+            return "Fix the follow-up links. Every parentId and goTo must point to another rule in the same array, " +
+                "and every parent chain must reach a top-level rule within ${Rule.MAX_DEPTH} levels without a cycle. " +
+                "Answer with the complete JSON only."
+        }
+        return null
+    }
+
+    private fun menuFeedback(rules: List<Rule>): String? {
+        val bad = badMenuOptions(rules)
+        if (bad.isEmpty()) return null
+        return "Each numbered menu choice needs exactly one TEXT follow-up with matchType EXACT and the number alone as the trigger " +
+            "(for example, \"trigger\":\"1\"). Fix these choices: ${bad.joinToString("; ")}. Answer with the complete JSON only."
     }
 
     /**
      * The JSON object in a model answer, or null when there is none. Fences and chat around the
-     * object are dropped; anything malformed inside it is left for [Backup.read] to refuse.
+     * object are dropped; anything malformed inside it is left for [Backup.readDraft] to refuse.
      */
     internal fun json(answer: String): String? = candidates(answer).firstOrNull()
 

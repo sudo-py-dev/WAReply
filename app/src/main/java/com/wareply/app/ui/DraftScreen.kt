@@ -302,6 +302,7 @@ private fun failureText(failure: AiDraft.Failure): String = when (failure) {
     AiDraft.Failure.READ -> stringResource(R.string.draft_failed_read)
     AiDraft.Failure.EMPTY -> stringResource(R.string.draft_failed_empty)
     AiDraft.Failure.PROBLEMS -> stringResource(R.string.draft_failed_problems)
+    AiDraft.Failure.INCOMPLETE_MENU -> stringResource(R.string.draft_incomplete_menu)
     AiDraft.Failure.TOO_MANY -> pluralStringResource(R.plurals.draft_failed_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
 }
 

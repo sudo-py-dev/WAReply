@@ -37,8 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,7 +97,7 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
                                     onDelete = { open = null; vm.delete(child.id) },
                                 )
                             } else {
-                                FollowUpRow(child) { open = child.id }
+                                FollowUpRow(child, onToggle = { vm.setRuleEnabled(child.id, it) }) { open = child.id }
                             }
                         }
                     }
@@ -144,31 +146,43 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
 
 /** One follow-up as "they send [answer] → WAReply replies [text]". */
 @Composable
-private fun FollowUpRow(child: Rule, onClick: () -> Unit) {
+private fun FollowUpRow(child: Rule, onToggle: (Boolean) -> Unit, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = UiSize.touchTarget)
-            .padding(horizontal = Space.l, vertical = Space.s),
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The answer the person sends, as a chip, like a menu number.
-        Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
-            Box(Modifier.widthIn(min = UiSize.touchTarget).padding(horizontal = Space.s, vertical = Space.s), contentAlignment = Alignment.Center) {
+    val switchLabel = stringResource(if (child.enabled) R.string.rule_switch_turn_off else R.string.rule_switch_turn_on, ruleTitle(child))
+    val switchState = stringResource(if (child.enabled) R.string.rule_on else R.string.rule_off)
+    Row(Modifier.fillMaxWidth().padding(end = Space.s), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).clickable(role = Role.Button, onClick = onClick).heightIn(min = UiSize.touchTarget)
+                .padding(start = Space.l, end = Space.s, top = Space.s, bottom = Space.s),
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The answer the person sends, as a chip, like a menu number.
+            Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
+                Box(Modifier.widthIn(min = UiSize.touchTarget).padding(horizontal = Space.s, vertical = Space.s), contentAlignment = Alignment.Center) {
+                    Text(
+                        child.trigger, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = UiSize.touchTarget * 2),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.follow_up_replies), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 Text(
-                    child.trigger, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = UiSize.touchTarget * 2),
+                    child.replies.firstOrNull { it.isNotBlank() } ?: stringResource(R.string.silent_summary),
+                    style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
+            Chevron()
         }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.follow_up_replies), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Text(
-                child.replies.firstOrNull { it.isNotBlank() } ?: stringResource(R.string.silent_summary),
-                style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Chevron()
+        ChatSwitch(
+            checked = child.enabled,
+            onChange = onToggle,
+            modifier = Modifier.semantics {
+                contentDescription = switchLabel
+                stateDescription = switchState
+            },
+        )
     }
 }
 

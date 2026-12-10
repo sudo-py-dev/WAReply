@@ -326,10 +326,28 @@ class AiDraftTest {
         assertEquals(AiDraft.Reason.PROBLEMS, failed(AiDraft.read(badRegex, 0)).reason)
     }
 
-    @Test fun `an orphan follow-up is dropped like an import`() {
+    @Test fun `bad links are rejected instead of quietly dropping the follow-up`() {
         val orphan = menu.replace("\"parentId\": \"help-menu\",", "\"parentId\": \"missing\",")
-        val rules = (AiDraft.read(orphan, 0) as AiDraft.Result.Ready).rules
-        assertEquals(listOf("help-menu"), rules.map { it.id })
+        val invalidTarget = menu.replace("\"goTo\": \"help-menu\",", "\"goTo\": \"missing\",")
+        val cyclic = menu.replace("\"parentId\": \"help-menu\",", "\"parentId\": \"help-order\",")
+        val duplicate = menu.replace("\"id\": \"help-order\",", "\"id\": \"help-hours\",")
+        for (invalid in listOf(orphan, invalidTarget, cyclic, duplicate)) {
+            val result = failed(AiDraft.read(invalid, 0))
+            assertEquals(AiDraft.Reason.PROBLEMS, result.reason)
+            assertTrue(Backup.read(invalid) != null)
+        }
+    }
+
+    @Test fun `malformed JSON and a wrong rule shape never produce a draft`() {
+        val badJson = menu.replace("\"version\": 2,", "\"version\": 2,,")
+        val missingId = menu.replace("\"id\": \"help-menu\",", "")
+        val wrongType = menu.replace("\"trigger\": \"1\"", "\"trigger\": []")
+        for (invalid in listOf(badJson, missingId, wrongType)) {
+            assertEquals(AiDraft.Reason.INVALID, failed(AiDraft.read(invalid, 0)).reason)
+            val provider = FakeProvider(invalid, invalid)
+            assertEquals(AiDraft.Failure.READ, (run(provider) as AiDraft.Outcome.Failed).failure)
+            assertEquals(AiDraft.ATTEMPTS, provider.bodies.size)
+        }
     }
 
     @Test fun `json extraction finds the object in prose`() {
@@ -375,21 +393,50 @@ class AiDraftTest {
         val main = reply("main", "Hi!\n1. Hours\n2. Prices\n3. Talk to us", trigger = "menu")
         val rules = listOf(
             main,
-            reply("hours", "[opening hours]", parentId = "main", trigger = "1, hours", goTo = "main"),
+            reply("hours", "[opening hours]", parentId = "main", trigger = "1", goTo = "main"),
             reply("prices", "Pick one:\n1. Small\n2. Large\n0. Main menu", parentId = "main", trigger = "2"),
             reply("small", "[price]", parentId = "prices", trigger = "1"),
             reply("large", "[price]", parentId = "prices", trigger = "2"),
             reply("back", "Hi!\n1. Hours\n2. Prices\n3. Talk to us", parentId = "prices", trigger = "0", goTo = "main"),
         )
         // "back" goes to main, so main's children answer its options; only option 3 has none anywhere.
-        assertEquals(listOf("main: option 3", "back: option 3"), AiDraft.missingOptions(rules))
+        assertEquals(listOf("main: option 3", "back: option 3"), AiDraft.badMenuOptions(rules))
         val fixed = rules + reply("human", "Someone will answer soon.", parentId = "main", trigger = "3")
-        assertEquals(emptyList<String>(), AiDraft.missingOptions(fixed))
+        assertEquals(emptyList<String>(), AiDraft.badMenuOptions(fixed))
+    }
+
+    @Test fun `a Hebrew menu retries a label in the trigger and accepts the bare number`() {
+        val opener = reply("menu", "בחרו אפשרות:", "1. משלוחים", "2. איסוף", trigger = "עזרה")
+        val first = reply("shipping", "נשלח פרטים בקרוב.", parentId = "menu", trigger = "1")
+        val second = reply("pickup", "אפשר לאסוף מחר.", parentId = "menu", trigger = "2")
+        val good = Backup.export(listOf(opener, first, second))
+        val bad = Backup.export(listOf(opener, first.copy(trigger = "1, משלוחים"), second))
+        val provider = FakeProvider(bad, good)
+        val result = run(provider, style = AiDraft.Style(language = "he")) as AiDraft.Outcome.Ready
+        assertEquals("1", result.rules.single { it.id == "shipping" }.trigger)
+        val feedback = Json.parseToJsonElement(provider.bodies.last()).jsonObject["messages"]!!.jsonArray.last().jsonObject
+        assertTrue(feedback["content"]!!.jsonPrimitive.content.contains("the number alone as the trigger"))
+        assertTrue(result.rules.none { it.enabled })
+        assertEquals("1, משלוחים", Backup.read(bad)!!.single { it.id == "shipping" }.trigger)
+        assertEquals(AiDraft.Failure.PROBLEMS, (run(FakeProvider(bad, bad)) as AiDraft.Outcome.Failed).failure)
+        assertEquals(AiDraft.Failure.READ, (run(FakeProvider(bad, "not JSON")) as AiDraft.Outcome.Failed).failure)
+    }
+
+    @Test fun `a missing or ambiguous menu option never becomes a draft`() {
+        val opener = reply("menu", "1. Shipping\n2. Pickup", trigger = "help")
+        val first = reply("shipping", "Details", parentId = "menu", trigger = "1")
+        val second = reply("pickup", "Tomorrow", parentId = "menu", trigger = "2")
+        assertEquals(AiDraft.Reason.PROBLEMS, failed(AiDraft.read(Backup.export(listOf(opener, first)), 0)).reason)
+        val ambiguous = Backup.export(listOf(opener, first, second, first.copy(id = "duplicate-choice")))
+        assertEquals(AiDraft.Reason.PROBLEMS, failed(AiDraft.read(ambiguous, 0)).reason)
+        val good = (AiDraft.read(Backup.export(listOf(opener, first, second)), 0) as AiDraft.Result.Ready).rules
+        assertTrue(AiDraft.reviewIsValid(good))
+        assertFalse(AiDraft.reviewIsValid(good.filterNot { it.id == "pickup" }))
     }
 
     @Test fun `a single numbered line or a time is not a menu`() {
         val rules = listOf(reply("a", "Reply 1 for hours.\n1. Bring your ID"), reply("b", "09:00 - 17:00\n10:00 - 14:00"))
-        assertEquals(emptyList<String>(), AiDraft.missingOptions(rules))
+        assertEquals(emptyList<String>(), AiDraft.badMenuOptions(rules))
     }
 
     @Test fun `a made-up link gets the one fix, naming it`() {
