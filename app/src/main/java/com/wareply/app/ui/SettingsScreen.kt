@@ -109,6 +109,7 @@ data class PhoneStatus(
     val access: Boolean = false,
     val unrestrictedBattery: Boolean = false,
     val replyAlertsAvailable: Boolean = true,
+    val backgroundAlertAvailable: Boolean = true,
 )
 
 /** A page with a back arrow (none when [onBack] is null, as on the tab pages), a title and a scrolling column that stays above the keyboard. */
@@ -273,6 +274,7 @@ fun SettingsScreen(
     status: PhoneStatus,
     vm: AppViewModel,
     openAccessSettings: () -> Unit,
+    allowBackgroundNotification: () -> Unit,
     themeMode: ThemeMode,
     changeTheme: (ThemeMode) -> Unit,
     changeLanguage: (AppLanguage) -> Unit,
@@ -280,7 +282,7 @@ fun SettingsScreen(
     SubPage(stringResource(R.string.settings), null) {
         AppearanceRows(themeMode, changeTheme, changeLanguage)
         SectionHeader(stringResource(R.string.phone_setup))
-        PhoneSetupRows(status, vm, openAccessSettings)
+        PhoneSetupRows(status, vm, openAccessSettings, allowBackgroundNotification)
 
         SectionHeader(stringResource(R.string.replies_section))
         ReplyRows(status, vm)
@@ -306,7 +308,12 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun PhoneSetupRows(status: PhoneStatus, vm: AppViewModel, openAccessSettings: () -> Unit) {
+private fun PhoneSetupRows(
+    status: PhoneStatus,
+    vm: AppViewModel,
+    openAccessSettings: () -> Unit,
+    allowBackgroundNotification: () -> Unit,
+) {
     val context = LocalContext.current
     RowGroup(
         listOf(
@@ -317,6 +324,14 @@ private fun PhoneSetupRows(status: PhoneStatus, vm: AppViewModel, openAccessSett
                     stringResource(if (status.access) R.string.access_on else R.string.access_off),
                     onClick = openAccessSettings,
                     accent = Accent.HIGHLIGHT,
+                )
+            },
+            {
+                SettingRow(
+                    Icons.Outlined.NotificationsActive,
+                    stringResource(R.string.background_replies_title),
+                    stringResource(if (status.backgroundAlertAvailable) R.string.background_replies_info else R.string.background_replies_allow),
+                    onClick = allowBackgroundNotification,
                 )
             },
             {

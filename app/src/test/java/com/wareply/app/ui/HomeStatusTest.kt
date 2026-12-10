@@ -16,7 +16,17 @@ class HomeStatusTest {
         assertEquals(HomeStatus.DISCONNECTED, homeStatus(access = true, connected = false, enabled = true))
     }
 
-    @Test fun `a switched off app is off, and everything fine is ok`() {
+    @Test fun `a reconnect on resume never looks like lost access`() {
+        assertEquals(HomeStatus.CONNECTING, homeStatus(access = true, connected = false, enabled = true, waitingForListener = true))
+        assertEquals(HomeStatus.OK, homeStatus(access = true, connected = true, enabled = true, waitingForListener = true))
+        assertEquals(HomeStatus.DISCONNECTED, homeStatus(access = true, connected = false, enabled = true, waitingForListener = false))
+        assertEquals(HomeStatus.NO_ACCESS, homeStatus(access = false, connected = false, enabled = true, waitingForListener = true))
+        assertFalse(HomeStatus.CONNECTING.isError)
+    }
+
+    @Test fun `a switched off app stays off through a disconnect and reconnect`() {
+        assertEquals(HomeStatus.OFF, homeStatus(access = true, connected = false, enabled = false, waitingForListener = true))
+        assertEquals(HomeStatus.OFF, homeStatus(access = true, connected = false, enabled = false))
         assertEquals(HomeStatus.OFF, homeStatus(access = true, connected = true, enabled = false))
         assertEquals(HomeStatus.OK, homeStatus(access = true, connected = true, enabled = true))
     }

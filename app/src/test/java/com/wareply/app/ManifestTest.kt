@@ -28,9 +28,19 @@ class ManifestTest {
     }
 
     // WAKE_LOCK holds the CPU only while a delayed reply waits; Android grants it at install without asking.
-    @Test fun `the app asks for no more than these three permissions and does not back up`() {
+    @Test fun `the app only asks for known permissions and does not back up`() {
         val permissions = Regex("<uses-permission android:name=\"([^\"]+)\"").findAll(manifest).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET", "android.permission.WAKE_LOCK"), permissions)
+        assertEquals(
+            setOf(
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.INTERNET",
+                "android.permission.WAKE_LOCK",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
+                "android.permission.FOREGROUND_SERVICE",
+                "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            ),
+            permissions,
+        )
         assertTrue(manifest.contains("android:allowBackup=\"false\""))
     }
 

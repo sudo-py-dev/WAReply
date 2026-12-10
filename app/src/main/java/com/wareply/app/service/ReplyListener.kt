@@ -508,19 +508,31 @@ class ReplyListener : NotificationListenerService() {
             context.getSystemService(NotificationManager::class.java)
                 ?.isNotificationListenerAccessGranted(ComponentName(context, ReplyListener::class.java)) == true
 
+        fun requestConnection(context: Context) {
+            if (connection.value || !accessGranted(context)) return
+            try {
+                requestRebind(ComponentName(context, ReplyListener::class.java))
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Listener rebind failed: ${error.javaClass.simpleName}")
+            }
+        }
+
         /**
          * Some phones keep notification access granted after an update or a force stop but never
          * reconnect the listener, so no reply is ever sent. Turning the component off and on makes
-         * Android bind it again; asking politely first covers the phones that honor a rebind.
+         * Android bind it again. Reserve the component reset for a deliberate retry in the UI.
          */
         fun reconnect(context: Context) {
             if (connection.value || !accessGranted(context)) return
             val component = ComponentName(context, ReplyListener::class.java)
             val packages = context.packageManager
             try {
-                requestRebind(component)
-                packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-                packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+                try {
+                    packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                } finally {
+                    packages.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+                }
+                requestConnection(context)
             } catch (error: RuntimeException) {
                 Log.w(TAG, "Listener reconnect failed: ${error.javaClass.simpleName}")
             }

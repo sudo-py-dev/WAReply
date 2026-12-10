@@ -806,6 +806,12 @@
     <string name="badge_delay">Waits before replying</string>
     <string name="badge_online">Online reply</string>
     <string name="badge_silent">Silent: sends no reply</string>
+    <string name="background_replies_title">Background replies</string>
+    <string name="background_replies_notification">Helps keep automatic replies running</string>
+    <string name="background_replies_allow">Allow WAReply to send notifications</string>
+    <string name="background_replies_info">A silent notification helps Android keep replies running in the background.</string>
+    <string name="home_status_connecting">Connecting to notifications…</string>
+    <string name="home_status_disconnected">Listener disconnected. Tap to reconnect.</string>
     <string name="home_status_ok">Automatic replies are on</string>
     <string name="home_status_lost">Notification access lost, tap to fix</string>
     <string name="home_status_off">Automation is off</string>

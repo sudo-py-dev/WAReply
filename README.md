@@ -42,7 +42,7 @@ WAReply checks rules from top to bottom and uses the first match. Put specific r
 
 - Open **Settings → Phone setup → Doesn't work?** for a check of your setup and a test that explains which rule would answer.
 - Make sure WhatsApp notifications show the message text and offer a **Reply** action. Use **Settings → Replies → WhatsApp apps** to select the WhatsApp apps WAReply should answer. Compatible clones must use a package name in the `com.whatsapp` namespace.
-- If replies stop when WAReply is in the background, open **Settings → Phone setup → Battery setup** for steps specific to your phone.
+- Allow the silent **Background replies** notification in **Settings → Phone setup** to help Android keep WAReply running while automatic replies are on. If replies still stop in the background, open **Battery setup** there for steps specific to your phone. After a force-stop, reopen WAReply.
 - If the app crashes, review the latest report under **Settings → About → Crash reports**. Remove any private details before attaching it. [Report an issue](https://github.com/sudo-py-dev/WAReply/issues/new/choose)
 
 ## Privacy
