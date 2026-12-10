@@ -4,7 +4,6 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HourglassEmpty
@@ -39,7 +37,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,8 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -82,8 +77,6 @@ fun RuleCard(
     query: String = "",
 ) {
     var menu by remember { mutableStateOf(false) }
-    var drag by remember { mutableFloatStateOf(0f) }
-    var rowHeight by remember { mutableFloatStateOf(0f) }
     val title = ruleTitle(rule)
     val on = stringResource(R.string.rule_on)
     val off = stringResource(R.string.rule_off)
@@ -99,12 +92,13 @@ fun RuleCard(
         else -> null
     }
     val switchLabel = stringResource(if (rule.enabled) R.string.rule_switch_turn_off else R.string.rule_switch_turn_on, title)
-    val reorderLabel = stringResource(R.string.reorder_handle, title)
+    val moveUp = stringResource(R.string.move_up)
+    val moveDown = stringResource(R.string.move_down)
     val trigger = triggerInfo(rule)
     val badges = badgesOf(rule)
     val snoozed = RuleEngine.snoozed(rule, System.currentTimeMillis())
     // A tap opens the rule; a long press opens the actions menu, which hangs off the row.
-    Box(modifier.fillMaxWidth().onSizeChanged { rowHeight = it.height.toFloat() }) {
+    Box(modifier.fillMaxWidth()) {
         Surface(
             shape = MaterialTheme.shapes.small,
             color = Color.Transparent,
@@ -112,7 +106,13 @@ fun RuleCard(
                 onClick = { vm.edit(rule.id) },
                 onLongClick = { menu = true },
                 onLongClickLabel = stringResource(R.string.rule_actions, title),
-            ),
+            ).semantics {
+                // TalkBack users can move a rule from the row itself, without opening the menu.
+                customActions = buildList {
+                    if (index > 0) add(CustomAccessibilityAction(moveUp) { vm.move(rule.id, -1); true })
+                    if (index < count - 1) add(CustomAccessibilityAction(moveDown) { vm.move(rule.id, 1); true })
+                }
+            },
         ) {
             Row(Modifier.padding(start = Space.l, end = Space.s, top = Space.m, bottom = Space.m), verticalAlignment = Alignment.CenterVertically) {
                 if (count > 1) {
@@ -178,37 +178,6 @@ fun RuleCard(
                         stateDescription = if (rule.enabled) on else off
                     },
                 )
-                if (count > 1) {
-                    val moveUp = stringResource(R.string.move_up)
-                    val moveDown = stringResource(R.string.move_down)
-                    Box(
-                        Modifier.size(UiSize.touchTarget)
-                            .pointerInput(rule.id, count) {
-                                detectVerticalDragGestures(
-                                    onDragEnd = { drag = 0f },
-                                    onDragCancel = { drag = 0f },
-                                ) { change, amount ->
-                                    change.consume()
-                                    drag += amount
-                                    val rows = rowsDragged(drag, rowHeight)
-                                    if (rows != 0) {
-                                        vm.move(rule.id, rows)
-                                        drag = dragRemainder(drag, rowHeight, rows)
-                                    }
-                                }
-                            }
-                            .semantics {
-                                contentDescription = reorderLabel
-                                customActions = listOf(
-                                    CustomAccessibilityAction(moveUp) { if (index > 0) vm.move(rule.id, -1); true },
-                                    CustomAccessibilityAction(moveDown) { if (index < count - 1) vm.move(rule.id, 1); true },
-                                )
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Outlined.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
             }
         }
         DropdownMenu(

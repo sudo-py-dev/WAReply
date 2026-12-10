@@ -20,13 +20,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -119,6 +124,7 @@ fun SubPage(
     snackbar: SnackbarHostState? = null,
     spacing: Dp = Space.s,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -140,15 +146,36 @@ fun SubPage(
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing),
-                content = content,
-            )
+        if (bottomBar == null) {
+            Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+                PageColumn(Modifier, spacing, content)
+            }
+        } else {
+            // A bar pinned under the page, like a chat's message box. It spans the full width down to the bottom
+            // edge, and keeps its own controls clear of the gesture bar, the keyboard and cutouts (see [BarInsets]).
+            Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()), horizontalAlignment = Alignment.CenterHorizontally) {
+                PageColumn(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)), spacing, content)
+                bottomBar()
+            }
         }
     }
+}
+
+/**
+ * What a bar pinned under a [SubPage] keeps its controls clear of: the gesture or button bar, the
+ * keyboard (whichever is taller) and, in landscape, cutouts and side bars. Its background may go under them.
+ */
+val BarInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+
+@Composable
+private fun PageColumn(modifier: Modifier, spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
 }
 
 /** A small heading above a group of settings rows. */

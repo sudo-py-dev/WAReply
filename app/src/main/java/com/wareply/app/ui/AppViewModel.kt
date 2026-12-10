@@ -67,6 +67,7 @@ enum class Page {
     LICENSES,
     WIZARD,
     DRAFT,
+    DRAFT_RESULT,
 }
 
 /** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
@@ -88,6 +89,25 @@ internal fun withoutNewRule(settings: RuleSettings, id: String): RuleSettings {
     val rules = settings.rules.filterNot { it.id == id || it.parentId == id }
     return RuleSettings(rules, settings.enabled && rules.isNotEmpty())
 }
+
+/**
+ * [state] once the AI answered: rules open on their own results page over the describe page, a failure
+ * stays on the describe page. An answer that arrives after the user left the describe page is dropped.
+ */
+internal fun withDraftOutcome(state: UiState, outcome: AiDraft.Outcome): UiState = if (state.screens.lastOrNull() != Page.DRAFT) {
+    state.copy(draftCall = DraftCall.Idle)
+} else {
+    when (outcome) {
+        is AiDraft.Outcome.Ready ->
+            state.copy(draftCall = DraftCall.Idle, pendingDraft = outcome.rules, screens = state.screens + Page.DRAFT_RESULT)
+
+        is AiDraft.Outcome.Failed -> state.copy(draftCall = DraftCall.Failed(outcome.failure))
+    }
+}
+
+/** [state] with the results page closed and its rules dropped unsaved; the description waits on the describe page. */
+internal fun withoutDraftResult(state: UiState): UiState =
+    state.copy(pendingDraft = null, draftCall = DraftCall.Idle, screens = state.screens.filterNot { it == Page.DRAFT_RESULT })
 
 /** The notice after a save: it points at the switch when automation is still off, so a saved rule is never silently idle. */
 fun savedNotice(automationOn: Boolean): Notice = if (automationOn) Notice.SAVED else Notice.SAVED_OFF
@@ -115,6 +135,9 @@ sealed interface DraftCall {
     data object Running : DraftCall
     data class Failed(val failure: AiDraft.Failure) : DraftCall
 }
+
+/** What the user typed and chose on the describe page. Kept here, so it is still there after a look at the results. */
+data class DraftRequest(val description: String = "", val style: AiDraft.Style = AiDraft.Style())
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
 data class Draft(
@@ -145,6 +168,8 @@ data class UiState(
     val pendingDraft: List<Rule>? = null,
     /** The AI call behind the draft page. It lives here, so turning the phone keeps it running. */
     val draftCall: DraftCall = DraftCall.Idle,
+    /** The description and style on the draft page. */
+    val draftRequest: DraftRequest = DraftRequest(),
 ) {
     private val top: Draft? get() = stack.lastOrNull()
     val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
@@ -353,7 +378,14 @@ class AppViewModel @JvmOverloads constructor(
     /** Back from a condition page returns to the editor; from an editor it closes that rule. */
     fun back() = state.update { s ->
         val top = s.stack.lastOrNull()
-            ?: return@update if (s.screens.isNotEmpty()) s.copy(screens = s.screens.dropLast(1)) else s.copy(stats = null)
+            ?: return@update when {
+                // Leaving the results drops them unsaved; the description is still there to change.
+                s.screens.lastOrNull() == Page.DRAFT_RESULT -> withoutDraftResult(s)
+
+                s.screens.isNotEmpty() -> s.copy(screens = s.screens.dropLast(1))
+
+                else -> s.copy(stats = null)
+            }
         if (top.page != Page.EDITOR) {
             s.copy(stack = s.stack.dropLast(1) + top.copy(page = Page.EDITOR))
         } else {
@@ -448,17 +480,23 @@ class AppViewModel @JvmOverloads constructor(
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
         drafting?.cancel()
         drafting = null
-        state.update { it.copy(pendingDraft = null, draftCall = DraftCall.Idle) }
+        state.update { it.copy(pendingDraft = null, draftCall = DraftCall.Idle, draftRequest = DraftRequest()) }
         openScreen(Page.DRAFT)
     }
 
+    /** Changes the description or style on the draft page; ignored while the AI works, so the request matches what was asked. */
+    fun editDraftRequest(transform: (DraftRequest) -> DraftRequest) = state.update {
+        if (it.draftCall == DraftCall.Running) it else it.copy(draftRequest = transform(it.draftRequest))
+    }
+
     /**
-     * Asks the user's AI provider for rules that do what [description] says, in the tone and
-     * language of [style]. One unusable answer is sent back for a single fix. The result waits for
+     * Asks the user's AI provider for rules that do what the description says, in the chosen tone and
+     * language. One unusable answer is sent back for a single fix. The result opens on its own page for
      * review; nothing is saved. A result that arrives after the user left the page is dropped.
      */
-    fun generateDraft(description: String, style: AiDraft.Style = AiDraft.Style()) {
+    fun generateDraft() {
         val current = state.value
+        val (description, style) = current.draftRequest
         if (current.draftCall == DraftCall.Running || current.pendingDraft != null || description.isBlank()) return
         val prefs = AppPrefs(getApplication<Application>())
         val key = prefs.aiKey
@@ -470,28 +508,17 @@ class AppViewModel @JvmOverloads constructor(
             val outcome = withContext(io) {
                 AiDraft.generate(model, description, endpoint, existing, style) { body -> WebClient.probeRaw(endpoint, key, body) }
             }
-            state.update { s ->
-                if (Page.DRAFT !in s.screens) {
-                    s.copy(draftCall = DraftCall.Idle)
-                } else {
-                    when (outcome) {
-                        is AiDraft.Outcome.Ready -> s.copy(draftCall = DraftCall.Idle, pendingDraft = outcome.rules)
-                        is AiDraft.Outcome.Failed -> s.copy(draftCall = DraftCall.Failed(outcome.failure))
-                    }
-                }
-            }
+            state.update { withDraftOutcome(it, outcome) }
         }
     }
 
-    /** Drops the reviewed rules without saving, so the user can rephrase and try again. */
-    fun dismissDraft() = state.update { it.copy(pendingDraft = null, draftCall = DraftCall.Idle) }
-
-    /** Removes one rule from the review, with its follow-ups. An empty review closes. */
+    /** Removes one rule from the review, with its follow-ups. An empty review closes, back to the description. */
     fun removeDraftRule(id: String) = state.update { s ->
         val draft = s.pendingDraft ?: return@update s
         val gone = RuleTree.family(draft, id)
         // A goTo into the removed family is dropped when the rules are merged.
-        s.copy(pendingDraft = draft.filterNot { it.id in gone }.ifEmpty { null }, draftCall = DraftCall.Idle)
+        val left = draft.filterNot { it.id in gone }
+        if (left.isEmpty()) withoutDraftResult(s) else s.copy(pendingDraft = left, draftCall = DraftCall.Idle)
     }
 
     /**
@@ -513,7 +540,7 @@ class AppViewModel @JvmOverloads constructor(
             it.copy(
                 pendingDraft = null,
                 draftCall = DraftCall.Idle,
-                screens = it.screens.filterNot { page -> page == Page.DRAFT || page == Page.WIZARD },
+                screens = it.screens.filterNot { page -> page == Page.DRAFT || page == Page.DRAFT_RESULT || page == Page.WIZARD },
             )
         }
         persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.DRAFT_ADDED)
