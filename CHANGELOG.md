@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Added
+- Create a rule with AI: the small button above the add-rule button opens a page where you describe the replies you want in your own words. Your own AI provider (set up in Settings > AI) drafts the rules, complex ones and follow-up menus included, and you check them before anything is saved. Generated rules start turned off and never carry online settings. Without an AI key, the page walks you through setting one up.
+
 ## 0.1.3
 
 ### Added

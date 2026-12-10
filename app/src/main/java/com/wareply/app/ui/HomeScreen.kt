@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
@@ -235,6 +236,20 @@ private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** The smaller, quieter button above [NewRuleButton]: describe a rule in words and the AI drafts it. */
+@Composable
+private fun DraftRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FloatingActionButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.size(48.dp),
+    ) {
+        Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(R.string.draft_button), modifier = Modifier.size(UiSize.iconM))
+    }
+}
+
 @Composable
 fun HomeScreen(
     state: UiState,
@@ -273,8 +288,16 @@ fun HomeScreen(
         },
         floatingActionButton = {
             // The wizard's first question lists every kind of rule and links to a blank one, so new rules start there.
+            // Above it a smaller button opens the describe-a-rule page, which drafts rules with the user's AI.
             AnimatedVisibility(showFab, enter = fadeIn(motion.fastEffectsSpec()), exit = fadeOut(motion.fastEffectsSpec())) {
-                NewRuleButton({ vm.openWizard() }, Modifier.onSizeChanged { fabHeight = it.height })
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Space.m),
+                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
+                ) {
+                    DraftRuleButton { vm.openDraft() }
+                    NewRuleButton({ vm.openWizard() })
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },

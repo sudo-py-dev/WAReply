@@ -160,6 +160,7 @@ class MainActivity : ComponentActivity() {
         val backedUp = stringResource(R.string.backup_saved)
         val backupFailed = stringResource(R.string.backup_failed)
         val restored = stringResource(R.string.restore_done)
+        val draftAdded = stringResource(R.string.draft_added)
         val invalid = stringResource(R.string.restore_invalid)
         val tooMany = pluralStringResource(R.plurals.restore_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
         val statsSaved = stringResource(R.string.stats_export_saved)
@@ -210,6 +211,11 @@ class MainActivity : ComponentActivity() {
                         if (snackbar.showSnackbar(createdOff, turnOn, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                             if (phone.access) vm.setEnabled(true) else openAccessSettings()
                         }
+
+                    Notice.DRAFT_ADDED ->
+                        if (snackbar.showSnackbar(draftAdded, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                            vm.undoRestore()
+                        }
                 }
             }
         }
@@ -257,6 +263,8 @@ class MainActivity : ComponentActivity() {
                         page == Page.DIALOGFLOW -> DialogflowSettingsScreen(vm)
 
                         page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
+
+                        page == Page.DRAFT -> DraftScreen(pageState, vm)
 
                         page == Page.AUTOMATION -> AutomationScreen(vm)
 
