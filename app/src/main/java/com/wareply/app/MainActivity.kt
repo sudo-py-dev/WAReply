@@ -72,6 +72,7 @@ import com.wareply.app.ui.DefaultsScreen
 import com.wareply.app.ui.DelayScreen
 import com.wareply.app.ui.DialogflowSettingsScreen
 import com.wareply.app.ui.DiscardDialog
+import com.wareply.app.ui.DraftResultScreen
 import com.wareply.app.ui.DraftScreen
 import com.wareply.app.ui.EditorScreen
 import com.wareply.app.ui.FollowUpsScreen
@@ -266,6 +267,8 @@ class MainActivity : ComponentActivity() {
                         page == Page.WIZARD -> RuleWizardScreen(vm, pageState.wizardGoal)
 
                         page == Page.DRAFT -> DraftScreen(pageState, vm)
+
+                        page == Page.DRAFT_RESULT -> DraftResultScreen(pageState, vm)
 
                         page == Page.AUTOMATION -> AutomationScreen(vm)
 

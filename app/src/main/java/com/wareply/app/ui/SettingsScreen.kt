@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -120,6 +121,7 @@ fun SubPage(
     snackbar: SnackbarHostState? = null,
     spacing: Dp = Space.s,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -141,15 +143,31 @@ fun SubPage(
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+        if (bottomBar == null) {
+            Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+                PageColumn(Modifier, spacing, content)
+            }
+        } else {
+            // A bar pinned under the page, like a chat's message box: it rides on top of the keyboard.
             Column(
-                Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing),
-                content = content,
-            )
+                Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PageColumn(Modifier.weight(1f), spacing, content)
+                Box(Modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth()) { bottomBar() }
+            }
         }
     }
+}
+
+@Composable
+private fun PageColumn(modifier: Modifier, spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(start = Space.l, end = Space.l, top = Space.s, bottom = Space.xl),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
 }
 
 /** A small heading above a group of settings rows. */
