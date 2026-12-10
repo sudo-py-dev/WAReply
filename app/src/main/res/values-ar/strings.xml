@@ -362,6 +362,8 @@
     <string name="update_available">الإصدار %1$s متاح.</string>
     <string name="update_debug">الإصدار %1$s متاح. لا يمكن لإصدارات الاختبار تثبيته.</string>
     <string name="update_downloading">جارٍ تنزيل الإصدار %1$s…</string>
+    <string name="update_whats_new">ما الجديد</string>
+    <string name="update_downloading_percent">جارٍ التنزيل… %1$d%%</string>
     <string name="update_ready">تم تنزيل الإصدار %1$s والتحقق منه.</string>
     <string name="update_failed">تعذّر الوصول إلى GitHub. تحقّق من الاتصال وحاول مرة أخرى.</string>
     <string name="update_install">تثبيت</string>

@@ -62,6 +62,28 @@ class ReleasesTest {
     }
 
     @Test
+    fun carriesTheNewestReleaseNotes() {
+        val withNotes = """{"tag_name":"v0.2.0","assets":[{"name":"WAReply-0.2.0.apk"},{"name":"WAReply-0.2.0.apk.sha256"}],""" +
+            """"body":"### Fixed\n- Replies arrive again"}"""
+        val withoutNotes = """{"tag_name":"v0.1.5","assets":[{"name":"WAReply-0.1.5.apk"},{"name":"WAReply-0.1.5.apk.sha256"}],"body":null}"""
+        val found = Releases.newest("[$withoutNotes,$withNotes]", v("0.1.0"))
+        assertEquals(
+            listOf(ReleaseNote(ReleaseNote.Kind.HEADING, "Fixed"), ReleaseNote(ReleaseNote.Kind.BULLET, "Replies arrive again")),
+            found?.notes,
+        )
+        assertEquals(emptyList<ReleaseNote>(), Releases.newest("[$withoutNotes]", v("0.1.0"))?.notes)
+    }
+
+    @Test
+    fun downloadPercentNeedsAKnownSize() {
+        assertNull(Releases.percent(10, -1))
+        assertNull(Releases.percent(10, 0))
+        assertEquals(0, Releases.percent(0, 200))
+        assertEquals(50, Releases.percent(100, 200))
+        assertEquals(100, Releases.percent(300, 200))
+    }
+
+    @Test
     fun readsChecksumLines() {
         val hash = "a".repeat(64)
         assertEquals(hash, Releases.checksum("$hash  WAReply-1.0.0.apk\n", "WAReply-1.0.0.apk"))
