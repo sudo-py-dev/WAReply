@@ -8,7 +8,9 @@ pins the build tool. Set `ANDROID_HOME` or configure the SDK in Android Studio.
 ```
 
 There are three flavors with the same features, including online replies: `github` (also
-in-app updates from GitHub releases), `fdroid` and `play` (updates come from the store). Task names include the flavor, for example
+in-app updates from GitHub releases), `fdroid` and `play` (updates come from the store). Voice input on the AI draft page
+uses Android's `SpeechRecognizer`, with no library: `fdroid` sets `ON_DEVICE_SPEECH` and uses only the on-device recognizer
+(Android 12 and later), `github` and `play` use the phone's default speech service. Task names include the flavor, for example
 `assembleFdroidRelease`. Release builds are signed when `WAREPLY_KEYSTORE_PASSWORD` or an
 untracked `keystore.password` file and `release.keystore` exist; never commit either.
 Push a tag `v<versionName>` to run the release workflow, which publishes

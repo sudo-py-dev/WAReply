@@ -59,6 +59,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,6 +115,8 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
         Header(AiProvider.detect(endpoint).title.ifEmpty { endpoint }, model)
         // Locked while the AI works and while its rules wait for review, so what is shown matches what was asked.
         val editable = !running && draft == null
+        val dictator = rememberDictator { spoken -> description = Dictation.append(description, spoken, AiDraft.MAX_DESCRIPTION) }
+        LaunchedEffect(editable) { if (!editable) dictator.cancel() }
         ChatTextField(
             value = description,
             // A paste over the limit is cut, not ignored.
@@ -123,10 +126,16 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
             placeholder = { Text(stringResource(R.string.draft_example)) },
             supportingText = { Text(stringResource(R.string.draft_count, description.length, AiDraft.MAX_DESCRIPTION)) },
             textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+            trailingIcon = if (dictator.available) {
+                { MicButton(dictator, enabled = editable) }
+            } else {
+                null
+            },
             minLines = 4,
             enabled = editable,
         )
-        if (editable && description.isBlank()) Ideas { description = it.take(AiDraft.MAX_DESCRIPTION) }
+        DictationStatus(dictator)
+        if (editable && description.isBlank() && !dictator.listening) Ideas { description = it.take(AiDraft.MAX_DESCRIPTION) }
         StylePicker(tone, language, editable, onTone = { tone = it }, onLanguage = { language = it })
         when (call) {
             DraftCall.Running -> Column(
@@ -153,7 +162,8 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
         if (draft == null) {
             Button(
                 onClick = { vm.generateDraft(description, AiDraft.Style(tone, language)) },
-                enabled = description.isNotBlank() && !running,
+                // Not while listening: the words still being heard would be left out of the request.
+                enabled = description.isNotBlank() && !running && !dictator.listening,
                 modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget + Space.s),
             ) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
