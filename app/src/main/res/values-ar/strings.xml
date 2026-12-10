@@ -663,7 +663,6 @@
     <string name="voice_start">انطق وصفك</string>
     <string name="voice_stop">إيقاف الاستماع</string>
     <string name="voice_listening">جارٍ الاستماع… تحدّث الآن</string>
-    <string name="voice_done">تم</string>
     <string name="voice_dismiss">حسنًا</string>
     <string name="voice_auto_stop">يتوقف تلقائيًا عندما تتوقف عن الكلام.</string>
     <string name="voice_privacy_device">يتم التعرّف على الكلام في هاتفك. لا يغادر صوتك الهاتف.</string>

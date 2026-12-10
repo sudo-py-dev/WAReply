@@ -6,6 +6,12 @@
 package com.wareply.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +33,15 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.ArrowDropDown
@@ -45,6 +58,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Schedule
@@ -57,14 +71,12 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -74,8 +86,6 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -83,12 +93,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -343,7 +356,8 @@ private fun Composer(
 ) {
     val description = request.description
     BottomStrip {
-        DictationStatus(dictator)
+        DictationProblem(dictator)
+        if (dictator.listening) ListeningNote()
         // The two choices share the row, so neither is cut off at the edge.
         Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             ToneChip(request.style.tone, editable, Modifier.weight(1f)) { tone -> onEdit { it.copy(style = it.style.copy(tone = tone)) } }
@@ -351,46 +365,35 @@ private fun Composer(
                 onEdit { it.copy(style = it.style.copy(language = language)) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.Bottom) {
-            TextField(
-                value = description,
-                // A paste over the limit is cut, not ignored.
-                onValueChange = { text -> onEdit { it.copy(description = text.take(AiDraft.MAX_DESCRIPTION)) } },
-                modifier = Modifier.weight(1f),
-                enabled = editable,
-                placeholder = { Text(stringResource(R.string.draft_field)) },
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-                trailingIcon = if (dictator.available) {
-                    { MicButton(dictator, enabled = editable) }
-                } else {
-                    null
-                },
-                maxLines = COMPOSER_MAX_LINES,
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                ),
-            )
-            FilledIconButton(
-                onClick = onSend,
-                // Not while listening: the words still being heard would be left out of the request.
-                enabled = editable && description.isNotBlank() && !dictator.listening,
-                modifier = Modifier.size(UiSize.touchTarget + Space.s),
-                // Off is still a clear round button on the darker bar, not a shape that fades into it.
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
+        val listen = rememberListen(dictator)
+        // As in a chat app: a round box for the message and one round button beside it, both on the bottom line.
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.Bottom) {
+            Surface(
+                shape = RoundedCornerShape(BAR_HEIGHT / 2),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.weight(1f).heightIn(min = BAR_HEIGHT),
             ) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = stringResource(if (retry) R.string.draft_try_again else R.string.draft_generate),
-                )
+                if (dictator.listening) {
+                    ListeningBar(dictator, Modifier.heightIn(min = BAR_HEIGHT))
+                } else {
+                    MessageField(
+                        value = description,
+                        editable = editable,
+                        // Kept within the limit here too, whatever the field passes on.
+                        onValueChange = { text -> onEdit { it.copy(description = text.take(AiDraft.MAX_DESCRIPTION)) } },
+                        // Once there is text, the microphone moves into the box, to add more by voice.
+                        onMic = if (dictator.available && description.isNotBlank()) listen else null,
+                    )
+                }
+            }
+            val action = barAction(running = !editable, listening = dictator.listening, empty = description.isBlank(), canListen = dictator.available)
+            ActionButton(action, retry, enabled = action != BarAction.SEND || description.isNotBlank()) {
+                when (action) {
+                    BarAction.LISTEN -> listen()
+                    BarAction.STOP -> dictator.stop()
+                    BarAction.SEND -> onSend()
+                    BarAction.WAIT -> Unit
+                }
             }
         }
         if (description.length > AiDraft.MAX_DESCRIPTION * COUNT_FROM / 100) {
@@ -401,6 +404,106 @@ private fun Composer(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End,
             )
+        }
+    }
+}
+
+/** What the round button beside the message box does. */
+internal enum class BarAction { LISTEN, STOP, SEND, WAIT }
+
+/**
+ * The round button follows a chat app: a microphone while the box is empty, send once there is text,
+ * stop while listening (what was heard is kept), and a spinner while the AI works.
+ */
+internal fun barAction(running: Boolean, listening: Boolean, empty: Boolean, canListen: Boolean): BarAction = when {
+    running -> BarAction.WAIT
+    listening -> BarAction.STOP
+    empty && canListen -> BarAction.LISTEN
+    else -> BarAction.SEND
+}
+
+/** The text inside the round message box, with a hint while empty and an optional microphone at the end. */
+@Composable
+private fun MessageField(value: String, editable: Boolean, onValueChange: (String) -> Unit, onMic: (() -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    val hint = stringResource(R.string.draft_field)
+    val state = rememberTextFieldState(value)
+    val latest by rememberUpdatedState(onValueChange)
+    // Text set from outside (an idea, dictation) comes into the box; typing goes back to the page.
+    LaunchedEffect(value) { if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value) }
+    LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { latest(it) } }
+    Row(Modifier.padding(start = Space.l), verticalAlignment = Alignment.Bottom) {
+        BasicTextField(
+            state = state,
+            modifier = Modifier.weight(1f).padding(vertical = Space.m, horizontal = Space.xxs).semantics { contentDescription = hint },
+            enabled = editable,
+            // A paste over the limit is cut, not ignored.
+            inputTransformation = InputTransformation { if (length > AiDraft.MAX_DESCRIPTION) delete(AiDraft.MAX_DESCRIPTION, length) },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                color = if (editable) colors.onSurface else colors.onSurfaceVariant,
+                textDirection = TextDirection.Content,
+            ),
+            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = COMPOSER_MAX_LINES),
+            cursorBrush = SolidColor(colors.primary),
+            decorator = { field ->
+                Box {
+                    if (state.text.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1)
+                    field()
+                }
+            },
+        )
+        if (onMic != null) {
+            IconButton(onClick = onMic, enabled = editable) {
+                Icon(Icons.Outlined.Mic, contentDescription = stringResource(R.string.voice_start), tint = colors.onSurfaceVariant)
+            }
+        } else {
+            Spacer(Modifier.width(Space.l))
+        }
+    }
+}
+
+/** The round button beside the message box; its icon turns from one job to the next like a chat app's. */
+@Composable
+private fun ActionButton(action: BarAction, retry: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val active = enabled && action != BarAction.WAIT
+    val label = when (action) {
+        BarAction.LISTEN -> stringResource(R.string.voice_start)
+        BarAction.STOP -> stringResource(R.string.voice_stop)
+        BarAction.SEND, BarAction.WAIT -> stringResource(if (retry) R.string.draft_try_again else R.string.draft_generate)
+    }
+    Surface(
+        onClick = onClick,
+        enabled = active,
+        shape = CircleShape,
+        color = if (active) colors.primary else colors.surfaceContainerHighest,
+        contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
+        modifier = Modifier.size(BAR_HEIGHT).semantics { contentDescription = label },
+    ) {
+        AnimatedContent(
+            targetState = action,
+            transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
+            contentAlignment = Alignment.Center,
+            label = "bar action",
+        ) { shown ->
+            Box(contentAlignment = Alignment.Center) {
+                when (shown) {
+                    BarAction.WAIT -> CircularProgressIndicator(
+                        Modifier.size(UiSize.iconL),
+                        color = colors.onSurfaceVariant,
+                        strokeWidth = UiSize.progressStroke,
+                    )
+
+                    else -> Icon(
+                        when (shown) {
+                            BarAction.LISTEN -> Icons.Outlined.Mic
+                            BarAction.STOP -> Icons.Outlined.Check
+                            else -> Icons.AutoMirrored.Filled.Send
+                        },
+                        contentDescription = null,
+                    )
+                }
+            }
         }
     }
 }
@@ -744,3 +847,6 @@ private const val COUNT_FROM = 80
 
 /** The first [AiDraft.LANGUAGES] are the app's own (English, Hebrew, Arabic), listed apart from the rest. */
 private const val APP_LANGUAGES = 3
+
+/** The message box and its round button: one line of text, as in a chat app. */
+private val BAR_HEIGHT = 48.dp

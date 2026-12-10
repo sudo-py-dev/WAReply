@@ -612,7 +612,6 @@
     <string name="voice_start">הקראת התיאור</string>
     <string name="voice_stop">הפסקת ההאזנה</string>
     <string name="voice_listening">מקשיב… דברו עכשיו</string>
-    <string name="voice_done">סיום</string>
     <string name="voice_dismiss">אישור</string>
     <string name="voice_auto_stop">נעצר לבד כשמפסיקים לדבר.</string>
     <string name="voice_privacy_device">הזיהוי נעשה בטלפון. הקול שלכם לא יוצא ממנו.</string>
