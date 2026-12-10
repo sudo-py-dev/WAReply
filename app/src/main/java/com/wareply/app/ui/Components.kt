@@ -202,7 +202,8 @@ internal fun CardSurface(modifier: Modifier = Modifier, content: @Composable () 
     // Flat, like a chat list: the rows sit straight on the screen and thin dividers separate them.
     // The rule editor and its pages set LocalTonalCards, so there each card is a solid, clearly separated block.
     val tone = if (LocalTonalCards.current) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
-    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = tone, content = content)
+    // Text on a card is full strength; only hints and values ask for the softer grey themselves.
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = tone, contentColor = MaterialTheme.colorScheme.onSurface, content = content)
 }
 
 /** True where cards are drawn as solid tonal blocks (the rule editor and its pages) instead of flat. */
@@ -437,6 +438,24 @@ fun EmptyNote(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
 /** Soft, pill-like corners for text inputs. */
 internal val chatFieldShape = RoundedCornerShape(0.dp)
 
+/** A reply box: a rounded, filled box like a chat app's message box, with no underline. */
+@Composable
+internal fun replyFieldColors(): TextFieldColors {
+    val colors = MaterialTheme.colorScheme
+    val box = colors.surfaceContainerHighest
+    return TextFieldDefaults.colors(
+        focusedContainerColor = box,
+        unfocusedContainerColor = box,
+        disabledContainerColor = box,
+        errorContainerColor = box,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent,
+        cursorColor = colors.primary,
+    )
+}
+
 /** A field on the plain background with a thin underline (green while typing) and a green cursor. */
 @Composable
 internal fun chatFieldColors(): TextFieldColors {
@@ -454,7 +473,7 @@ internal fun chatFieldColors(): TextFieldColors {
     )
 }
 
-/** The app's text input: underlined, with the label floating above the text. */
+/** The app's text input: underlined, with the label floating above the text. [reply] draws it as a filled, rounded message box. */
 @Composable
 internal fun ChatTextField(
     value: String,
@@ -474,6 +493,7 @@ internal fun ChatTextField(
     singleLine: Boolean = false,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
+    reply: Boolean = false,
 ) {
     TextField(
         value = value,
@@ -493,8 +513,8 @@ internal fun ChatTextField(
         singleLine = singleLine,
         maxLines = maxLines,
         minLines = minLines,
-        shape = chatFieldShape,
-        colors = chatFieldColors(),
+        shape = if (reply) MaterialTheme.shapes.large else chatFieldShape,
+        colors = if (reply) replyFieldColors() else chatFieldColors(),
     )
 }
 
@@ -513,6 +533,7 @@ internal fun ChatTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     minLines: Int = 1,
     maxLines: Int = Int.MAX_VALUE,
+    reply: Boolean = false,
 ) {
     TextField(
         value = value,
@@ -527,8 +548,8 @@ internal fun ChatTextField(
         keyboardOptions = keyboardOptions,
         minLines = minLines,
         maxLines = maxLines,
-        shape = chatFieldShape,
-        colors = chatFieldColors(),
+        shape = if (reply) MaterialTheme.shapes.large else chatFieldShape,
+        colors = if (reply) replyFieldColors() else chatFieldColors(),
     )
 }
 
