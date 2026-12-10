@@ -4,6 +4,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Added
+- Create a rule with AI: the small button above the add-rule button, or "Describe it in your own words" among the rule starters, opens a page where you describe the replies you want. Your own AI provider (set up in Settings > AI) drafts the rules, complex ones and follow-up menus included. Names and replies are written in the language of your description, or in a reply language you pick, in the style you choose: professional, day-to-day, warm or short. The AI picks how each rule recognizes a message: exact menu choices, keywords with typos, synonyms and both languages, or patterns that catch order numbers and dates and repeat them in the reply. Start from an idea such as an away message or a menu, write your own, or tap the microphone and say it; it stops listening by itself a few seconds after you stop talking. Speech is turned into text by your phone: on the device only in the F-Droid build (Android 12 and later), and by the phone's speech service, usually Google's, in the GitHub and Play builds. You check each rule, with who it answers, when, and every reply, before anything is saved. If the AI's answer is unusable it gets one more try, then the page says what went wrong. Generated rules start turned off and never carry online settings. Without an AI key, the page walks you through setting one up.
+
 ## 0.1.3
 
 ### Added

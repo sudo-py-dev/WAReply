@@ -34,6 +34,16 @@ connections, in every build:
 - **AI replies.** WAReply sends the incoming message and the rule's AI instructions to the
   AI endpoint you choose. It stores the API key in private app storage and sends it to that
   endpoint for authentication.
+- **Create a rule with AI.** WAReply sends only the description you type on that page, with the
+  reply style and language you pick, to the same AI endpoint, with the same key. No chats,
+  contacts, messages or existing rules are sent.
+- **Speaking a description.** On the same page you can speak the description instead of typing
+  it. WAReply asks for the microphone the first time and listens only while the microphone
+  button is on. The audio goes to your phone's speech recognizer, never to WAReply or the AI
+  provider, and is not stored; only the text it hears lands in the description field. The F-Droid
+  build uses only your phone's on-device recognizer, so the audio never leaves the phone. The
+  GitHub and Google Play builds use your phone's default speech service, usually Google's, which
+  may send the audio to its provider to turn it into text.
 - **Google Sheets.** WAReply downloads the sheet from the link you enter and looks up the answer
   on your phone.
 - **Reply log webhook.** WAReply posts the incoming message, planned reply text, available sender

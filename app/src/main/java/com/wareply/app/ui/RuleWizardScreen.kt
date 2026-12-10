@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FormatListNumbered
@@ -160,7 +161,7 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
         )
         when (step) {
             WizardStep.GOAL -> {
-                CardSurface { StarterChoices(::choose, vm::newRule) }
+                CardSurface { StarterChoices(::choose, vm::newRule, vm::openDraft) }
             }
 
             WizardStep.KEYWORDS -> KeywordsStep(answers) { answers = it }
@@ -208,11 +209,12 @@ private fun WizardStep.question(): Int = when (this) {
     WizardStep.REVIEW -> R.string.wizard_q_review
 }
 
-/** The kinds of rule to start from, then a row for a blank rule. The one list of starters, used by Home and the wizard. */
+/** The kinds of rule to start from, then rows to describe one for the AI or start blank. The one list of starters, used by Home and the wizard. */
 @Composable
-internal fun StarterChoices(onChoose: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+internal fun StarterChoices(onChoose: (WizardGoal) -> Unit, onBlank: () -> Unit, onDescribe: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         GoalChoices(onChoose)
+        SettingRow(Icons.Outlined.AutoAwesome, stringResource(R.string.draft_start), onClick = onDescribe, trailing = {})
         SettingRow(Icons.Filled.Add, stringResource(R.string.start_blank), onClick = onBlank, trailing = {})
     }
 }
