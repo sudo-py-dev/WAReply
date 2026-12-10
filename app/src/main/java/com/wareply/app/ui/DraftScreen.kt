@@ -7,10 +7,13 @@ package com.wareply.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,14 +23,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -36,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -82,8 +91,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -93,7 +100,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -151,34 +157,49 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
     val call = state.draftCall
     // Locked while the AI works, so what is shown matches what was asked.
     val editable = call != DraftCall.Running
+    // The message box's own text is the one source while the page is open: typing, an idea and dictation all
+    // change it, and the page state follows. Never the other way round, so a fast typist never loses a letter.
+    val field = rememberTextFieldState(request.description)
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { text -> vm.editDraftRequest { it.copy(description = text) } } }
     val dictator = rememberDictator { spoken ->
-        vm.editDraftRequest { it.copy(description = Dictation.append(it.description, spoken, AiDraft.MAX_DESCRIPTION)) }
+        field.setTextAndPlaceCursorAtEnd(Dictation.append(field.text.toString(), spoken, AiDraft.MAX_DESCRIPTION))
     }
     LaunchedEffect(editable) { if (!editable) dictator.cancel() }
+    val description = field.text.toString()
     SubPage(
         title,
         vm::back,
         spacing = Space.m,
         bottomBar = {
             Composer(
-                request = request,
+                field = field,
+                style = request.style,
                 editable = editable,
                 retry = call is DraftCall.Failed,
                 dictator = dictator,
-                onEdit = vm::editDraftRequest,
-                onSend = vm::generateDraft,
+                onStyle = { style -> vm.editDraftRequest { it.copy(style = style) } },
+                onSend = {
+                    // The page state follows the box a frame later; a tap right after typing sends what is in the box.
+                    vm.editDraftRequest { it.copy(description = field.text.toString()) }
+                    vm.generateDraft()
+                },
             )
         },
     ) {
         PrivacyNote(AiProvider.detect(endpoint).title.ifEmpty { endpoint }, model)
         AiBubble { BubbleText(stringResource(R.string.draft_intro)) }
-        if (editable && request.description.isBlank() && !dictator.listening) {
-            Ideas { text -> vm.editDraftRequest { it.copy(description = text.take(AiDraft.MAX_DESCRIPTION)) } }
+        // Slides open and shut, so the chat below does not jump when the box is filled or cleared.
+        AnimatedVisibility(
+            visible = editable && description.isBlank() && !dictator.listening,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Ideas { text -> field.setTextAndPlaceCursorAtEnd(text.take(AiDraft.MAX_DESCRIPTION)) }
         }
         when (call) {
             DraftCall.Running -> {
                 // What was sent, as the user's own message; the box below is locked until the answer comes.
-                OutgoingBubble(AnnotatedString(request.description))
+                OutgoingBubble(AnnotatedString(description))
                 AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                     BubbleText(stringResource(R.string.draft_working))
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.s))
@@ -311,10 +332,15 @@ private fun OutgoingBubble(text: AnnotatedString, inChat: Boolean = true) {
 /** A bar pinned under the page, set apart like a chat's input bar: its own tone and a thin line on top. */
 @Composable
 private fun BottomStrip(content: @Composable ColumnScope.() -> Unit) {
+    // The tone reaches the screen's bottom edge, under the gesture bar; the controls stay above it and the keyboard.
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-        Column {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Column(Modifier.fillMaxWidth().padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s), content = content)
+            Column(
+                Modifier.windowInsetsPadding(BarInsets).widthIn(max = UiSize.contentMaxWidth).fillMaxWidth().padding(Space.s),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
+                content = content,
+            )
         }
     }
 }
@@ -344,29 +370,28 @@ private fun BubbleText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
 }
 
-/** The bottom bar: reply style and language, then the description box with a microphone and the send button. */
+/** The bottom bar: reply style and language, then the message box and its round button, as in a chat app. */
 @Composable
 private fun Composer(
-    request: DraftRequest,
+    field: TextFieldState,
+    style: AiDraft.Style,
     editable: Boolean,
     retry: Boolean,
     dictator: Dictator,
-    onEdit: ((DraftRequest) -> DraftRequest) -> Unit,
+    onStyle: (AiDraft.Style) -> Unit,
     onSend: () -> Unit,
 ) {
-    val description = request.description
+    val description = field.text.toString()
     BottomStrip {
         DictationProblem(dictator)
         if (dictator.listening) ListeningNote()
         // The two choices share the row, so neither is cut off at the edge.
         Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            ToneChip(request.style.tone, editable, Modifier.weight(1f)) { tone -> onEdit { it.copy(style = it.style.copy(tone = tone)) } }
-            LanguageChip(request.style.language, editable, Modifier.weight(1f)) { language ->
-                onEdit { it.copy(style = it.style.copy(language = language)) }
-            }
+            ToneChip(style.tone, editable, Modifier.weight(1f)) { onStyle(style.copy(tone = it)) }
+            LanguageChip(style.language, editable, Modifier.weight(1f)) { onStyle(style.copy(language = it)) }
         }
         val listen = rememberListen(dictator)
-        // As in a chat app: a round box for the message and one round button beside it, both on the bottom line.
+        // A round box for the message and one round button beside it, both on the bottom line as the box grows.
         Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.Bottom) {
             Surface(
                 shape = RoundedCornerShape(BAR_HEIGHT / 2),
@@ -376,14 +401,8 @@ private fun Composer(
                 if (dictator.listening) {
                     ListeningBar(dictator, Modifier.heightIn(min = BAR_HEIGHT))
                 } else {
-                    MessageField(
-                        value = description,
-                        editable = editable,
-                        // Kept within the limit here too, whatever the field passes on.
-                        onValueChange = { text -> onEdit { it.copy(description = text.take(AiDraft.MAX_DESCRIPTION)) } },
-                        // Once there is text, the microphone moves into the box, to add more by voice.
-                        onMic = if (dictator.available && description.isNotBlank()) listen else null,
-                    )
+                    // Once there is text, the microphone moves into the box, to add more by voice.
+                    MessageField(field, editable, onMic = if (dictator.available && description.isNotBlank()) listen else null)
                 }
             }
             val action = barAction(running = !editable, listening = dictator.listening, empty = description.isBlank(), canListen = dictator.available)
@@ -424,14 +443,9 @@ internal fun barAction(running: Boolean, listening: Boolean, empty: Boolean, can
 
 /** The text inside the round message box, with a hint while empty and an optional microphone at the end. */
 @Composable
-private fun MessageField(value: String, editable: Boolean, onValueChange: (String) -> Unit, onMic: (() -> Unit)?) {
+private fun MessageField(state: TextFieldState, editable: Boolean, onMic: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val hint = stringResource(R.string.draft_field)
-    val state = rememberTextFieldState(value)
-    val latest by rememberUpdatedState(onValueChange)
-    // Text set from outside (an idea, dictation) comes into the box; typing goes back to the page.
-    LaunchedEffect(value) { if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value) }
-    LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { latest(it) } }
     Row(Modifier.padding(start = Space.l), verticalAlignment = Alignment.Bottom) {
         BasicTextField(
             state = state,
@@ -445,10 +459,12 @@ private fun MessageField(value: String, editable: Boolean, onValueChange: (Strin
             ),
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = COMPOSER_MAX_LINES),
             cursorBrush = SolidColor(colors.primary),
-            decorator = { field ->
+            decorator = { inner ->
                 Box {
-                    if (state.text.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1)
-                    field()
+                    if (state.text.isEmpty()) {
+                        Text(hint, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    inner()
                 }
             },
         )
@@ -645,8 +661,10 @@ private fun languageName(tag: String, display: Locale): String {
     return if (own == local) own else "$own · $local"
 }
 
-/** Ready-made descriptions to start from; a tap fills the message box, where the user can change it. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Ready-made descriptions to start from, as a grid of equal tiles two to a row, lined up with the AI's
+ * bubble above. A tap fills the message box, where the user can change it.
+ */
 @Composable
 private fun Ideas(onPick: (String) -> Unit) {
     val ideas = listOf(
@@ -655,20 +673,60 @@ private fun Ideas(onPick: (String) -> Unit) {
         Triple(Icons.Outlined.LocalShipping, R.string.draft_idea_order, R.string.draft_idea_order_text),
         Triple(Icons.Outlined.WavingHand, R.string.draft_idea_welcome, R.string.draft_idea_welcome_text),
     )
-    Column(Modifier.padding(start = UiSize.avatar + Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-        Text(stringResource(R.string.draft_ideas), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            ideas.forEach { (icon, label, text) ->
-                val full = stringResource(text)
-                SuggestionChip(
-                    onClick = { onPick(full) },
-                    label = { Text(stringResource(label)) },
-                    icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(SuggestionChipDefaults.IconSize)) },
-                )
+    Column(Modifier.fillMaxWidth().padding(start = UiSize.avatar + Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Text(
+            stringResource(R.string.draft_ideas),
+            Modifier.padding(top = Space.xs).semantics { heading() },
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ideas.chunked(IDEAS_PER_ROW).forEach { row ->
+            // Tiles in a row share its height, so a label on two lines does not leave its neighbour short.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                row.forEach { (icon, label, text) ->
+                    val full = stringResource(text)
+                    IdeaTile(icon, stringResource(label), Modifier.weight(1f).fillMaxHeight()) { onPick(full) }
+                }
+                // A last row with one idea keeps its tile at half width, in line with the others.
+                repeat(IDEAS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
+
+@Composable
+private fun IdeaTile(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = UiSize.touchTarget + Space.s),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.padding(horizontal = Space.m, vertical = Space.s),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(UiSize.avatar)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(UiSize.iconS))
+                }
+            }
+            Text(
+                label,
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Idea tiles in one row of the grid. */
+private const val IDEAS_PER_ROW = 2
 
 /** One drafted rule as it will behave: what the person sends, what goes back, then who, when and timing, and its follow-ups. */
 @Composable
