@@ -300,14 +300,7 @@ fun HomeScreen(
                 }
                 if (state.loaded && state.settings.enabled && accessGranted && !phone.backgroundAlertAvailable) {
                     item(key = "background") {
-                        Surface(Modifier.fillMaxWidth().then(inset), shape = MaterialTheme.shapes.extraLarge) {
-                            SettingRow(
-                                Icons.Outlined.NotificationsOff,
-                                stringResource(R.string.background_replies_allow),
-                                stringResource(R.string.background_replies_info),
-                                onClick = allowBackgroundNotification,
-                            )
-                        }
+                        Box(inset.settle(this, motion)) { BackgroundNotificationBanner(allowBackgroundNotification) }
                     }
                 }
                 // Search and the filter only earn their room once the list is long.
@@ -576,6 +569,24 @@ private fun AccessBanner(openAccessSettings: () -> Unit) {
                 ),
                 onClick = openAccessSettings,
             ) { Text(stringResource(R.string.access_allow)) }
+        }
+    }
+}
+
+/** An in-app prompt; Android controls the appearance of its system permission dialog. */
+@Composable
+private fun BackgroundNotificationBanner(allowBackgroundNotification: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.tertiaryContainer) {
+        Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            Text(stringResource(R.string.background_replies_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.background_replies_info), style = MaterialTheme.typography.bodyMedium)
+            FilledTonalButton(
+                modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+                contentPadding = UiSize.buttonPadding,
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.tertiary, contentColor = colors.onTertiary),
+                onClick = allowBackgroundNotification,
+            ) { Text(stringResource(R.string.background_replies_allow), textAlign = TextAlign.Center) }
         }
     }
 }
