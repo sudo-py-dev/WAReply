@@ -916,7 +916,6 @@
     <string name="home_status_no_rule_on">כל הכללים כבויים, כך שאף אחד לא מקבל תשובה</string>
     <string name="review_who_row">כובה בעדכון. בדקו מי מקבל תשובות.</string>
     <string name="review_who_editor">עדכון כיבה את הכלל הזה. רשימת צ׳אטים קובעת עכשיו לבדה מי מקבל תשובות, והגדרת השולח כבר לא מצמצמת אותה. פתחו את \"מי מקבל תשובות\" כדי לבדוק, ואז הפעילו את הכלל מחדש.</string>
-    <string name="reorder_handle">שינוי סדר: %1$s</string>
     <string name="rule_switch_turn_off">כיבוי הכלל %1$s</string>
     <string name="rule_switch_turn_on">הפעלת הכלל %1$s</string>
     <string name="log_why">למה?</string>

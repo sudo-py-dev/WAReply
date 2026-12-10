@@ -970,7 +970,6 @@
     <string name="home_status_no_rule_on">كل القواعد متوقفة، لذا لن يتلقى أحد ردًا</string>
     <string name="review_who_row">أوقفه تحديث. تحقق ممن يتلقى الردود.</string>
     <string name="review_who_editor">أوقف تحديثٌ هذه القاعدة. أصبحت قائمة المحادثات وحدها تحدد من يتلقى الردود، ولم يعد إعداد المرسل يضيّقها. افتح \"من يتلقى الردود\" للتحقق، ثم شغّل القاعدة مرة أخرى.</string>
-    <string name="reorder_handle">إعادة ترتيب %1$s</string>
     <string name="rule_switch_turn_off">إيقاف القاعدة %1$s</string>
     <string name="rule_switch_turn_on">تشغيل القاعدة %1$s</string>
     <string name="log_why">لماذا؟</string>
