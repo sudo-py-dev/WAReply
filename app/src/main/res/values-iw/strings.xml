@@ -554,7 +554,6 @@
     <string name="draft_using">משתמש ב־%1$s · %2$s.</string>
     <string name="draft_privacy">רק התיאור שלכם נשלח, ורק לספק הזה.</string>
     <string name="draft_field">מה WAReply צריך לעשות?</string>
-    <string name="draft_example">דוגמה: „בימי חול אחרי 18:00, לענות שהעבודה נגמרה. אם מישהו שולח ׳תפריט׳, להציע 1 לשעות ו־2 לכתובת.”</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">יצירת כללים</string>
     <string name="draft_try_again">לנסות שוב</string>
@@ -574,7 +573,7 @@
         <item quantity="other">%d כללים לבדיקה</item>
     </plurals>
     <string name="draft_review_note">שום דבר עוד לא נשמר. כללים חדשים מתחילים כבויים: הדליקו כל אחד כשהוא נראה לכם נכון.</string>
-    <string name="draft_discard">ביטול</string>
+    <string name="draft_change">שינוי התיאור</string>
     <string name="draft_remove_rule">הסרת %1$s</string>
     <string name="draft_added">הכללים נוספו</string>
     <plurals name="draft_add">
@@ -600,7 +599,6 @@
     <string name="draft_idea_welcome_text">לברך מי שכותב לנו בפעם הראשונה, להציג את העסק בשורה אחת ולשאול איך אפשר לעזור.</string>
     <string name="draft_style">סגנון התשובות</string>
     <string name="draft_tone_auto">כמו בתיאור שלי</string>
-    <string name="draft_tone_auto_hint">התשובות ייכתבו בטון של התיאור שלכם.</string>
     <string name="draft_tone_professional">מקצועי</string>
     <string name="draft_tone_professional_sample">תודה על פנייתכם. נחזור אליכם בהקדם האפשרי.</string>
     <string name="draft_tone_everyday">יומיומי</string>
@@ -627,7 +625,6 @@
     <string name="voice_error_language">שירות הדיבור של הטלפון לא מבין את השפה הזו.</string>
     <string name="voice_error_language_device">הדיבור בשפה הזו עוד לא מותקן בטלפון. אם הטלפון מציע להוריד אותו, נסו שוב אחרי ההורדה.</string>
     <string name="voice_error_failed">ההאזנה נעצרה. נסו שוב.</string>
-    <string name="draft_matching_note">ה־AI בוחר איך כל כלל מזהה הודעה: בחירה מדויקת מתפריט, מילות מפתח עם שגיאות כתיב ומילים נרדפות, או תבנית למספרי הזמנה ותאריכים.</string>
     <plurals name="draft_more_keywords">
         <item quantity="one">ועוד אחת</item>
         <item quantity="two">ועוד %d</item>

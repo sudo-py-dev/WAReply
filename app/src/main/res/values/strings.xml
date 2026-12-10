@@ -540,7 +540,6 @@
     <string name="draft_using">Using %1$s · %2$s.</string>
     <string name="draft_privacy">Only your description is sent, and only to this provider.</string>
     <string name="draft_field">What should WAReply do?</string>
-    <string name="draft_example">Example: “On weekdays after 18:00, answer that work is over. If someone sends “menu”, offer 1 for hours and 2 for the address.”</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">Create rules</string>
     <string name="draft_try_again">Try again</string>
@@ -558,7 +557,7 @@
         <item quantity="other">%d rules to check</item>
     </plurals>
     <string name="draft_review_note">Nothing is saved yet. New rules start turned off: turn each one on when it looks right.</string>
-    <string name="draft_discard">Discard</string>
+    <string name="draft_change">Change description</string>
     <string name="draft_remove_rule">Remove %1$s</string>
     <string name="draft_added">Rules added</string>
     <plurals name="draft_add">
@@ -583,7 +582,6 @@
     <string name="draft_idea_welcome_text">Greet people who message us for the first time, introduce the business in one line, and ask how we can help.</string>
     <string name="draft_style">Reply style</string>
     <string name="draft_tone_auto">Match my words</string>
-    <string name="draft_tone_auto_hint">The replies follow the tone of your description.</string>
     <string name="draft_tone_professional">Professional</string>
     <string name="draft_tone_professional_sample">Thank you for your message. We will get back to you as soon as possible.</string>
     <string name="draft_tone_everyday">Day-to-day</string>
@@ -610,7 +608,6 @@
     <string name="voice_error_language">Your phone’s speech service doesn’t understand this language.</string>
     <string name="voice_error_language_device">Speech in this language isn’t on your phone yet. If the phone offers to download it, try again after the download.</string>
     <string name="voice_error_failed">Listening stopped. Try again.</string>
-    <string name="draft_matching_note">The AI picks how each rule recognizes a message: exact menu choices, keywords with typos and synonyms, or patterns for order numbers and dates.</string>
     <plurals name="draft_more_keywords">
         <item quantity="one">+%d more</item>
         <item quantity="other">+%d more</item>
