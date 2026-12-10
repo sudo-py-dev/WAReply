@@ -659,7 +659,7 @@
     <string name="draft_tone_brief">مختصر</string>
     <string name="draft_tone_brief_sample">وصلت، سأرد قريبًا.</string>
     <string name="draft_language">لغة الردود</string>
-    <string name="draft_language_same">نفس لغة وصفي</string>
+    <string name="draft_language_same">اكتشاف تلقائي</string>
     <string name="voice_start">انطق وصفك</string>
     <string name="voice_stop">إيقاف الاستماع</string>
     <string name="voice_listening">جارٍ الاستماع… تحدّث الآن</string>
