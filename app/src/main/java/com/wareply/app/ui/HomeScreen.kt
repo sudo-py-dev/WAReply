@@ -57,7 +57,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -300,7 +299,7 @@ fun HomeScreen(
                 }
             }
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { ToastHost(snackbar) },
     ) { padding ->
         // Rows run edge to edge; everything else keeps the page margin.
         val inset = Modifier.padding(horizontal = Space.l)
