@@ -12,6 +12,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -86,11 +89,42 @@ class Dictator internal constructor(private val context: Context, private val on
     private var recognizer: SpeechRecognizer? = null
     private var request: Intent? = null
 
+    /**
+     * The silence watch. Recognizers decide on their own when speech has ended, and some keep the
+     * microphone open long after the user went quiet, so the page ends the take itself by the
+     * rules in [Dictation.timeUp]. Times are [SystemClock.elapsedRealtime].
+     */
+    private val main = Handler(Looper.getMainLooper())
+    private var startedAt = 0L
+    private var lastVoiceAt: Long? = null
+    private var stopping = false
+
+    private val watch = object : Runnable {
+        override fun run() {
+            if (!listening || stopping) return
+            if (Dictation.timeUp(SystemClock.elapsedRealtime(), startedAt, lastVoiceAt)) stop() else main.postDelayed(this, WATCH_MILLIS)
+        }
+    }
+
+    /** After a stop, the recognizer should answer at once; one that does not is cut off with what it heard so far. */
+    private val giveUp = Runnable {
+        if (!listening) return@Runnable
+        val heard = partial.trim()
+        recognizer?.cancel()
+        finish(error = if (heard.isEmpty()) DictationError.NOTHING_HEARD else null)
+        if (heard.isNotEmpty()) onText(heard)
+    }
+
+    private fun heardVoice() {
+        lastVoiceAt = SystemClock.elapsedRealtime()
+    }
+
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) = Unit
-        override fun onBeginningOfSpeech() = Unit
+        override fun onBeginningOfSpeech() = heardVoice()
         override fun onRmsChanged(rmsdB: Float) {
             level = Dictation.level(rmsdB)
+            if (Dictation.isVoice(rmsdB)) heardVoice()
         }
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() {
@@ -117,7 +151,10 @@ class Dictator internal constructor(private val context: Context, private val on
             text?.let(onText)
         }
         override fun onPartialResults(partialResults: Bundle?) {
-            Dictation.best(partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION))?.let { partial = it }
+            val words = Dictation.best(partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)) ?: return
+            // New words are proof of talking even when the level stays low, as with a quiet voice.
+            if (words != partial) heardVoice()
+            partial = words
         }
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
     }
@@ -136,21 +173,32 @@ class Dictator internal constructor(private val context: Context, private val on
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, BuildConfig.ON_DEVICE_SPEECH)
+            // A hint only: many recognizers ignore it, which is why the silence watch exists.
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, Dictation.SILENCE_MILLIS)
         request = intent
         error = null
         partial = ""
+        stopping = false
+        startedAt = SystemClock.elapsedRealtime()
+        lastVoiceAt = null
         listening = true
         speech.setRecognitionListener(listener)
         try {
             speech.startListening(intent)
         } catch (_: RuntimeException) {
             finish(error = DictationError.FAILED)
+            return
         }
+        main.postDelayed(watch, WATCH_MILLIS)
     }
 
-    /** Stops listening; what was heard still arrives as the result. */
+    /** Stops listening, by hand or after silence; what was heard still arrives as the result. */
     fun stop() {
+        if (!listening || stopping) return
+        stopping = true
+        main.removeCallbacks(watch)
         recognizer?.stopListening()
+        main.postDelayed(giveUp, STOP_GRACE_MILLIS)
     }
 
     /** Drops whatever is being heard, as when the app leaves the screen. */
@@ -171,13 +219,18 @@ class Dictator internal constructor(private val context: Context, private val on
 
     /** Frees the recognizer when the page closes. */
     fun release() {
+        main.removeCallbacks(watch)
+        main.removeCallbacks(giveUp)
         recognizer?.destroy()
         recognizer = null
         listening = false
     }
 
     private fun finish(error: DictationError?) {
+        main.removeCallbacks(watch)
+        main.removeCallbacks(giveUp)
         listening = false
+        stopping = false
         partial = ""
         level = 0f
         this.error = error
@@ -194,6 +247,12 @@ class Dictator internal constructor(private val context: Context, private val on
     }
 
     private companion object {
+        /** How often the silence watch looks. */
+        const val WATCH_MILLIS = 250L
+
+        /** How long a stopped recognizer gets to hand over its result. */
+        const val STOP_GRACE_MILLIS = 2_000L
+
         fun available(context: Context): Boolean = try {
             if (BuildConfig.ON_DEVICE_SPEECH) {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
@@ -270,7 +329,8 @@ fun DictationStatus(dictator: Dictator) {
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     Text(
-                        stringResource(if (BuildConfig.ON_DEVICE_SPEECH) R.string.voice_privacy_device else R.string.voice_privacy_service),
+                        stringResource(R.string.voice_auto_stop) + " " +
+                            stringResource(if (BuildConfig.ON_DEVICE_SPEECH) R.string.voice_privacy_device else R.string.voice_privacy_service),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )

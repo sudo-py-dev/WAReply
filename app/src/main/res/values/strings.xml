@@ -599,6 +599,7 @@
     <string name="voice_listening">Listening… speak now</string>
     <string name="voice_done">Done</string>
     <string name="voice_dismiss">OK</string>
+    <string name="voice_auto_stop">Stops by itself when you stop talking.</string>
     <string name="voice_privacy_device">Recognized on your phone. Your voice never leaves it.</string>
     <string name="voice_privacy_service">Your phone’s speech service, usually Google, turns your voice into text.</string>
     <string name="voice_open_settings">Open settings</string>

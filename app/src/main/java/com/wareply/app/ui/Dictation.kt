@@ -51,4 +51,30 @@ object Dictation {
 
     /** Microphone level from the recognizer (about -2 to 10 dB) as 0 to 1, for the listening pulse. */
     fun level(rmsDb: Float): Float = ((rmsDb + 2f) / 12f).coerceIn(0f, 1f)
+
+    /** Quiet after speaking this long ends the take: long enough to pause and think, short enough not to wait. */
+    const val SILENCE_MILLIS = 3_000L
+
+    /** Saying nothing at all this long after the microphone opened ends it. */
+    const val NO_SPEECH_MILLIS = 7_000L
+
+    /** No take runs longer than this, even in a noisy room that never goes quiet. */
+    const val MAX_MILLIS = 60_000L
+
+    /** Loudness, in the recognizer's dB, that counts as someone talking rather than room noise. */
+    const val VOICE_DB = 4f
+
+    /** Whether a microphone level is someone talking. */
+    fun isVoice(rmsDb: Float): Boolean = rmsDb >= VOICE_DB
+
+    /**
+     * Whether listening should stop on its own at [now]: [SILENCE_MILLIS] after the last voice, or
+     * [NO_SPEECH_MILLIS] after the start when nothing was said ([lastVoiceAt] null), and never past
+     * [MAX_MILLIS]. All times come from the same monotonic clock.
+     */
+    fun timeUp(now: Long, startedAt: Long, lastVoiceAt: Long?): Boolean = when {
+        now - startedAt >= MAX_MILLIS -> true
+        lastVoiceAt == null -> now - startedAt >= NO_SPEECH_MILLIS
+        else -> now - lastVoiceAt >= SILENCE_MILLIS
+    }
 }
