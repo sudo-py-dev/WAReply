@@ -4,6 +4,10 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+- Follow-up rules have their own on/off switches. To use an AI-generated menu, open Follow-up rules and turn on the answers you want, then turn on the menu. Existing menus can be fixed without generating them again.
+- New AI-generated menus use only the number to match each numbered choice. WAReply asks for one correction if the draft is malformed or choices are missing or ambiguous. If the correction is still invalid, nothing is added.
+
 ## 0.1.4-alpha.1
 
 ### Added

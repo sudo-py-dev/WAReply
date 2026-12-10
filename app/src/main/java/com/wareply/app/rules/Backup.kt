@@ -47,21 +47,33 @@ object Backup {
 
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
     fun read(raw: String): List<Rule>? {
+        val file = decode(raw, json) ?: return null
+        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
+        val rules = RuleStore.linked(
+            RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map(::clean)),
+        )
+        return if (file.version < 2) WhoReview.mark(rules) else rules
+    }
+
+    /** Reads the current backup shape without repairing missing links or dropping duplicate rules. */
+    internal fun readDraft(raw: String): List<Rule>? {
+        val file = decode(raw, Json) ?: return null
+        return file.rules.takeIf { file.app == APP && file.version == VERSION && it.all(RuleStore::validIdentity) }
+    }
+
+    internal fun clean(rule: Rule): Rule = withoutNetwork(RuleStore.sanitize(rule))
+
+    private fun decode(raw: String, format: Json): BackupFile? {
         // Some editors put a byte order mark in front of a file they save.
         val text = raw.removePrefix("\uFEFF")
         if (!boundedRuleJson(text, MAX_BYTES)) return null
-        val file = try {
-            json.decodeFromString(BackupFile.serializer(), text)
+        return try {
+            format.decodeFromString(BackupFile.serializer(), text)
         } catch (_: SerializationException) {
-            return null
+            null
         } catch (_: IllegalArgumentException) {
-            return null
+            null
         }
-        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
-        val rules = RuleStore.linked(
-            RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map { withoutNetwork(RuleStore.sanitize(it)) }),
-        )
-        return if (file.version < 2) WhoReview.mark(rules) else rules
     }
 
     /**

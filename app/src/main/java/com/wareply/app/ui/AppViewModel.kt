@@ -293,7 +293,7 @@ class AppViewModel @JvmOverloads constructor(
 
     fun setRuleEnabled(id: String, enabled: Boolean) {
         val settings = state.value.settings
-        persist(settings.copy(rules = settings.rules.map { if (it.id == id) it.copy(enabled = enabled) else it }))
+        persist(withRuleEnabled(settings, id, enabled))
     }
 
     /** Pauses a rule for [millis] from now, or resumes it when [millis] is 0. */
@@ -516,19 +516,22 @@ class AppViewModel @JvmOverloads constructor(
     fun removeDraftRule(id: String) = state.update { s ->
         val draft = s.pendingDraft ?: return@update s
         val gone = RuleTree.family(draft, id)
-        // A goTo into the removed family is dropped when the rules are merged.
-        val left = draft.filterNot { it.id in gone }
+        // Check the draft with the links it will actually have after saving.
+        val left = RuleStore.linked(draft.filterNot { it.id in gone })
         if (left.isEmpty()) withoutDraftResult(s) else s.copy(pendingDraft = left, draftCall = DraftCall.Idle)
     }
 
     /**
      * Adds the reviewed rules after the current ones, like a restore: fresh ids, follow-ups kept, one Undo.
-     * The rules were cleaned and checked when the answer was read; the merge can only fail on the rule budget,
-     * when rules were added meanwhile. Then the review stays open with the error, so the user can drop some.
+     * Check again after removals: the remaining rules still need to fit and answer the menu choices they offer.
      * The wizard closes too when the page was opened from it.
      */
     fun saveDraft() {
         val draft = state.value.pendingDraft ?: return
+        if (!AiDraft.reviewIsValid(draft)) {
+            state.update { it.copy(draftCall = DraftCall.Failed(AiDraft.Failure.INCOMPLETE_MENU)) }
+            return
+        }
         val settings = state.value.settings
         val rules = Backup.merge(settings.rules, draft)
         if (rules == null) {
