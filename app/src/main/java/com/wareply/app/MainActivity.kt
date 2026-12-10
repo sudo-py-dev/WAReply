@@ -1,9 +1,11 @@
 // Hosts the rule list, the rule editor and its condition pages, Settings and the update dialog.
 package com.wareply.app
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -12,6 +14,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,10 +39,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -50,8 +55,10 @@ import com.wareply.app.crash.CrashGuard
 import com.wareply.app.crash.CrashReportActivity
 import com.wareply.app.crash.CrashReportScreen
 import com.wareply.app.rules.Rule
+import com.wareply.app.service.BackgroundReplies
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.keepRepliesInForeground
 import com.wareply.app.ui.AboutScreen
 import com.wareply.app.ui.AiSettingsScreen
 import com.wareply.app.ui.AppViewModel
@@ -93,6 +100,7 @@ import com.wareply.app.ui.shownTab
 import com.wareply.app.ui.theme.AppTheme
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.update.Updates
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -100,6 +108,14 @@ import kotlinx.coroutines.flow.map
 class MainActivity : ComponentActivity() {
     private var phone by mutableStateOf(PhoneStatus())
     private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+    private val askToPostNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        phone = readPhoneStatus()
+        if (!allowed && Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            // An explicit tap on the setup row can still open Settings if Android has stopped showing the dialog.
+            notificationPromptDismissed = true
+        }
+    }
+    private var notificationPromptDismissed = false
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
@@ -227,8 +243,12 @@ class MainActivity : ComponentActivity() {
                         TabSwipe.isTab(page) && draft == null -> TabPager(pager, page, vm::openTab) { tab ->
                             when (tab) {
                                 Page.STATS -> StatsScreen(pageState, vm, snackbar)
-                                Page.SETTINGS -> SettingsScreen(phone, vm, ::openAccessSettings, themeMode, ::changeTheme, ::changeLanguage)
-                                else -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+
+                                Page.SETTINGS -> SettingsScreen(
+                                    phone, vm, ::openAccessSettings, ::allowBackgroundNotification, themeMode, ::changeTheme, ::changeLanguage,
+                                )
+
+                                else -> HomeScreen(pageState, phone, snackbar, vm, ::openAccessSettings, ::allowBackgroundNotification)
                             }
                         }
 
@@ -266,7 +286,7 @@ class MainActivity : ComponentActivity() {
 
                         page == Page.LICENSES -> LicensesScreen(vm::back)
 
-                        page == Page.HOME || draft == null -> HomeScreen(pageState, phone.access, snackbar, vm, ::openAccessSettings)
+                        page == Page.HOME || draft == null -> HomeScreen(pageState, phone, snackbar, vm, ::openAccessSettings, ::allowBackgroundNotification)
 
                         page == Page.EDITOR -> {
                             val pageScroll = remember(draft.id) { editorScroll }
@@ -298,6 +318,15 @@ class MainActivity : ComponentActivity() {
             val prefs = AppPrefs(applicationContext)
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Updates.checkIfDue(prefs) }
         }
+        LaunchedEffect(lifecycle, vm) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(vm.ui, snapshotFlow { phone }) { ui, current ->
+                    ui.loaded && !ui.saving && keepRepliesInForeground(ui.settings.enabled, current.access, current.backgroundAlertAvailable)
+                }.distinctUntilChanged().collect { start ->
+                    if (start) BackgroundReplies.startFromActivity(this@MainActivity)
+                }
+            }
+        }
         if (confirmDiscard) {
             DiscardDialog(onKeep = { confirmDiscard = false }) {
                 confirmDiscard = false
@@ -325,26 +354,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun allowBackgroundNotification() {
+        if (Build.VERSION.SDK_INT >= 33 && !notificationPromptDismissed &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askToPostNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            BackgroundReplies.openAlertSettings(this)
+        }
+    }
+
     private fun readPhoneStatus() = PhoneStatus(
         access = ReplyListener.accessGranted(this),
         unrestrictedBattery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
         replyAlertsAvailable = PendingReplies.alertsAvailable(this),
+        backgroundAlertAvailable = BackgroundReplies.alertsAvailable(this),
     )
-
-    private val reconnect = Runnable { ReplyListener.reconnect(applicationContext) }
-
-    override fun onPause() {
-        super.onPause()
-        window.decorView.removeCallbacks(reconnect)
-    }
 
     override fun onResume() {
         super.onResume()
         phone = readPhoneStatus()
-        val access = phone.access
-        // Give Android a moment to connect the listener on its own before forcing a reconnect.
-        window.decorView.removeCallbacks(reconnect)
-        if (access) window.decorView.postDelayed(reconnect, 1_500)
+        ReplyListener.requestConnection(applicationContext)
     }
 
     companion object {

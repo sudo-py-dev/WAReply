@@ -4,6 +4,12 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Added
+- A silent background status notification helps Android keep automatic replies running. Use the yellow-orange prompt on Home or Settings > Phone setup to allow WAReply to send it. The existing notification access and battery settings still matter.
+
+### Fixed
+- Home no longer flashes a red access warning while the notification listener is starting. Automation stays off if you turned it off, and Home distinguishes a disconnected listener from revoked notification access.
+
 ### Changed
 - Home: the Today card is gone, the reply log button in the top bar replaces it.
 - Home: a reply log button in the top bar opens the log in one tap.

@@ -862,6 +862,12 @@
     <string name="badge_delay">ينتظر قبل الرد</string>
     <string name="badge_online">رد عبر الإنترنت</string>
     <string name="badge_silent">صامت: لا يرسل ردًا</string>
+    <string name="background_replies_title">الردود في الخلفية</string>
+    <string name="background_replies_notification">يساعد على استمرار الردود التلقائية في الخلفية</string>
+    <string name="background_replies_allow">السماح لتطبيق WAReply بإرسال الإشعارات</string>
+    <string name="background_replies_info">يساعد إشعار صامت أندرويد على متابعة إرسال الردود في الخلفية.</string>
+    <string name="home_status_connecting">جارٍ الاتصال بالإشعارات…</string>
+    <string name="home_status_disconnected">انقطع الاتصال بالإشعارات. اضغط لإعادة الاتصال.</string>
     <string name="home_status_ok">الرد التلقائي يعمل</string>
     <string name="home_status_lost">فُقد الوصول إلى الإشعارات، اضغط للإصلاح</string>
     <string name="home_status_off">الأتمتة متوقفة</string>
