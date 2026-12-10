@@ -54,7 +54,12 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -66,8 +71,10 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +108,7 @@ import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.accent
+import kotlinx.coroutines.delay
 
 /** A prominent panel using the Material primary container and its paired foreground. */
 @Composable
@@ -624,4 +632,22 @@ internal fun SearchField(
             cursorColor = colors.primary,
         ),
     )
+}
+
+private const val TOAST_MILLIS = 5_000L
+
+// Toasts leave after five seconds, or as soon as they are swiped away either direction.
+@Composable
+fun ToastHost(state: SnackbarHostState) {
+    SnackbarHost(state) { data ->
+        val swipe = rememberSwipeToDismissBoxState()
+        LaunchedEffect(data) {
+            delay(TOAST_MILLIS)
+            data.dismiss()
+        }
+        LaunchedEffect(swipe.currentValue) {
+            if (swipe.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss()
+        }
+        SwipeToDismissBox(state = swipe, backgroundContent = {}) { Snackbar(data) }
+    }
 }
