@@ -102,7 +102,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "FAKE_CHAT", "false")
             signingConfigs.findByName("release")?.let { signingConfig = it }
             // No git commit file in the APK: it adds nothing for users and F-Droid rebuilds from source anyway.
