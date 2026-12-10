@@ -667,6 +667,7 @@
     <string name="voice_listening">جارٍ الاستماع… تحدّث الآن</string>
     <string name="voice_done">تم</string>
     <string name="voice_dismiss">حسنًا</string>
+    <string name="voice_auto_stop">يتوقف تلقائيًا عندما تتوقف عن الكلام.</string>
     <string name="voice_privacy_device">يتم التعرّف على الكلام في هاتفك. لا يغادر صوتك الهاتف.</string>
     <string name="voice_privacy_service">خدمة الكلام في هاتفك، وعادةً ما تكون من Google، تحوّل صوتك إلى نص.</string>
     <string name="voice_open_settings">فتح الإعدادات</string>

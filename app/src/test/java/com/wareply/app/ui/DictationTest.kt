@@ -2,7 +2,9 @@ package com.wareply.app.ui
 
 import android.speech.SpeechRecognizer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DictationTest {
@@ -44,6 +46,30 @@ class DictationTest {
         assertEquals(DictationError.LANGUAGE, Dictation.errorOf(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED))
         assertEquals(DictationError.FAILED, Dictation.errorOf(SpeechRecognizer.ERROR_AUDIO))
         assertEquals(DictationError.FAILED, Dictation.errorOf(999))
+    }
+
+    @Test fun `a pause shorter than the silence limit keeps listening`() {
+        assertFalse(Dictation.timeUp(now = 10_000 + Dictation.SILENCE_MILLIS - 1, startedAt = 0, lastVoiceAt = 10_000))
+    }
+
+    @Test fun `quiet after speaking stops listening`() {
+        assertTrue(Dictation.timeUp(now = 10_000 + Dictation.SILENCE_MILLIS, startedAt = 0, lastVoiceAt = 10_000))
+    }
+
+    @Test fun `saying nothing at all gets longer before it stops`() {
+        assertFalse(Dictation.timeUp(now = Dictation.SILENCE_MILLIS + 1, startedAt = 0, lastVoiceAt = null))
+        assertFalse(Dictation.timeUp(now = Dictation.NO_SPEECH_MILLIS - 1, startedAt = 0, lastVoiceAt = null))
+        assertTrue(Dictation.timeUp(now = Dictation.NO_SPEECH_MILLIS, startedAt = 0, lastVoiceAt = null))
+    }
+
+    @Test fun `a take never runs past the limit, even while talking`() {
+        assertTrue(Dictation.timeUp(now = Dictation.MAX_MILLIS, startedAt = 0, lastVoiceAt = Dictation.MAX_MILLIS))
+    }
+
+    @Test fun `only a level above room noise counts as talking`() {
+        assertFalse(Dictation.isVoice(0f))
+        assertFalse(Dictation.isVoice(Dictation.VOICE_DB - 0.1f))
+        assertTrue(Dictation.isVoice(Dictation.VOICE_DB))
     }
 
     @Test fun `the microphone level stays between 0 and 1`() {

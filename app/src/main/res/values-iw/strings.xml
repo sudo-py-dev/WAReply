@@ -616,6 +616,7 @@
     <string name="voice_listening">מקשיב… דברו עכשיו</string>
     <string name="voice_done">סיום</string>
     <string name="voice_dismiss">אישור</string>
+    <string name="voice_auto_stop">נעצר לבד כשמפסיקים לדבר.</string>
     <string name="voice_privacy_device">הזיהוי נעשה בטלפון. הקול שלכם לא יוצא ממנו.</string>
     <string name="voice_privacy_service">שירות הדיבור של הטלפון, בדרך כלל של Google, הופך את הקול שלכם לטקסט.</string>
     <string name="voice_open_settings">פתיחת ההגדרות</string>
