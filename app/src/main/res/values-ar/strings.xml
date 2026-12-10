@@ -596,7 +596,6 @@
     <string name="draft_using">يستخدم %1$s · %2$s.</string>
     <string name="draft_privacy">يُرسَل وصفك فقط، وإلى هذا المزوّد فقط.</string>
     <string name="draft_field">ماذا يجب أن يفعل WAReply؟</string>
-    <string name="draft_example">مثال: «في أيام الأسبوع بعد 18:00، أجب أن العمل انتهى. إذا أرسل أحدهم “القائمة”، فاعرض 1 للساعات و2 للعنوان.»</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">إنشاء القواعد</string>
     <string name="draft_try_again">حاول مرة أخرى</string>
@@ -622,7 +621,7 @@
         <item quantity="other">%d قاعدة للمراجعة</item>
     </plurals>
     <string name="draft_review_note">لم يُحفظ شيء بعد. تبدأ القواعد الجديدة متوقفة: فعّل كل واحدة عندما تبدو صحيحة.</string>
-    <string name="draft_discard">تجاهل</string>
+    <string name="draft_change">تعديل</string>
     <string name="draft_remove_rule">إزالة %1$s</string>
     <string name="draft_added">أُضيفت القواعد</string>
     <plurals name="draft_add">
@@ -651,7 +650,7 @@
     <string name="draft_idea_welcome_text">رحّب بمن يراسلنا لأول مرة، وعرّف بالنشاط التجاري في سطر واحد، واسأل كيف يمكننا المساعدة.</string>
     <string name="draft_style">أسلوب الردود</string>
     <string name="draft_tone_auto">مثل كلماتي</string>
-    <string name="draft_tone_auto_hint">تتبع الردود نبرة وصفك.</string>
+    <string name="draft_tone_auto_detail">يتبع أسلوب كتابتك للوصف</string>
     <string name="draft_tone_professional">مهني</string>
     <string name="draft_tone_professional_sample">شكرًا لرسالتك. سنعود إليك في أقرب وقت ممكن.</string>
     <string name="draft_tone_everyday">يومي</string>
@@ -661,11 +660,10 @@
     <string name="draft_tone_brief">مختصر</string>
     <string name="draft_tone_brief_sample">وصلت، سأرد قريبًا.</string>
     <string name="draft_language">لغة الردود</string>
-    <string name="draft_language_same">نفس لغة وصفي</string>
+    <string name="draft_language_same">اكتشاف تلقائي</string>
     <string name="voice_start">انطق وصفك</string>
     <string name="voice_stop">إيقاف الاستماع</string>
     <string name="voice_listening">جارٍ الاستماع… تحدّث الآن</string>
-    <string name="voice_done">تم</string>
     <string name="voice_dismiss">حسنًا</string>
     <string name="voice_auto_stop">يتوقف تلقائيًا عندما تتوقف عن الكلام.</string>
     <string name="voice_privacy_device">يتم التعرّف على الكلام في هاتفك. لا يغادر صوتك الهاتف.</string>
@@ -678,7 +676,6 @@
     <string name="voice_error_language">خدمة الكلام في هاتفك لا تفهم هذه اللغة.</string>
     <string name="voice_error_language_device">الكلام بهذه اللغة غير مثبّت على هاتفك بعد. إذا عرض الهاتف تنزيله، فحاول مرة أخرى بعد التنزيل.</string>
     <string name="voice_error_failed">توقف الاستماع. حاول مرة أخرى.</string>
-    <string name="draft_matching_note">يختار الذكاء الاصطناعي كيف تتعرّف كل قاعدة على الرسالة: اختيار مطابق من القائمة، أو كلمات مفتاحية مع الأخطاء الإملائية والمرادفات، أو نمط لأرقام الطلبات والتواريخ.</string>
     <plurals name="draft_more_keywords">
         <item quantity="zero">+%d أخرى</item>
         <item quantity="one">+واحدة أخرى</item>
@@ -974,7 +971,6 @@
     <string name="home_status_no_rule_on">كل القواعد متوقفة، لذا لن يتلقى أحد ردًا</string>
     <string name="review_who_row">أوقفه تحديث. تحقق ممن يتلقى الردود.</string>
     <string name="review_who_editor">أوقف تحديثٌ هذه القاعدة. أصبحت قائمة المحادثات وحدها تحدد من يتلقى الردود، ولم يعد إعداد المرسل يضيّقها. افتح \"من يتلقى الردود\" للتحقق، ثم شغّل القاعدة مرة أخرى.</string>
-    <string name="reorder_handle">إعادة ترتيب %1$s</string>
     <string name="rule_switch_turn_off">إيقاف القاعدة %1$s</string>
     <string name="rule_switch_turn_on">تشغيل القاعدة %1$s</string>
     <string name="log_why">لماذا؟</string>
