@@ -63,6 +63,7 @@ enum class Page {
     PRIVACY,
     LICENSES,
     WIZARD,
+    DRAFT,
 }
 
 /** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
@@ -102,6 +103,7 @@ enum class Notice {
     STATS_FAILED,
     CREATED,
     CREATED_OFF,
+    DRAFT_ADDED,
 }
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
@@ -129,6 +131,8 @@ data class UiState(
     val screens: List<Page> = emptyList(),
     /** The goal chosen on the rule list before the wizard opened, so it starts at the next question. */
     val wizardGoal: WizardGoal? = null,
+    /** Rules the AI made from a description, waiting for the user to review them on the draft page. */
+    val pendingDraft: List<Rule>? = null,
 ) {
     private val top: Draft? get() = stack.lastOrNull()
     val page: Page get() = top?.page ?: screens.lastOrNull() ?: if (stats != null) Page.STATS else Page.HOME
@@ -424,6 +428,42 @@ class AppViewModel @JvmOverloads constructor(
         val updated = withNewRule(settings, clean, children) ?: return
         lastCreated = clean.id
         persist(updated, createdNotice(settings.enabled)) { s -> s.copy(screens = s.screens.filterNot { it == Page.WIZARD }) }
+    }
+
+    /** Opens the describe-a-rule page, unless the rule list is already full. */
+    fun openDraft() {
+        if (state.value.settings.rules.size >= Rule.MAX_RULES) return
+        openScreen(Page.DRAFT)
+    }
+
+    /** The rules the AI made, waiting for the user's review. Nothing is saved yet. */
+    fun offerDraft(rules: List<Rule>) = state.update { it.copy(pendingDraft = rules) }
+
+    /** Drops the reviewed rules without saving, so the user can rephrase and try again. */
+    fun dismissDraft() = state.update { it.copy(pendingDraft = null) }
+
+    /** Removes one rule from the review, with its follow-ups. An empty review closes. */
+    fun removeDraftRule(id: String) = state.update { s ->
+        val draft = s.pendingDraft ?: return@update s
+        val gone = RuleTree.family(draft, id)
+        s.copy(pendingDraft = draft.filterNot { it.id in gone }.ifEmpty { null })
+    }
+
+    /**
+     * Adds the reviewed rules after the current ones, like a restore: fresh ids, follow-ups kept, one Undo.
+     * The rules were cleaned and checked when the answer was read; the merge can only fail on the rule budget.
+     */
+    fun saveDraft() {
+        val draft = state.value.pendingDraft ?: return
+        val settings = state.value.settings
+        val rules = Backup.merge(settings.rules, draft)
+        if (rules == null) {
+            state.update { it.copy(pendingDraft = null, notice = Notice.RESTORE_TOO_MANY) }
+            return
+        }
+        beforeRestore = settings.rules
+        state.update { it.copy(pendingDraft = null, screens = it.screens.filterNot { page -> page == Page.DRAFT }) }
+        persist(RuleSettings(rules, settings.enabled && rules.isNotEmpty()), Notice.DRAFT_ADDED)
     }
 
     /** Closes the wizard and opens the full editor on the rule it built, to change more options before saving. */

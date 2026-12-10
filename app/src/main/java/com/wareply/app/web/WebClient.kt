@@ -80,4 +80,22 @@ internal object WebClient {
 
     /** The reply text, or null on any failure, redirect or odd answer. */
     fun ask(endpoint: String, key: String, body: String): String? = probe(endpoint, key, body).text
+
+    /** A raw answer: the HTTP status (null when there was no answer at all) and the decoded body as it came. */
+    class RawAnswer(val code: Int?, val body: String?, internal val invalidKey: Boolean = false)
+
+    /**
+     * Blocking call to the user's AI provider that keeps the body as it came, for answers that are
+     * JSON rather than a chat reply. Never throws.
+     */
+    fun probeRaw(endpoint: String, key: String, body: String): RawAnswer {
+        if (!AiReply.validKey(key)) return RawAnswer(null, null, invalidKey = true)
+        if (!WebReply.validUrl(endpoint)) return RawAnswer(null, null)
+        val target = urlOf(endpoint) ?: return RawAnswer(null, null)
+        val result = HttpCore.exchange(
+            target, body.toByteArray(Charsets.UTF_8), AiReply.headers(endpoint, key),
+            maxBytes = AiReply.MAX_RESPONSE_BYTES, readMs = AI_READ_MS, totalMs = AI_TOTAL_MS,
+        )
+        return RawAnswer(result.code, result.body?.let { HttpCore.decode(it, result.contentType) })
+    }
 }
