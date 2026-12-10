@@ -6,7 +6,8 @@
 package com.wareply.app.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +18,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.Reply
@@ -53,30 +57,37 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -84,15 +95,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
@@ -150,9 +163,13 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
             Ideas { text -> vm.editDraftRequest { it.copy(description = text.take(AiDraft.MAX_DESCRIPTION)) } }
         }
         when (call) {
-            DraftCall.Running -> AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                BubbleText(stringResource(R.string.draft_working))
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.s))
+            DraftCall.Running -> {
+                // What was sent, as the user's own message; the box below is locked until the answer comes.
+                OutgoingBubble(AnnotatedString(request.description))
+                AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                    BubbleText(stringResource(R.string.draft_working))
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.s))
+                }
             }
 
             is DraftCall.Failed -> AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -183,24 +200,24 @@ fun DraftResultScreen(state: UiState, vm: AppViewModel) {
         vm::back,
         spacing = Space.m,
         bottomBar = {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s),
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(onClick = vm::back, modifier = Modifier.weight(1f).heightIn(min = UiSize.touchTarget)) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(R.string.draft_change), textAlign = TextAlign.Center)
-                }
-                Button(
-                    onClick = vm::saveDraft,
-                    enabled = draft.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = UiSize.touchTarget),
+            BottomStrip {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = Space.s),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(pluralStringResource(R.plurals.draft_add, draft.size, draft.size), textAlign = TextAlign.Center)
+                    // Same height side by side: the plain action beside the main one.
+                    val height = Modifier.heightIn(min = UiSize.touchTarget + Space.s)
+                    OutlinedButton(onClick = vm::back, modifier = Modifier.weight(1f).then(height)) {
+                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.draft_change), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Button(onClick = vm::saveDraft, enabled = draft.isNotEmpty(), modifier = Modifier.weight(1f).then(height)) {
+                        Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(pluralStringResource(R.plurals.draft_add, draft.size, draft.size), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         },
@@ -233,23 +250,58 @@ private fun failureText(failure: AiDraft.Failure): String = when (failure) {
     AiDraft.Failure.TOO_MANY -> pluralStringResource(R.plurals.draft_failed_too_many, Rule.MAX_RULES, Rule.MAX_RULES)
 }
 
-/** Where the description goes, as a small centered note at the top of the chat. */
+/** Where the description goes: a small, quiet note centered at the top of the chat, set apart from the bubbles. */
 @Composable
 private fun PrivacyNote(provider: String, model: String) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.xl), contentAlignment = Alignment.Center) {
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = Color.Transparent,
+            border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        ) {
             Row(
-                Modifier.padding(horizontal = Space.m, vertical = Space.s),
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-                verticalAlignment = Alignment.Top,
+                Modifier.padding(horizontal = Space.m, vertical = Space.xs),
+                horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(UiSize.iconXs))
                 Text(
                     stringResource(R.string.draft_using, provider, model) + " " + stringResource(R.string.draft_privacy),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
             }
+        }
+    }
+}
+
+/**
+ * A sent message: the user's description, a reply a rule would send, or a style's sample. In a chat it sits on
+ * the end side, with free space before it; [inChat] false keeps it where it is, as in the style sheet.
+ */
+@Composable
+private fun OutgoingBubble(text: AnnotatedString, inChat: Boolean = true) {
+    val place = if (inChat) Modifier.fillMaxWidth().padding(start = BUBBLE_INSET) else Modifier
+    Row(place, horizontalArrangement = Arrangement.End) {
+        Surface(shape = outgoingShape, color = MaterialTheme.colorScheme.primaryContainer) {
+            Text(
+                text,
+                Modifier.padding(horizontal = Space.m, vertical = Space.s),
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+/** A bar pinned under the page, set apart like a chat's input bar: its own tone and a thin line on top. */
+@Composable
+private fun BottomStrip(content: @Composable ColumnScope.() -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(Modifier.fillMaxWidth().padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s), content = content)
         }
     }
 }
@@ -290,11 +342,14 @@ private fun Composer(
     onSend: () -> Unit,
 ) {
     val description = request.description
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.s, vertical = Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+    BottomStrip {
         DictationStatus(dictator)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            ToneChip(request.style.tone, editable) { tone -> onEdit { it.copy(style = it.style.copy(tone = tone)) } }
-            LanguageChip(request.style.language, editable) { language -> onEdit { it.copy(style = it.style.copy(language = language)) } }
+        // The two choices share the row, so neither is cut off at the edge.
+        Row(Modifier.fillMaxWidth().padding(horizontal = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            ToneChip(request.style.tone, editable, Modifier.weight(1f)) { tone -> onEdit { it.copy(style = it.style.copy(tone = tone)) } }
+            LanguageChip(request.style.language, editable, Modifier.weight(1f)) { language ->
+                onEdit { it.copy(style = it.style.copy(language = language)) }
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.Bottom) {
             TextField(
@@ -313,9 +368,9 @@ private fun Composer(
                 maxLines = COMPOSER_MAX_LINES,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
@@ -326,6 +381,11 @@ private fun Composer(
                 // Not while listening: the words still being heard would be left out of the request.
                 enabled = editable && description.isNotBlank() && !dictator.listening,
                 modifier = Modifier.size(UiSize.touchTarget + Space.s),
+                // Off is still a clear round button on the darker bar, not a shape that fades into it.
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
                 Icon(
                     Icons.Outlined.AutoAwesome,
@@ -345,32 +405,22 @@ private fun Composer(
     }
 }
 
-/** The reply style, as a chip that opens the styles with a sample reply under each. */
+/** The reply style, as a chip that opens a sheet of styles, each with a sample reply as a chat bubble. */
 @Composable
-private fun ToneChip(tone: AiDraft.Tone, enabled: Boolean, onSelect: (AiDraft.Tone) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+private fun ToneChip(tone: AiDraft.Tone, enabled: Boolean, modifier: Modifier, onSelect: (AiDraft.Tone) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
     val heading = stringResource(R.string.draft_style)
-    val label = stringResource(tone.label())
-    Box {
-        AssistChip(
-            onClick = { expanded = true },
-            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = "$heading: $label" },
-            leadingIcon = { Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
-            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
-        )
-        DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            MenuHeading(heading)
-            AiDraft.Tone.entries.forEach { option ->
-                val sample = option.sample()
-                ChoiceItem(
-                    chosen = option == tone,
-                    text = stringResource(option.label()),
-                    supporting = sample?.let { stringResource(it) },
-                ) {
-                    expanded = false
-                    onSelect(option)
+    StyleChip(heading, stringResource(tone.label()), Icons.Outlined.Palette, enabled, modifier) { open = true }
+    if (open && enabled) {
+        ChoiceSheet(heading, onDismiss = { open = false }) {
+            ChoiceGroup {
+                AiDraft.Tone.entries.forEach { option ->
+                    ChoiceRow(stringResource(option.label()), chosen = option == tone, onClick = {
+                        open = false
+                        onSelect(option)
+                    }) {
+                        option.sample()?.let { OutgoingBubble(AnnotatedString(stringResource(it)), inChat = false) }
+                    }
                 }
             }
         }
@@ -379,60 +429,90 @@ private fun ToneChip(tone: AiDraft.Tone, enabled: Boolean, onSelect: (AiDraft.To
 
 /** The language the replies are written in: the description's own, or one from a fixed list, each named in itself. */
 @Composable
-private fun LanguageChip(language: String?, enabled: Boolean, onSelect: (String?) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+private fun LanguageChip(language: String?, enabled: Boolean, modifier: Modifier, onSelect: (String?) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
     val heading = stringResource(R.string.draft_language)
     val same = stringResource(R.string.draft_language_same)
     val display = LocalConfiguration.current.locales[0]
-    val label = language?.let { languageName(it, display) } ?: same
-    Box {
-        AssistChip(
-            onClick = { expanded = true },
-            label = { Text(label, Modifier.widthIn(max = CHIP_MAX_WIDTH), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = "$heading: $label" },
-            leadingIcon = { Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
-            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
-        )
-        DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            MenuHeading(heading)
-            (listOf<String?>(null) + AiDraft.LANGUAGES).forEach { tag ->
-                ChoiceItem(chosen = tag == language, text = tag?.let { languageName(it, display) } ?: same, supporting = null) {
-                    expanded = false
-                    onSelect(tag)
+    StyleChip(heading, language?.let { languageName(it, display) } ?: same, Icons.Outlined.Translate, enabled, modifier) { open = true }
+    if (open && enabled) {
+        val choose = { tag: String? ->
+            open = false
+            onSelect(tag)
+        }
+        ChoiceSheet(heading, onDismiss = { open = false }) {
+            // The description's own language, then the app's three, then the rest, each group apart.
+            val groups = listOf(listOf<String?>(null), AiDraft.LANGUAGES.take(APP_LANGUAGES), AiDraft.LANGUAGES.drop(APP_LANGUAGES))
+            groups.forEachIndexed { index, group ->
+                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Space.l, vertical = Space.s), color = MaterialTheme.colorScheme.outlineVariant)
+                ChoiceGroup {
+                    group.forEach { tag ->
+                        ChoiceRow(tag?.let { languageName(it, display) } ?: same, chosen = tag == language, onClick = { choose(tag) })
+                    }
                 }
             }
         }
     }
 }
 
+/** A chip in the input bar: the current choice, cut short if long, with a hint that it opens a list. */
 @Composable
-private fun MenuHeading(text: String) {
-    Text(
-        text,
-        Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+private fun StyleChip(heading: String, label: String, icon: ImageVector, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        enabled = enabled,
+        modifier = modifier.semantics { contentDescription = "$heading: $label" },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+        trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
     )
 }
 
+/** A bottom sheet of choices, laid out like the app's other option sheets. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceItem(chosen: Boolean, text: String, supporting: String?, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = {
-            Column(Modifier.widthIn(max = MENU_TEXT_MAX_WIDTH)) {
-                Text(text)
-                supporting?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        },
-        onClick = onClick,
-        modifier = Modifier.semantics { selected = chosen },
-        trailingIcon = if (chosen) {
-            { Icon(Icons.Outlined.Check, contentDescription = null) }
-        } else {
-            null
-        },
-    )
+private fun ChoiceSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
+            Text(
+                title,
+                Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ChoiceGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = Space.s), verticalArrangement = Arrangement.spacedBy(Space.xxs), content = content)
+}
+
+/** One choice: a radio and its name, the chosen one on a tinted background, with optional detail under the name. */
+@Composable
+private fun ChoiceRow(text: String, chosen: Boolean, onClick: () -> Unit, detail: @Composable ColumnScope.() -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = UiSize.touchTarget)
+            .padding(horizontal = Space.m, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = chosen, onClick = null)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(
+                text,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            )
+            detail()
+        }
+    }
 }
 
 @StringRes
@@ -507,15 +587,26 @@ private fun DraftCard(draft: List<Rule>, rule: Rule, depth: Int, vm: AppViewMode
                         title,
                         Modifier.weight(1f).semantics { heading() },
                         style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     IconButton(onClick = { vm.removeDraftRule(rule.id) }) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.draft_remove_rule, title))
+                        Icon(
+                            Icons.Outlined.DeleteOutline,
+                            contentDescription = stringResource(R.string.draft_remove_rule, title),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
-                Incoming(rule)
-                Replies(rule)
+                // The conversation on its own darker panel, so it reads apart from the settings under it.
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                        Incoming(rule)
+                        Replies(rule)
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = Space.xs), color = MaterialTheme.colorScheme.outlineVariant)
                 DraftDetail(Icons.Outlined.Groups, whoSummary(rule))
                 DraftDetail(Icons.Outlined.Schedule, ruleWhenSummary(rule))
                 if (rule.delayMax > 0) DraftDetail(Icons.Outlined.HourglassEmpty, delaySummary(rule))
@@ -556,18 +647,7 @@ private fun Replies(rule: Rule) {
     if (replies.size > 1 && rule.replyMode == ReplyMode.RANDOM) {
         DraftDetail(Icons.Outlined.Shuffle, stringResource(R.string.send_random))
     }
-    replies.forEach { reply ->
-        Row(Modifier.fillMaxWidth().padding(start = BUBBLE_INSET), horizontalArrangement = Arrangement.End) {
-            Surface(shape = outgoingShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                Text(
-                    formattedHighlighted(reply, ""),
-                    Modifier.padding(horizontal = Space.m, vertical = Space.s),
-                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-        }
-    }
+    replies.forEach { reply -> OutgoingBubble(formattedHighlighted(reply, "")) }
 }
 
 /** How a drafted rule matches: the match type the AI chose, then each keyword as a pill, or the pattern as written. */
@@ -656,11 +736,11 @@ private val BUBBLE_INSET = 48.dp
 /** Keywords shown on a review card before the rest are counted. */
 private const val MAX_PILLS = 12
 
-/** The message box grows to this many lines, then scrolls. */
-private const val COMPOSER_MAX_LINES = 6
+/** The message box grows to this many lines, then scrolls, so it never pushes the chat off the screen. */
+private const val COMPOSER_MAX_LINES = 4
 
 /** The character count shows from this share of the limit, in percent. */
 private const val COUNT_FROM = 80
 
-private val CHIP_MAX_WIDTH = 200.dp
-private val MENU_TEXT_MAX_WIDTH = 280.dp
+/** The first [AiDraft.LANGUAGES] are the app's own (English, Hebrew, Arabic), listed apart from the rest. */
+private const val APP_LANGUAGES = 3

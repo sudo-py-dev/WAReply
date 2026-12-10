@@ -621,7 +621,7 @@
         <item quantity="other">%d قاعدة للمراجعة</item>
     </plurals>
     <string name="draft_review_note">لم يُحفظ شيء بعد. تبدأ القواعد الجديدة متوقفة: فعّل كل واحدة عندما تبدو صحيحة.</string>
-    <string name="draft_change">تعديل الوصف</string>
+    <string name="draft_change">تعديل</string>
     <string name="draft_remove_rule">إزالة %1$s</string>
     <string name="draft_added">أُضيفت القواعد</string>
     <plurals name="draft_add">
