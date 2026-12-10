@@ -6,6 +6,7 @@
 package com.wareply.app.web
 
 import com.wareply.app.rules.Backup
+import com.wareply.app.rules.MatchResult
 import com.wareply.app.rules.PhoneState
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
@@ -28,8 +29,8 @@ object AiDraft {
     /** The first answer plus one fix. A second unusable answer ends the run. */
     const val ATTEMPTS = 2
 
-    /** The most rules the model is asked for; the 50-rule budget is checked separately. */
-    private const val SUGGESTED_RULES = 15
+    /** The most rules the model is asked for: room for a menu with submenus. The 50-rule budget is checked separately. */
+    private const val SUGGESTED_RULES = 25
 
     /** Rules JSON needs more room than a chat reply, and reasoning models spend part of it thinking. */
     private const val MAX_TOKENS = 8000
@@ -57,7 +58,7 @@ object AiDraft {
             "Answer with one JSON object and nothing else: no Markdown fences, no comments, no text before or after. " +
             "Format: {\"app\":\"${Backup.APP}\",\"version\":${Backup.VERSION},\"rules\":[ ... ]}. " +
             "Each rule is an object; omit fields that keep their default. " +
-            "Fields: id (unique short string, required); name (up to ${Rule.MAX_NAME} chars); enabled (always false); " +
+            "Fields: id (required: unique, short, lowercase ASCII such as menu or menu_hours); name (up to ${Rule.MAX_NAME} chars); enabled (always false); " +
             "kind: TEXT (default), ANY or FIRST_MESSAGE; for TEXT, trigger holds the keywords separated by commas (up to ${Rule.MAX_TRIGGER} chars). " +
             "matchType: EXACT, CONTAINS (default), STARTS_WITH, ENDS_WITH, WILDCARD (* matches any text, the whole message must fit), " +
             "SIMILAR (with similarity ${Rule.MIN_SIMILARITY}-${Rule.MAX_SIMILARITY}, default ${Rule.DEFAULT_SIMILARITY}) or " +
@@ -78,10 +79,27 @@ object AiDraft {
             "and answers only right after that reply, for followUpMinutes (1-${Rule.MAX_PAUSE}, default 10). " +
             "A child may set goTo to a rule's id to hand the chat back to that rule's follow-ups after replying. " +
             "At most ${Rule.MAX_DEPTH} follow-up levels. " +
-            "Use as few rules as possible, and never more than $SUGGESTED_RULES. Choose the narrowest audience that fits the description: " +
+            "Use only the rules the description needs, and never more than $SUGGESTED_RULES. Choose the narrowest audience that fits the description: " +
             "prefer DIRECT chats, and add only or ignore lists only when the description names chats. " +
-            "Never use the fields webUrl, webHeaders, sheetUrl, aiPrompt or dialogflow; they are dropped. " +
-            "Never invent real phone numbers, names or email addresses; use placeholders such as a first name only when asked. "
+            "Never use the fields webUrl, webHeaders, sheetUrl, aiPrompt or dialogflow; they are dropped. "
+
+    /**
+     * What keeps the answer to the description: models fill gaps with believable hours, prices and
+     * phone numbers, and add rules nobody asked for. [contentFeedback] checks the contact details.
+     */
+    private val FACTS =
+        "Use only the facts the description gives, copied exactly. Never invent opening hours, prices, addresses, " +
+            "phone numbers, email addresses, links, names, products, delivery times or policies: where a reply needs one " +
+            "the description does not give, write a short placeholder in square brackets in the reply's language, " +
+            "such as [opening hours], for the user to fill in. " +
+            "Build only what the description asks for: no greeting, thank-you or fallback rules it does not ask for. " +
+            "When the description is vague, choose the simplest rules that do what it says. "
+
+    /** A last pass over the answer; the same checks run in [read] and [contentFeedback] and cost a retry when missed. */
+    private val CHECK =
+        "Before answering, check that every id is unique, every parentId and goTo names an id in the array, " +
+            "every option a reply offers has its child rule, no reply holds a fact the description does not give, " +
+            "and the answer is one valid JSON object. "
 
     /**
      * How to pick a match type for each job, so the model reaches for a pattern or typo-tolerant
@@ -104,9 +122,31 @@ object AiDraft {
             "or FIRST_MESSAGE for the first message of a chat, instead of keywords. " +
             "Order rules from the most specific to the most general, because the first matching rule answers. "
 
+    /**
+     * How to build a menu that works the way [RuleEngine.activeFollowUps] runs it: only the children of
+     * the rule that replied last (or of its goTo target) answer, so every option offered needs its own
+     * child, and a way back is a child with goTo. Written from the mistakes models made: a menu sent to
+     * every message, options with no rule behind them, and made-up opening hours.
+     */
+    private val MENUS =
+        "Menus: the reply of the rule that opens a menu lists its options, one per line, numbered from 1 (\"1. Opening hours\"). " +
+            "Every option a reply offers must be a child rule of that rule, with matchType EXACT " +
+            "and a trigger of the number and the option's word exactly as the reply writes it (\"1, hours\"), " +
+            "in the reply's own script: never spell a word in another alphabet. " +
+            "Never offer an option, a \"back\" choice included, that has no child rule, and never give a child an option it cannot reach. " +
+            "Open the main menu with a top-level TEXT rule whose keywords are greetings and the word menu, never with kind ANY, " +
+            "which would send the menu in reply to every message. To greet new chats with it too, add a FIRST_MESSAGE rule with the same reply " +
+            "and goTo set to the main menu's id. Numbers alone are never top-level triggers. " +
+            "Each submenu ends with the option \"0. Main menu\": a child with trigger 0 whose reply is the main menu text " +
+            "and whose goTo is the main menu's id. " +
+            "An answer with no options of its own sets goTo to the rule whose menu offered it, so the customer can pick another number, " +
+            "and ends with one short line saying so. An option that hands the chat to a person sets notify true and offers nothing more. " +
+            "Do not add catch-all children for wrong choices. List each parent before its children. "
+
     /** Names and replies follow the description's language unless the user picked one. */
     private const val SAME_LANGUAGE =
         "Write every name, label and reply in the language the description is written in, even though these instructions are in English, " +
+            "as a native speaker would write it: short, natural sentences, never a word-for-word translation, " +
             "unless the description asks for another language. Write keywords in the language customers will write in; " +
             "when the description mixes languages, add each keyword in each of them. "
 
@@ -152,7 +192,8 @@ object AiDraft {
             SAME_LANGUAGE
         } else {
             val name = Locale.forLanguageTag(tag).getDisplayLanguage(Locale.ENGLISH)
-            "Write every name, label and reply in $name, whatever language the description is in. " +
+            "Write every name, label and reply in $name, whatever language the description is in, " +
+                "as a native speaker would write it: short, natural sentences, never a word-for-word translation. " +
                 "Write keywords in the language customers will write in: $name, plus the description's language when it differs. "
         }
         return language + style.tone.prompt
@@ -184,6 +225,74 @@ object AiDraft {
         if (found == expected) return null
         val name = Locale.forLanguageTag(tag).getDisplayLanguage(Locale.ENGLISH)
         return "The names and replies must be written in $name. Answer again with the same rules, translated, as the JSON only."
+    }
+
+    private val LINK = Regex("(?i)\\b(?:https?://|www\\.)\\S+")
+    private val EMAIL = Regex("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+")
+    private val PHONE = Regex("\\+?\\d[\\d ().-]{7,}\\d")
+
+    /** Fewer digits than this is a date, a price or an order number, not a phone number. */
+    private const val PHONE_DIGITS = 9
+
+    /** A numbered menu line, "1. Hours" or "2) Prices"; a time such as 09:00 is not one. */
+    private val OPTION = Regex("^\\s*(\\d{1,2})\\s*[.):-]\\s+\\D", RegexOption.MULTILINE)
+
+    /** The most items named in one piece of feedback, so a bad answer cannot grow the retry. */
+    private const val MAX_FEEDBACK_ITEMS = 10
+
+    /** Links, email addresses and phone numbers in the replies that the description does not hold: made up by the model. */
+    internal fun inventedDetails(rules: List<Rule>, description: String): List<String> {
+        val known = description.lowercase(Locale.ROOT)
+        val knownDigits = description.filter { it in '0'..'9' }
+        val replies = rules.flatMap { it.replies }.joinToString("\n")
+        val links = (LINK.findAll(replies) + EMAIL.findAll(replies))
+            .map { it.value.trimEnd('.', ',', ')', '!', '?', ';', ':') }
+            .filter { it.lowercase(Locale.ROOT) !in known }
+        val phones = PHONE.findAll(replies).map { it.value.trim() }.filter { number ->
+            val digits = number.filter { it in '0'..'9' }
+            digits.length >= PHONE_DIGITS && digits !in knownDigits
+        }
+        return (links + phones).distinct().take(MAX_FEEDBACK_ITEMS).toList()
+    }
+
+    /**
+     * Numbered options a reply offers that no follow-up answers, as "rule name: option n". Matches
+     * [RuleEngine.activeFollowUps]: the children of the rule that replied, or of its goTo target,
+     * get the next message. A reply with fewer than two numbered lines is not a menu.
+     */
+    internal fun missingOptions(rules: List<Rule>): List<String> {
+        val ids = rules.mapTo(HashSet()) { it.id }
+        return rules.asSequence().flatMap { rule ->
+            val owner = rule.goTo?.takeIf { it in ids } ?: rule.id
+            val children = rules.filter { it.parentId == owner }
+            rule.replies.asSequence().flatMap { reply ->
+                val offered = OPTION.findAll(reply).map { it.groupValues[1] }.distinct().toList()
+                if (offered.size < 2) {
+                    emptyList()
+                } else {
+                    offered.filter { choice -> children.none { RuleEngine.matchesText(it, choice) == MatchResult.MATCH } }
+                        .map { choice -> rule.name.ifBlank { rule.id } + ": option " + choice }
+                }
+            }
+        }.distinct().take(MAX_FEEDBACK_ITEMS).toList()
+    }
+
+    /** Feedback for usable rules that make up contact details or offer menu options nothing answers, or null. */
+    internal fun contentFeedback(rules: List<Rule>, description: String): String? {
+        val invented = inventedDetails(rules, cleanDescription(description))
+        val missing = missingOptions(rules)
+        if (invented.isEmpty() && missing.isEmpty()) return null
+        return buildString {
+            append("Fix these problems and answer again with the JSON only. ")
+            if (invented.isNotEmpty()) {
+                append("These are not in the description, so replace each with a placeholder in square brackets: ")
+                append(invented.joinToString(", ")).append(". ")
+            }
+            if (missing.isNotEmpty()) {
+                append("These menu options have no child rule that answers them; add the child or remove the option: ")
+                append(missing.joinToString("; ")).append(". ")
+            }
+        }.trim()
     }
 
     private val GUARD =
@@ -229,7 +338,7 @@ object AiDraft {
         retry: Retry? = null,
         style: Style = Style(),
     ): String {
-        val system = GUARD + SPEC + MATCHING + styleText(style)
+        val system = GUARD + SPEC + FACTS + MATCHING + MENUS + styleText(style) + CHECK
         val ask = OPEN + cleanDescription(description) + CLOSE
         val anthropic = AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC
         val messages = buildJsonArray {
@@ -256,8 +365,9 @@ object AiDraft {
      * Blocking. Asks the provider through [send], and on an unusable answer sends the reason back
      * once for a fix; a second unusable answer ends the run. Transport failures (key, limit, server,
      * offline) end it at once, because asking again would fail the same way. Usable rules in another
-     * language than the one the user picked also get the fix; if the fix is worse, the first rules
-     * are kept, since the user reviews them anyway. Never throws.
+     * language than the one the user picked, with made-up contact details or with menu options
+     * nothing answers also get the fix; if the fix is unusable, the first rules are kept, since the
+     * user reviews them anyway. Never throws.
      */
     internal fun generate(
         model: String,
@@ -281,7 +391,8 @@ object AiDraft {
             val result = if (answer == null) Result.Failed(Reason.EMPTY, EMPTY_FEEDBACK) else read(answer, existing)
             when (result) {
                 is Result.Ready -> {
-                    val feedback = languageFeedback(result.rules, style)
+                    val feedback = listOfNotNull(languageFeedback(result.rules, style), contentFeedback(result.rules, description))
+                        .joinToString(" ").ifEmpty { null }
                     if (feedback == null || attempt == ATTEMPTS) return@guard Outcome.Ready(result.rules)
                     usable = result.rules
                     retry = Retry(answer.orEmpty(), feedback)
