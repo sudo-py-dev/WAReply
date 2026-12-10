@@ -12,6 +12,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 - Rules on Home no longer show a drag handle. To change their order, touch and hold a rule and choose Move up or Move down; TalkBack offers both on the rule row.
 - Setting up a rule is cleaner. Next and Save stay in a bar at the bottom of every step, the first question no longer shows a step count, and every way to start a rule has a short description. The reply is typed in a rounded message box, the days of the week fit on one row, the times look like buttons, and the last step shows the reply as a chat bubble.
 - In the rule editor, every option has the same icon colour and its value stays on one line, and titles are no longer greyed out.
+- The app is about 0.5 MB (10%) smaller. It no longer carries built-in Android texts, such as screen reader labels, in languages WAReply doesn't offer; on a phone set to another language these now show in English, like the rest of the app.
 
 ### Changed
 - In-app messages such as Saved and Undo now go away after 5 seconds, and you can swipe them away.

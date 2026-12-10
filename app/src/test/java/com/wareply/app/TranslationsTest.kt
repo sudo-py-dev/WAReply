@@ -66,4 +66,16 @@ class TranslationsTest {
             for ((key, value) in checked) assertTrue("$folder/$key is not in its own script", script.containsMatchIn(value))
         }
     }
+
+    /** The build keeps only the locales in localeFilters, so a language missing there would vanish from the APK. */
+    @Test fun buildKeepsEveryOfferedLanguage() {
+        val offered = Regex("<locale android:name=\"([^\"]+)\"").findAll(File(res, "xml/app_locales.xml").readText())
+            .map { it.groupValues[1] }.toSet()
+        val translated = res.listFiles().orEmpty().filter { File(it, "strings.xml").exists() }
+            .map { it.name.removePrefix("values").removePrefix("-").ifEmpty { "en" } }.toSet()
+        val filters = Regex("localeFilters \\+= listOf\\(([^)]*)\\)").find(File("build.gradle.kts").readText())
+            ?.groupValues?.get(1)?.split(",")?.map { it.trim().trim('"') }?.toSet()
+        assertEquals("app_locales.xml and the strings folders", translated, offered)
+        assertEquals("localeFilters in build.gradle.kts", offered, filters)
+    }
 }
