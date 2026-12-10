@@ -650,6 +650,7 @@
     <string name="draft_idea_welcome_text">رحّب بمن يراسلنا لأول مرة، وعرّف بالنشاط التجاري في سطر واحد، واسأل كيف يمكننا المساعدة.</string>
     <string name="draft_style">أسلوب الردود</string>
     <string name="draft_tone_auto">مثل كلماتي</string>
+    <string name="draft_tone_auto_detail">يتبع أسلوب كتابتك للوصف</string>
     <string name="draft_tone_professional">مهني</string>
     <string name="draft_tone_professional_sample">شكرًا لرسالتك. سنعود إليك في أقرب وقت ممكن.</string>
     <string name="draft_tone_everyday">يومي</string>
