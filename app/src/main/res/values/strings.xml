@@ -591,7 +591,7 @@
     <string name="draft_tone_brief">Short</string>
     <string name="draft_tone_brief_sample">Got it, replying soon.</string>
     <string name="draft_language">Reply language</string>
-    <string name="draft_language_same">Same as my description</string>
+    <string name="draft_language_same">Auto detect</string>
     <string name="voice_start">Speak your description</string>
     <string name="voice_stop">Stop listening</string>
     <string name="voice_listening">Listening… speak now</string>

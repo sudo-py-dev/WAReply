@@ -608,7 +608,7 @@
     <string name="draft_tone_brief">קצר</string>
     <string name="draft_tone_brief_sample">קיבלתי, עונה בקרוב.</string>
     <string name="draft_language">שפת התשובות</string>
-    <string name="draft_language_same">כמו שפת התיאור שלי</string>
+    <string name="draft_language_same">זיהוי אוטומטי</string>
     <string name="voice_start">הקראת התיאור</string>
     <string name="voice_stop">הפסקת ההאזנה</string>
     <string name="voice_listening">מקשיב… דברו עכשיו</string>
