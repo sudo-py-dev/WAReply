@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.SubdirectoryArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Groups
@@ -174,7 +174,7 @@ private fun DraftCard(draft: List<Rule>, rule: Rule, depth: Int, vm: AppViewMode
     Row(Modifier.fillMaxWidth().padding(start = Space.l * depth)) {
         if (depth > 0) {
             Icon(
-                Icons.AutoMirrored.Outlined.SubdirectoryArrowRight,
+                Icons.AutoMirrored.Outlined.Reply,
                 contentDescription = stringResource(R.string.follow_up),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Space.l, end = Space.xs).size(UiSize.iconM),
