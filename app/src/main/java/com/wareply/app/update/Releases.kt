@@ -50,8 +50,8 @@ data class Version(val major: Int, val minor: Int, val patch: Int, val pre: List
     }
 }
 
-/** A newer release that carries the APK and its checksum. */
-data class Release(val version: Version) {
+/** A newer release that carries the APK and its checksum, with its "What's new" notes. */
+data class Release(val version: Version, val notes: List<ReleaseNote> = emptyList()) {
     val apkName: String get() = apkName(version)
     val tag: String get() = "v$version"
 }
@@ -68,6 +68,7 @@ object Releases {
         val draft: Boolean = false,
         val prerelease: Boolean = false,
         val assets: List<Asset> = emptyList(),
+        val body: String? = null,
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -96,8 +97,11 @@ object Releases {
                     entry.assets.map { it.name }.let { apkName(version) in it && "${apkName(version)}.sha256" in it }
             }
             .maxByOrNull { it.first }
-            ?.let { Release(it.first) }
+            ?.let { (version, entry) -> Release(version, ReleaseNotes.parse(entry.body)) }
     }
+
+    /** Whole percent of a download, or null when the server did not say how big it is. */
+    fun percent(read: Long, size: Long): Int? = if (size <= 0) null else (read * 100 / size).toInt().coerceIn(0, 100)
 
     private val sha256 = Regex("[0-9a-f]{64}")
 

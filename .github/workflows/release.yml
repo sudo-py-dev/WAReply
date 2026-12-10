@@ -112,6 +112,8 @@ jobs:
           play="WAReply-$VERSION-play.apk"
           cp "../$PLAY_APK" "$play"
           sha256sum "$play" > "$play.sha256"
+          # This version's CHANGELOG section becomes the release notes, which the in-app updater shows as "What's new".
+          awk -v v="$VERSION" '/^## / { if (found) exit; found = ($2 == v); next } found { print }' ../CHANGELOG.md > release-notes.md
 
       - name: Remove keystore
         if: always()
@@ -148,9 +150,11 @@ jobs:
           # them only to people who already run a pre-release.
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          notes=(--generate-notes)
+          if grep -q '[^[:space:]]' release-notes.md 2>/dev/null; then notes=(--notes-file release-notes.md); fi
           gh release create "$GITHUB_REF_NAME" "$out" "$out.sha256" "$fdroid" "$fdroid.sha256" "$play" "$play.sha256" \
             "${prerelease[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "WAReply $VERSION" \
-            --generate-notes
+            "${notes[@]}"

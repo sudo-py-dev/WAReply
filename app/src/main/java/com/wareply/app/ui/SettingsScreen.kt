@@ -67,6 +67,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -90,9 +91,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wareply.app.AppLanguage
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
@@ -105,6 +109,7 @@ import com.wareply.app.service.PendingReplies
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
+import com.wareply.app.update.ReleaseNote
 import com.wareply.app.update.Updates
 import kotlinx.coroutines.launch
 
@@ -574,113 +579,193 @@ private val ThemeMode.icon: ImageVector
         ThemeMode.DARK -> Icons.Outlined.DarkMode
     }
 
-/** The automatic-check switch and a row that checks, downloads and installs on request. */
+/** The GitHub check row and the two independent update choices. */
 @Composable
 private fun UpdateRows() {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
-    var auto by remember { mutableStateOf(prefs.autoUpdate) }
+    var autoCheck by remember { mutableStateOf(prefs.autoUpdate) }
+    var autoDownload by remember { mutableStateOf(prefs.autoDownloadUpdates) }
     val version = ltr(Updates.release?.version?.toString().orEmpty())
-    RowGroup(
-        listOf(
-            {
-                SwitchRow(Icons.Outlined.Update, stringResource(R.string.auto_update), stringResource(R.string.auto_update_info), auto) {
-                    auto = it
-                    prefs.autoUpdate = it
-                }
-            },
-            {
-                val busy = Updates.status == Updates.Status.CHECKING || Updates.status == Updates.Status.DOWNLOADING
-                val download = Updates.status == Updates.Status.AVAILABLE && Updates.canInstall
-                val install = Updates.status == Updates.Status.READY
-                SettingRow(
-                    Icons.Outlined.SystemUpdate,
-                    stringResource(
-                        when {
-                            download -> R.string.update_download
-                            install -> R.string.update_install
-                            else -> R.string.check_updates
-                        },
-                    ),
-                    when (Updates.status) {
-                        Updates.Status.IDLE -> null
+    val installed = ltr(BuildConfig.VERSION_NAME)
+    val rows: List<@Composable () -> Unit> = listOf(
+        {
+            val busy = Updates.busy
+            SettingRow(
+                Icons.Outlined.SystemUpdate,
+                stringResource(R.string.check_updates),
+                when (Updates.status) {
+                    Updates.Status.IDLE -> stringResource(R.string.update_installed_version, installed)
 
-                        Updates.Status.CHECKING -> stringResource(R.string.update_checking)
+                    Updates.Status.CHECKING -> stringResource(R.string.update_checking)
 
-                        Updates.Status.UP_TO_DATE -> stringResource(R.string.update_latest)
+                    Updates.Status.UP_TO_DATE -> stringResource(R.string.update_current_version, installed)
 
-                        Updates.Status.AVAILABLE ->
-                            if (Updates.canInstall) {
-                                stringResource(R.string.update_available, version)
-                            } else {
-                                stringResource(R.string.update_debug, version)
-                            }
+                    Updates.Status.AVAILABLE -> stringResource(
+                        if (Updates.canInstall) R.string.update_available else R.string.update_debug,
+                        version,
+                    )
 
-                        Updates.Status.DOWNLOADING -> stringResource(R.string.update_downloading, version)
+                    Updates.Status.DOWNLOADING -> stringResource(R.string.update_downloading, version)
 
-                        Updates.Status.READY -> stringResource(R.string.update_ready, version)
+                    Updates.Status.READY -> stringResource(R.string.update_ready, version)
 
-                        Updates.Status.FAILED -> stringResource(R.string.update_failed)
-                    },
-                    onClick = if (busy) {
-                        null
-                    } else {
-                        (
-                            {
-                                when {
-                                    download -> scope.launch { Updates.download(context) }
-                                    install -> Updates.install(context)
-                                    else -> scope.launch { Updates.check(prefs) }
-                                }
-                            }
-                            )
-                    },
-                ) {
-                    if (busy) CircularProgressIndicator(Modifier.size(UiSize.iconL), strokeWidth = UiSize.progressStroke) else Chevron()
-                }
-            },
-        ),
+                    Updates.Status.FAILED -> stringResource(R.string.update_failed)
+
+                    Updates.Status.DOWNLOAD_FAILED -> stringResource(R.string.update_download_failed)
+
+                    Updates.Status.INSTALL_FAILED -> stringResource(R.string.update_install_failed)
+                },
+                onClick = if (busy) {
+                    null
+                } else {
+                    {
+                        if (Updates.canInstall && Updates.release != null && Updates.status != Updates.Status.FAILED) {
+                            Updates.showPrompt()
+                        } else {
+                            scope.launch { if (Updates.check(prefs)) Updates.showPrompt() }
+                        }
+                    }
+                },
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.size(UiSize.iconL), strokeWidth = UiSize.progressStroke) else Chevron()
+            }
+        },
+        {
+            SwitchRow(Icons.Outlined.Update, stringResource(R.string.auto_update), stringResource(R.string.auto_update_info), autoCheck) {
+                autoCheck = it
+                prefs.autoUpdate = it
+            }
+        },
+        {
+            SwitchRow(
+                Icons.Outlined.SystemUpdate,
+                stringResource(R.string.auto_download_updates),
+                stringResource(R.string.auto_download_updates_info),
+                checked = autoCheck && autoDownload,
+                enabled = autoCheck,
+            ) {
+                autoDownload = it
+                prefs.autoDownloadUpdates = it
+            }
+        },
     )
+    RowGroup(if (Updates.canInstall) rows else rows.take(1))
 }
 
-/** Asks to download a newer version found by the automatic check. */
+/** One tap downloads, verifies and passes the update to Android for confirmation. */
 @Composable
 fun UpdateDialog() {
     val release = Updates.release ?: return
     if (!Updates.promptVisible) return
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val prefs = remember { AppPrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
-    val downloading = Updates.status == Updates.Status.DOWNLOADING
-    val ready = Updates.status == Updates.Status.READY
+    val ready = Updates.status == Updates.Status.READY || Updates.status == Updates.Status.INSTALL_FAILED
     ChatDialog(
-        onDismissRequest = { if (!downloading) Updates.hidePrompt() },
+        onDismissRequest = { if (!Updates.busy) Updates.hidePrompt() },
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
-        title = { Text(stringResource(R.string.update_title, ltr(release.version.toString()))) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Text(stringResource(R.string.update_title, ltr(release.version.toString())), textAlign = TextAlign.Center)
                 Text(
-                    stringResource(
-                        when (Updates.status) {
-                            Updates.Status.READY -> R.string.update_ready_info
-                            Updates.Status.FAILED -> R.string.update_failed
-                            else -> R.string.update_info
-                        },
-                    ),
+                    stringResource(R.string.update_installed_version, ltr(BuildConfig.VERSION_NAME)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (downloading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.l)) {
+                if (release.notes.isNotEmpty()) WhatsNew(release.notes)
+                UpdateProgress()
             }
         },
         confirmButton = {
             TextButton(
-                enabled = !downloading,
-                onClick = { if (ready) Updates.install(context) else scope.launch { Updates.download(context) } },
-            ) { Text(stringResource(if (ready) R.string.update_install else R.string.update_download)) }
+                enabled = !Updates.busy,
+                onClick = { scope.launch { Updates.downloadAndInstall(context, lifecycle, prefs) } },
+            ) { Text(stringResource(if (ready) R.string.update_install else R.string.update_now)) }
         },
         dismissButton = {
-            TextButton(enabled = !downloading, onClick = Updates::hidePrompt) { Text(stringResource(R.string.later)) }
+            TextButton(enabled = !Updates.busy, onClick = Updates::hidePrompt) { Text(stringResource(R.string.later)) }
         },
     )
+}
+
+/** The release notes on a tonal card that scrolls on its own, so long notes keep the buttons in view. */
+@Composable
+private fun WhatsNew(notes: List<ReleaseNote>) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+        Text(
+            stringResource(R.string.update_whats_new),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(rememberScrollState()).padding(Space.m),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                notes.forEachIndexed { index, note ->
+                    when (note.kind) {
+                        ReleaseNote.Kind.HEADING -> Text(
+                            note.text,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(top = if (index > 0) Space.xs else 0.dp).semantics { heading() },
+                        )
+
+                        ReleaseNote.Kind.BULLET -> Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                            Text("•", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(note.text, style = MaterialTheme.typography.bodyMedium)
+                        }
+
+                        ReleaseNote.Kind.TEXT -> Text(note.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What the update is doing now: a short note before it starts, a progress bar, or what went wrong. */
+@Composable
+private fun UpdateProgress() {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    when (Updates.status) {
+        Updates.Status.DOWNLOADING -> Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            val percent = Updates.progress
+            Text(
+                if (percent == null) {
+                    stringResource(R.string.update_downloading, ltr(Updates.release?.version?.toString().orEmpty()))
+                } else {
+                    stringResource(R.string.update_downloading_percent, percent)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+            if (percent == null) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+
+        Updates.Status.DOWNLOAD_FAILED, Updates.Status.INSTALL_FAILED -> Text(
+            stringResource(
+                if (Updates.status == Updates.Status.DOWNLOAD_FAILED) R.string.update_download_failed else R.string.update_install_failed,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+
+        Updates.Status.READY -> Text(stringResource(R.string.update_install_confirmation), style = MaterialTheme.typography.bodySmall, color = muted)
+
+        else -> Text(stringResource(R.string.update_one_tap_info), style = MaterialTheme.typography.bodySmall, color = muted)
+    }
 }
 
 internal fun flavorName(): Int = when (BuildConfig.FLAVOR) {
