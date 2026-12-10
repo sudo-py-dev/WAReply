@@ -9,6 +9,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ### Changed
 - Rules on Home no longer show a drag handle. To change their order, touch and hold a rule and choose Move up or Move down; TalkBack offers both on the rule row.
+- Setting up a rule is cleaner. Next and Save stay in a bar at the bottom of every step, the first question no longer shows a step count, and every way to start a rule has a short description. The reply is typed in a rounded message box, the days of the week fit on one row, the times look like buttons, and the last step shows the reply as a chat bubble.
+- In the rule editor, every option has the same icon colour and its value stays on one line, and titles are no longer greyed out.
 
 ## 0.1.3
 

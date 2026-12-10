@@ -18,6 +18,7 @@
     <string name="access_title">Notification access is off</string>
     <string name="access_allow">Allow access</string>
     <string name="start_blank">Create your own rule</string>
+    <string name="start_blank_desc">Start empty and set every option yourself.</string>
     <string name="rule_limit">Rule limit reached (%d).</string>
     <string name="rule_on">On</string>
     <string name="rule_off">Off</string>
@@ -536,6 +537,7 @@
     <string name="draft_button">Create with AI</string>
     <string name="draft_title">Create a rule with AI</string>
     <string name="draft_start">Describe it in your own words, and AI writes it</string>
+    <string name="draft_start_desc">Type or say what you want, then check the rules before saving.</string>
     <string name="draft_intro">Describe the replies you want in your own words. Your AI provider turns them into rules, and you check them before anything is saved.</string>
     <string name="draft_using">Using %1$s · %2$s.</string>
     <string name="draft_privacy">Only your description is sent, and only to this provider.</string>

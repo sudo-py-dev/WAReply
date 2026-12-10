@@ -18,6 +18,7 @@
     <string name="access_title">الوصول إلى الإشعارات متوقف</string>
     <string name="access_allow">السماح بالوصول</string>
     <string name="start_blank">أنشئ قاعدتك الخاصة</string>
+    <string name="start_blank_desc">ابدأ بقاعدة فارغة واختر كل خيار بنفسك.</string>
     <string name="rule_limit">بلغت الحد الأقصى لعدد القواعد (%d).</string>
     <string name="rule_on">مفعّلة</string>
     <string name="rule_off">متوقفة</string>
@@ -592,6 +593,7 @@
     <string name="draft_button">إنشاء بالذكاء الاصطناعي</string>
     <string name="draft_title">إنشاء قاعدة بالذكاء الاصطناعي</string>
     <string name="draft_start">صِفها بكلماتك ويكتبها الذكاء الاصطناعي</string>
+    <string name="draft_start_desc">اكتب أو قل ما تريد، ثم راجع القواعد قبل الحفظ.</string>
     <string name="draft_intro">صف الردود التي تريدها بكلماتك. يحوّلها مزوّد الذكاء الاصطناعي إلى قواعد، وتراجعها قبل أن يُحفظ أي شيء.</string>
     <string name="draft_using">يستخدم %1$s · %2$s.</string>
     <string name="draft_privacy">يُرسَل وصفك فقط، وإلى هذا المزوّد فقط.</string>

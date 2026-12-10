@@ -333,7 +333,7 @@ private fun PrivacyNote(provider: String, model: String) {
 
 /** A sent message, the user's description or a reply a rule would send, on the end side with free space before it. */
 @Composable
-private fun OutgoingBubble(text: AnnotatedString) {
+internal fun OutgoingBubble(text: AnnotatedString) {
     Row(Modifier.fillMaxWidth().padding(start = BUBBLE_INSET), horizontalArrangement = Arrangement.End) {
         Surface(shape = outgoingShape, color = MaterialTheme.colorScheme.primaryContainer) {
             Text(
@@ -346,9 +346,9 @@ private fun OutgoingBubble(text: AnnotatedString) {
     }
 }
 
-/** A bar pinned under the page, set apart like a chat's input bar: its own tone and a thin line on top. */
+/** A bar pinned under the page, set apart like a chat's input bar: its own tone and a thin line on top. Used by the AI pages and the rule wizard. */
 @Composable
-private fun BottomStrip(content: @Composable ColumnScope.() -> Unit) {
+internal fun BottomStrip(content: @Composable ColumnScope.() -> Unit) {
     // The tone reaches the screen's bottom edge, under the gesture bar; the controls stay above it and the keyboard.
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
