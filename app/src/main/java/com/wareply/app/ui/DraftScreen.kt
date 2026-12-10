@@ -85,7 +85,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -496,7 +495,7 @@ internal enum class BarAction { LISTEN, STOP, SEND, WAIT }
 
 /**
  * The round button follows a chat app: a microphone while the box is empty, send once there is text,
- * stop while listening (what was heard is kept), and a spinner while the AI works.
+ * stop while listening (what was heard is kept), and a dimmed send while the AI works.
  */
 internal fun barAction(running: Boolean, listening: Boolean, empty: Boolean, canListen: Boolean): BarAction = when {
     running -> BarAction.WAIT
@@ -560,30 +559,19 @@ private fun ActionButton(action: BarAction, retry: Boolean, enabled: Boolean, on
         contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
         modifier = Modifier.size(BAR_HEIGHT).semantics { contentDescription = label },
     ) {
+        // While the AI writes, the typing bubble shows the wait, so the button only dims its send icon.
+        val icon = when (action) {
+            BarAction.LISTEN -> Icons.Outlined.Mic
+            BarAction.STOP -> Icons.Outlined.Check
+            BarAction.SEND, BarAction.WAIT -> Icons.AutoMirrored.Filled.Send
+        }
         AnimatedContent(
-            targetState = action,
+            targetState = icon,
             transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
             contentAlignment = Alignment.Center,
             label = "bar action",
         ) { shown ->
-            Box(contentAlignment = Alignment.Center) {
-                when (shown) {
-                    BarAction.WAIT -> CircularProgressIndicator(
-                        Modifier.size(UiSize.iconL),
-                        color = colors.onSurfaceVariant,
-                        strokeWidth = UiSize.progressStroke,
-                    )
-
-                    else -> Icon(
-                        when (shown) {
-                            BarAction.LISTEN -> Icons.Outlined.Mic
-                            BarAction.STOP -> Icons.Outlined.Check
-                            else -> Icons.AutoMirrored.Filled.Send
-                        },
-                        contentDescription = null,
-                    )
-                }
-            }
+            Box(contentAlignment = Alignment.Center) { Icon(shown, contentDescription = null) }
         }
     }
 }
