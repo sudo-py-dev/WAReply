@@ -55,19 +55,24 @@ android {
     flavorDimensions += "distribution"
     productFlavors {
         // Every build has online replies. Only the GitHub build checks GitHub for updates and installs
-        // them; F-Droid and Play leave updates to their store.
+        // them; F-Droid and Play leave updates to their store. Voice input uses Android's speech
+        // recognizer in every build: F-Droid only its on-device mode, so audio never leaves the phone;
+        // GitHub and Play the phone's default speech service, which may send audio to its provider.
         create("github") {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "IN_APP_UPDATES", "true")
+            buildConfigField("boolean", "ON_DEVICE_SPEECH", "false")
         }
         create("fdroid") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
+            buildConfigField("boolean", "ON_DEVICE_SPEECH", "true")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "IN_APP_UPDATES", "false")
+            buildConfigField("boolean", "ON_DEVICE_SPEECH", "false")
         }
     }
     val keystorePassword =
