@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Only for the optional "waiting replies" notification; asked for when the user turns it on. -->
+    <!-- For the silent background status and optional waiting-reply alerts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Only for online replies (web server, AI, Google Sheets) and the reply log address, and only
          once the user sets one up. The GitHub build also uses it to check for updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -39,6 +42,16 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <service android:name=".service.BackgroundReplies" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps user-enabled WhatsApp notification auto-replies available while WAReply is in the background. Shows a silent status notification and stops when automation is disabled, notification access is revoked, or the status notification is blocked." />
+        </service>
+        <receiver android:name=".service.ReplyListenerRecovery" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".service.PendingReplies$Receiver" android:exported="false" />
         <!-- Exported on purpose: other automation apps send these commands. It does nothing unless the
             user turns automation on, and every command must carry the secret token (checked in constant time). -->

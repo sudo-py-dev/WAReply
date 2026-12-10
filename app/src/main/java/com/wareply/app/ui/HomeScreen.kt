@@ -97,7 +97,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.LogEntry
@@ -111,12 +114,13 @@ import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.ui.theme.brandGreen
 import com.wareply.app.update.Updates
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /**
- * The state of the app in one card: what it is doing, what it did last, and the master switch. An access problem is shown
- * in red and a tap on the text fixes it: the listener is asked to reconnect, or the access page opens.
+ * What the app is doing, what it did last, and the master switch. A stalled connection offers a
+ * reconnect, while a missing grant opens Android settings.
  */
 @Composable
 private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
@@ -127,13 +131,26 @@ private fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel,
         last = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read().firstOrNull() }
     }
     val on = state.settings.enabled
-    val status = homeStatus(accessGranted, connected, on, anyRuleOn(state.settings.rules))
+    var waitingForListener by remember(connected, on, accessGranted) { mutableStateOf(true) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, connected, on, accessGranted) {
+        if (!connected && on && accessGranted) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                waitingForListener = true
+                delay(LISTENER_GRACE_MILLIS)
+                waitingForListener = false
+            }
+        }
+    }
+    val status = homeStatus(accessGranted, connected, on, anyRuleOn(state.settings.rules), waitingForListener)
     val colors = MaterialTheme.colorScheme
     val name = stringResource(R.string.automation)
     val title = stringResource(
         when (status) {
             HomeStatus.OK -> R.string.home_status_ok
-            HomeStatus.NO_ACCESS, HomeStatus.DISCONNECTED -> R.string.home_status_lost
+            HomeStatus.NO_ACCESS -> R.string.home_status_lost
+            HomeStatus.CONNECTING -> R.string.home_status_connecting
+            HomeStatus.DISCONNECTED -> R.string.home_status_disconnected
             HomeStatus.OFF -> R.string.home_status_off
             HomeStatus.NO_RULE_ON -> R.string.home_status_no_rule_on
         },
@@ -221,11 +238,13 @@ private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun HomeScreen(
     state: UiState,
-    accessGranted: Boolean,
+    phone: PhoneStatus,
     snackbar: SnackbarHostState,
     vm: AppViewModel,
     openAccessSettings: () -> Unit,
+    allowBackgroundNotification: () -> Unit,
 ) {
+    val accessGranted = phone.access
     val rules = state.settings.rules
     val prefs = AppPrefs(LocalContext.current)
     LaunchedEffect(Unit) { DoodleSetting.on = prefs.doodle }
@@ -278,6 +297,18 @@ fun HomeScreen(
                 }
                 if (state.loaded && rules.isNotEmpty()) {
                     item(key = "status") { Box(inset.settle(this, motion)) { StatusCard(state, accessGranted, vm, openAccessSettings) } }
+                }
+                if (state.loaded && state.settings.enabled && accessGranted && !phone.backgroundAlertAvailable) {
+                    item(key = "background") {
+                        Surface(Modifier.fillMaxWidth().then(inset), shape = MaterialTheme.shapes.extraLarge) {
+                            SettingRow(
+                                Icons.Outlined.NotificationsOff,
+                                stringResource(R.string.background_replies_allow),
+                                stringResource(R.string.background_replies_info),
+                                onClick = allowBackgroundNotification,
+                            )
+                        }
+                    }
                 }
                 // Search and the filter only earn their room once the list is long.
                 if ((state.loaded && showSearch(rules.size)) || searching) {

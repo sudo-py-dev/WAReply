@@ -75,9 +75,15 @@ Use a separate WhatsApp test account to verify WAReply's posting permission inde
 
 | Scenario | Expected behavior |
 | --- | --- |
-| Deny WAReply's posting permission or block its delayed-reply channel | Settings links to Android notification settings. Eligible WhatsApp messages can still trigger replies while the listener is connected. The Send now and Cancel notification buttons are unavailable. |
+| Android 13+: allow WAReply to post notifications and turn on automation | The silent Background replies notification appears and remains after returning to the launcher. Tap it to reopen the app. Turning off automation or revoking listener access removes it. |
+| Deny WAReply's posting permission or block its background status channel | Home and Settings lead to Android notification settings. No foreground status service is kept running, but the Android-bound listener can still reply. |
+| Block only the delayed-reply channel | The Send now and Cancel notification buttons are unavailable. Eligible WhatsApp messages and the background status notification still work. |
+| Reopen with granted access while the listener is binding | Home shows Connecting if automation is on, or Automation is off if it is off. A prolonged disconnect gets its own retry action, distinct from an actual missing grant. |
 | Revoke notification access while a delayed or online reply is waiting | Queued work from that listener connection is discarded. Pending alerts and history reservations are cleared on disconnect. |
 | Grant access again or reconnect after a process restart | Checkup updates when Android connects. Test with a fresh message. The listener skips messages from before the connection. |
 | Block WhatsApp notifications at app or chat level | If WhatsApp posts no notification, WAReply has nothing to process. Checkup explains what to verify in Android and WhatsApp. Repeat for WhatsApp Business if installed. |
 | Cancel a WhatsApp notification action while a reply is delayed | If Android withdraws the action, the log reports an unavailable Reply action and no successful reply is recorded. |
 | Force-stop WAReply with a reply waiting | The in-memory queue is lost. Reopen WAReply, confirm notification access, and test with a fresh message. |
+
+The Android 14+ foreground service uses the `specialUse` type for user-enabled background
+auto-replies. Declare that use in the Play Console before distributing a build on Google Play.

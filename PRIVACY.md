@@ -39,6 +39,8 @@ connections, in every build:
 - **Reply log webhook.** WAReply posts the incoming message, planned reply text, available sender
   and group details, rule label, and timestamp to the log address you enter.
 
+**Background status.** The optional silent status notification contains no names or message text. It lets Android give WAReply higher priority while automatic replies are on. Blocking the status notification does not revoke notification access.
+
 **Your control.** Turn off notification access in Android settings at any time. Back up
 your rules to a file you choose. Uninstalling WAReply deletes everything it saved.
 
