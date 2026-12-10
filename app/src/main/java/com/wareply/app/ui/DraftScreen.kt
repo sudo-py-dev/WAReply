@@ -8,6 +8,11 @@ package com.wareply.app.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -85,7 +90,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -108,13 +112,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -139,6 +146,8 @@ import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.AiDraft
 import com.wareply.app.web.AiProvider
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** The describe page: a short note on top, ideas to start from, and a message box with the style at the bottom. */
 @Composable
@@ -200,9 +209,22 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
             DraftCall.Running -> {
                 // What was sent, as the user's own message; the box below is locked until the answer comes.
                 OutgoingBubble(AnnotatedString(description))
-                AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                    BubbleText(stringResource(R.string.draft_working))
-                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.s))
+                // The AI "typing", as in a chat app, with how long it may take in small text under the bubble.
+                val working = stringResource(R.string.draft_working)
+                Column(
+                    Modifier.clearAndSetSemantics {
+                        contentDescription = working
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                    verticalArrangement = Arrangement.spacedBy(Space.xs),
+                ) {
+                    AiBubble { TypingDots() }
+                    Text(
+                        working,
+                        Modifier.padding(start = UiSize.avatar + Space.s),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -360,6 +382,52 @@ private fun AiBubble(modifier: Modifier = Modifier, content: @Composable ColumnS
         }
     }
 }
+
+/** Three dots that rise and fade in turn, like the "typing" bubble in a chat app. */
+@Composable
+private fun TypingDots() {
+    val time by rememberInfiniteTransition(label = "typing").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(TYPING_CYCLE_MILLIS, easing = LinearEasing)),
+        label = "typing cycle",
+    )
+    val lift = with(LocalDensity.current) { TYPING_LIFT.toPx() }
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.height(TYPING_HEIGHT).padding(horizontal = Space.xxs),
+        horizontalArrangement = Arrangement.spacedBy(TYPING_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(TYPING_DOTS) { index ->
+            val bounce = typingBounce(time, index)
+            Box(
+                Modifier.size(TYPING_DOT)
+                    .graphicsLayer {
+                        translationY = -lift * bounce
+                        alpha = TYPING_REST_ALPHA + (1f - TYPING_REST_ALPHA) * bounce
+                    }
+                    .background(color, CircleShape),
+            )
+        }
+    }
+}
+
+/** How high dot [index] is at [time] (0 to 1 through a cycle): 0 at rest, 1 at the top. Each dot starts a little later. */
+internal fun typingBounce(time: Float, index: Int): Float {
+    val phase = ((time - index * TYPING_STAGGER) % 1f + 1f) % 1f
+    return if (phase < TYPING_RISE) sin(phase / TYPING_RISE * PI.toFloat()) else 0f
+}
+
+private const val TYPING_DOTS = 3
+private const val TYPING_CYCLE_MILLIS = 1200
+private const val TYPING_STAGGER = 0.15f
+private const val TYPING_RISE = 0.5f
+private const val TYPING_REST_ALPHA = 0.4f
+private val TYPING_DOT = 8.dp
+private val TYPING_GAP = 5.dp
+private val TYPING_LIFT = 4.dp
+private val TYPING_HEIGHT = 24.dp
 
 @Composable
 private fun BubbleText(text: String) {
