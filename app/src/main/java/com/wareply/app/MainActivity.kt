@@ -328,7 +328,7 @@ class MainActivity : ComponentActivity() {
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(lifecycle) {
             val prefs = AppPrefs(applicationContext)
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Updates.checkIfDue(prefs) }
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { Updates.onForeground(this@MainActivity, prefs, lifecycle) }
         }
         LaunchedEffect(lifecycle, vm) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

@@ -17,6 +17,10 @@ internal object UpdateSchedule {
         else -> false
     }
 
+    /** A separate opt-in, and at most one automatic attempt per version. */
+    fun shouldAutoDownload(found: Version?, enabled: Boolean, attempted: Version?): Boolean =
+        enabled && found != null && found != attempted
+
     /** The dialog opens once for each version found, even across restarts; the home banner stays. */
     fun shouldPrompt(found: Version?, alreadyPrompted: Version?): Boolean = found != null && found != alreadyPrompted
 }

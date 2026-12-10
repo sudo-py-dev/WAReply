@@ -30,6 +30,16 @@ class UpdateScheduleTest {
         assertTrue(UpdateSchedule.due(now, now + hour, Updates.Status.UP_TO_DATE))
     }
 
+    @Test fun `automatic downloads are opt in and attempted once per version`() {
+        val two = Version.parse("0.1.0-alpha.2")
+        val three = Version.parse("0.1.0-alpha.3")
+        assertFalse(UpdateSchedule.shouldAutoDownload(two, false, null))
+        assertFalse(UpdateSchedule.shouldAutoDownload(null, true, null))
+        assertTrue(UpdateSchedule.shouldAutoDownload(two, true, null))
+        assertFalse(UpdateSchedule.shouldAutoDownload(two, true, two))
+        assertTrue(UpdateSchedule.shouldAutoDownload(three, true, two))
+    }
+
     @Test fun `the dialog opens once per version`() {
         val two = Version.parse("0.1.0-alpha.2")
         val three = Version.parse("0.1.0-alpha.3")
