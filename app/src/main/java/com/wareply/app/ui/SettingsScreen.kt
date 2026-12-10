@@ -93,6 +93,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wareply.app.AppLanguage
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
@@ -574,111 +575,118 @@ private val ThemeMode.icon: ImageVector
         ThemeMode.DARK -> Icons.Outlined.DarkMode
     }
 
-/** The automatic-check switch and a row that checks, downloads and installs on request. */
+/** The GitHub check row and the two independent update choices. */
 @Composable
 private fun UpdateRows() {
     val context = LocalContext.current
     val prefs = remember { AppPrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
-    var auto by remember { mutableStateOf(prefs.autoUpdate) }
+    var autoCheck by remember { mutableStateOf(prefs.autoUpdate) }
+    var autoDownload by remember { mutableStateOf(prefs.autoDownloadUpdates) }
     val version = ltr(Updates.release?.version?.toString().orEmpty())
-    RowGroup(
-        listOf(
-            {
-                SwitchRow(Icons.Outlined.Update, stringResource(R.string.auto_update), stringResource(R.string.auto_update_info), auto) {
-                    auto = it
-                    prefs.autoUpdate = it
-                }
-            },
-            {
-                val busy = Updates.status == Updates.Status.CHECKING || Updates.status == Updates.Status.DOWNLOADING
-                val download = Updates.status == Updates.Status.AVAILABLE && Updates.canInstall
-                val install = Updates.status == Updates.Status.READY
-                SettingRow(
-                    Icons.Outlined.SystemUpdate,
-                    stringResource(
-                        when {
-                            download -> R.string.update_download
-                            install -> R.string.update_install
-                            else -> R.string.check_updates
-                        },
-                    ),
-                    when (Updates.status) {
-                        Updates.Status.IDLE -> null
+    val installed = ltr(BuildConfig.VERSION_NAME)
+    val rows: List<@Composable () -> Unit> = listOf(
+        {
+            val busy = Updates.busy
+            SettingRow(
+                Icons.Outlined.SystemUpdate,
+                stringResource(R.string.check_updates),
+                when (Updates.status) {
+                    Updates.Status.IDLE -> stringResource(R.string.update_installed_version, installed)
 
-                        Updates.Status.CHECKING -> stringResource(R.string.update_checking)
+                    Updates.Status.CHECKING -> stringResource(R.string.update_checking)
 
-                        Updates.Status.UP_TO_DATE -> stringResource(R.string.update_latest)
+                    Updates.Status.UP_TO_DATE -> stringResource(R.string.update_current_version, installed)
 
-                        Updates.Status.AVAILABLE ->
-                            if (Updates.canInstall) {
-                                stringResource(R.string.update_available, version)
-                            } else {
-                                stringResource(R.string.update_debug, version)
-                            }
+                    Updates.Status.AVAILABLE -> stringResource(
+                        if (Updates.canInstall) R.string.update_available else R.string.update_debug,
+                        version,
+                    )
 
-                        Updates.Status.DOWNLOADING -> stringResource(R.string.update_downloading, version)
+                    Updates.Status.DOWNLOADING -> stringResource(R.string.update_downloading, version)
 
-                        Updates.Status.READY -> stringResource(R.string.update_ready, version)
+                    Updates.Status.READY -> stringResource(R.string.update_ready, version)
 
-                        Updates.Status.FAILED -> stringResource(R.string.update_failed)
-                    },
-                    onClick = if (busy) {
-                        null
-                    } else {
-                        (
-                            {
-                                when {
-                                    download -> scope.launch { Updates.download(context) }
-                                    install -> Updates.install(context)
-                                    else -> scope.launch { Updates.check(prefs) }
-                                }
-                            }
-                            )
-                    },
-                ) {
-                    if (busy) CircularProgressIndicator(Modifier.size(UiSize.iconL), strokeWidth = UiSize.progressStroke) else Chevron()
-                }
-            },
-        ),
+                    Updates.Status.FAILED -> stringResource(R.string.update_failed)
+
+                    Updates.Status.DOWNLOAD_FAILED -> stringResource(R.string.update_download_failed)
+
+                    Updates.Status.INSTALL_FAILED -> stringResource(R.string.update_install_failed)
+                },
+                onClick = if (busy) {
+                    null
+                } else {
+                    {
+                        if (Updates.canInstall && Updates.release != null && Updates.status != Updates.Status.FAILED) {
+                            Updates.showPrompt()
+                        } else {
+                            scope.launch { if (Updates.check(prefs)) Updates.showPrompt() }
+                        }
+                    }
+                },
+            ) {
+                if (busy) CircularProgressIndicator(Modifier.size(UiSize.iconL), strokeWidth = UiSize.progressStroke) else Chevron()
+            }
+        },
+        {
+            SwitchRow(Icons.Outlined.Update, stringResource(R.string.auto_update), stringResource(R.string.auto_update_info), autoCheck) {
+                autoCheck = it
+                prefs.autoUpdate = it
+            }
+        },
+        {
+            SwitchRow(
+                Icons.Outlined.SystemUpdate,
+                stringResource(R.string.auto_download_updates),
+                stringResource(R.string.auto_download_updates_info),
+                checked = autoCheck && autoDownload,
+                enabled = autoCheck,
+            ) {
+                autoDownload = it
+                prefs.autoDownloadUpdates = it
+            }
+        },
     )
+    RowGroup(if (Updates.canInstall) rows else rows.take(1))
 }
 
-/** Asks to download a newer version found by the automatic check. */
+/** One tap downloads, verifies and passes the update to Android for confirmation. */
 @Composable
 fun UpdateDialog() {
     val release = Updates.release ?: return
     if (!Updates.promptVisible) return
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val prefs = remember { AppPrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
     val downloading = Updates.status == Updates.Status.DOWNLOADING
-    val ready = Updates.status == Updates.Status.READY
+    val ready = Updates.status == Updates.Status.READY || Updates.status == Updates.Status.INSTALL_FAILED
     ChatDialog(
-        onDismissRequest = { if (!downloading) Updates.hidePrompt() },
+        onDismissRequest = { if (!Updates.busy) Updates.hidePrompt() },
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
         title = { Text(stringResource(R.string.update_title, ltr(release.version.toString()))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
                 Text(
-                    stringResource(
-                        when (Updates.status) {
-                            Updates.Status.READY -> R.string.update_ready_info
-                            Updates.Status.FAILED -> R.string.update_failed
-                            else -> R.string.update_info
-                        },
-                    ),
+                    when (Updates.status) {
+                        Updates.Status.DOWNLOADING -> stringResource(R.string.update_downloading, ltr(release.version.toString()))
+                        Updates.Status.READY -> stringResource(R.string.update_install_confirmation)
+                        Updates.Status.DOWNLOAD_FAILED -> stringResource(R.string.update_download_failed)
+                        Updates.Status.INSTALL_FAILED -> stringResource(R.string.update_install_failed)
+                        else -> stringResource(R.string.update_one_tap_info)
+                    },
                 )
                 if (downloading) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
             TextButton(
-                enabled = !downloading,
-                onClick = { if (ready) Updates.install(context) else scope.launch { Updates.download(context) } },
-            ) { Text(stringResource(if (ready) R.string.update_install else R.string.update_download)) }
+                enabled = !Updates.busy,
+                onClick = { scope.launch { Updates.downloadAndInstall(context, lifecycle, prefs) } },
+            ) { Text(stringResource(if (ready) R.string.update_install else R.string.update_now)) }
         },
         dismissButton = {
-            TextButton(enabled = !downloading, onClick = Updates::hidePrompt) { Text(stringResource(R.string.later)) }
+            TextButton(enabled = !Updates.busy, onClick = Updates::hidePrompt) { Text(stringResource(R.string.later)) }
         },
     )
 }

@@ -33,6 +33,16 @@ class AppPrefs(context: Context) {
         @SuppressLint("UseKtx")
         set(value) = preferences.edit().putBoolean(AUTO_UPDATE, value).apply()
 
+    /** Download and open the Android installer in the foreground, only after opt-in. */
+    var autoDownloadUpdates: Boolean
+        get() = preferences.getBoolean(AUTO_DOWNLOAD_UPDATES, false)
+        set(value) = preferences.edit { putBoolean(AUTO_DOWNLOAD_UPDATES, value) }
+
+    /** Avoid repeating an automatic attempt if Android's install prompt is declined. */
+    var updateAutoAttempted: String
+        get() = preferences.getString(UPDATE_AUTO_ATTEMPTED, "").orEmpty()
+        set(value) = preferences.edit { putString(UPDATE_AUTO_ATTEMPTED, value) }
+
     /** The newest version the update dialog already opened for, so it opens once per version. */
     var updatePrompted: String
         get() = preferences.getString(UPDATE_PROMPTED, "").orEmpty()
@@ -283,6 +293,8 @@ class AppPrefs(context: Context) {
         const val AUTOMATION_EVENTS = "automation_events"
 
         const val AUTO_UPDATE = "auto_update"
+        const val AUTO_DOWNLOAD_UPDATES = "auto_download_updates"
+        const val UPDATE_AUTO_ATTEMPTED = "update_auto_attempted"
         const val LAST_CHECK = "last_update_check"
         const val UPDATE_PROMPTED = "update_prompted"
         const val FAKE_ONLY = "fake_chat_only"

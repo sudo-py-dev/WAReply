@@ -20,7 +20,7 @@ Android 9+ · Open source · No ads or WAReply account
 2. Under **Assets**, download `WAReply-<version>.apk` for the GitHub build. Its matching `.sha256` file is available to verify the download.
 3. Open the APK. If Android asks, allow your browser or file manager to install apps from that source.
 
-The GitHub build can check for updates in the app.
+The GitHub build can check for updates in the app. In Settings > Updates, you can also turn on automatic downloads while WAReply is open. Android still asks you to confirm installation.
 
 ## First reply
 
