@@ -549,19 +549,33 @@
     <string name="ai_test_answer">התקבלה תשובה, אבל WAReply לא הצליח לקרוא אותה.</string>
     <string name="draft_button">יצירה עם AI</string>
     <string name="draft_title">יצירת כלל עם AI</string>
+    <string name="draft_start">לתאר במילים שלכם, וה־AI כותב את הכלל</string>
     <string name="draft_intro">תארו במילים שלכם אילו תשובות אתם רוצים. ספק ה־AI שלכם הופך אותן לכללים, ואתם בודקים אותם לפני שמשהו נשמר.</string>
     <string name="draft_using">משתמש ב־%1$s · %2$s.</string>
-    <string name="draft_privacy">רק התיאור שלך נשלח, ורק לספק הזה.</string>
+    <string name="draft_privacy">רק התיאור שלכם נשלח, ורק לספק הזה.</string>
     <string name="draft_field">מה WAReply צריך לעשות?</string>
-    <string name="draft_example">דוגמה: “בימי חול אחרי 18:00, תענה שהעבודה נגמרה. אם מישהו שולח “תפריט”, הצע 1 לשעות ו־2 לכתובת.”</string>
+    <string name="draft_example">דוגמה: „בימי חול אחרי 18:00, לענות שהעבודה נגמרה. אם מישהו שולח ׳תפריט׳, להציע 1 לשעות ו־2 לכתובת.”</string>
+    <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">יצירת כללים</string>
-    <string name="draft_working">יוצר כללים…</string>
-    <string name="draft_failed_read">התשובה לא הייתה כללים שאפשר להשתמש בהם. נסו שוב, או תארו את זה אחרת.</string>
-    <string name="draft_failed_empty">ה־AI לא יצר כללים. נסו תיאור מדויק יותר.</string>
-    <string name="draft_failed_problems">הכללים לא עברו את הבדיקות. נסו שוב או תארו את זה אחרת.</string>
-    <string name="draft_review_note">שום דבר עוד לא נשמר. כללים חדשים מתחילים כבויים: הדליקו כל אחד כשהוא נראה לך נכון.</string>
-    <string name="draft_discard">מחיקה</string>
-    <string name="draft_remove_rule">הסרת הכלל</string>
+    <string name="draft_try_again">לנסות שוב</string>
+    <string name="draft_working">יוצר כללים… זה יכול לקחת עד דקה.</string>
+    <string name="draft_failed_offline">לא התקבלה תשובה בזמן. בדקו את החיבור לאינטרנט, או בחרו מודל מהיר יותר.</string>
+    <string name="draft_failed_read">ה־AI לא הצליח לכתוב כללים תקינים, גם בניסיון השני. נסו שוב, או תארו את זה בפשטות.</string>
+    <string name="draft_failed_empty">ה־AI לא יצר כללים, גם בניסיון השני. נסו תיאור מדויק יותר.</string>
+    <string name="draft_failed_problems">בכללים עדיין היו טעויות אחרי הניסיון השני. נסו שוב, או תארו את זה בפשטות.</string>
+    <plurals name="draft_failed_too_many">
+        <item quantity="one">זה יעבור את המגבלה של כלל אחד. הסירו כאן חלק מהכללים, או מחקו כללים קודם.</item>
+        <item quantity="two">זה יעבור את המגבלה של %d כללים. הסירו כאן חלק מהכללים, או מחקו כללים קודם.</item>
+        <item quantity="other">זה יעבור את המגבלה של %d כללים. הסירו כאן חלק מהכללים, או מחקו כללים קודם.</item>
+    </plurals>
+    <plurals name="draft_review_title">
+        <item quantity="one">כלל אחד לבדיקה</item>
+        <item quantity="two">%d כללים לבדיקה</item>
+        <item quantity="other">%d כללים לבדיקה</item>
+    </plurals>
+    <string name="draft_review_note">שום דבר עוד לא נשמר. כללים חדשים מתחילים כבויים: הדליקו כל אחד כשהוא נראה לכם נכון.</string>
+    <string name="draft_discard">ביטול</string>
+    <string name="draft_remove_rule">הסרת %1$s</string>
     <string name="draft_added">הכללים נוספו</string>
     <plurals name="draft_add">
         <item quantity="one">הוספת כלל</item>
@@ -569,12 +583,12 @@
         <item quantity="other">הוספת %d כללים</item>
     </plurals>
     <string name="draft_no_key_title">קודם מגדירים AI</string>
-    <string name="draft_no_key_intro">יצירת כללים מטקסט משתמשת בחשבון ה־AI שלך. שלושה שלבים:</string>
+    <string name="draft_no_key_intro">יצירת כללים מטקסט משתמשת בחשבון ה־AI שלכם. שלושה שלבים:</string>
     <string name="draft_no_key_step1">1. בוחרים ספק AI, למשל OpenAI, Claude או Gemini.</string>
     <string name="draft_no_key_step2">2. יוצרים מפתח באתר של הספק. מפתח עובד כמו סיסמה לאפליקציות.</string>
     <string name="draft_no_key_step3">3. מדביקים את המפתח בדף ה־AI ובוחרים מודל.</string>
     <string name="draft_no_key_open">פתיחת הגדרות AI</string>
-    <string name="draft_no_key_note">רק התיאור שלך נשלח, לספק שבחרת, עם המפתח שלך. צ׳אטים ואנשי קשר לעולם לא נשלחים.</string>
+    <string name="draft_no_key_note">רק התיאור שלכם נשלח, לספק שבחרתם, עם המפתח שלכם. צ׳אטים ואנשי קשר לעולם לא נשלחים.</string>
     <string name="automation_events_title">עדכון אפליקציה אחרי תשובה</string>
     <string name="automation_events_info">בחרו איזו אפליקציה תקבל עדכון אחרי ש־WAReply שולח תשובה.</string>
     <string name="automation_events_off">כבוי</string>

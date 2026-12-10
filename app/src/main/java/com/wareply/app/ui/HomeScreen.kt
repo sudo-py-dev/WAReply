@@ -241,10 +241,10 @@ private fun NewRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 private fun DraftRuleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.small,
         containerColor = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(UiSize.touchTarget),
     ) {
         Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(R.string.draft_button), modifier = Modifier.size(UiSize.iconM))
     }
@@ -295,8 +295,8 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(Space.m),
                     modifier = Modifier.onSizeChanged { fabHeight = it.height },
                 ) {
-                    DraftRuleButton { vm.openDraft() }
-                    NewRuleButton({ vm.openWizard() })
+                    DraftRuleButton(onClick = vm::openDraft)
+                    NewRuleButton(onClick = { vm.openWizard() })
                 }
             }
         },
@@ -334,7 +334,7 @@ fun HomeScreen(
                 }
                 if (state.loaded && rules.isEmpty()) {
                     item(key = "first") {
-                        Box(inset.settle(this, motion)) { FirstRule(onGoal = vm::openWizard, onBlank = vm::newRule) }
+                        Box(inset.settle(this, motion)) { FirstRule(onGoal = vm::openWizard, onBlank = vm::newRule, onDescribe = vm::openDraft) }
                     }
                 }
                 val topLevel = if (searching) RuleSearch.visible(rules, query, filter) else state.topLevel
@@ -616,10 +616,10 @@ private fun BackgroundNotificationBanner(allowBackgroundNotification: () -> Unit
 
 /**
  * The empty rule list: one heading with the kinds of rule to start from. Each choice opens the
- * wizard at its next question. A quiet link under it opens the full editor on a blank rule.
+ * wizard at its next question. Quiet links under it describe a rule for the AI or open the full editor on a blank rule.
  */
 @Composable
-private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
+private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit, onDescribe: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.m)) {
         CardSurface {
             Column(Modifier.fillMaxWidth().padding(top = Space.s)) {
@@ -628,7 +628,7 @@ private fun FirstRule(onGoal: (WizardGoal) -> Unit, onBlank: () -> Unit) {
                     Modifier.padding(horizontal = Space.l, vertical = Space.s).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
-                StarterChoices(onGoal, onBlank)
+                StarterChoices(onGoal, onBlank, onDescribe)
             }
         }
     }

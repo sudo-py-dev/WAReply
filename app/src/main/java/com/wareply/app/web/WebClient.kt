@@ -9,6 +9,10 @@ internal object WebClient {
     private const val AI_READ_MS = 20_000
     private const val AI_TOTAL_MS = 30_000L
 
+    /** Writing a set of rules as JSON takes a model far longer than one chat reply. */
+    private const val DRAFT_READ_MS = 60_000
+    private const val DRAFT_TOTAL_MS = 90_000L
+
     private fun urlOf(text: String): URL? =
         try { URL(text.trim()) } catch (_: MalformedURLException) { null }
 
@@ -86,7 +90,7 @@ internal object WebClient {
 
     /**
      * Blocking call to the user's AI provider that keeps the body as it came, for answers that are
-     * JSON rather than a chat reply. Never throws.
+     * JSON rather than a chat reply, with the longer wait a whole set of rules needs. Never throws.
      */
     fun probeRaw(endpoint: String, key: String, body: String): RawAnswer {
         if (!AiReply.validKey(key)) return RawAnswer(null, null, invalidKey = true)
@@ -94,7 +98,7 @@ internal object WebClient {
         val target = urlOf(endpoint) ?: return RawAnswer(null, null)
         val result = HttpCore.exchange(
             target, body.toByteArray(Charsets.UTF_8), AiReply.headers(endpoint, key),
-            maxBytes = AiReply.MAX_RESPONSE_BYTES, readMs = AI_READ_MS, totalMs = AI_TOTAL_MS,
+            maxBytes = AiReply.MAX_RESPONSE_BYTES, readMs = DRAFT_READ_MS, totalMs = DRAFT_TOTAL_MS,
         )
         return RawAnswer(result.code, result.body?.let { HttpCore.decode(it, result.contentType) })
     }

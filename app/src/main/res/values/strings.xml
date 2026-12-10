@@ -535,19 +535,31 @@
     <string name="ai_test_answer">It answered, but WAReply could not read the answer.</string>
     <string name="draft_button">Create with AI</string>
     <string name="draft_title">Create a rule with AI</string>
+    <string name="draft_start">Describe it in your own words, and AI writes it</string>
     <string name="draft_intro">Describe the replies you want in your own words. Your AI provider turns them into rules, and you check them before anything is saved.</string>
     <string name="draft_using">Using %1$s · %2$s.</string>
     <string name="draft_privacy">Only your description is sent, and only to this provider.</string>
     <string name="draft_field">What should WAReply do?</string>
     <string name="draft_example">Example: “On weekdays after 18:00, answer that work is over. If someone sends “menu”, offer 1 for hours and 2 for the address.”</string>
+    <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">Create rules</string>
-    <string name="draft_working">Creating rules…</string>
-    <string name="draft_failed_read">The answer was not usable rules. Try again, or describe it differently.</string>
-    <string name="draft_failed_empty">The AI created no rules. Try a more specific description.</string>
-    <string name="draft_failed_problems">The rules did not pass the checks. Try again or describe it differently.</string>
+    <string name="draft_try_again">Try again</string>
+    <string name="draft_working">Creating rules… This can take up to a minute.</string>
+    <string name="draft_failed_offline">No answer in time. Check your internet connection, or choose a faster model.</string>
+    <string name="draft_failed_read">The AI could not write usable rules, even on a second try. Try again, or describe it more simply.</string>
+    <string name="draft_failed_empty">The AI created no rules, even on a second try. Try a more specific description.</string>
+    <string name="draft_failed_problems">The rules still had mistakes after a second try. Try again, or describe it more simply.</string>
+    <plurals name="draft_failed_too_many">
+        <item quantity="one">That would be more than %d rule. Remove some rules here, or delete rules first.</item>
+        <item quantity="other">That would be more than %d rules. Remove some rules here, or delete rules first.</item>
+    </plurals>
+    <plurals name="draft_review_title">
+        <item quantity="one">%d rule to check</item>
+        <item quantity="other">%d rules to check</item>
+    </plurals>
     <string name="draft_review_note">Nothing is saved yet. New rules start turned off: turn each one on when it looks right.</string>
     <string name="draft_discard">Discard</string>
-    <string name="draft_remove_rule">Remove this rule</string>
+    <string name="draft_remove_rule">Remove %1$s</string>
     <string name="draft_added">Rules added</string>
     <plurals name="draft_add">
         <item quantity="one">Add rule</item>
