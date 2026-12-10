@@ -61,7 +61,8 @@ object AiDraft {
             "kind: TEXT (default), ANY or FIRST_MESSAGE; for TEXT, trigger holds the keywords separated by commas (up to ${Rule.MAX_TRIGGER} chars). " +
             "matchType: EXACT, CONTAINS (default), STARTS_WITH, ENDS_WITH, WILDCARD (* matches any text, the whole message must fit), " +
             "SIMILAR (with similarity ${Rule.MIN_SIMILARITY}-${Rule.MAX_SIMILARITY}, default ${Rule.DEFAULT_SIMILARITY}) or " +
-            "REGEX (one Java regular expression; capture groups are usable in replies as {capture_1} to {capture_${Rule.MAX_CAPTURES}}). " +
+            "REGEX (one RE2 pattern: no lookaround and no backreferences; " +
+            "capture groups are usable in replies as {capture_1} to {capture_${Rule.MAX_CAPTURES}}). " +
             "replies: 1-${Rule.MAX_REPLIES} non-blank strings of at most ${Rule.MAX_REPLY} chars; replyMode ALL (default) or RANDOM. " +
             "Reply placeholders: {name}, {first_name}, {last_name}, {group}, {message}, {greeting}, {time}, {date}, {day}. " +
             "chats: DIRECT (default), GROUPS or ALL. only and ignore: arrays of chat names or +numbers. " +
@@ -97,7 +98,7 @@ object AiDraft {
             "a fixed shape with free parts (price of * for *): WILDCARD; " +
             "numbers, codes, dates, links or anything to repeat in the reply (order 12345): REGEX with a capture group, " +
             "used in the reply as {capture_1}. A REGEX runs on the original message: start it with (?i) to ignore capitals, " +
-            "accept both spellings of letters with marks, keep it short and never nest repeats such as (a+)+. " +
+            "accept both spellings of letters with marks, and keep it short. " +
             "Other keyword types ignore capitals, accents and Hebrew or Arabic vowel marks, so write each keyword once without them. " +
             "For an away or welcome message that answers whatever is sent, use kind ANY with a schedule, " +
             "or FIRST_MESSAGE for the first message of a chat, instead of keywords. " +
