@@ -6,9 +6,9 @@ package com.wareply.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.ChatEntry
@@ -385,33 +387,18 @@ private fun TimeWindow(
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                orderedDays(locale).forEach { day ->
-                    val on = day.value in window.days
-                    Surface(
-                        shape = CircleShape,
-                        color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
-                        contentColor = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                        border = if (on) null else BorderStroke(1.dp, colors.outline),
-                        modifier = Modifier.size(UiSize.touchTarget)
-                            .selectable(selected = on, role = Role.Checkbox) {
-                                onChange(window.copy(days = if (on) window.days - day.value else window.days + day.value))
-                            }
-                            .semantics { contentDescription = day.getDisplayName(TextStyle.FULL, locale) },
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(day.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
-                }
+            // All seven days on one row: each circle shrinks to fit a narrow screen instead of wrapping one day onto a line of its own.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val day = minOf(UiSize.touchTarget, (maxWidth - Space.xs * (DAYS_IN_WEEK - 1)) / DAYS_IN_WEEK)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { DayToggles(window, day, onChange) }
             }
             if (!allDay) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    TextButton(onClick = { onEdit(true) }, contentPadding = UiSize.buttonPadding) {
+                    FilledTonalButton(onClick = { onEdit(true) }, contentPadding = UiSize.buttonPadding, modifier = Modifier.weight(1f)) {
                         Text(formatMinute(window.start, locale), style = MaterialTheme.typography.titleMedium)
                     }
                     Text("–", style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { onEdit(false) }, contentPadding = UiSize.buttonPadding) {
+                    FilledTonalButton(onClick = { onEdit(false) }, contentPadding = UiSize.buttonPadding, modifier = Modifier.weight(1f)) {
                         Text(formatMinute(window.end, locale), style = MaterialTheme.typography.titleMedium)
                     }
                 }
@@ -419,6 +406,33 @@ private fun TimeWindow(
         }
     }
 }
+
+/** The days of the week as round toggles, [size] across, in the order the locale starts its week. */
+@Composable
+private fun DayToggles(window: Schedule, size: Dp, onChange: (Schedule) -> Unit) {
+    val locale = locale()
+    val colors = MaterialTheme.colorScheme
+    orderedDays(locale).forEach { day ->
+        val on = day.value in window.days
+        Surface(
+            shape = CircleShape,
+            color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
+            contentColor = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
+            border = if (on) null else BorderStroke(1.dp, colors.outline),
+            modifier = Modifier.size(size)
+                .selectable(selected = on, role = Role.Checkbox) {
+                    onChange(window.copy(days = if (on) window.days - day.value else window.days + day.value))
+                }
+                .semantics { contentDescription = day.getDisplayName(TextStyle.FULL, locale) },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(day.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+private const val DAYS_IN_WEEK = 7
 
 @Composable
 private fun PhoneStates(rule: Rule, change: ((Rule) -> Rule) -> Unit) {

@@ -151,6 +151,7 @@ internal fun ReplyStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule) 
                     placeholder = { Text(stringResource(R.string.reply_example)) },
                     // Starts as tall as every other field and grows with the text, up to a scrollable limit.
                     maxLines = 8,
+                    reply = true,
                     isError = RuleProblem.REPLY_REQUIRED in problems && reply.isBlank(),
                     supportingText = if (RuleProblem.REPLY_REQUIRED in problems && index == 0) {
                         { Text(stringResource(R.string.reply_required)) }

@@ -4,10 +4,13 @@ package com.wareply.app.ui
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -16,16 +19,18 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.wareply.app.R
 import com.wareply.app.rules.CLOSED_HOURS
 import com.wareply.app.rules.ContactFilter
@@ -52,6 +61,7 @@ import com.wareply.app.rules.WizardAnswers
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.rules.WizardStep
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import java.util.UUID
 
 /** Keeps the answers across rotation and process death. */
@@ -142,17 +152,52 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
 
     // The system back gesture steps back through the questions before it leaves the wizard.
     BackHandler(enabled = step != WizardStep.GOAL, onBack = ::back)
-    SubPage(stringResource(R.string.wizard_title), ::back, spacing = Space.l) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Text(
-                stringResource(R.string.wizard_progress, steps.indexOf(step) + 1, steps.size),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            LinearProgressIndicator(
-                progress = { (steps.indexOf(step) + 1f) / steps.size },
-                modifier = Modifier.fillMaxWidth(),
-            )
+    val last = step == WizardStep.REVIEW
+    // The step's buttons sit in a bar pinned at the bottom, so Next is in the same place on every step.
+    val bottomBar: (@Composable () -> Unit)? = if (step == WizardStep.GOAL) {
+        null
+    } else {
+        {
+            BottomStrip {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    val height = Modifier.weight(1f).heightIn(min = UiSize.touchTarget + Space.s)
+                    // The full editor opens one unsaved rule, so a menu's choices would be lost there; menus are edited after saving.
+                    if (last && rule != null && answers.goal != WizardGoal.MENU) {
+                        OutlinedButton(onClick = { vm.editWizardRule(rule) }, modifier = height) {
+                            Text(stringResource(R.string.wizard_edit_all), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            if (last) {
+                                rule?.let { vm.addRule(it, RuleWizard.followUps(answers, it.id) { UUID.randomUUID().toString() }) }
+                            } else {
+                                RuleWizard.next(answers.goal, step)?.let { step = it }
+                            }
+                        },
+                        enabled = RuleWizard.canContinue(step, answers),
+                        modifier = height,
+                    ) { Text(stringResource(if (last) R.string.wizard_save else R.string.wizard_next), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        }
+    }
+    SubPage(stringResource(R.string.wizard_title), ::back, spacing = Space.l, bottomBar = bottomBar) {
+        // The first question picks the kind of rule, which decides how many steps follow, so it shows no count.
+        if (step != WizardStep.GOAL) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                Text(
+                    stringResource(R.string.wizard_progress, steps.indexOf(step) + 1, steps.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                LinearProgressIndicator(
+                    progress = { (steps.indexOf(step) + 1f) / steps.size },
+                    modifier = Modifier.fillMaxWidth(),
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+            }
         }
         Text(
             stringResource(step.question()),
@@ -176,26 +221,6 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
 
             WizardStep.REVIEW -> rule?.let { ReviewStep(it, answers.options.size.takeIf { answers.goal == WizardGoal.MENU }) }
         }
-        if (step != WizardStep.GOAL) {
-            val last = step == WizardStep.REVIEW
-            Button(
-                onClick = {
-                    if (last) {
-                        rule?.let { vm.addRule(it, RuleWizard.followUps(answers, it.id) { UUID.randomUUID().toString() }) }
-                    } else {
-                        RuleWizard.next(answers.goal, step)?.let { step = it }
-                    }
-                },
-                enabled = RuleWizard.canContinue(step, answers),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(if (last) R.string.wizard_save else R.string.wizard_next)) }
-            // The full editor opens one unsaved rule, so a menu's choices would be lost there; menus are edited after saving.
-            if (last && rule != null && answers.goal != WizardGoal.MENU) {
-                TextButton(onClick = { vm.editWizardRule(rule) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.wizard_edit_all))
-                }
-            }
-        }
     }
 }
 
@@ -214,8 +239,8 @@ private fun WizardStep.question(): Int = when (this) {
 internal fun StarterChoices(onChoose: (WizardGoal) -> Unit, onBlank: () -> Unit, onDescribe: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         GoalChoices(onChoose)
-        SettingRow(Icons.Outlined.AutoAwesome, stringResource(R.string.draft_start), onClick = onDescribe, trailing = {})
-        SettingRow(Icons.Filled.Add, stringResource(R.string.start_blank), onClick = onBlank, trailing = {})
+        SettingRow(Icons.Outlined.AutoAwesome, stringResource(R.string.draft_start), stringResource(R.string.draft_start_desc), onClick = onDescribe)
+        SettingRow(Icons.Filled.Add, stringResource(R.string.start_blank), stringResource(R.string.start_blank_desc), onClick = onBlank)
     }
 }
 
@@ -273,20 +298,31 @@ private fun ReplyStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit)
         label = { Text(stringResource(R.string.wizard_reply_label)) },
         minLines = 3,
         maxLines = 8,
+        reply = true,
     )
 }
 
 @Composable
 private fun WhoStep(answers: WizardAnswers, onChange: (WizardAnswers) -> Unit) {
     // The step's question is the heading, so the card has no title repeating it.
-    SectionCard(null) { SenderChoices(answers.contacts) { onChange(answers.copy(contacts = it)) } }
-    CardSurface {
-        SettingRow(
-            Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_groups), stringResource(R.string.wizard_groups_hint),
-            onClick = { onChange(answers.copy(groups = !answers.groups)) },
-            stateDescription = stringResource(if (answers.groups) R.string.wizard_groups_on else R.string.wizard_groups_off),
-            trailing = { ChatSwitch(answers.groups) },
-        )
+    // The groups switch shares the card and its start edge with the choices above it.
+    SectionCard(null) {
+        SenderChoices(answers.contacts) { onChange(answers.copy(contacts = it)) }
+        HorizontalDivider(Modifier.padding(vertical = Space.xs), color = MaterialTheme.colorScheme.outlineVariant)
+        val groupsState = stringResource(if (answers.groups) R.string.wizard_groups_on else R.string.wizard_groups_off)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget)
+                .toggleable(value = answers.groups, role = Role.Switch) { onChange(answers.copy(groups = it)) }
+                .semantics { stateDescription = groupsState },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.m),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
+                Text(stringResource(R.string.wizard_groups), style = MaterialTheme.typography.bodyLarge)
+                Hint(stringResource(R.string.wizard_groups_hint))
+            }
+            ChatSwitch(answers.groups)
+        }
     }
 }
 
@@ -367,14 +403,18 @@ private fun ReviewStep(rule: Rule, options: Int?) {
                 TriggerKind.TEXT -> stringResource(R.string.wizard_review_text, rule.trigger)
             }
             SettingRow(Icons.Outlined.Info, trigger)
-            SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_review_reply), rule.replies.first())
+            // The reply as the person will see it: a sent chat bubble, as on the AI results page.
+            SettingRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wizard_review_reply))
+            Box(Modifier.padding(start = Space.l, end = Space.l, bottom = Space.s)) {
+                OutgoingBubble(formattedHighlighted(rule.replies.first(), ""))
+            }
             options?.let {
                 SettingRow(
                     Icons.Outlined.FormatListNumbered, stringResource(R.string.follow_ups),
                     pluralStringResource(R.plurals.follow_up_count, it, it),
                 )
             }
-            SettingRow(Icons.Outlined.NotificationsOff, stringResource(R.string.who), whoSummary(rule))
+            SettingRow(Icons.Outlined.Group, stringResource(R.string.who), whoSummary(rule))
             SettingRow(Icons.Outlined.AccessTime, stringResource(R.string.when_title), whenSummary(rule.schedule))
         }
     }
