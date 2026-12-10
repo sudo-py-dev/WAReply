@@ -573,7 +573,7 @@
         <item quantity="other">%d כללים לבדיקה</item>
     </plurals>
     <string name="draft_review_note">שום דבר עוד לא נשמר. כללים חדשים מתחילים כבויים: הדליקו כל אחד כשהוא נראה לכם נכון.</string>
-    <string name="draft_change">שינוי התיאור</string>
+    <string name="draft_change">עריכה</string>
     <string name="draft_remove_rule">הסרת %1$s</string>
     <string name="draft_added">הכללים נוספו</string>
     <plurals name="draft_add">

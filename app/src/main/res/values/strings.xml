@@ -557,7 +557,7 @@
         <item quantity="other">%d rules to check</item>
     </plurals>
     <string name="draft_review_note">Nothing is saved yet. New rules start turned off: turn each one on when it looks right.</string>
-    <string name="draft_change">Change description</string>
+    <string name="draft_change">Edit</string>
     <string name="draft_remove_rule">Remove %1$s</string>
     <string name="draft_added">Rules added</string>
     <plurals name="draft_add">
