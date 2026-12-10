@@ -34,8 +34,9 @@ connections, in every build:
 - **AI replies.** WAReply sends the incoming message and the rule's AI instructions to the
   AI endpoint you choose. It stores the API key in private app storage and sends it to that
   endpoint for authentication.
-- **Create a rule with AI.** WAReply sends only the description you type on that page to the
-  same AI endpoint, with the same key. No chats, contacts, messages or existing rules are sent.
+- **Create a rule with AI.** WAReply sends only the description you type on that page, with the
+  reply style and language you pick, to the same AI endpoint, with the same key. No chats,
+  contacts, messages or existing rules are sent.
 - **Google Sheets.** WAReply downloads the sheet from the link you enter and looks up the answer
   on your phone.
 - **Reply log webhook.** WAReply posts the incoming message, planned reply text, available sender
