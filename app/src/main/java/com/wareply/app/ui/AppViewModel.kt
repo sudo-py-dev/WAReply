@@ -453,11 +453,11 @@ class AppViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Asks the user's AI provider for rules that do what [description] says. One unusable answer
-     * is sent back for a single fix. The result waits for review; nothing is saved. A result that
-     * arrives after the user left the page is dropped.
+     * Asks the user's AI provider for rules that do what [description] says, in the tone and
+     * language of [style]. One unusable answer is sent back for a single fix. The result waits for
+     * review; nothing is saved. A result that arrives after the user left the page is dropped.
      */
-    fun generateDraft(description: String) {
+    fun generateDraft(description: String, style: AiDraft.Style = AiDraft.Style()) {
         val current = state.value
         if (current.draftCall == DraftCall.Running || current.pendingDraft != null || description.isBlank()) return
         val prefs = AppPrefs(getApplication<Application>())
@@ -468,7 +468,7 @@ class AppViewModel @JvmOverloads constructor(
         state.update { it.copy(draftCall = DraftCall.Running) }
         drafting = viewModelScope.launch {
             val outcome = withContext(io) {
-                AiDraft.generate(model, description, endpoint, existing) { body -> WebClient.probeRaw(endpoint, key, body) }
+                AiDraft.generate(model, description, endpoint, existing, style) { body -> WebClient.probeRaw(endpoint, key, body) }
             }
             state.update { s ->
                 if (Page.DRAFT !in s.screens) {
