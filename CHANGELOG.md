@@ -4,6 +4,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.3
+
 ### Added
 - A silent background status notification helps Android keep automatic replies running. Use the yellow-orange prompt on Home or Settings > Phone setup to allow WAReply to send it. The existing notification access and battery settings still matter.
 
