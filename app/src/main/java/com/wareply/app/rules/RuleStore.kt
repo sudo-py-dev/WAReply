@@ -31,6 +31,20 @@ class RuleStore internal constructor(
     /** The rules text still holds headers in the clear, as saved before headers were sealed. */
     private var plainHeaders = false
 
+    private var changeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    internal fun addChangeListener(onChange: () -> Unit) {
+        removeChangeListener()
+        changeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_ENABLED || key == KEY_RULES || key == null) onChange()
+        }.also(preferences::registerOnSharedPreferenceChangeListener)
+    }
+
+    internal fun removeChangeListener() {
+        changeListener?.let(preferences::unregisterOnSharedPreferenceChangeListener)
+        changeListener = null
+    }
+
     fun read(): RuleSettings = synchronized(LOCK) { readLocked() }
 
     private fun readLocked(): RuleSettings {

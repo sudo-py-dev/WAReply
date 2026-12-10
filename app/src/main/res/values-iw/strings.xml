@@ -820,6 +820,12 @@
     <string name="badge_delay">ממתין לפני מענה</string>
     <string name="badge_online">מענה מהרשת</string>
     <string name="badge_silent">שקט: לא שולח תשובה</string>
+    <string name="background_replies_title">תשובות ברקע</string>
+    <string name="background_replies_notification">עוזר להמשיך לשלוח תשובות אוטומטיות ברקע</string>
+    <string name="background_replies_allow">אפשרו את הודעת המצב של תשובות ברקע</string>
+    <string name="background_replies_info">התראה שקטה עוזרת ל-Android להמשיך להשיב ברקע.</string>
+    <string name="home_status_connecting">מתחבר להתראות…</string>
+    <string name="home_status_disconnected">החיבור להתראות נותק. הקישו כדי להתחבר מחדש.</string>
     <string name="home_status_ok">המענה האוטומטי פעיל</string>
     <string name="home_status_lost">הגישה להתראות אבדה, הקש לתיקון</string>
     <string name="home_status_off">האוטומציה כבויה</string>
