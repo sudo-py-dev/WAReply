@@ -48,6 +48,11 @@ android {
         buildConfig = true
         compose = true
     }
+    // Ship only the app's own languages (res/xml/app_locales.xml). Libraries bring strings for dozens
+    // more; without them, library texts fall back to English like the rest of the app.
+    androidResources {
+        localeFilters += listOf("en", "iw", "ar")
+    }
     // The in-app language picker needs every supported translation available offline.
     bundle {
         language { enableSplit = false }
