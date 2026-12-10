@@ -35,6 +35,10 @@ internal object Updates {
         private set
     var release by mutableStateOf<Release?>(null)
         private set
+
+    /** Percent downloaded, or null while the size is unknown. */
+    var progress by mutableStateOf<Int?>(null)
+        private set
     private var apk: File? = null
     private var returningFromInstallSettings = false
 
@@ -127,9 +131,10 @@ internal object Updates {
         val update = release ?: return
         if (!canInstall || busy) return
         apk = null
+        progress = null
         status = Status.DOWNLOADING
         try {
-            apk = GitHubUpdates.download(context.applicationContext, update)
+            apk = GitHubUpdates.download(context.applicationContext, update) { progress = it }
             status = Status.READY
         } catch (error: CancellationException) {
             status = Status.AVAILABLE

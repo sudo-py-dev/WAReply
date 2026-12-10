@@ -34,8 +34,8 @@ internal object GitHubUpdates {
     )
 
     suspend fun newest(installed: Version): Release? = withContext(Dispatchers.IO) {
-        val body = response("https://api.github.com/repos/$REPO/releases?per_page=20") {
-            it.readBoundedText(MAX_LIST_BYTES)
+        val body = response("https://api.github.com/repos/$REPO/releases?per_page=20") { input, _ ->
+            input.readBoundedText(MAX_LIST_BYTES)
         }
         Releases.newest(body, installed)
     }
@@ -43,8 +43,9 @@ internal object GitHubUpdates {
     private fun downloadUrl(release: Release, file: String) =
         "https://github.com/$REPO/releases/download/${release.tag}/$file"
 
-    suspend fun download(context: Context, release: Release): File = withContext(Dispatchers.IO) {
-        val line = response(downloadUrl(release, "${release.apkName}.sha256")) { it.readBoundedText(1024) }
+    /** [onProgress] gets whole percents as they change, or null while the size is unknown. */
+    suspend fun download(context: Context, release: Release, onProgress: (Int?) -> Unit): File = withContext(Dispatchers.IO) {
+        val line = response(downloadUrl(release, "${release.apkName}.sha256")) { input, _ -> input.readBoundedText(1024) }
         val expected = Releases.checksum(line, release.apkName) ?: throw IOException("Invalid release checksum")
 
         val directory = File(context.cacheDir, "updates")
@@ -53,10 +54,12 @@ internal object GitHubUpdates {
         val job = currentCoroutineContext()
         try {
             val digest = MessageDigest.getInstance("SHA-256")
-            response(downloadUrl(release, release.apkName)) { input ->
+            response(downloadUrl(release, release.apkName)) { input, size ->
                 temporary.outputStream().use { output ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                     var total = 0L
+                    var shown = Releases.percent(0, size)
+                    onProgress(shown)
                     while (true) {
                         job.ensureActive()
                         val count = input.read(buffer)
@@ -65,6 +68,11 @@ internal object GitHubUpdates {
                         if (total > MAX_APK_BYTES) throw IOException("APK exceeds download limit")
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
+                        val percent = Releases.percent(total, size)
+                        if (percent != shown) {
+                            shown = percent
+                            onProgress(percent)
+                        }
                     }
                 }
             }
@@ -87,7 +95,8 @@ internal object GitHubUpdates {
         }
     }
 
-    private fun <T> response(address: String, consume: (InputStream) -> T): T {
+    /** [consume] gets the body and its announced length, or -1 when the server sends none. */
+    private fun <T> response(address: String, consume: (InputStream, Long) -> T): T {
         var url = URL(address)
         repeat(5) {
             if (url.protocol != "https" || url.host !in allowedHosts) throw IOException("Unexpected update host")
@@ -98,7 +107,7 @@ internal object GitHubUpdates {
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             try {
                 when (val status = connection.responseCode) {
-                    200 -> return connection.inputStream.use(consume)
+                    200 -> return connection.inputStream.use { consume(it, connection.contentLengthLong) }
 
                     301, 302, 303, 307, 308 -> {
                         val location = connection.getHeaderField("Location") ?: throw IOException("Missing redirect")

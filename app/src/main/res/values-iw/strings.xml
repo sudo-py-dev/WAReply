@@ -323,6 +323,8 @@
     <string name="update_available">גרסה %1$s זמינה.</string>
     <string name="update_debug">גרסה %1$s זמינה. גרסאות בדיקה לא יכולות להתקין אותה.</string>
     <string name="update_downloading">מורידים את גרסה %1$s…</string>
+    <string name="update_whats_new">מה חדש</string>
+    <string name="update_downloading_percent">מורידים… %1$d%%</string>
     <string name="update_ready">גרסה %1$s הורדה ונבדקה.</string>
     <string name="update_failed">אין חיבור ל-GitHub. כדאי לבדוק את החיבור ולנסות שוב.</string>
     <string name="update_install">התקנה</string>

@@ -310,6 +310,8 @@
     <string name="update_available">Version %1$s is available.</string>
     <string name="update_debug">Version %1$s is available. Test builds can\'t install it.</string>
     <string name="update_downloading">Downloading version %1$s…</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_downloading_percent">Downloading… %1$d%%</string>
     <string name="update_ready">Version %1$s is downloaded and checked.</string>
     <string name="update_failed">Couldn\'t reach GitHub. Check your connection and try again.</string>
     <string name="update_install">Install</string>
