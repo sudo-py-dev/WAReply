@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.wareply.app.secret.KeystoreSecrets
 import com.wareply.app.secret.Secrets
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -16,7 +18,7 @@ data class RuleSettings(val rules: List<Rule> = emptyList(), val enabled: Boolea
 
 /**
  * Web headers often hold a server token, so they are never part of the rules text: they are sealed with [secrets] under their
- * own key, like the AI key. When nothing can be sealed they are not stored at all, never in the clear.
+ * own key, like the AI key. A rules write that cannot preserve the headers is refused.
  */
 class RuleStore internal constructor(
     private val preferences: SharedPreferences,
@@ -30,6 +32,7 @@ class RuleStore internal constructor(
 
     /** The rules text still holds headers in the clear, as saved before headers were sealed. */
     private var plainHeaders = false
+    private var headersUnavailable = false
 
     private var changeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
@@ -47,10 +50,18 @@ class RuleStore internal constructor(
 
     fun read(): RuleSettings = synchronized(LOCK) { readLocked() }
 
+    internal fun snapshot(): Pair<RuleSettings, Long> = synchronized(LOCK) {
+        readLocked() to revision.value
+    }
+
+    internal fun isCurrent(savedRevision: Long): Boolean = synchronized(LOCK) {
+        revision.value == savedRevision
+    }
+
     private fun readLocked(): RuleSettings {
         val source = preferences.getString(KEY_RULES, null)
         val sealed = preferences.getString(KEY_HEADERS, null)
-        if (source != cachedSource || sealed != cachedSealed) load(source, sealed)
+        if (source != cachedSource || sealed != cachedSealed || headersUnavailable) load(source, sealed)
         if (!preferences.getBoolean(KEY_WHO_REVIEWED, false)) reviewWhoOnce()
         if (plainHeaders) sealHeadersOnce()
         return RuleSettings(cached.rules, preferences.getBoolean(KEY_ENABLED, false) && cached.rules.isNotEmpty())
@@ -59,8 +70,9 @@ class RuleStore internal constructor(
     private fun load(source: String?, sealed: String?) {
         val decoded = source?.let(::decodeStored) ?: Decoded(emptyList(), lost = false)
         plainHeaders = decoded.rules.any { it.webHeaders.isNotEmpty() }
-        val opened = sealed?.let(secrets::open)?.let(::decodeHeaders).orEmpty()
-        cached = decoded.copy(rules = withHeaders(decoded.rules, opened))
+        val opened = sealed?.let(secrets::open)?.let(::decodeHeaders)
+        headersUnavailable = sealed != null && opened == null
+        cached = decoded.copy(rules = withHeaders(decoded.rules, opened.orEmpty()))
         cachedSource = source
         cachedSealed = sealed
     }
@@ -68,9 +80,10 @@ class RuleStore internal constructor(
     private fun reload() = load(preferences.getString(KEY_RULES, null), preferences.getString(KEY_HEADERS, null))
 
     /** [editor] with [rules] written: the rules text without headers, and the headers sealed under their own key. */
-    private fun putRules(editor: SharedPreferences.Editor, rules: List<Rule>): SharedPreferences.Editor {
+    private fun putRules(editor: SharedPreferences.Editor, rules: List<Rule>): SharedPreferences.Editor? {
+        if (headersUnavailable) return null
         val headers = headersOf(rules)
-        val sealed = if (headers.isEmpty()) null else secrets.seal(json.encodeToString(HEADER_MAP, headers))
+        val sealed = if (headers.isEmpty()) null else secrets.seal(json.encodeToString(HEADER_MAP, headers)) ?: return null
         editor.putString(KEY_RULES, encode(rules.map { it.copy(webHeaders = "") }))
         return if (sealed == null) editor.remove(KEY_HEADERS) else editor.putString(KEY_HEADERS, sealed)
     }
@@ -83,7 +96,7 @@ class RuleStore internal constructor(
     @SuppressLint("UseKtx", "ApplySharedPref")
     private fun sealHeadersOnce() {
         if (cached.lost) return
-        if (putRules(preferences.edit(), cached.rules).commit()) reload()
+        if (putRules(preferences.edit(), cached.rules)?.commit() == true) reload()
     }
 
     /**
@@ -99,7 +112,7 @@ class RuleStore internal constructor(
             return
         }
         if (cached.lost) return
-        if (putRules(preferences.edit(), marked).putBoolean(KEY_WHO_REVIEWED, true).commit()) reload()
+        if (putRules(preferences.edit(), marked)?.putBoolean(KEY_WHO_REVIEWED, true)?.commit() == true) reload()
     }
 
     /**
@@ -116,27 +129,30 @@ class RuleStore internal constructor(
         settings.takeIf(::saveLocked)
     }
 
-    fun setEnabled(enabled: Boolean): RuleSettings? = synchronized(LOCK) {
-        val current = readLocked()
-        current.copy(enabled = enabled && current.rules.isNotEmpty()).takeIf(::saveLocked)
-    }
+    fun setEnabled(enabled: Boolean): RuleSettings? = updateEnabled { enabled }
 
-    /**
-     * Reads the settings, changes them and writes them back as one step, so another writer in the
-     * app (the screens, an automation command) cannot slip in between and be overwritten.
-     */
-    fun update(change: (RuleSettings) -> RuleSettings): Boolean = synchronized(LOCK) { saveLocked(change(readLocked())) }
+    @SuppressLint("UseKtx", "ApplySharedPref")
+    internal fun updateEnabled(change: (Boolean) -> Boolean): RuleSettings? = synchronized(LOCK) {
+        val current = readLocked()
+        val enabled = change(current.enabled) && current.rules.isNotEmpty()
+        val saved = preferences.edit().putBoolean(KEY_ENABLED, enabled).commit()
+        if (readLocked().enabled != current.enabled) revision.value++
+        current.copy(enabled = enabled).takeIf { saved }
+    }
 
     // commit() on purpose: the caller needs to know whether the write landed, which the KTX edit hides.
     @SuppressLint("UseKtx")
     private fun saveLocked(settings: RuleSettings): Boolean {
-        readLocked()
+        val previous = readLocked()
         val editor = preferences.edit()
         toKeep(cachedSource, cached, alreadyKept = preferences.contains(KEY_KEPT))?.let { editor.putString(KEY_KEPT, it) }
-        return putRules(editor, settings.rules)
+        val saved = (putRules(editor, settings.rules) ?: return false)
             .putBoolean(KEY_ENABLED, settings.enabled)
             .remove(LEGACY_RULES)
             .commit()
+        // A failed disk commit can still change the in-memory preferences used by the listener.
+        if (readLocked() != previous) revision.value++
+        return saved
     }
 
     /** The rules that loaded, and whether anything stored was left out. */
@@ -145,6 +161,8 @@ class RuleStore internal constructor(
     companion object {
         /** One lock for every RuleStore, because each screen and receiver makes its own. */
         private val LOCK = Any()
+        private val revision = MutableStateFlow(0L)
+        internal val changes = revision.asStateFlow()
 
         /**
          * The stored text to set aside before a save replaces it: only when part of it never
@@ -173,13 +191,13 @@ class RuleStore internal constructor(
                 headers[rule.id]?.let { rule.copy(webHeaders = text(it, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true)) } ?: rule
             }
 
-        private fun decodeHeaders(opened: String): Map<String, String> =
+        private fun decodeHeaders(opened: String): Map<String, String>? =
             try {
                 json.decodeFromString(HEADER_MAP, opened)
             } catch (_: SerializationException) {
-                emptyMap()
+                null
             } catch (_: IllegalArgumentException) {
-                emptyMap()
+                null
             }
 
         private val json = Json {

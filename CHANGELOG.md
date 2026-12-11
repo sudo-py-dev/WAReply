@@ -4,6 +4,13 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Pending replies honor STOP and changes to reply rules. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
+- Follow-up and pause timers start when a reply is sent. Rules set to replace waiting replies can now cancel the older reply.
+- Rule saves preserve web credentials if encrypted storage is unavailable. The automation switch updates on screen when another app changes it.
+- Online replies time out while connecting, uploading, or waiting for a server response.
+
 ### Changed
 - The AI model list moved into the model field itself: its arrow opens the models your key can use, typing narrows the list, and the last item enters a model name manually. The list is remembered for an hour and shows at once while a fresh one downloads; a failed lookup keeps the older list.
 - Google Sheets setup is clearer. The link field says when the link is missing or is not a Google Sheets publish or export link, and such a link can no longer be saved. A Test button reads the sheet and says whether it can be reached and holds keyword and reply rows (columns A and B). Picking Google Sheets makes the rule answer any message, so the sheet's keywords do the matching. A refresh that cannot read the sheet, or finds no keyword rows in it, keeps the last good version; the reply log marks those replies, the Doesn't work? check reports the sheet, and when there is no good version yet the rule's written replies are sent and marked as a fallback.

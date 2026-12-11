@@ -242,19 +242,20 @@ class AppViewModel @JvmOverloads constructor(
 
     init {
         viewModelScope.launch {
-            val settings = withContext(io) { store.read() }
-            saves.reload(settings)
-            state.update { it.copy(loaded = true, settings = settings) }
+            RuleStore.changes.collect { reloadSettings() }
         }
         refreshStats()
     }
 
     /** Reads the saved rules again, for changes made outside the screens (automation broadcasts). */
     fun refresh() {
-        viewModelScope.launch {
-            val settings = writes.withLock { withContext(io) { store.read() } }
-            if (!state.value.loaded || !saves.reload(settings)) return@launch
-            state.update { it.copy(settings = settings) }
+        viewModelScope.launch { reloadSettings() }
+    }
+
+    private suspend fun reloadSettings() {
+        writes.withLock {
+            val settings = withContext(io) { store.read() }
+            if (saves.reload(settings)) state.update { it.copy(loaded = true, settings = settings) }
         }
     }
 
@@ -272,23 +273,24 @@ class AppViewModel @JvmOverloads constructor(
         saves.start()
         state.update { it.copy(settings = settings, saving = true) }
         viewModelScope.launch {
-            val committed = writes.withLock {
-                withContext(io) {
+            writes.withLock {
+                val committed = withContext(io) {
                     if (changeEnabled) store.setEnabled(settings.enabled) else store.saveRules(settings.rules)
                 }
-            }
-            val rollback = saves.finish(committed ?: settings, committed != null)
-            state.update {
-                if (committed != null) {
-                    after(
-                        it.copy(
-                            settings = if (saves.saving) it.settings else committed,
-                            saving = saves.saving,
-                            notice = success,
-                        ),
-                    )
-                } else {
-                    it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
+                val rollback = saves.finish(committed ?: settings, committed != null)
+                state.update {
+                    if (committed != null) {
+                        after(
+                            it.copy(
+                                loaded = true,
+                                settings = if (saves.saving) it.settings else committed,
+                                saving = saves.saving,
+                                notice = success,
+                            ),
+                        )
+                    } else {
+                        it.copy(settings = rollback ?: it.settings, saving = saves.saving, notice = Notice.SAVE_FAILED)
+                    }
                 }
             }
         }

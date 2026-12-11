@@ -35,6 +35,7 @@ class PendingHistoryTest {
     @Test fun nothingIsStoredUntilTheReplyIsSent() {
         val id = history.hold("r1", "d:dana", now, once = false)
         assertTrue(saved.isEmpty())
+        now += 300_000L
         history.commit(id)
         assertEquals(listOf(listOf<Any>("r1", "d:dana", now, false)), saved)
         history.commit(id)

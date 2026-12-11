@@ -16,6 +16,31 @@ import androidx.core.app.NotificationManagerCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.R
 
+/** The notification receiver and timer compete for the same entry. Only the first claim wins. */
+internal class PendingReplyQueue<T>(private val firstId: Int) {
+    private val entries = LinkedHashMap<Int, T>()
+    private var nextId = firstId
+
+    @Synchronized
+    fun add(entry: (Int) -> T): Pair<Int, T> {
+        val id = nextId
+        nextId = if (id == Int.MAX_VALUE) firstId else id + 1
+        val value = entry(id)
+        entries[id] = value
+        return id to value
+    }
+
+    @Synchronized
+    fun peek(id: Int): T? = entries[id]
+
+    @Synchronized
+    fun take(id: Int): T? = entries.remove(id)
+
+    @Synchronized
+    fun takeMatching(matches: (T) -> Boolean): List<Pair<Int, T>> =
+        entries.filterValues(matches).toList().onEach { (id, _) -> entries.remove(id) }
+}
+
 object PendingReplies {
     private const val CHANNEL = "pending_replies"
     private const val ACTION_SEND_NOW = "com.wareply.app.action.SEND_NOW"
@@ -28,8 +53,7 @@ object PendingReplies {
 
     private class Entry(val chatKey: String, val handler: Handler, val token: Any, val run: Runnable, val onDrop: () -> Unit)
 
-    private val entries = LinkedHashMap<Int, Entry>()
-    private var nextId = FIRST_ID
+    private val entries = PendingReplyQueue<Entry>(FIRST_ID)
 
     fun alertsAvailable(context: Context): Boolean {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
@@ -80,36 +104,30 @@ object PendingReplies {
             return
         }
         val app = context.applicationContext
-        val id: Int
-        val runnable: Runnable
-        synchronized(entries) {
-            id = nextId
-            nextId = if (nextId == Int.MAX_VALUE) FIRST_ID else nextId + 1
-            runnable = Runnable {
-                if (take(id) != null) {
+        val (id, entry) = entries.add { id ->
+            val runnable = Runnable {
+                if (entries.take(id) != null) {
                     dismiss(app, id)
                     send()
                 }
             }
-            entries[id] = Entry(chatKey, handler, token, runnable, onDrop)
+            Entry(chatKey, handler, token, runnable, onDrop)
         }
-        if (!handler.postDelayed(runnable, token, delayMillis)) {
-            take(id)?.onDrop?.invoke()
+        if (!handler.postDelayed(entry.run, token, delayMillis)) {
+            entries.take(id)?.onDrop?.invoke()
             return
         }
         StayAwake.forAtLeast(app, delayMillis)
         if (AppPrefs(app).pendingNotifications) {
             show(app, id, chatLabel, preview, delayMillis)
             // A cancel or clear that ran before the notification was published could not remove it.
-            if (synchronized(entries) { id !in entries }) dismiss(app, id)
+            if (entries.peek(id) == null) dismiss(app, id)
         }
     }
 
     /** Drops every reply still waiting for [chatKey]. */
     fun cancelChat(context: Context, chatKey: String) {
-        val dropped = synchronized(entries) {
-            entries.filterValues { it.chatKey == chatKey }.keys.toList().mapNotNull { id -> take(id)?.let { id to it } }
-        }
+        val dropped = entries.takeMatching { it.chatKey == chatKey }
         dropped.forEach { (id, entry) ->
             entry.handler.removeCallbacks(entry.run, entry.token)
             entry.onDrop()
@@ -119,9 +137,7 @@ object PendingReplies {
 
     /** Forgets every waiting reply, for example when Android disconnects the listener. */
     fun clear(context: Context, handler: Handler) {
-        val dropped = synchronized(entries) {
-            entries.filterValues { it.handler === handler }.keys.mapNotNull { id -> take(id)?.let { id to it } }
-        }
+        val dropped = entries.takeMatching { it.handler === handler }
         dropped.forEach { (id, entry) ->
             entry.handler.removeCallbacks(entry.run, entry.token)
             entry.onDrop()
@@ -131,23 +147,21 @@ object PendingReplies {
     }
 
     internal fun cancel(context: Context, id: Int) {
-        take(id)?.let {
+        entries.take(id)?.let {
             it.handler.removeCallbacks(it.run, it.token)
-            it.onDrop()
+            // Reservations belong to the listener worker, including when a receiver cancels.
+            it.handler.post { it.onDrop() }
         }
         dismiss(context.applicationContext, id)
     }
 
     internal fun sendNow(context: Context, id: Int) {
-        val entry = synchronized(entries) { entries[id] } ?: return dismiss(context.applicationContext, id)
+        val entry = entries.peek(id) ?: return dismiss(context.applicationContext, id)
         entry.handler.removeCallbacks(entry.run, entry.token)
         if (!entry.handler.postAtTime(entry.run, entry.token, android.os.SystemClock.uptimeMillis())) {
-            take(id)?.onDrop?.invoke()
             dismiss(context.applicationContext, id)
         }
     }
-
-    private fun take(id: Int): Entry? = synchronized(entries) { entries.remove(id) }
 
     private fun show(context: Context, id: Int, chatLabel: String, preview: String, delayMillis: Long) {
         if (!alertsAvailable(context)) return

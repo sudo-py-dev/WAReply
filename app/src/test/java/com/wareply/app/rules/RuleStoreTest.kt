@@ -15,6 +15,25 @@ class RuleStoreTest {
     )
     private val stored = RuleStore.encode(rules)
 
+    @Test fun `an automation write updates other readers and invalidates queued work even after re-enabling`() {
+        val preferences = FakePreferences()
+        val ui = RuleStore(preferences)
+        val automation = RuleStore(preferences)
+        ui.saveRules(rules)
+        ui.setEnabled(true)
+        val (before, revision) = ui.snapshot()
+        assertTrue(before.enabled)
+
+        automation.updateEnabled { !it }
+        assertFalse(ui.read().enabled)
+        assertFalse(ui.isCurrent(revision))
+        automation.updateEnabled { !it }
+
+        assertEquals(before, ui.read())
+        assertFalse(ui.isCurrent(revision))
+        assertEquals(ui.snapshot().second, RuleStore.changes.value)
+    }
+
     @Test
     fun savedRulesLoadWholeAndNeedNoCopy() {
         val decoded = RuleStore.decodeStored(stored)

@@ -11,24 +11,37 @@ class ReplyGuard {
 
     private val lastSent = LinkedHashMap<String, Long>()
     private val sends = ArrayDeque<Long>()
-    private val inFlight = LinkedHashSet<String>()
+    class Ticket internal constructor(internal val chat: String, internal val onCancel: () -> Unit) {
+        @Volatile var cancelled = false
+            internal set
+    }
+
+    private val inFlight = LinkedHashMap<String, Ticket>()
+    private val multipart = mutableSetOf<Ticket>()
 
     /** Whether a reply to [chat] may start now. [now] is a monotonic clock in milliseconds. */
-    fun check(chat: String, now: Long, limits: LoopLimits): Result {
-        if (chat in inFlight) return Result.COOLDOWN
+    fun check(chat: String, now: Long, limits: LoopLimits, replace: Boolean = false): Result {
+        val waiting = chat in inFlight
+        if (waiting && !replace) return Result.COOLDOWN
         if (lastSent[chat]?.let { now - it < limits.cooldownMs } == true) return Result.COOLDOWN
         while (sends.isNotEmpty() && now - sends.first() > RATE_WINDOW_MS) sends.removeFirst()
-        return if (sends.size + inFlight.size < limits.perMinute) Result.OK else Result.RATE_LIMIT
+        val reserved = inFlight.size - if (waiting) 1 else 0
+        return if (sends.size + reserved < limits.perMinute) Result.OK else Result.RATE_LIMIT
     }
 
     /** A reply to [chat] was chosen and is waiting to be sent. */
-    fun begin(chat: String) {
-        inFlight.add(chat)
+    fun begin(chat: String, onCancel: () -> Unit = {}): Ticket {
+        inFlight[chat]?.let(::dropped)
+        val ticket = Ticket(chat, onCancel)
+        inFlight[chat] = ticket
+        return ticket
     }
 
     /** The reply to [chat] was handed to the chat app. Starts the pause and counts toward the per-minute cap. */
-    fun sent(chat: String, now: Long) {
-        inFlight.remove(chat)
+    fun sent(ticket: Ticket, now: Long, hasMore: Boolean = false) {
+        val chat = ticket.chat
+        if (!inFlight.remove(chat, ticket)) return
+        if (hasMore) multipart.add(ticket)
         lastSent.remove(chat)
         lastSent[chat] = now
         if (lastSent.size > MAX_CHATS) lastSent.keys.firstOrNull()?.let(lastSent::remove)
@@ -36,13 +49,25 @@ class ReplyGuard {
     }
 
     /** The reply to [chat] was dropped before it was sent. */
-    fun dropped(chat: String) {
-        inFlight.remove(chat)
+    fun dropped(ticket: Ticket) {
+        if (ticket.cancelled) return
+        ticket.cancelled = true
+        inFlight.remove(ticket.chat, ticket)
+        multipart.remove(ticket)
+        ticket.onCancel()
+    }
+
+    fun hasWaiting(chat: String): Boolean = chat in inFlight
+
+    fun cancelChat(chat: String) {
+        inFlight[chat]?.let(::dropped)
+        multipart.filter { it.chat == chat }.forEach(::dropped)
     }
 
     /** Forgets every waiting reply, for when the listener disconnects and its waiting replies are dropped. */
     fun clearInFlight() {
-        inFlight.clear()
+        inFlight.values.toList().forEach(::dropped)
+        multipart.toList().forEach(::dropped)
     }
 
     companion object {
