@@ -4,7 +4,7 @@ buildscript {
     dependencies {
         constraints {
             classpath("org.bouncycastle:bcprov-jdk18on:1.85") { because("security fixes") }
-            classpath("org.bouncycastle:bcpkix-jdk18on:1.84") { because("security fixes") }
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.87") { because("security fixes") }
             classpath("org.bitbucket.b_c:jose4j:0.9.6") { because("security fixes") }
             classpath("org.jdom:jdom2:2.0.6.1") { because("security fixes") }
             classpath("com.google.guava:guava:33.7.2-android") { because("security fixes") }
