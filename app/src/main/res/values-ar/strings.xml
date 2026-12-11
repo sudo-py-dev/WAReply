@@ -542,7 +542,14 @@
     <string name="sheet_reply_bad">استخدم رابط نشر أو تصدير من جداول Google.</string>
     <string name="sheet_required">ألصق رابط جدول Google لاستخدام نوع الرد هذا.</string>
     <string name="sheet_matches_info">يرد هذا الشرط على كل رسالة. الكلمات المفتاحية في العمود A هي التي تحدد الرد.</string>
-    <string name="sheet_test_ok">الجدول يعمل. تم العثور على %1$d صفوف كلمات مفتاحية.</string>
+    <plurals name="sheet_test_ok">
+        <item quantity="zero">الجدول يعمل. لم يتم العثور على صفوف كلمات مفتاحية.</item>
+        <item quantity="one">الجدول يعمل. تم العثور على صف كلمة مفتاحية واحد.</item>
+        <item quantity="two">الجدول يعمل. تم العثور على صفّي كلمات مفتاحية.</item>
+        <item quantity="few">الجدول يعمل. تم العثور على %1$d صفوف كلمات مفتاحية.</item>
+        <item quantity="many">الجدول يعمل. تم العثور على %1$d صفاً من الكلمات المفتاحية.</item>
+        <item quantity="other">الجدول يعمل. تم العثور على %1$d صفوف كلمات مفتاحية.</item>
+    </plurals>
     <string name="sheet_test_unreachable">تعذرت قراءة الجدول. تحقق من الرابط ومن أن الجدول منشور على الويب.</string>
     <string name="sheet_test_no_rows">تم تنزيل الجدول، لكن لم يتم العثور على صفوف كلمات مفتاحية. ضع الكلمات المفتاحية في العمود A والردود في العمود B.</string>
     <string name="ai_section">ردود الذكاء الاصطناعي</string>

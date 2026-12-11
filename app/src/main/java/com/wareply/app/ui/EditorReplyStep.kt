@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -445,7 +446,7 @@ private fun SheetSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit, onIn
                 )
                 Text(
                     when (result.check) {
-                        SheetReply.SheetCheck.OK -> stringResource(R.string.sheet_test_ok, result.rows)
+                        SheetReply.SheetCheck.OK -> pluralStringResource(R.plurals.sheet_test_ok, result.rows, result.rows)
                         SheetReply.SheetCheck.BAD_LINK -> stringResource(R.string.sheet_reply_bad)
                         SheetReply.SheetCheck.UNREACHABLE -> stringResource(R.string.sheet_test_unreachable)
                         SheetReply.SheetCheck.NO_ROWS -> stringResource(R.string.sheet_test_no_rows)

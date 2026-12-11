@@ -490,7 +490,10 @@
     <string name="sheet_reply_bad">Use a Google Sheets publish or export link.</string>
     <string name="sheet_required">Paste the link to your Google Sheet to use this reply type.</string>
     <string name="sheet_matches_info">This rule answers every message. The keywords in column A decide the reply.</string>
-    <string name="sheet_test_ok">The sheet works. %1$d keyword rows found.</string>
+    <plurals name="sheet_test_ok">
+        <item quantity="one">The sheet works. %1$d keyword row found.</item>
+        <item quantity="other">The sheet works. %1$d keyword rows found.</item>
+    </plurals>
     <string name="sheet_test_unreachable">The sheet could not be read. Check the link and that the sheet is published to the web.</string>
     <string name="sheet_test_no_rows">The sheet downloaded, but no keyword rows were found. Put keywords in column A and replies in column B.</string>
     <string name="ai_section">AI replies</string>
