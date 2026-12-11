@@ -96,6 +96,13 @@ fun AiSettingsScreen(vm: AppViewModel) {
     var endpoint by remember { mutableStateOf(prefs.aiEndpoint) }
     var provider by remember { mutableStateOf(AiProvider.detect(prefs.aiEndpoint)) }
     var showKey by remember { mutableStateOf(false) }
+    var logUrl by remember { mutableStateOf(prefs.logUrl) }
+    var hasSavedEdit by remember { mutableStateOf(false) }
+    var keySaved by remember { mutableStateOf(true) }
+    val badEndpoint = provider == AiProvider.CUSTOM && !WebReply.validUrl(endpoint)
+    val badLog = logUrl.isNotBlank() && !WebReply.validUrl(logUrl)
+    // The key field reaches preferences through snapshotFlow, so it can be one edit ahead.
+    val showSaved = hasSavedEdit && keySaved && keyState.text.toString() == key && !badEndpoint && !badLog
     var info by remember { mutableStateOf<InfoTopic?>(null) }
     var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
     val worker = remember { SafeWorker() }
@@ -137,12 +144,33 @@ fun AiSettingsScreen(vm: AppViewModel) {
         snapshotFlow { keyState.text.toString() }.collect { text ->
             if (text != key) {
                 key = text
-                prefs.aiKey = text
+                keySaved = prefs.saveAiKey(text)
+                if (keySaved) hasSavedEdit = true
                 test = AiTest.Idle
             }
         }
     }
-    SubPage(stringResource(R.string.ai_title), vm::back) {
+    SubPage(
+        stringResource(R.string.ai_title),
+        vm::back,
+        actions = {
+            if (showSaved) {
+                Row(
+                    Modifier.padding(end = Space.m).semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                ) {
+                    Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(UiSize.iconS),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(stringResource(R.string.ai_settings_saved), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        },
+    ) {
         SectionCard(stringResource(R.string.ai_how_title)) {
             InfoRow(Icons.Outlined.Hub, stringResource(R.string.ai_how_provider))
             InfoRow(Icons.Outlined.Key, stringResource(R.string.ai_how_key))
@@ -152,11 +180,16 @@ fun AiSettingsScreen(vm: AppViewModel) {
         ProviderPicker(provider) { choice ->
             provider = choice
             test = AiTest.Idle
-            if (choice != AiProvider.CUSTOM) {
+            if (choice == AiProvider.CUSTOM) {
+                // Other opens the address field; it does not save a provider by itself.
+                hasSavedEdit = false
+            } else {
                 endpoint = choice.endpoint
                 prefs.aiEndpoint = choice.endpoint
                 // A key is kept only for the host it was entered for.
                 key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
+                keySaved = true
+                hasSavedEdit = true
                 if (choice.model.isNotEmpty()) {
                     model = choice.model
                     prefs.aiModel = choice.model
@@ -185,15 +218,22 @@ fun AiSettingsScreen(vm: AppViewModel) {
             textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
+        val saveModel: (String) -> Unit = {
+            if (it.length <= AiReply.MAX_MODEL) {
+                model = it
+                prefs.aiModel = it
+                hasSavedEdit = true
+                test = AiTest.Idle
+            }
+        }
         ModelField(
             model = model,
             lookup = lookup,
-            onType = { if (it.length <= AiReply.MAX_MODEL) { model = it; prefs.aiModel = it; test = AiTest.Idle } },
-            onPick = { model = it; prefs.aiModel = it; test = AiTest.Idle },
+            onType = saveModel,
+            onPick = saveModel,
             onInfo = { info = InfoTopic.AI_MODEL },
         )
         if (provider == AiProvider.CUSTOM) {
-            val bad = !WebReply.validUrl(endpoint)
             ChatTextField(
                 value = endpoint,
                 onValueChange = {
@@ -201,8 +241,10 @@ fun AiSettingsScreen(vm: AppViewModel) {
                         endpoint = it
                         test = AiTest.Idle
                         if (WebReply.validUrl(it)) {
-                            prefs.aiEndpoint = it; key =
-                                prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
+                            prefs.aiEndpoint = it
+                            key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
+                            keySaved = true
+                            hasSavedEdit = true
                         }
                     }
                 },
@@ -211,8 +253,8 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
                 placeholder = { Text("https://") },
                 singleLine = true,
-                isError = bad,
-                supportingText = { Text(stringResource(if (bad) R.string.web_reply_bad else R.string.ai_endpoint_hint)) },
+                isError = badEndpoint,
+                supportingText = { Text(stringResource(if (badEndpoint) R.string.web_reply_bad else R.string.ai_endpoint_hint)) },
             )
         }
         val canTest = key.isNotBlank() && model.isNotBlank() && WebReply.validUrl(endpoint) && test != AiTest.Running
@@ -259,17 +301,18 @@ fun AiSettingsScreen(vm: AppViewModel) {
             }
         }
 
-        var logUrl by remember { mutableStateOf(prefs.logUrl) }
         SectionHeader(stringResource(R.string.log_webhook_title))
         Hint(stringResource(R.string.log_webhook_info))
-        val badLog = logUrl.isNotBlank() && !WebReply.validUrl(logUrl)
         ChatTextField(
             value = logUrl,
             onValueChange = { text ->
                 if (text.length <= WebReply.MAX_URL) {
                     logUrl = text
                     // Save only a usable address, or clear it, so a half-typed one is never used.
-                    if (text.isBlank() || WebReply.validUrl(text)) prefs.logUrl = text
+                    if (text.isBlank() || WebReply.validUrl(text)) {
+                        prefs.logUrl = text
+                        hasSavedEdit = true
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth(),

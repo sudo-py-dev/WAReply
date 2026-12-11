@@ -174,7 +174,7 @@ class AppPrefs(context: Context) {
         AiConfig(aiEndpoint, aiKey, aiModel)
     }
 
-    var aiKey: String
+    val aiKey: String
         get() = synchronized(aiLock) {
             val key = KeystoreKey.get()
             val sealed = preferences.getString(AI_KEY_SEALED, null)
@@ -195,20 +195,23 @@ class AppPrefs(context: Context) {
                 ?: AiKeyBinding.hostOf(aiEndpoint).also { preferences.edit { putString(AI_KEY_HOST, it) } }
             if (AiKeyBinding.usable(bound, aiEndpoint)) plain else ""
         }
-        set(value) = synchronized(aiLock) {
-            val plain = value.trim().take(AiReply.MAX_KEY)
-            val sealed = if (plain.isEmpty()) null else KeystoreKey.get()?.let { SecretBox.seal(it, plain) }
-            preferences.edit {
-                remove(AI_KEY)
-                if (sealed == null) {
-                    remove(AI_KEY_SEALED)
-                    remove(AI_KEY_HOST)
-                } else {
-                    putString(AI_KEY_SEALED, sealed)
-                    putString(AI_KEY_HOST, AiKeyBinding.originKey(aiEndpoint))
-                }
+
+    /** Whether the key was cleared or could be sealed and saved. Never stores the key in the clear. */
+    internal fun saveAiKey(value: String): Boolean = synchronized(aiLock) {
+        val plain = value.trim().take(AiReply.MAX_KEY)
+        val sealed = if (plain.isEmpty()) null else KeystoreKey.get()?.let { SecretBox.seal(it, plain) }
+        preferences.edit {
+            remove(AI_KEY)
+            if (sealed == null) {
+                remove(AI_KEY_SEALED)
+                remove(AI_KEY_HOST)
+            } else {
+                putString(AI_KEY_SEALED, sealed)
+                putString(AI_KEY_HOST, AiKeyBinding.originKey(aiEndpoint))
             }
         }
+        plain.isEmpty() || sealed != null
+    }
 
     /** Remembers the model list each provider address and key answered, so the settings page shows it at once. */
     internal val aiModelsCache: ModelListCache
