@@ -176,7 +176,8 @@ private fun LogThread(entry: LogEntry, why: () -> Unit) {
     val time = DateUtils.formatDateTime(context, entry.at, DateUtils.FORMAT_SHOW_TIME)
     val colors = MaterialTheme.colorScheme
     val sent = entry.outcome == Outcome.REPLIED || entry.outcome == Outcome.PARTIAL_REPLY
-    val problem = entry.outcome == Outcome.NO_REPLY_BUTTON || entry.outcome == Outcome.PARTIAL_REPLY || (entry.outcome == Outcome.REPLIED && entry.fallback)
+    val problem = entry.outcome == Outcome.NO_REPLY_BUTTON || entry.outcome == Outcome.PARTIAL_REPLY ||
+        (entry.outcome == Outcome.REPLIED && entry.fallback) || entry.stale
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         Surface(
             shape = IncomingShape, color = colors.surfaceContainerHigh,
@@ -207,6 +208,7 @@ private fun LogThread(entry: LogEntry, why: () -> Unit) {
                 entry.verdict?.let { Hint(stringResource(it.label())) }
                 if (entry.outcome == Outcome.PARTIAL_REPLY) Hint(stringResource(R.string.log_parts_sent, entry.partsSent, entry.partsTotal))
                 if (entry.outcome == Outcome.REPLIED && entry.fallback) Hint(stringResource(R.string.log_fallback))
+                if (entry.stale) Hint(stringResource(R.string.log_stale))
                 Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     if (sent) Icon(Icons.Outlined.DoneAll, contentDescription = null, Modifier.size(16.dp), tint = colors.primary)
@@ -299,6 +301,7 @@ private fun Finding.text(): Pair<Int, Int> = when (this) {
     Finding.NO_REPLY_BUTTON -> R.string.finding_no_button to R.string.finding_no_button_fix
     Finding.BATTERY_RESTRICTED -> R.string.finding_battery to R.string.finding_battery_fix
     Finding.REPLY_ALERTS_BLOCKED -> R.string.pending_alerts_blocked to R.string.pending_alerts_blocked_info
+    Finding.SHEET_STALE -> R.string.finding_sheet_stale to R.string.finding_sheet_stale_fix
 }
 
 private fun whatsappInstalled(packages: PackageManager): Boolean =

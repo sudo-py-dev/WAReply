@@ -14,6 +14,9 @@ enum class Finding {
     NO_REPLY_BUTTON,
     BATTERY_RESTRICTED,
     REPLY_ALERTS_BLOCKED,
+
+    /** A recent reply came from an older sheet version because the sheet could not be read. */
+    SHEET_STALE,
 }
 
 data class PhoneFacts(
@@ -43,7 +46,11 @@ object Checkup {
         if (noReplyButton(facts.recent)) add(Finding.NO_REPLY_BUTTON)
         if (!facts.unrestrictedBattery) add(Finding.BATTERY_RESTRICTED)
         if (facts.replyAlertsBlocked) add(Finding.REPLY_ALERTS_BLOCKED)
+        if (sheetStale(facts.recent)) add(Finding.SHEET_STALE)
     }
+
+    /** True when a recent reply came from an older sheet version because the sheet could not be read. */
+    fun sheetStale(recent: List<LogEntry>): Boolean = recent.take(RECENT).any { it.stale }
 
     /**
      * True when a recent message came without a usable Reply button and no reply has worked since.

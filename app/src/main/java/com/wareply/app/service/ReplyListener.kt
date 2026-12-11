@@ -247,7 +247,7 @@ class ReplyListener : NotificationListenerService() {
                         log.add(
                             LogEntry(
                                 System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule)),
-                                fallback = answer.fallback,
+                                fallback = answer.fallback, stale = answer.stale,
                             ),
                         )
                         logReply(body, texts, chat, rule)
@@ -296,15 +296,22 @@ class ReplyListener : NotificationListenerService() {
                 // No rows means the sheet could not be read. A sheet without a matching row is a normal "no answer".
                 val rows = sheetRows(sheetUrl)
                 if (rows.isEmpty()) return@run failed
-                SheetReply.find(rows, body)?.let { Answer(listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale))) } ?: written
+                // A sheet that could not be read answers from its older rows, and the log says so.
+                val stale = sheets.failing(sheetUrl)
+                SheetReply.find(rows, body)
+                    ?.let { Answer(listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)), stale = stale) }
+                    ?: Answer(plan.texts, stale = stale)
             }, deliver)
         } else {
             later(written)
         }
     }
 
-    /** The texts to send, and whether they are the rule's own replies standing in for an online answer that failed. */
-    private class Answer(val texts: List<String>, val fallback: Boolean = false)
+    /**
+     * The texts to send; whether they are the rule's own replies standing in for an online answer that
+     * failed; and whether a sheet answered from its older rows because it could not be read.
+     */
+    private class Answer(val texts: List<String>, val fallback: Boolean = false, val stale: Boolean = false)
 
     private val movedChats = LinkedHashMap<String, Long>()
 

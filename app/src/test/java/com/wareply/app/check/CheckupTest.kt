@@ -37,6 +37,12 @@ class CheckupTest {
         assertEquals(listOf(Finding.ACCESS_OFF), findings)
     }
 
+    @Test fun aStaleSheetIsReported() {
+        val stale = entry(1, Outcome.REPLIED).copy(stale = true)
+        assertEquals(listOf(Finding.SHEET_STALE), Checkup.diagnose(good.copy(recent = listOf(stale))))
+        assertEquals(emptyList<Finding>(), Checkup.diagnose(good.copy(recent = listOf(entry(1, Outcome.REPLIED)))))
+    }
+
     @Test fun blockedAlertsAreSeparateFromListenerAccess() {
         assertEquals(listOf(Finding.REPLY_ALERTS_BLOCKED), Checkup.diagnose(good.copy(replyAlertsBlocked = true)))
         assertEquals(

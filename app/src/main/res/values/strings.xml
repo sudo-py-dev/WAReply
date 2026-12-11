@@ -421,6 +421,8 @@
     <string name="finding_no_button_fix">In WhatsApp, turn on message notifications and make sure they show the message text.</string>
     <string name="finding_battery">Battery saving may stop WAReply</string>
     <string name="finding_battery_fix">Tap to open WAReply\'s app info, then Battery, and choose Unrestricted.</string>
+    <string name="finding_sheet_stale">A Google Sheet could not be read</string>
+    <string name="finding_sheet_stale_fix">Replies use the last good version. Open the rule and use Test to check the link and that the sheet is published.</string>
     <string name="test_title">Test a message</string>
     <string name="test_info">See which rule answers a message, and why the others do not.</string>
     <string name="test_message">Message</string>
@@ -884,6 +886,7 @@
     <string name="opted_out_clear_confirm">Clear</string>
     <string name="log_parts_sent">Messages sent: %1$d, planned: %2$d. WhatsApp withdrew the Reply button.</string>
     <string name="log_fallback">The online source did not answer, so your written reply was sent instead.</string>
+    <string name="log_stale">The sheet could not be read, so an older version of it answered.</string>
     <string name="doodle_setting">Doodle background</string>
     <string name="doodle_setting_info">A faint pattern behind the rule list</string>
     <string name="trigger_chip_keyword">keyword: %1$s</string>
