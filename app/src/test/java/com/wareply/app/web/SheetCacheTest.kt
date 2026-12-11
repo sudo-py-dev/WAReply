@@ -42,6 +42,21 @@ class SheetCacheTest {
         assertEquals(2, calls)
     }
 
+    @Test fun `an invalid refresh keeps the old rows and reports failing`() {
+        val cache = cache()
+        cache.rows("u")
+        now += SheetReply.CACHE_MS
+        answer = "not a keyword sheet"
+        assertEquals("price", cache.rows("u").single().keyword)
+        assertTrue(cache.failing("u"))
+        now += SheetCache.RETRY_AFTER_FAILURE_MS - 1
+        assertEquals("no second try during the pause", 2, calls)
+        now += 1
+        answer = "new,Fresh"
+        assertEquals("new", cache.rows("u").single().keyword)
+        assertEquals(false, cache.failing("u"))
+    }
+
     @Test fun `a failed refresh keeps the old rows and backs off`() {
         val cache = cache()
         cache.rows("u")

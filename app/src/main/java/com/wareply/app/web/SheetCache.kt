@@ -1,5 +1,6 @@
-// Keeps sheet rows between messages. A failed download keeps the older rows and is not tried again
-// for a minute, so an offline phone does not wait on the network for every incoming message.
+// Keeps sheet rows between messages. A failed download, or a downloaded sheet with no usable
+// keyword rows, keeps the older rows and is not tried again for a minute, so an offline phone or
+// a broken sheet does not wait on the network for every incoming message.
 package com.wareply.app.web
 
 class SheetCache(
@@ -39,17 +40,21 @@ class SheetCache(
         if (cached != null && now - cached.at < SheetReply.CACHE_MS) return cached.rows
         if (failed != null && now - failed < RETRY_AFTER_FAILURE_MS) return cached?.rows.orEmpty()
         val text = download(url)
-        if (text.isEmpty()) {
+        // A failed download, or a sheet with no usable keyword rows, keeps the older rows.
+        val rows = if (text.isEmpty()) emptyList() else SheetReply.rows(text)
+        if (rows.isEmpty()) {
             synchronized(this) { failedAt[url] = now }
             return cached?.rows.orEmpty()
         }
-        val rows = SheetReply.rows(text)
         synchronized(this) {
             entries[url] = Entry(now, rows)
             failedAt.remove(url)
         }
         return rows
     }
+
+    /** True while [url]'s last download failed or had no usable rows, so a reply can say it came from older rows. */
+    fun failing(url: String): Boolean = synchronized(this) { failedAt[url] != null }
 
     companion object {
         const val RETRY_AFTER_FAILURE_MS = 60_000L

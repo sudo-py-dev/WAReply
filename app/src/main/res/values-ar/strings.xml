@@ -473,6 +473,8 @@
     <string name="finding_no_button_fix">في واتساب، فعّل إشعارات الرسائل وتأكد من أنها تعرض نص الرسالة.</string>
     <string name="finding_battery">توفير البطارية قد يوقف WAReply</string>
     <string name="finding_battery_fix">اضغط لفتح معلومات تطبيق WAReply، ثم البطارية، واختر \"غير مقيّد\".</string>
+    <string name="finding_sheet_stale">تعذرت قراءة جدول Google</string>
+    <string name="finding_sheet_stale_fix">تستخدم الردود آخر نسخة صالحة. افتح الشرط واستخدم اختبار للتحقق من الرابط ومن نشر الجدول.</string>
     <string name="test_title">اختبار رسالة</string>
     <string name="test_info">اعرف أي قاعدة تردّ على الرسالة ولماذا لا تردّ القواعد الأخرى.</string>
     <string name="test_message">الرسالة</string>
@@ -952,6 +954,7 @@
     <string name="opted_out_clear_confirm">مسح</string>
     <string name="log_parts_sent">الرسائل المرسلة: %1$d، المخطط لها: %2$d. سحب WhatsApp زر الرد.</string>
     <string name="log_fallback">لم يُجب المصدر عبر الإنترنت، لذا أُرسل ردك المكتوب بدلًا منه.</string>
+    <string name="log_stale">تعذرت قراءة الجدول، فأجابت نسخة أقدم منه.</string>
     <string name="doodle_setting">خلفية الرسوم</string>
     <string name="doodle_setting_info">نقش خفيف خلف قائمة القواعد</string>
     <string name="trigger_chip_keyword">كلمة: %1$s</string>

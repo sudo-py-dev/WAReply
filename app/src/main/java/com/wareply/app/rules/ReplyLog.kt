@@ -46,6 +46,8 @@ data class LogEntry(
     val partsTotal: Int = 0,
     /** For [Outcome.REPLIED]: the online source (web, AI, sheet, Dialogflow) failed, so the rule's own replies were sent. */
     val fallback: Boolean = false,
+    /** For [Outcome.REPLIED]: the sheet could not be read, so an older version of it answered. */
+    val stale: Boolean = false,
 )
 
 object ReplyLog {

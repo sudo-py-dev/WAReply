@@ -434,6 +434,8 @@
     <string name="finding_no_button_fix">בוואטסאפ, הפעילו התראות הודעות וודאו שהן מציגות את טקסט ההודעה.</string>
     <string name="finding_battery">חיסכון בסוללה עלול לעצור את WAReply</string>
     <string name="finding_battery_fix">הקישו כדי לפתוח את פרטי האפליקציה של WAReply, ואז סוללה, ובחרו \"ללא הגבלה\".</string>
+    <string name="finding_sheet_stale">לא ניתן לקרוא גיליון Google</string>
+    <string name="finding_sheet_stale_fix">התשובות משתמשות בגרסה התקינה האחרונה. פותחים את הכלל ומשתמשים בבדיקה כדי לבדוק את הקישור ושהגיליון מפורסם.</string>
     <string name="test_title">בדיקת הודעה</string>
     <string name="test_info">אפשר לראות איזה כלל עונה להודעה, ולמה האחרים לא.</string>
     <string name="test_message">הודעה</string>
@@ -901,6 +903,7 @@
     <string name="opted_out_clear_confirm">ניקוי</string>
     <string name="log_parts_sent">הודעות שנשלחו: %1$d, מתוכננות: %2$d. WhatsApp הסיר את כפתור התשובה.</string>
     <string name="log_fallback">המקור המקוון לא ענה, ולכן נשלחה במקומו התשובה שכתבתם.</string>
+    <string name="log_stale">לא ניתן לקרוא את הגיליון, ולכן גרסה ישנה שלו ענתה.</string>
     <string name="doodle_setting">רקע דוגלים</string>
     <string name="doodle_setting_info">תבנית עדינה מאחורי רשימת הכללים</string>
     <string name="trigger_chip_keyword">מילת מפתח: %1$s</string>
