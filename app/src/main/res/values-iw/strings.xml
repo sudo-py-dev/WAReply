@@ -503,7 +503,11 @@
     <string name="sheet_reply_bad">יש להשתמש בקישור פרסום או ייצוא של גיליונות Google.</string>
     <string name="sheet_required">יש להדביק את הקישור לגיליון Google כדי להשתמש בסוג תשובה זה.</string>
     <string name="sheet_matches_info">הכלל הזה עונה על כל הודעה. מילות המפתח בעמודה A קובעות את התשובה.</string>
-    <string name="sheet_test_ok">הגיליון עובד. נמצאו %1$d שורות מילות מפתח.</string>
+    <plurals name="sheet_test_ok">
+        <item quantity="one">הגיליון עובד. נמצאה שורת מילת מפתח אחת.</item>
+        <item quantity="two">הגיליון עובד. נמצאו %1$d שורות מילות מפתח.</item>
+        <item quantity="other">הגיליון עובד. נמצאו %1$d שורות מילות מפתח.</item>
+    </plurals>
     <string name="sheet_test_unreachable">לא ניתן לקרוא את הגיליון. יש לבדוק את הקישור ושהגיליון מפורסם לאינטרנט.</string>
     <string name="sheet_test_no_rows">הגיליון ירד, אבל לא נמצאו שורות מילות מפתח. שמים מילות מפתח בעמודה A ותשובות בעמודה B.</string>
     <string name="ai_section">תשובות AI</string>
