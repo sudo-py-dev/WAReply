@@ -4,6 +4,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.4-alpha.3
+
 ### Changed
 - AI settings show a checkmark and "Saved" after an edit is saved automatically, separate from the connection test.
 - The AI model list moved into the model field itself: its arrow opens the models your key can use, typing narrows the list, and the last item enters a model name manually. The list is remembered for an hour and shows at once while a fresh one downloads; a failed lookup keeps the older list.
