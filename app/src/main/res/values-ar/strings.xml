@@ -579,14 +579,7 @@
     <string name="ai_model_hint">أسماء النماذج تتغير. إذا فشل الاختبار، راجع قائمة نماذج الشركة.</string>
     <string name="ai_models_looking">جارٍ البحث عن النماذج التي يتيحها مفتاحك</string>
     <string name="ai_models_none">لا توجد قائمة نماذج لهذا المفتاح. اكتب اسم نموذج.</string>
-    <plurals name="ai_models_pick">
-        <item quantity="zero">%d نموذج متاح. اضغط للاختيار</item>
-        <item quantity="one">نموذج واحد متاح. اضغط لاختياره</item>
-        <item quantity="two">نموذجان متاحان. اضغط للاختيار</item>
-        <item quantity="few">%d نماذج متاحة. اضغط للاختيار</item>
-        <item quantity="many">%d نماذج متاحة. اضغط للاختيار</item>
-        <item quantity="other">%d نماذج متاحة. اضغط للاختيار</item>
-    </plurals>
+    <string name="ai_model_manual">اكتب اسم النموذج يدويًا</string>
     <string name="ai_test">اختبار الاتصال</string>
     <string name="ai_testing">جارٍ الاختبار…</string>
     <string name="ai_test_ok">يعمل. ردود الذكاء الاصطناعي جاهزة.</string>

@@ -22,6 +22,9 @@ object AiModels {
     /** What a lookup found: the model names, and whether the provider could not be asked or answered oddly. */
     class Listing(val models: List<String>, val failed: Boolean)
 
+    /** True when [name] can be a model id: the shape [parse] keeps. */
+    fun validId(name: String): Boolean = name.length <= AiReply.MAX_MODEL && ID.matches(name)
+
     /** Blocking. Asks the provider's model list with the user's own key. Never throws and never keeps the key. */
     fun list(endpoint: String, key: String): Listing {
         if (!AiReply.validKey(key)) return Listing(emptyList(), true)

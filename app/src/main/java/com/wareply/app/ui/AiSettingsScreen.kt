@@ -2,7 +2,6 @@
 package com.wareply.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Hub
@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -52,9 +51,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -100,20 +100,36 @@ fun AiSettingsScreen(vm: AppViewModel) {
     var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
     val worker = remember { SafeWorker() }
     var lookup by remember { mutableStateOf<ModelLookup>(ModelLookup.Idle) }
-    // Once a key and address are in place, ask the provider which models the key can use. The short wait
-    // lets typing or pasting finish first, and a new key or address cancels the one before.
+    // Once a key and address are in place, ask the provider which models the key can use. A
+    // remembered list shows at once and a fresh one is used without asking again; a new key or
+    // address cancels the lookup before it.
     LaunchedEffect(key, endpoint) {
         if (!AiReply.validKey(key) || AiProvider.modelsUrl(endpoint) == null) {
             lookup = ModelLookup.Idle
             return@LaunchedEffect
         }
-        lookup = ModelLookup.Running
-        delay(LOOKUP_DELAY_MS)
+        val cache = prefs.aiModelsCache
+        val cached = cache.models(endpoint, key)
+        if (cached != null) {
+            lookup = ModelLookup.Done(cached.models)
+            // A blank model takes the first suggestion, so the page works right after the key is added.
+            if (model.isBlank() && cached.models.isNotEmpty()) {
+                model = cached.models.first()
+                prefs.aiModel = model
+            }
+            if (cache.isFresh(cached)) return@LaunchedEffect
+        } else {
+            lookup = ModelLookup.Running
+            // The short wait lets typing or pasting finish first.
+            delay(LOOKUP_DELAY_MS)
+        }
         val listing = withContext(Dispatchers.IO) { AiModels.list(endpoint, key) }
-        lookup = ModelLookup.Done(listing.models)
-        // A blank model takes the first suggestion, so the page works right after the key is added.
-        if (model.isBlank() && listing.models.isNotEmpty()) {
-            model = listing.models.first()
+        if (listing.models.isNotEmpty()) cache.remember(endpoint, key, listing.models)
+        // A failed lookup keeps the remembered list instead of dropping it.
+        val models = listing.models.ifEmpty { cached?.models.orEmpty() }
+        lookup = ModelLookup.Done(models)
+        if (model.isBlank() && models.isNotEmpty()) {
+            model = models.first()
             prefs.aiModel = model
         }
     }
@@ -169,21 +185,13 @@ fun AiSettingsScreen(vm: AppViewModel) {
             textObfuscationMode = if (showKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             supportingText = { Text(stringResource(R.string.ai_key_hint)) },
         )
-        ChatTextField(
-            value = model,
-            onValueChange = { if (it.length <= AiReply.MAX_MODEL) { model = it; prefs.aiModel = it; test = AiTest.Idle } },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.ai_model)) },
-            leadingIcon = { Icon(Icons.Outlined.Memory, contentDescription = null) },
-            trailingIcon = { InfoButton { info = InfoTopic.AI_MODEL } },
-            singleLine = true,
-            supportingText = { Text(stringResource(R.string.ai_model_hint)) },
+        ModelField(
+            model = model,
+            lookup = lookup,
+            onType = { if (it.length <= AiReply.MAX_MODEL) { model = it; prefs.aiModel = it; test = AiTest.Idle } },
+            onPick = { model = it; prefs.aiModel = it; test = AiTest.Idle },
+            onInfo = { info = InfoTopic.AI_MODEL },
         )
-        ModelSuggestions(lookup) { choice ->
-            model = choice
-            prefs.aiModel = choice
-            test = AiTest.Idle
-        }
         if (provider == AiProvider.CUSTOM) {
             val bad = !WebReply.validUrl(endpoint)
             ChatTextField(
@@ -321,39 +329,81 @@ private fun ProviderPicker(provider: AiProvider, onSelect: (AiProvider) -> Unit)
     }
 }
 
-/** The models the key can use: a menu to pick one, or a quiet line while looking or when none could be listed. */
+/**
+ * The model, typed or picked from the list the key can use. The field's own arrow opens the list,
+ * typing narrows it, and the last item enters a name manually. While the list is fetched for the
+ * first time a small spinner shows in the field; a remembered list is there before that.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ModelSuggestions(lookup: ModelLookup, onPick: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    when (lookup) {
-        ModelLookup.Idle -> Unit
-
-        ModelLookup.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
-            Text(stringResource(R.string.ai_models_looking), style = MaterialTheme.typography.bodyMedium)
-        }
-
-        is ModelLookup.Done -> if (lookup.models.isEmpty()) {
-            Hint(stringResource(R.string.ai_models_none))
-        } else {
-            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Outlined.Memory, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(pluralStringResource(R.plurals.ai_models_pick, lookup.models.size, lookup.models.size))
-                }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    lookup.models.forEach { name ->
-                        DropdownMenuItem(
-                            text = { Text(name) },
-                            onClick = {
-                                open = false
-                                onPick(name)
-                            },
-                        )
+private fun ModelField(
+    model: String,
+    lookup: ModelLookup,
+    onType: (String) -> Unit,
+    onPick: (String) -> Unit,
+    onInfo: () -> Unit,
+) {
+    val models = (lookup as? ModelLookup.Done)?.models.orEmpty()
+    var expanded by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    // Typing narrows the list; the whole list is back once the text is one of the models.
+    val shown = if (model.isBlank() || model in models) models else models.filter { model.lowercase() in it.lowercase() }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it && models.isNotEmpty() }) {
+        ChatTextField(
+            value = model,
+            onValueChange = onType,
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable).focusRequester(focusRequester),
+            label = { Text(stringResource(R.string.ai_model)) },
+            leadingIcon = { Icon(Icons.Outlined.Memory, contentDescription = null) },
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (lookup == ModelLookup.Running) {
+                        CircularProgressIndicator(Modifier.size(UiSize.iconS), strokeWidth = UiSize.progressStroke)
                     }
+                    InfoButton(onInfo)
+                    if (models.isNotEmpty()) ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                 }
+            },
+            singleLine = true,
+            supportingText = {
+                Text(
+                    stringResource(
+                        when (lookup) {
+                            ModelLookup.Running -> R.string.ai_models_looking
+                            is ModelLookup.Done -> if (models.isEmpty()) R.string.ai_models_none else R.string.ai_model_hint
+                            ModelLookup.Idle -> R.string.ai_model_hint
+                        },
+                    ),
+                )
+            },
+        )
+        ExposedDropdownMenu(expanded = expanded && models.isNotEmpty(), onDismissRequest = { expanded = false }) {
+            shown.forEach { name ->
+                val chosen = name == model
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        expanded = false
+                        if (!chosen) onPick(name)
+                    },
+                    modifier = Modifier.semantics { selected = chosen },
+                    trailingIcon = if (chosen) {
+                        { Icon(Icons.Outlined.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.ai_model_manual)) },
+                onClick = {
+                    expanded = false
+                    focusRequester.requestFocus()
+                },
+                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+            )
         }
     }
 }

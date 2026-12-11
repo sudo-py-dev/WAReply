@@ -10,6 +10,7 @@ import com.wareply.app.secret.KeystoreKey
 import com.wareply.app.secret.SecretBox
 import com.wareply.app.web.AiKeyBinding
 import com.wareply.app.web.AiReply
+import com.wareply.app.web.ModelListCache
 import com.wareply.app.web.WebReply
 
 class AppPrefs(context: Context) {
@@ -208,6 +209,14 @@ class AppPrefs(context: Context) {
                 }
             }
         }
+
+    /** Remembers the model list each provider address and key answered, so the settings page shows it at once. */
+    internal val aiModelsCache: ModelListCache
+        get() = ModelListCache(
+            clock = { System.currentTimeMillis() },
+            load = { preferences.getString(it, null) },
+            store = { name, value -> preferences.edit { putString(name, value) } },
+        )
 
     var aiModel: String
         get() = preferences.getString(AI_MODEL, null)?.takeIf { it.isNotBlank() } ?: AiReply.DEFAULT_MODEL

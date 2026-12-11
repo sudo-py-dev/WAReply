@@ -527,10 +527,7 @@
     <string name="ai_model_hint">Model names change. If Test fails, check the company’s model list.</string>
     <string name="ai_models_looking">Looking up the models your key can use</string>
     <string name="ai_models_none">No model list for this key. Type a model name instead.</string>
-    <plurals name="ai_models_pick">
-        <item quantity="one">One available model. Tap to pick it</item>
-        <item quantity="other">%d available models. Tap to pick one</item>
-    </plurals>
+    <string name="ai_model_manual">Type a model name manually</string>
     <string name="ai_test">Test connection</string>
     <string name="ai_testing">Testing…</string>
     <string name="ai_test_ok">Works. AI replies are ready.</string>
