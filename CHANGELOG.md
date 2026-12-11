@@ -6,6 +6,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ### Changed
 - The AI model list moved into the model field itself: its arrow opens the models your key can use, typing narrows the list, and the last item enters a model name manually. The list is remembered for an hour and shows at once while a fresh one downloads; a failed lookup keeps the older list.
+- Google Sheets setup is clearer. The link field says when the link is missing or is not a Google Sheets publish or export link, and such a link can no longer be saved. A Test button reads the sheet and says whether it can be reached and holds keyword and reply rows (columns A and B). Picking Google Sheets makes the rule answer any message, so the sheet's keywords do the matching. When a sheet cannot be read, the rule's written replies are still sent and the reply log marks them as a fallback.
 
 ## 0.1.4-alpha.2
 

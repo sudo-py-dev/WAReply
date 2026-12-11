@@ -448,6 +448,8 @@ object AiDraft {
                     RuleProblem.NAME_INVALID -> "an entry in only or ignore starts with + but is not a valid international number"
 
                     RuleProblem.DAYS_REQUIRED -> "every schedule needs at least one day"
+
+                    RuleProblem.SHEET_INVALID -> "the sheet link is not a Google Sheets publish or export link"
                 }
             }
             return Result.Failed(Reason.PROBLEMS, feedback)

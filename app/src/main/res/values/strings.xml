@@ -486,6 +486,11 @@
     <string name="sheet_reply_label">Google Sheet replies</string>
     <string name="sheet_reply_hint">Paste a published CSV link. Use column A for keywords and B for replies.</string>
     <string name="sheet_reply_bad">Use a Google Sheets publish or export link.</string>
+    <string name="sheet_required">Paste the link to your Google Sheet to use this reply type.</string>
+    <string name="sheet_matches_info">This rule answers every message. The keywords in column A decide the reply.</string>
+    <string name="sheet_test_ok">The sheet works. %1$d keyword rows found.</string>
+    <string name="sheet_test_unreachable">The sheet could not be read. Check the link and that the sheet is published to the web.</string>
+    <string name="sheet_test_no_rows">The sheet downloaded, but no keyword rows were found. Put keywords in column A and replies in column B.</string>
     <string name="ai_section">AI replies</string>
     <string name="ai_title">AI replies</string>
     <string name="ai_row">Use your own AI key</string>
@@ -637,7 +642,7 @@
     <string name="info_sheet_title">Reply from a Google Sheet</string>
     <string name="info_sheet_what">Keep your answers in a Google Sheet and change them any time. When a message contains a word from column A, WAReply sends the text next to it from column B.</string>
     <string name="info_sheet_steps">To get the link: open your sheet, choose File, then Share, then Publish to web. Pick your sheet and the format Comma-separated values (.csv). Press Publish, then copy the link and paste it here.</string>
-    <string name="info_sheet_rules">Rows are checked from the top and the first match wins. Changes show up within 10 minutes. Anyone with the link can read a published sheet, so keep private things out of it.</string>
+    <string name="info_sheet_rules">Rows are checked from the top and the first match wins. Changes show up within 10 minutes. Anyone with the link can read a published sheet, so keep private things out of it. If the sheet cannot be read when a message arrives, the written replies are sent instead and the reply log says so.</string>
     <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
     <string name="info_sheet_link_label">Your link looks like this:</string>
     <string name="info_prompt_title">Tell the AI what to say</string>
@@ -752,7 +757,7 @@
     <string name="reply_type_question">What should the reply be?</string>
     <string name="type_text_info">Sends the text you write.</string>
     <string name="type_ai_info">AI writes the reply from your instructions. Add your AI key in Settings.</string>
-    <string name="type_sheet_info">Looks up the message in your Google Sheet and replies with the matching cell.</string>
+    <string name="type_sheet_info">Answers any message by looking it up in your Google Sheet: keywords in column A, replies in column B.</string>
     <string name="type_web_info">Your server gets the message and sends back the reply.</string>
     <string name="type_silent_info">Sends nothing, and rules further down won\'t answer these messages either. Useful for ignoring certain messages.</string>
     <string name="fallback_title">If it fails, send</string>

@@ -44,29 +44,41 @@ internal object WebClient {
         HttpCore.exchange(target, payload.toByteArray(Charsets.UTF_8), maxBytes = 1024)
     }
 
+    /** The sheet download with its last HTTP status, so a test can tell an unreachable sheet from an empty one. */
+    class SheetAnswer(val code: Int?, val body: String?)
+
     /** Blocking GET of a published sheet. Follows up to 3 redirects, only to Google hosts. Empty on any failure. */
-    fun download(url: String): String {
+    fun download(url: String): String = downloadSheet(url).body.orEmpty()
+
+    /**
+     * Blocking GET of a published sheet that keeps the last status. The body is null when nothing
+     * usable came back: no answer, a failed redirect, an error status or a page instead of a CSV.
+     */
+    fun downloadSheet(url: String): SheetAnswer {
         var current = SheetReply.csvUrl(url)
+        var lastCode: Int? = null
         repeat(4) {
-            if (!SheetReply.validUrl(current) && it == 0) return ""
-            if (it > 0 && !SheetReply.redirectAllowed(current)) return ""
-            val target = urlOf(current) ?: return ""
+            if (!SheetReply.validUrl(current) && it == 0) return SheetAnswer(null, null)
+            if (it > 0 && !SheetReply.redirectAllowed(current)) return SheetAnswer(null, null)
+            val target = urlOf(current) ?: return SheetAnswer(null, null)
             val result = HttpCore.exchange(target, null, maxBytes = SheetReply.MAX_BYTES)
-            val code = result.code ?: return ""
+            val code = result.code ?: return SheetAnswer(null, null)
             if (code in 301..308 && code != 304) {
-                current = result.location ?: return ""
+                lastCode = code
+                current = result.location ?: return SheetAnswer(code, null)
                 return@repeat
             }
-            val body = result.body ?: return ""
+            val body = result.body ?: return SheetAnswer(code, null)
             val mediaType = result.contentType?.substringBefore(';')?.trim()
             if (mediaType.equals("text/html", ignoreCase = true) ||
                 mediaType.equals("application/xhtml+xml", ignoreCase = true)
             ) {
-                return ""
+                return SheetAnswer(code, null)
             }
-            return HttpCore.decode(body, result.contentType)
+            if (code !in 200..299) return SheetAnswer(code, null)
+            return SheetAnswer(code, HttpCore.decode(body, result.contentType))
         }
-        return ""
+        return SheetAnswer(lastCode, null)
     }
 
     /** Blocking call to the user's AI provider. Never throws; the result says what happened. */

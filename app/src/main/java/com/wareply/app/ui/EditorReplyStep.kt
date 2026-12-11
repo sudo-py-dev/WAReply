@@ -85,6 +85,13 @@ private sealed interface WebTest {
     data class Done(val check: WebReply.Check, val sample: String) : WebTest
 }
 
+/** The sheet test states: like [WebTest], but a sheet answers keyword rows instead of replies. */
+private sealed interface SheetTest {
+    data object Idle : SheetTest
+    data object Running : SheetTest
+    data class Done(val check: SheetReply.SheetCheck, val rows: Int) : SheetTest
+}
+
 /** What a rule answers with. Written replies stay as the fallback of every online kind. */
 internal enum class ReplyKind { TEXT, AI, SHEET, WEB, DIALOGFLOW, SILENT }
 
@@ -233,11 +240,22 @@ private fun ReplyKind.info(): Int = when (this) {
     ReplyKind.SILENT -> R.string.type_silent_info
 }
 
-/** The rule set to [kind]: other online sources removed, so only one ever answers. */
-private fun Rule.withKind(kind: ReplyKind): Rule = WebReply.Source.entries
-    .filter { it != kind.source() }
-    .fold(this) { rule, source -> source.removeFrom(rule) }
-    .copy(silent = kind == ReplyKind.SILENT, dialogflow = kind == ReplyKind.DIALOGFLOW)
+/**
+ * The rule set to [kind]: other online sources removed, so only one ever answers. A sheet rule
+ * answers any message, because the sheet's own keyword column does the matching; a text trigger
+ * on top of it would only hide rows. A first-message trigger is left alone on purpose.
+ */
+internal fun Rule.withKind(kind: ReplyKind): Rule {
+    val switched = WebReply.Source.entries
+        .filter { it != kind.source() }
+        .fold(this) { rule, source -> source.removeFrom(rule) }
+        .copy(silent = kind == ReplyKind.SILENT, dialogflow = kind == ReplyKind.DIALOGFLOW)
+    return if (kind == ReplyKind.SHEET && switched.kind == TriggerKind.TEXT) {
+        switched.copy(kind = TriggerKind.ANY)
+    } else {
+        switched
+    }
+}
 
 /**
  * Picks what the rule answers with, from the end of the step heading. Switching away from an
@@ -350,20 +368,91 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
 
         WebReply.Source.DIALOGFLOW -> Hint(stringResource(R.string.dialogflow_reply_hint))
 
-        WebReply.Source.SHEET -> {
-            val badSheet = rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)
-            ChatTextField(
-                value = rule.sheetUrl,
-                onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.sheet_reply_label)) },
-                leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
-                trailingIcon = { InfoButton { info = InfoTopic.SHEET } },
-                placeholder = { Text("https://docs.google.com/spreadsheets/") },
-                singleLine = true,
-                isError = badSheet,
-                supportingText = { Text(stringResource(if (badSheet) R.string.sheet_reply_bad else R.string.sheet_reply_hint)) },
+        WebReply.Source.SHEET -> SheetSourceFields(rule, change) { info = InfoTopic.SHEET }
+    }
+}
+
+/** The sheet link field with its Test button: the link is required, and the test reads the sheet. */
+@Composable
+private fun SheetSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit, onInfo: () -> Unit) {
+    val worker = remember { SafeWorker() }
+    var test by remember(rule.id, rule.sheetUrl) { mutableStateOf<SheetTest>(SheetTest.Idle) }
+    val missingSheet = rule.sheetUrl.isBlank()
+    val badSheet = !missingSheet && !SheetReply.validUrl(rule.sheetUrl)
+    ChatTextField(
+        value = rule.sheetUrl,
+        onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.sheet_reply_label)) },
+        leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
+        trailingIcon = { InfoButton(onInfo) },
+        placeholder = { Text("https://docs.google.com/spreadsheets/") },
+        singleLine = true,
+        isError = missingSheet || badSheet,
+        supportingText = {
+            Text(
+                stringResource(
+                    when {
+                        missingSheet -> R.string.sheet_required
+                        badSheet -> R.string.sheet_reply_bad
+                        else -> R.string.sheet_reply_hint
+                    },
+                ),
             )
+        },
+    )
+    if (rule.kind == TriggerKind.ANY) Hint(stringResource(R.string.sheet_matches_info))
+    TextButton(
+        onClick = {
+            if (!SheetReply.validUrl(rule.sheetUrl)) {
+                test = SheetTest.Done(SheetReply.SheetCheck.BAD_LINK, 0)
+            } else {
+                test = SheetTest.Running
+                val url = rule.sheetUrl
+                worker.run(SheetTest.Done(SheetReply.SheetCheck.UNREACHABLE, 0), {
+                    val answer = WebClient.downloadSheet(url)
+                    val (check, rows) = SheetReply.diagnose(answer.code, answer.body)
+                    SheetTest.Done(check, rows)
+                }) { test = it }
+            }
+        },
+        enabled = rule.sheetUrl.isNotBlank() && test != SheetTest.Running,
+        modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
+    ) {
+        Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.web_test))
+    }
+    when (val result = test) {
+        SheetTest.Idle -> Unit
+
+        SheetTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
+            Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
+        }
+
+        is SheetTest.Done -> {
+            val ok = result.check == SheetReply.SheetCheck.OK
+            Row(
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                Icon(
+                    if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+                Text(
+                    when (result.check) {
+                        SheetReply.SheetCheck.OK -> stringResource(R.string.sheet_test_ok, result.rows)
+                        SheetReply.SheetCheck.BAD_LINK -> stringResource(R.string.sheet_reply_bad)
+                        SheetReply.SheetCheck.UNREACHABLE -> stringResource(R.string.sheet_test_unreachable)
+                        SheetReply.SheetCheck.NO_ROWS -> stringResource(R.string.sheet_test_no_rows)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }

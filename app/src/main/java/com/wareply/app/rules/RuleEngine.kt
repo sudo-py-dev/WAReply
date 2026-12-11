@@ -25,6 +25,9 @@ enum class RuleProblem {
     REPLY_REQUIRED,
     NAME_INVALID,
     DAYS_REQUIRED,
+
+    /** The sheet link is not a Google Sheets publish or export link. Checked where the web code is visible. */
+    SHEET_INVALID,
 }
 
 /** What WAReply remembers about earlier replies, so rules can pause and greet new chats. */
