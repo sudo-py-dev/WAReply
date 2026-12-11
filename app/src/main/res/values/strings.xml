@@ -538,6 +538,7 @@
     <string name="ai_models_looking">Looking up the models your key can use</string>
     <string name="ai_models_none">No model list for this key. Type a model name instead.</string>
     <string name="ai_model_manual">Type a model name manually</string>
+    <string name="ai_settings_saved">Saved</string>
     <string name="ai_test">Test connection</string>
     <string name="ai_testing">Testing…</string>
     <string name="ai_test_ok">Works. AI replies are ready.</string>
