@@ -117,6 +117,20 @@ object SheetReply {
         return rows.firstOrNull { text.contains(it.keyword.lowercase()) }?.reply
     }
 
+    /** What a test of the sheet link found. A bad link shape is caught before any download. */
+    enum class SheetCheck { BAD_LINK, UNREACHABLE, NO_ROWS, OK }
+
+    /**
+     * What a test download means: [code] the last HTTP status (null when nothing answered) and
+     * [text] the CSV body (null when none came back, such as a sign-in page). Rows are counted
+     * only from a real answer, so an empty or odd one says the sheet cannot be reached.
+     */
+    fun diagnose(code: Int?, text: String?): Pair<SheetCheck, Int> {
+        if (code == null || code !in 200..299 || text == null) return SheetCheck.UNREACHABLE to 0
+        val found = rows(text)
+        return if (found.isEmpty()) SheetCheck.NO_ROWS to 0 else SheetCheck.OK to found.size
+    }
+
     private val HEADERS = setOf("keyword", "keywords", "trigger", "message")
     private val REPLY_HEADERS = setOf("reply", "answer", "response")
 }

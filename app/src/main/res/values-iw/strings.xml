@@ -499,6 +499,11 @@
     <string name="sheet_reply_label">תשובות מגיליון Google</string>
     <string name="sheet_reply_hint">יש להדביק קישור CSV שפורסם. עמודה A למילות מפתח ועמודה B לתשובות.</string>
     <string name="sheet_reply_bad">יש להשתמש בקישור פרסום או ייצוא של גיליונות Google.</string>
+    <string name="sheet_required">יש להדביק את הקישור לגיליון Google כדי להשתמש בסוג תשובה זה.</string>
+    <string name="sheet_matches_info">הכלל הזה עונה על כל הודעה. מילות המפתח בעמודה A קובעות את התשובה.</string>
+    <string name="sheet_test_ok">הגיליון עובד. נמצאו %1$d שורות מילות מפתח.</string>
+    <string name="sheet_test_unreachable">לא ניתן לקרוא את הגיליון. יש לבדוק את הקישור ושהגיליון מפורסם לאינטרנט.</string>
+    <string name="sheet_test_no_rows">הגיליון ירד, אבל לא נמצאו שורות מילות מפתח. שמים מילות מפתח בעמודה A ותשובות בעמודה B.</string>
     <string name="ai_section">תשובות AI</string>
     <string name="ai_title">תשובות AI</string>
     <string name="ai_row">שימוש במפתח ה-AI שלכם</string>
@@ -654,7 +659,7 @@
     <string name="info_sheet_title">תשובות מגיליון Google</string>
     <string name="info_sheet_what">שומרים את התשובות בגיליון Google ואפשר לשנות אותן בכל רגע. כשהודעה מכילה מילה מעמודה A, WAReply שולח את הטקסט שלידה מעמודה B.</string>
     <string name="info_sheet_steps">איך מקבלים את הקישור: פותחים את הגיליון, בוחרים קובץ, אחר כך שיתוף, אחר כך פרסום באינטרנט. בוחרים את הגיליון ואת הפורמט ערכים מופרדים בפסיקים (&#x200E;.csv&#x200E;). לוחצים על פרסום, מעתיקים את הקישור ומדביקים אותו כאן.</string>
-    <string name="info_sheet_rules">השורות נבדקות מלמעלה והראשונה שמתאימה מנצחת. שינויים מופיעים תוך 10 דקות. כל מי שיש לו את הקישור יכול לקרוא גיליון מפורסם, אז לא שמים בו דברים פרטיים.</string>
+    <string name="info_sheet_rules">השורות נבדקות מלמעלה והראשונה שמתאימה מנצחת. שינויים מופיעים תוך 10 דקות. כל מי שיש לו את הקישור יכול לקרוא גיליון מפורסם, אז לא שמים בו דברים פרטיים. אם לא ניתן לקרוא את הגיליון כשמגיעה הודעה, התשובות הכתובות נשלחות במקום, ויומן התשובות מציין זאת.</string>
     <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
     <string name="info_sheet_link_label">הקישור נראה ככה:</string>
     <string name="info_prompt_title">לספר ל-AI מה להגיד</string>
@@ -769,7 +774,7 @@
     <string name="reply_type_question">מה תהיה התשובה?</string>
     <string name="type_text_info">שולח את הטקסט שכתבתם.</string>
     <string name="type_ai_info">בינה מלאכותית כותבת את התשובה לפי ההוראות שלכם. צריך להוסיף מפתח AI בהגדרות.</string>
-    <string name="type_sheet_info">מחפש את ההודעה בגיליון Google שלכם ועונה בטקסט שלידה.</string>
+    <string name="type_sheet_info">עונה על כל הודעה לפי גיליון Google שלכם: מילות מפתח בעמודה A, תשובות בעמודה B.</string>
     <string name="type_web_info">השרת שלכם מקבל את ההודעה ומחזיר את התשובה.</string>
     <string name="type_silent_info">לא שולח כלום, וגם הכללים שמתחתיו לא יענו להודעות האלה. שימושי כדי להתעלם מהודעות מסוימות.</string>
     <string name="fallback_title">אם זה נכשל, לשלוח</string>

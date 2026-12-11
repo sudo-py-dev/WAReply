@@ -538,6 +538,11 @@
     <string name="sheet_reply_label">ردود من جدول Google</string>
     <string name="sheet_reply_hint">ألصق رابط CSV منشورًا. استخدم العمود A للكلمات المفتاحية والعمود B للردود.</string>
     <string name="sheet_reply_bad">استخدم رابط نشر أو تصدير من جداول Google.</string>
+    <string name="sheet_required">ألصق رابط جدول Google لاستخدام نوع الرد هذا.</string>
+    <string name="sheet_matches_info">يرد هذا الشرط على كل رسالة. الكلمات المفتاحية في العمود A هي التي تحدد الرد.</string>
+    <string name="sheet_test_ok">الجدول يعمل. تم العثور على %1$d صفوف كلمات مفتاحية.</string>
+    <string name="sheet_test_unreachable">تعذرت قراءة الجدول. تحقق من الرابط ومن أن الجدول منشور على الويب.</string>
+    <string name="sheet_test_no_rows">تم تنزيل الجدول، لكن لم يتم العثور على صفوف كلمات مفتاحية. ضع الكلمات المفتاحية في العمود A والردود في العمود B.</string>
     <string name="ai_section">ردود الذكاء الاصطناعي</string>
     <string name="ai_title">ردود الذكاء الاصطناعي</string>
     <string name="ai_row">استخدم مفتاحك الخاص</string>
@@ -705,7 +710,7 @@
     <string name="info_sheet_title">الرد من جدول Google</string>
     <string name="info_sheet_what">احتفظ بإجاباتك في جدول Google وغيّرها متى شئت. عندما تحتوي الرسالة على كلمة من العمود A، يرسل WAReply النص المجاور لها من العمود B.</string>
     <string name="info_sheet_steps">للحصول على الرابط: افتح الجدول، اختر ملف ثم مشاركة ثم نشر على الويب. اختر جدولك وصيغة القيم المفصولة بفواصل (&#x200E;.csv&#x200E;). اضغط نشر، ثم انسخ الرابط والصقه هنا.</string>
-    <string name="info_sheet_rules">تُفحص الصفوف من الأعلى وأول صف مطابق هو الذي يُستخدم. تظهر التغييرات خلال 10 دقائق. يمكن لأي شخص لديه الرابط قراءة الجدول المنشور، فلا تضع فيه أشياء خاصة.</string>
+    <string name="info_sheet_rules">تُفحص الصفوف من الأعلى وأول صف مطابق هو الذي يُستخدم. تظهر التغييرات خلال 10 دقائق. يمكن لأي شخص لديه الرابط قراءة الجدول المنشور، فلا تضع فيه أشياء خاصة. إذا تعذرت قراءة الجدول عند وصول رسالة، تُرسل الردود المكتوبة بدلًا منه، ويسجل سجل الردود ذلك.</string>
     <string name="info_sheet_example">A        B\nprice    Our prices are on our website\nhours    We are open 9 to 6</string>
     <string name="info_sheet_link_label">يبدو رابطك هكذا:</string>
     <string name="info_prompt_title">أخبر الذكاء الاصطناعي ماذا يقول</string>
@@ -820,7 +825,7 @@
     <string name="reply_type_question">ماذا يكون الرد؟</string>
     <string name="type_text_info">يرسل النص الذي تكتبه.</string>
     <string name="type_ai_info">يكتب الذكاء الاصطناعي الرد حسب تعليماتك. أضف مفتاح AI في الإعدادات.</string>
-    <string name="type_sheet_info">يبحث عن الرسالة في جدول Google الخاص بك ويرد بالخلية المطابقة.</string>
+    <string name="type_sheet_info">يرد على أي رسالة بالبحث عنها في جدول Google الخاص بك: الكلمات المفتاحية في العمود A والردود في العمود B.</string>
     <string name="type_web_info">يستلم خادمك الرسالة ويعيد الرد.</string>
     <string name="type_silent_info">لا يرسل شيئًا، ولن ترد القواعد التي تحته على هذه الرسائل أيضًا. مفيد لتجاهل رسائل معينة.</string>
     <string name="fallback_title">إذا فشل، أرسل</string>

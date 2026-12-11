@@ -75,4 +75,21 @@ class SheetReplyTest {
         assertNull(SheetReply.find(rows, "hello"))
         assertNull(SheetReply.find(emptyList(), "price"))
     }
+
+    @Test fun `diagnose counts the rows of a good sheet`() {
+        val (check, rows) = SheetReply.diagnose(200, "price,Ten\nhours,Nine")
+        assertEquals(SheetReply.SheetCheck.OK, check)
+        assertEquals(2, rows)
+    }
+
+    @Test fun `diagnose reads a failed answer as unreachable`() {
+        assertEquals(SheetReply.SheetCheck.UNREACHABLE, SheetReply.diagnose(null, null).first)
+        assertEquals(SheetReply.SheetCheck.UNREACHABLE, SheetReply.diagnose(404, "not found").first)
+        assertEquals(SheetReply.SheetCheck.UNREACHABLE, SheetReply.diagnose(200, null).first)
+    }
+
+    @Test fun `diagnose reads an answer without rows as a wrong structure`() {
+        assertEquals(SheetReply.SheetCheck.NO_ROWS, SheetReply.diagnose(200, "").first)
+        assertEquals(SheetReply.SheetCheck.NO_ROWS, SheetReply.diagnose(200, "just one column\nanother").first)
+    }
 }

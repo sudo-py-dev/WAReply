@@ -20,6 +20,7 @@ import com.wareply.app.rules.WizardGoal
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiDraft
+import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -206,6 +207,20 @@ internal fun quickFollowUp(parentId: String, existing: Rule?, newId: String, ans
     return child.takeIf { RuleEngine.problems(it).isEmpty() }
 }
 
+/**
+ * Problems on top of the pure [RuleEngine.problems], for checks that need the web code: a sheet
+ * link that is not a Google Sheets publish or export link may not be saved.
+ */
+internal fun sheetProblems(rule: Rule): List<RuleProblem> =
+    if (rule.sheetUrl.isNotBlank() && !SheetReply.validUrl(rule.sheetUrl)) {
+        listOf(RuleProblem.SHEET_INVALID)
+    } else {
+        emptyList()
+    }
+
+/** All problems that keep [rule] from being saved. */
+internal fun ruleProblems(rule: Rule): List<RuleProblem> = RuleEngine.problems(rule) + sheetProblems(rule)
+
 class AppViewModel @JvmOverloads constructor(
     application: Application,
     /** Dispatcher for disk work; tests can pass their own. */
@@ -370,7 +385,7 @@ class AppViewModel @JvmOverloads constructor(
     fun change(transform: (Rule) -> Rule) = updateTop { draft ->
         val rule = transform(draft.rule)
         // Once a save was attempted, keep the shown problems in step with the edits.
-        draft.copy(rule = rule, problems = if (draft.problems.isEmpty()) emptyList() else RuleEngine.problems(rule))
+        draft.copy(rule = rule, problems = if (draft.problems.isEmpty()) emptyList() else ruleProblems(rule))
     }
 
     fun open(page: Page) = updateTop { it.copy(page = page) }
@@ -397,7 +412,7 @@ class AppViewModel @JvmOverloads constructor(
     private fun validated(): Rule? {
         val draft = state.value.stack.lastOrNull() ?: return null
         val rule = RuleStore.sanitize(draft.rule)
-        val problems = RuleEngine.problems(rule)
+        val problems = ruleProblems(rule)
         if (problems.isNotEmpty()) {
             updateTop { it.copy(problems = problems, page = Page.EDITOR) }
             return null
