@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import javax.crypto.KeyGenerator
 
@@ -35,24 +36,45 @@ class SealedHeadersTest {
         assertEquals(listOf(web, plain), RuleStore(preferences, secrets).read().rules)
     }
 
-    @Test fun `when nothing can be sealed the headers are dropped, not stored in the clear`() {
+    @Test fun `a failed migration preserves legacy data and retries later`() {
         val broken = object : Secrets {
             override fun seal(plain: String): String? = null
             override fun open(sealed: String): String? = null
         }
         val preferences = FakePreferences()
         preferences.edit().putString(RULES_KEY, RuleStore.encode(listOf(web))).commit()
-        RuleStore(preferences, broken).read()
+        val store = RuleStore(preferences, broken)
+        assertEquals(listOf(web), store.read().rules)
+        assertNull(store.saveRules(listOf(web, plain)))
+        assertTrue(stored(preferences).contains("s3cret"))
+        assertEquals(listOf(web), RuleStore(preferences, secrets).read().rules)
         assertFalse(stored(preferences).contains("s3cret"))
-        assertEquals("", RuleStore(preferences, broken).read().rules.single().webHeaders)
-        assertEquals("https://example.com/hook", RuleStore(preferences, broken).read().rules.single().webUrl)
     }
 
-    @Test fun `headers sealed with another key are not used`() {
+    @Test fun `a failed seal leaves the saved rules and ciphertext intact`() {
+        val broken = object : Secrets {
+            override fun seal(plain: String): String? = null
+            override fun open(sealed: String) = secrets.open(sealed)
+        }
         val preferences = FakePreferences()
         RuleStore(preferences, secrets).saveRules(listOf(web))
+        val before = preferences.all
+        assertNull(RuleStore(preferences, broken).saveRules(listOf(web, plain)))
+        assertEquals(before, preferences.all)
+    }
+
+    @Test fun `unreadable headers survive edits and the master switch can still be turned off`() {
+        val preferences = FakePreferences()
+        val original = RuleStore(preferences, secrets)
+        original.saveRules(listOf(web))
+        original.setEnabled(true)
         val other = KeySecrets(KeyGenerator.getInstance("AES").apply { init(256) }.generateKey())
-        assertEquals("", RuleStore(preferences, other).read().rules.single().webHeaders)
+        val store = RuleStore(preferences, other)
+        val rules = store.read().rules
+        assertEquals("", rules.single().webHeaders)
+        assertNull(store.saveRules(rules + plain))
+        assertFalse(requireNotNull(store.setEnabled(false)).enabled)
+        assertEquals(listOf(web), original.read().rules)
     }
 
     @Test fun `removing the headers or the rule removes the sealed copy`() {

@@ -28,7 +28,7 @@ class PendingHistory(
     fun commit(id: Long) {
         val hold = holds[id] ?: return
         // Saved before the hold is dropped, under the same lock, so a reader always sees one of the two.
-        save(hold.ruleId, hold.chatKey, hold.at, hold.once)
+        save(hold.ruleId, hold.chatKey, clock(), hold.once)
         holds.remove(id)
     }
 

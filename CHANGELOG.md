@@ -4,6 +4,13 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Pending replies honor STOP and changes to reply rules. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
+- Follow-up and pause timers start when a reply is sent. Rules set to replace waiting replies can now cancel the older reply.
+- Rule saves preserve web credentials if encrypted storage is unavailable. The automation switch updates on screen when another app changes it.
+- Online replies time out while connecting, uploading, or waiting for a server response.
+
 ## 0.1.4-alpha.3
 
 ### Changed

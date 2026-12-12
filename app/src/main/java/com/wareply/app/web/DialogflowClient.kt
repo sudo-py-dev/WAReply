@@ -6,7 +6,11 @@ package com.wareply.app.web
 import java.net.URL
 
 /** What the reply needs from Settings: the account and the language of the questions. */
-internal class DialogflowConfig(val account: Dialogflow.Account, val language: String)
+internal class DialogflowConfig(val account: Dialogflow.Account, val language: String) {
+    fun matches(other: DialogflowConfig?): Boolean =
+        other != null && language == other.language && account.email == other.account.email &&
+            account.projectId == other.account.projectId && account.privateKey == other.account.privateKey
+}
 
 internal object DialogflowClient {
     private const val READ_MS = 15_000
@@ -38,13 +42,16 @@ internal object DialogflowClient {
     fun forget() = synchronized(lock) { cached = null }
 
     /** Blocking. Asks the agent. Never throws; the probe says what happened. */
-    fun probe(config: DialogflowConfig, chatKey: String, message: String): Dialogflow.Probe {
+    fun probe(config: DialogflowConfig, chatKey: String, message: String, allowed: () -> Boolean = { true }): Dialogflow.Probe {
+        if (!allowed()) return Dialogflow.Probe(null, null, signInFailed = true)
         val now = System.currentTimeMillis() / 1000
         val bearer = token(config.account, now) ?: return Dialogflow.Probe(null, null, signInFailed = true)
+        if (!allowed()) return Dialogflow.Probe(null, null)
         val url = URL(Dialogflow.detectUrl(config.account, Dialogflow.sessionId(chatKey)))
         val result = HttpCore.exchange(
             url, Dialogflow.requestBody(message, config.language).toByteArray(), listOf("Authorization" to "Bearer $bearer"),
             maxBytes = Dialogflow.MAX_RESPONSE_BYTES, readMs = READ_MS, totalMs = TOTAL_MS,
+            allowed = allowed,
         )
         // An expired or revoked token is dropped, so the next call signs in again.
         if (result.code == 401) forget()
@@ -52,5 +59,6 @@ internal object DialogflowClient {
     }
 
     /** The reply text, or null on any failure. */
-    fun ask(config: DialogflowConfig, chatKey: String, message: String): String? = probe(config, chatKey, message).text
+    fun ask(config: DialogflowConfig, chatKey: String, message: String, allowed: () -> Boolean): String? =
+        probe(config, chatKey, message, allowed).text
 }

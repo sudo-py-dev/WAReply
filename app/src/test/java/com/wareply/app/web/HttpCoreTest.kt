@@ -13,6 +13,8 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.net.InetSocketAddress
 import java.net.URL
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -116,6 +118,31 @@ class HttpCoreTest {
         route("/hang") { Thread.sleep(3000) }
         val result = HttpCore.exchange(url("/hang"), null, readMs = 300)
         assertNull(result.code)
+    }
+
+    @Test fun `a revoked request stops before the message is posted`() {
+        val received = AtomicBoolean()
+        route("/revoked") {
+            received.set(true)
+            reply(it, 204)
+        }
+        val result = HttpCore.exchange(url("/revoked"), "synthetic message".toByteArray(), allowed = { false })
+        assertNull(result.code)
+        assertTrue(!received.get())
+    }
+
+    @Test fun `the total deadline covers waiting for response headers`() {
+        val release = CountDownLatch(1)
+        route("/slow-headers") { ex ->
+            release.await(2, TimeUnit.SECONDS)
+            reply(ex, 204)
+        }
+        try {
+            val result = HttpCore.exchange(url("/slow-headers"), null, readMs = 5000, totalMs = 250)
+            assertNull(result.code)
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test fun `a server that drips bytes hits the total limit`() {

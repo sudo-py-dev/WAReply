@@ -151,6 +151,8 @@ class ReplyListener : NotificationListenerService() {
                 lastReply = prefs.updateOptedOut { chats ->
                     (chat.key !in chats).also { if (it) chats.add(chat.key, ReplyLog.label(chat.title ?: chat.sender), System.currentTimeMillis()) }
                 }
+                guard.cancelChat(chat.key)
+                PendingReplies.cancelChat(this, chat.key)
             }
 
             null -> Unit
@@ -174,10 +176,10 @@ class ReplyListener : NotificationListenerService() {
         if (!session.accepts(message.timestamp, now)) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val text = message.text ?: return
-        if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "received length for ${chat.key}: ${text.length}")
         if (!RuleEngine.acceptsIncomingText(text)) return
         val body = text.toString()
-        val settings = store.read()
+        val lastReply = applyOptOut(chat, body)
+        val (settings, revision) = store.snapshot()
         if (!settings.enabled) {
             record(event.key, message.timestamp, chat, Outcome.AUTOMATION_OFF)
             return
@@ -186,20 +188,20 @@ class ReplyListener : NotificationListenerService() {
         if (NeverReply.matches(prefs.neverReply, body)) {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
-        val lastReply = applyOptOut(chat, body)
         if (!lastReply && chat.key in prefs.optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
-        when (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits)) {
-            ReplyGuard.Result.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
-            ReplyGuard.Result.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
-            ReplyGuard.Result.OK -> Unit
-        }
 
         val local = LocalDateTime.now()
         val phone = if (settings.rules.any { it.phone.isNotEmpty() }) DeviceState.read(this) else emptySet()
-        val (rule, verdict) = RuleEngine.decide(settings.rules, chat, body, local, now, history, phone, Random.Default)
-        if (rule == null) {
+        val waiting = guard.hasWaiting(chat.key)
+        val (rule, verdict) = RuleEngine.decide(settings.rules, chat, body, local, now, if (waiting) saved else history, phone, Random.Default)
+        if (rule == null || (waiting && !rule.cancelPending)) {
             record(event.key, message.timestamp, chat, Outcome.NO_RULE, verdict = verdict)
             return
+        }
+        when (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits, replace = rule.cancelPending)) {
+            ReplyGuard.Result.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
+            ReplyGuard.Result.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
+            ReplyGuard.Result.OK -> Unit
         }
         if (rule.silent) {
             record(event.key, message.timestamp, chat, Outcome.EXCEPTION, rule = rule)
@@ -218,15 +220,18 @@ class ReplyListener : NotificationListenerService() {
         remember(answered, event.key, message.timestamp)
         // Counts as answered while it waits, so a delayed rule cannot fire twice, and the chat is blocked from starting
         // a second reply. The pause and the per-minute budget start only when the reply is really sent.
-        val hold = history.hold(rule.id, chat.key, now, rule.once)
-        guard.begin(chat.key)
-        val release = {
-            history.release(hold)
-            guard.dropped(chat.key)
-        }
         if (rule.cancelPending) PendingReplies.cancelChat(this, chat.key)
+        val hold = history.hold(rule.id, chat.key, now, rule.once)
+        val ticket = guard.begin(chat.key) { history.release(hold) }
+        val release = { guard.dropped(ticket) }
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
-        val live = { hasAccess(session) && store.read().enabled }
+        val live = {
+            !ticket.cancelled && session === this.session && fromChat(event.packageName) &&
+                !NeverReply.matches(prefs.neverReply, body) && RuleEngine.inSchedule(rule, LocalDateTime.now()) &&
+                (rule.phone.isEmpty() || DeviceState.read(this).containsAll(rule.phone)) &&
+                (lastReply || chat.key !in prefs.optedOut()) && store.isCurrent(revision) &&
+                hasAccess(session) && !ticket.cancelled
+        }
         // The rule's delay counts from now, so time spent waiting on a server is not added on top of it.
         val asked = SystemClock.elapsedRealtime()
         val later = { answer: Answer ->
@@ -241,9 +246,8 @@ class ReplyListener : NotificationListenerService() {
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
                     val gaps = RuleEngine.gaps(rule, texts.size, Random.Default)
-                    if (live() && send(action, Reply(event.packageName, chat, chatLabel, rule), texts, 0, worker, session, gaps)) {
+                    if (send(action, Reply(event.packageName, event.key, chat, chatLabel, rule), texts, 0, worker, gaps, ticket, live)) {
                         history.commit(hold)
-                        guard.sent(chat.key, SystemClock.elapsedRealtime())
                         log.add(
                             LogEntry(
                                 System.currentTimeMillis(), chatLabel, chat.group, Outcome.REPLIED, ReplyLog.label(ruleLabel(rule)),
@@ -254,16 +258,15 @@ class ReplyListener : NotificationListenerService() {
                         announce(chat, rule)
                         if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), chatLabel)
                     } else {
+                        val shouldRecord = live()
                         release()
-                        if (live()) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
+                        if (shouldRecord) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
                     }
                 }
             }
         }
         // Return to the listener worker before scheduling, so late results see the current session.
-        val deliver = { answer: Answer ->
-            if (!worker.post { later(answer) }) release()
-        }
+        val deliver: (Answer) -> Unit = { answer -> worker.post { later(answer) } }
         // The rule's own replies: as planned, or standing in for an online answer that did not come.
         val written = Answer(plan.texts, fallback = false)
         val failed = Answer(plan.texts, fallback = true)
@@ -272,14 +275,15 @@ class ReplyListener : NotificationListenerService() {
             val payload = WebReply.payload(body, chat.sender, chat.title, chat.number, now, ruleLabel(rule))
             val headers = WebReply.headers(rule.webHeaders).orEmpty()
             network.run(failed, {
-                if (!live()) written else WebClient.fetch(webUrl, payload, headers).let { Answer(WebReply.choose(it, plan.texts), fallback = it.isEmpty()) }
+                WebClient.fetch(webUrl, payload, headers, live).let { Answer(WebReply.choose(it, plan.texts), fallback = it.isEmpty()) }
             }, deliver)
             return
         }
         val dialogflow = if (rule.dialogflow) prefs.dialogflowConfig() else null
         if (dialogflow != null) {
             network.run(failed, {
-                if (!live()) written else DialogflowClient.ask(dialogflow, chat.key, body)?.let { Answer(listOf(it)) } ?: failed
+                DialogflowClient.ask(dialogflow, chat.key, body) { live() && dialogflow.matches(prefs.dialogflowConfig()) }
+                    ?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
             return
         }
@@ -287,7 +291,8 @@ class ReplyListener : NotificationListenerService() {
         if (ai != null && AiReply.ready(ai.key, ai.endpoint, ai.model, rule.aiPrompt)) {
             val request = AiReply.requestBody(ai.model, rule.aiPrompt, body, ai.endpoint)
             network.run(failed, {
-                if (!live()) written else WebClient.ask(ai.endpoint, ai.key, request)?.let { Answer(listOf(it)) } ?: failed
+                WebClient.ask(ai.endpoint, ai.key, request) { live() && prefs.aiConfig() == ai }
+                    ?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
             val sheetUrl = rule.sheetUrl.trim()
@@ -444,13 +449,14 @@ class ReplyListener : NotificationListenerService() {
         texts: List<String>,
         index: Int,
         worker: Handler,
-        session: ListenerSession,
         gaps: List<Long>,
+        ticket: ReplyGuard.Ticket,
+        live: () -> Boolean,
     ): Boolean {
-        if (index >= texts.size || !hasAccess(session) || !store.read().enabled) return false
-        val used = MultiPartReply<ReplyAction>({ current, part -> handOver(current, texts[part]) }, { freshAction(reply) }).send(action, index)
+        val used = MultiPartReply<ReplyAction>({ current, part -> handOver(current, texts[part]) }, { freshAction(reply) }, live).send(action, index)
         if (used == null) {
             if (index > 0) {
+                guard.dropped(ticket)
                 val rule = ReplyLog.label(ruleLabel(reply.rule))
                 val entry = LogEntry(System.currentTimeMillis(), reply.label, reply.chat.group, Outcome.PARTIAL_REPLY, rule, null, index, texts.size)
                 log.add(entry)
@@ -459,12 +465,19 @@ class ReplyListener : NotificationListenerService() {
         }
         // One answer counts once, however many messages it sends.
         if (index == 0) stats.recordReplied(reply.rule.id)
-        if (index + 1 < texts.size && session === this.session) {
+        val hasMore = if (index + 1 < texts.size) {
             val gap = gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS }
             StayAwake.forAtLeast(this, gap)
             worker.postDelayed({
-                send(used, reply, texts, index + 1, worker, session, gaps)
+                send(used, reply, texts, index + 1, worker, gaps, ticket, live)
             }, REPLY_CALLBACK, gap)
+        } else {
+            false
+        }
+        if (index == 0) {
+            guard.sent(ticket, SystemClock.elapsedRealtime(), hasMore)
+        } else if (!hasMore) {
+            guard.dropped(ticket)
         }
         return true
     }
@@ -490,9 +503,11 @@ class ReplyListener : NotificationListenerService() {
 
     /** The reply action of the chat's current notification, for when the one used so far was replaced. Null if there is none. */
     private fun freshAction(reply: Reply): ReplyAction? = try {
-        activeNotifications.orEmpty()
-            .filter { it.packageName == reply.packageName && read(it.packageName, it.notification)?.second?.key == reply.chat.key }
-            .firstNotNullOfOrNull { replyAction(it.packageName, it.notification) }
+        val source = activeNotifications.orEmpty().singleOrNull {
+            it.packageName == reply.packageName && it.key == reply.eventKey &&
+                read(it.packageName, it.notification)?.second?.let { chat -> sameReplyRecipient(reply.chat, chat) } == true
+        }
+        source?.let { replyAction(it.packageName, it.notification) }
     } catch (_: SecurityException) {
         null
     } catch (_: RuntimeException) {
@@ -500,12 +515,12 @@ class ReplyListener : NotificationListenerService() {
     }
 
     /** What the later parts of a reply need to find the chat again and to log. */
-    private class Reply(val packageName: String, val chat: Conversation, val label: String, val rule: Rule)
+    private class Reply(val packageName: String, val eventKey: String, val chat: Conversation, val label: String, val rule: Rule)
 
     private class ReplyAction(val target: PendingIntent, val input: RemoteInput)
 
     private fun hasAccess(session: ListenerSession): Boolean =
-        session === this.session && accessGranted(this)
+        session === this.session && accessGranted(this) && session === this.session
 
     companion object {
         private val connectionState = MutableStateFlow(false)

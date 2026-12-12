@@ -9,6 +9,13 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.Charset
+import java.util.concurrent.FutureTask
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.SynchronousQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * What came back. [code] is null when no answer arrived (offline, DNS, TLS, timeout). [body] is set
@@ -28,6 +35,13 @@ internal object HttpCore {
     /** The longest a whole answer may take to arrive, however slowly the server sends it. */
     const val TOTAL_MS = 15_000L
 
+    // A platform socket or DNS lookup may ignore interruption. Isolate it from the reply workers
+    // and cap outstanding exchanges, including ones whose callers have already timed out.
+    private val transport = ThreadPoolExecutor(
+        0, 8, 30, TimeUnit.SECONDS, SynchronousQueue(),
+        { task -> Thread(task, "WAReply HTTP").apply { isDaemon = true } },
+    )
+
     /** One request. Never throws for network trouble. [payload] null means GET. */
     fun exchange(
         url: URL,
@@ -36,13 +50,50 @@ internal object HttpCore {
         maxBytes: Int = WebReply.MAX_RESPONSE_BYTES,
         readMs: Int = READ_MS,
         totalMs: Long = TOTAL_MS,
+        allowed: () -> Boolean = { true },
     ): HttpResult {
         val started = System.nanoTime()
+        val partial = AtomicReference(HttpResult(null))
+        val exchange = FutureTask {
+            perform(url, payload, headers, maxBytes, readMs, started, totalMs, partial, allowed)
+        }
         return try {
+            transport.execute(exchange)
+            val remaining = TimeUnit.MILLISECONDS.toNanos(totalMs) - (System.nanoTime() - started)
+            exchange.get(remaining, TimeUnit.NANOSECONDS)
+        } catch (_: TimeoutException) {
+            exchange.cancel(true)
+            partial.get()
+        } catch (_: InterruptedException) {
+            exchange.cancel(true)
+            Thread.currentThread().interrupt()
+            partial.get()
+        } catch (_: RejectedExecutionException) {
+            partial.get()
+        } catch (error: java.util.concurrent.ExecutionException) {
+            throw error.cause ?: error
+        }
+    }
+
+    private fun perform(
+        url: URL,
+        payload: ByteArray?,
+        headers: List<Pair<String, String>>,
+        maxBytes: Int,
+        readMs: Int,
+        started: Long,
+        totalMs: Long,
+        partial: AtomicReference<HttpResult>,
+        allowed: () -> Boolean,
+    ): HttpResult {
+        fun expired() = Thread.currentThread().isInterrupted || System.nanoTime() - started >= TimeUnit.MILLISECONDS.toNanos(totalMs)
+        return try {
+            if (expired() || !allowed()) return partial.get()
             val connection = url.openConnection() as? HttpURLConnection ?: return HttpResult(null)
             try {
-                connection.connectTimeout = CONNECT_MS
-                connection.readTimeout = readMs
+                val remaining = (totalMs - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)).coerceAtLeast(1L)
+                connection.connectTimeout = minOf(CONNECT_MS.toLong(), remaining).toInt()
+                connection.readTimeout = minOf(readMs.toLong(), remaining).toInt()
                 connection.instanceFollowRedirects = false
                 headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
                 if (payload != null) {
@@ -52,23 +103,31 @@ internal object HttpCore {
                     if (headers.none { it.first.equals("Content-Type", ignoreCase = true) }) {
                         connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                     }
-                    connection.outputStream.use { it.write(payload) }
+                    if (expired() || !allowed()) return partial.get()
+                    connection.outputStream.use {
+                        if (expired() || !allowed()) return partial.get()
+                        it.write(payload)
+                    }
                 }
+                if (expired() || (payload == null && !allowed())) return partial.get()
                 val code = connection.responseCode
                 val type = connection.contentType
                 val location = connection.getHeaderField("Location")
-                if (code != HttpURLConnection.HTTP_OK) return HttpResult(code, null, type, location)
+                if (expired()) return partial.get()
+                val head = HttpResult(code, null, type, location)
+                partial.set(head)
+                if (code != HttpURLConnection.HTTP_OK) return head
                 val body = connection.inputStream.use { readBounded(it, maxBytes, started, totalMs) }
                 HttpResult(code, body, type, location)
             } finally {
                 connection.disconnect()
             }
         } catch (_: IOException) {
-            HttpResult(null)
+            partial.get()
         } catch (_: SecurityException) {
-            HttpResult(null)
+            partial.get()
         } catch (_: IllegalArgumentException) {
-            HttpResult(null)
+            partial.get()
         }
     }
 
@@ -79,6 +138,7 @@ internal object HttpCore {
         while (true) {
             if ((System.nanoTime() - startedNanos) / 1_000_000 > totalMs) return null
             val count = input.read(buffer)
+            if (Thread.currentThread().isInterrupted || (System.nanoTime() - startedNanos) / 1_000_000 > totalMs) return null
             if (count < 0) return out.toByteArray()
             if (out.size() + count > limit) return null
             out.write(buffer, 0, count)
