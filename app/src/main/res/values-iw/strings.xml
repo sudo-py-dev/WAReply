@@ -552,6 +552,7 @@
     <string name="ai_models_looking">מחפש את המודלים שהמפתח מאפשר</string>
     <string name="ai_models_none">אין רשימת מודלים למפתח הזה. הקלידו שם מודל.</string>
     <string name="ai_model_manual">הקלידו שם מודל ידנית</string>
+    <string name="ai_settings_saved">נשמר</string>
     <string name="ai_test">בדיקת חיבור</string>
     <string name="ai_testing">בודק…</string>
     <string name="ai_test_ok">עובד. תשובות AI מוכנות.</string>

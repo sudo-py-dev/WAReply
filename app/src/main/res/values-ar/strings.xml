@@ -594,6 +594,7 @@
     <string name="ai_models_looking">جارٍ البحث عن النماذج التي يتيحها مفتاحك</string>
     <string name="ai_models_none">لا توجد قائمة نماذج لهذا المفتاح. اكتب اسم نموذج.</string>
     <string name="ai_model_manual">اكتب اسم النموذج يدويًا</string>
+    <string name="ai_settings_saved">تم الحفظ</string>
     <string name="ai_test">اختبار الاتصال</string>
     <string name="ai_testing">جارٍ الاختبار…</string>
     <string name="ai_test_ok">يعمل. ردود الذكاء الاصطناعي جاهزة.</string>
