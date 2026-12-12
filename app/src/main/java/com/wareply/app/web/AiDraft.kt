@@ -99,11 +99,27 @@ object AiDraft {
             "Build only what the description asks for: no greeting, thank-you or fallback rules it does not ask for. " +
             "When the description is vague, choose the simplest rules that do what it says. "
 
+    /**
+     * One worked answer, so the format, the omitted defaults and the keyword coverage are shown,
+     * not only told. Kept small and flat on purpose: an example with a menu teaches the model to
+     * build menus nobody asked for.
+     */
+    private val EXAMPLE =
+        "Example. Description: \"answer customers who ask when we open (every day 09:00-17:00), and thank people who say thanks\". " +
+            "Answer: {\"app\":\"${Backup.APP}\",\"version\":${Backup.VERSION},\"rules\":[" +
+            "{\"id\":\"hours\",\"name\":\"Opening hours\",\"enabled\":false,\"trigger\":\"hours, open, opening, when open, closing\"," +
+            "\"replies\":[\"We're open every day 09:00-17:00.\"]}," +
+            "{\"id\":\"thanks\",\"name\":\"Thanks\",\"enabled\":false,\"matchType\":\"SIMILAR\",\"similarity\":80," +
+            "\"trigger\":\"thanks, thank you, thx\",\"replies\":[\"You're welcome!\"]}]}. " +
+            "Note the omitted defaults, the enabled false, and the keywords that cover how customers really ask. "
+
     /** A last pass over the answer; the same checks run in [read] and [contentFeedback] and cost a retry when missed. */
     private val CHECK =
         "Before answering, check that every id is unique, every parentId and goTo names an id in the array, " +
             "every option a reply offers has its child rule, no reply holds a fact the description does not give, " +
-            "and the answer is one valid JSON object. "
+            "and the answer is one valid JSON object. " +
+            "When your earlier answer gets feedback, fix exactly the problems it names and answer again with the " +
+            "complete JSON object, never an explanation and never only the fixed part. "
 
     /**
      * How to pick a match type for each job, so the model reaches for a pattern or typo-tolerant
@@ -300,7 +316,7 @@ object AiDraft {
         class Failed(val reason: Reason, val feedback: String) : Result
     }
 
-    enum class Reason { EMPTY, NOT_JSON, INVALID, TOO_MANY, PROBLEMS }
+    enum class Reason { EMPTY, NOT_JSON, TRUNCATED, INVALID, TOO_MANY, PROBLEMS }
 
     /** Why a whole run failed, in terms the page can show. */
     enum class Failure { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, READ, EMPTY, PROBLEMS, INCOMPLETE_MENU, TOO_MANY }
@@ -329,7 +345,7 @@ object AiDraft {
         retry: Retry? = null,
         style: Style = Style(),
     ): String {
-        val system = GUARD + SPEC + FACTS + MATCHING + MENUS + styleText(style) + CHECK
+        val system = GUARD + SPEC + FACTS + MATCHING + MENUS + EXAMPLE + styleText(style) + CHECK
         val ask = OPEN + cleanDescription(description) + CLOSE
         val anthropic = AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC
         val messages = buildJsonArray {
@@ -354,8 +370,9 @@ object AiDraft {
 
     /**
      * Blocking. Asks the provider through [send], and on an unusable answer sends the reason back
-     * once for a fix; a second unusable answer ends the run. Transport failures (key, limit, server,
-     * offline) end it at once, because asking again would fail the same way. Structurally bad drafts
+     * once for a fix; a second unusable answer ends the run. A server error repeats the request once,
+     * unchanged: the model saw nothing it could fix. The other transport failures (key, limit, offline)
+     * end it at once, because asking again would fail the same way. Structurally bad drafts
      * are never shown. Usable rules with a language or contact-detail concern get the fix too; if
      * that fails, the first structurally sound rules can still be shown for review. Never throws.
      */
@@ -375,8 +392,12 @@ object AiDraft {
             val answer = raw.body?.let { parse(it, endpoint) }
             val problem = AiReply.problem(AiReply.Probe(raw.code, answer, raw.invalidKey))
             // A 200 with no readable text is a bad answer, not a broken connection: it gets the retry too.
-            if (problem != null && problem != AiReply.Problem.ANSWER) {
+            if (problem != null && problem != AiReply.Problem.ANSWER && problem != AiReply.Problem.SERVER) {
                 return@guard usable?.let { Outcome.Ready(it) } ?: Outcome.Failed(problem.toFailure())
+            }
+            if (problem == AiReply.Problem.SERVER) {
+                if (attempt == ATTEMPTS) return@guard usable?.let { Outcome.Ready(it) } ?: Outcome.Failed(Failure.SERVER)
+                continue
             }
             val result = if (answer == null) Result.Failed(Reason.EMPTY, EMPTY_FEEDBACK) else read(answer, existing)
             when (result) {
@@ -408,7 +429,7 @@ object AiDraft {
 
     private fun Reason.toFailure(): Failure = when (this) {
         Reason.EMPTY -> Failure.EMPTY
-        Reason.NOT_JSON, Reason.INVALID -> Failure.READ
+        Reason.NOT_JSON, Reason.TRUNCATED, Reason.INVALID -> Failure.READ
         Reason.TOO_MANY -> Failure.TOO_MANY
         Reason.PROBLEMS -> Failure.PROBLEMS
     }
@@ -420,9 +441,12 @@ object AiDraft {
      */
     fun read(answer: String, existing: Int): Result {
         val candidates = candidates(answer)
-        if (candidates.isEmpty()) return Result.Failed(Reason.NOT_JSON, NOT_JSON_FEEDBACK)
+        if (candidates.isEmpty()) {
+            return if (looksCutOff(answer)) Result.Failed(Reason.TRUNCATED, EMPTY_FEEDBACK) else Result.Failed(Reason.NOT_JSON, NOT_JSON_FEEDBACK)
+        }
         val rules = candidates.firstNotNullOfOrNull { Backup.readDraft(it) }
-            ?: return Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
+            ?: candidates.firstNotNullOfOrNull { Backup.readDraft(repair(it)) }
+            ?: return if (looksCutOff(answer)) Result.Failed(Reason.TRUNCATED, EMPTY_FEEDBACK) else Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
         if (rules.isEmpty()) {
             return Result.Failed(Reason.EMPTY, "The rules array must hold at least one rule.")
         }
@@ -480,6 +504,19 @@ object AiDraft {
         return "Each numbered menu choice needs exactly one TEXT follow-up with matchType EXACT and the number alone as the trigger " +
             "(for example, \"trigger\":\"1\"). Fix these choices: ${bad.joinToString("; ")}. Answer with the complete JSON only."
     }
+
+    /**
+     * An answer that started the backup object but has more opening than closing braces stopped
+     * mid-object: the model ran out of room. It gets the cut-off feedback, not the not-JSON one,
+     * so the retry asks for fewer rules instead of repeating a mistake it did not make.
+     */
+    internal fun looksCutOff(answer: String): Boolean =
+        APP_KEY.containsMatchIn(answer) && answer.count { it == '{' } > answer.count { it == '}' }
+
+    /** A comma before a closing bracket is the slip strict JSON refuses most often. Only a fallback, after the plain read fails. */
+    private val TRAILING_COMMA = Regex(",\\s*([}\\]])")
+
+    internal fun repair(text: String): String = TRAILING_COMMA.replace(text, "${'$'}1")
 
     /**
      * The JSON object in a model answer, or null when there is none. Fences and chat around the

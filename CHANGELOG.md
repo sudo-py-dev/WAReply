@@ -4,6 +4,10 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+
+- Creating rules from a description is more reliable. The instructions carry one worked example, and feedback on a failed answer now asks the model to fix exactly the named problems and answer with the complete JSON. An answer cut off for length is recognized and asked for again with fewer rules instead of being called unreadable, an answer with a trailing comma is repaired instead of rejected, and a server error repeats the request once before the page reports a failure.
+
 ### Fixed
 
 - Pending replies honor STOP and changes to reply rules. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
