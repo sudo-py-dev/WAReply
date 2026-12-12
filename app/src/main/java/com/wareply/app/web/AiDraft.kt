@@ -99,11 +99,27 @@ object AiDraft {
             "Build only what the description asks for: no greeting, thank-you or fallback rules it does not ask for. " +
             "When the description is vague, choose the simplest rules that do what it says. "
 
+    /**
+     * One worked answer, so the format, the omitted defaults and the keyword coverage are shown,
+     * not only told. Kept small and flat on purpose: an example with a menu teaches the model to
+     * build menus nobody asked for.
+     */
+    private val EXAMPLE =
+        "Example. Description: \"answer customers who ask when we open (every day 09:00-17:00), and thank people who say thanks\". " +
+            "Answer: {\"app\":\"${Backup.APP}\",\"version\":${Backup.VERSION},\"rules\":[" +
+            "{\"id\":\"hours\",\"name\":\"Opening hours\",\"enabled\":false,\"trigger\":\"hours, open, opening, when open, closing\"," +
+            "\"replies\":[\"We're open every day 09:00-17:00.\"]}," +
+            "{\"id\":\"thanks\",\"name\":\"Thanks\",\"enabled\":false,\"matchType\":\"SIMILAR\",\"similarity\":80," +
+            "\"trigger\":\"thanks, thank you, thx\",\"replies\":[\"You're welcome!\"]}]}. " +
+            "Note the omitted defaults, the enabled false, and the keywords that cover how customers really ask. "
+
     /** A last pass over the answer; the same checks run in [read] and [contentFeedback] and cost a retry when missed. */
     private val CHECK =
         "Before answering, check that every id is unique, every parentId and goTo names an id in the array, " +
             "every option a reply offers has its child rule, no reply holds a fact the description does not give, " +
-            "and the answer is one valid JSON object. "
+            "and the answer is one valid JSON object. " +
+            "When your earlier answer gets feedback, fix exactly the problems it names and answer again with the " +
+            "complete JSON object, never an explanation and never only the fixed part. "
 
     /**
      * How to pick a match type for each job, so the model reaches for a pattern or typo-tolerant
@@ -138,9 +154,10 @@ object AiDraft {
             "and a trigger containing the number only (\"trigger\":\"1\"). " +
             "Keep the translated option label in the menu reply, never in the trigger. Do not add the label as a second keyword. " +
             "Never offer an option, a \"back\" choice included, that has no child rule, and never give a child an option it cannot reach. " +
-            "Open the main menu with a top-level TEXT rule whose keywords are greetings and the word menu, never with kind ANY, " +
-            "which would send the menu in reply to every message. To greet new chats with it too, add a FIRST_MESSAGE rule with the same reply " +
+            "Open the main menu with a top-level EXACT TEXT rule using the requested commands, or the word menu if no command was given. " +
+            "Only if asked to greet new chats, add a FIRST_MESSAGE rule with the same reply " +
             "and goTo set to the main menu's id. Numbers alone are never top-level triggers. " +
+            "A rule opening its own submenu must omit goTo. If a reply uses goTo and lists numbered choices, they must match the destination's choices. " +
             "Each submenu ends with the option \"0. Main menu\": a child with trigger 0 whose reply is the main menu text " +
             "and whose goTo is the main menu's id. " +
             "An answer with no options of its own sets goTo to the rule whose menu offered it, so the customer can pick another number, " +
@@ -233,30 +250,38 @@ object AiDraft {
 
     private val LINK = Regex("(?i)\\b(?:https?://|www\\.)\\S+")
     private val EMAIL = Regex("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+")
-    private val PHONE = Regex("\\+?\\d[\\d ().-]{7,}\\d")
+    private val PHONE = Regex("\\+?\\p{Nd}[\\p{Nd} ().-]{7,}\\p{Nd}")
+    private const val AMOUNT = """\p{Nd}{1,15}(?:[.,\p{Zs}]\p{Nd}{1,3}){0,5}(?![.,]?\p{Nd})"""
+    private val EXACT_DETAIL = Regex(
+        """(?i)(?<!\p{Nd})(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?!\p{Nd})|""" +
+            """\p{Sc}\h*$AMOUNT|(?<!\p{Nd})$AMOUNT\h*(?:USD|EUR|GBP|ILS|NIS|SAR|AED|\p{Sc})(?!\p{L})""",
+    )
 
     /** Fewer digits than this is a date, a price or an order number, not a phone number. */
     private const val PHONE_DIGITS = 9
 
     /** A numbered menu line, "1. Hours" or "2) Prices"; a time such as 09:00 is not one. */
-    private val OPTION = Regex("^\\s*(\\p{Nd}{1,2})\\s*[.):-]\\s+[^\\s\\p{Nd}]")
+    private val OPTION = Regex("^\\s*(?:[-*•]\\s+)?(\\p{Nd}{1,2})\\s*[.):-]\\s+[^\\s\\p{Nd}]")
 
     /** The most items named in one piece of feedback, so a bad answer cannot grow the retry. */
     private const val MAX_FEEDBACK_ITEMS = 10
 
-    /** Links, email addresses and phone numbers in the replies that the description does not hold: made up by the model. */
+    /** Detects unsupported contact details, clock times and currency amounts in replies. */
     internal fun inventedDetails(rules: List<Rule>, description: String): List<String> {
-        val known = description.lowercase(Locale.ROOT)
-        val knownDigits = description.filter { it in '0'..'9' }
-        val replies = rules.flatMap { it.replies }.joinToString("\n")
-        val links = (LINK.findAll(replies) + EMAIL.findAll(replies))
+        fun contacts(text: String) = (LINK.findAll(text) + EMAIL.findAll(text))
             .map { it.value.trimEnd('.', ',', ')', '!', '?', ';', ':') }
-            .filter { it.lowercase(Locale.ROOT) !in known }
+        fun digits(number: String) = number.filter(Char::isDigit).map { it.digitToInt() }.joinToString("")
+        val knownContacts = contacts(description).toSet()
+        val knownNumbers = PHONE.findAll(description).map { digits(it.value) }.toSet()
+        val knownDetails = EXACT_DETAIL.findAll(description).map { it.value.lowercase(Locale.ROOT) }.toSet()
+        val replies = rules.flatMap { it.replies }.joinToString("\n")
+        val links = contacts(replies).filter { it !in knownContacts }
         val phones = PHONE.findAll(replies).map { it.value.trim() }.filter { number ->
-            val digits = number.filter { it in '0'..'9' }
-            digits.length >= PHONE_DIGITS && digits !in knownDigits
+            val numberDigits = digits(number)
+            numberDigits.length >= PHONE_DIGITS && numberDigits !in knownNumbers
         }
-        return (links + phones).distinct().take(MAX_FEEDBACK_ITEMS).toList()
+        val details = EXACT_DETAIL.findAll(replies).map { it.value }.filter { it.lowercase(Locale.ROOT) !in knownDetails }
+        return (links + phones + details).distinct().take(MAX_FEEDBACK_ITEMS).toList()
     }
 
     /** Numbered menu choices that do not have exactly one exact, numeric-only follow-up to answer them. */
@@ -265,19 +290,20 @@ object AiDraft {
         val children = rules.filter { it.parentId == (rule.goTo ?: rule.id) }
         val replies = if (rule.replyMode == ReplyMode.ALL) listOf(rule.replies.joinToString("\n")) else rule.replies
         replies.asSequence().flatMap { reply ->
-            val offered = reply.lineSequence().mapNotNull { OPTION.find(it)?.groupValues?.get(1) }.distinct().toList()
+            val offered = reply.lineSequence().mapNotNull { OPTION.find(it)?.groupValues?.get(1) }.toList()
             if (offered.size < 2 && children.isEmpty()) {
                 emptyList()
             } else {
                 offered.filter { choice ->
                     val child = children.filter { RuleEngine.matchesText(it, choice) == MatchResult.MATCH }.singleOrNull()
-                    child == null || child.silent || child.kind != TriggerKind.TEXT || child.matchType != MatchType.EXACT || child.trigger.trim() != choice
+                    offered.count { it == choice } != 1 || child == null || child.silent || child.kind != TriggerKind.TEXT ||
+                        child.matchType != MatchType.EXACT || child.trigger.trim() != choice
                 }.map { choice -> rule.name.ifBlank { rule.id } + ": option " + choice }
             }
         }
     }.distinct().take(MAX_FEEDBACK_ITEMS).toList()
 
-    /** Feedback for usable rules that make up contact details, or null. */
+    /** Feedback for structurally usable rules with detected unsupported details, or null. */
     internal fun contentFeedback(rules: List<Rule>, description: String): String? {
         val invented = inventedDetails(rules, cleanDescription(description))
         if (invented.isEmpty()) return null
@@ -300,7 +326,7 @@ object AiDraft {
         class Failed(val reason: Reason, val feedback: String) : Result
     }
 
-    enum class Reason { EMPTY, NOT_JSON, INVALID, TOO_MANY, PROBLEMS }
+    enum class Reason { EMPTY, NOT_JSON, TRUNCATED, INVALID, TOO_MANY, PROBLEMS }
 
     /** Why a whole run failed, in terms the page can show. */
     enum class Failure { KEY, MODEL_OR_ADDRESS, LIMIT, SERVER, OFFLINE, READ, EMPTY, PROBLEMS, INCOMPLETE_MENU, TOO_MANY }
@@ -329,7 +355,7 @@ object AiDraft {
         retry: Retry? = null,
         style: Style = Style(),
     ): String {
-        val system = GUARD + SPEC + FACTS + MATCHING + MENUS + styleText(style) + CHECK
+        val system = GUARD + SPEC + FACTS + MATCHING + MENUS + EXAMPLE + styleText(style) + CHECK
         val ask = OPEN + cleanDescription(description) + CLOSE
         val anthropic = AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC
         val messages = buildJsonArray {
@@ -345,7 +371,10 @@ object AiDraft {
         }
         val body = buildJsonObject {
             put("model", model.trim())
-            put(if (!anthropic && AiProvider.usesCompletionTokens(endpoint)) "max_completion_tokens" else "max_tokens", MAX_TOKENS)
+            val groq = !anthropic && AiProvider.detect(endpoint) == AiProvider.GROQ
+            val completionTokens = !anthropic && (groq || AiProvider.usesCompletionTokens(endpoint))
+            put(if (completionTokens) "max_completion_tokens" else "max_tokens", MAX_TOKENS)
+            if (groq) put("response_format", buildJsonObject { put("type", "json_object") })
             if (anthropic) put("system", system)
             put("messages", messages)
         }
@@ -354,10 +383,11 @@ object AiDraft {
 
     /**
      * Blocking. Asks the provider through [send], and on an unusable answer sends the reason back
-     * once for a fix; a second unusable answer ends the run. Transport failures (key, limit, server,
-     * offline) end it at once, because asking again would fail the same way. Structurally bad drafts
-     * are never shown. Usable rules with a language or contact-detail concern get the fix too; if
-     * that fails, the first structurally sound rules can still be shown for review. Never throws.
+     * once for a fix; a second unusable answer ends the run. A server error repeats the request once,
+     * unchanged: the model saw nothing it could fix. The other transport failures (key, limit, offline)
+     * end it at once, because asking again would fail the same way. Structurally bad drafts
+     * and drafts with detected invented details are never shown. A draft with only a language
+     * concern can still be shown for review if the fix fails. Never throws.
      */
     internal fun generate(
         model: String,
@@ -372,20 +402,33 @@ object AiDraft {
         var usable: List<Rule>? = null
         for (attempt in 1..ATTEMPTS) {
             val raw = send(requestBody(model, description, endpoint, retry, style))
-            val answer = raw.body?.let { parse(it, endpoint) }
+            val completion = raw.body?.let { completion(it, endpoint) }
+            val answer = completion?.text
             val problem = AiReply.problem(AiReply.Probe(raw.code, answer, raw.invalidKey))
             // A 200 with no readable text is a bad answer, not a broken connection: it gets the retry too.
-            if (problem != null && problem != AiReply.Problem.ANSWER) {
+            if (problem != null && problem != AiReply.Problem.ANSWER && problem != AiReply.Problem.SERVER) {
                 return@guard usable?.let { Outcome.Ready(it) } ?: Outcome.Failed(problem.toFailure())
             }
-            val result = if (answer == null) Result.Failed(Reason.EMPTY, EMPTY_FEEDBACK) else read(answer, existing)
+            if (problem == AiReply.Problem.SERVER) {
+                if (attempt == ATTEMPTS) return@guard usable?.let { Outcome.Ready(it) } ?: Outcome.Failed(Failure.SERVER)
+                continue
+            }
+            val result = when {
+                completion?.truncated == true -> Result.Failed(Reason.TRUNCATED, EMPTY_FEEDBACK)
+                answer == null -> Result.Failed(Reason.EMPTY, EMPTY_FEEDBACK)
+                else -> read(answer, existing)
+            }
             when (result) {
                 is Result.Ready -> {
-                    val feedback = listOfNotNull(languageFeedback(result.rules, style), contentFeedback(result.rules, description))
-                        .joinToString(" ").ifEmpty { null }
-                    if (feedback == null || attempt == ATTEMPTS) return@guard Outcome.Ready(result.rules)
-                    usable = result.rules
-                    retry = Retry(answer.orEmpty(), feedback)
+                    val content = contentFeedback(result.rules, description)
+                    val language = languageFeedback(result.rules, style)
+                    if (content == null) {
+                        if (language == null || attempt == ATTEMPTS) return@guard Outcome.Ready(result.rules)
+                        usable = result.rules
+                    } else {
+                        outcome = Outcome.Failed(Failure.PROBLEMS)
+                    }
+                    retry = Retry(answer.orEmpty(), listOfNotNull(language, content).joinToString(" "))
                 }
 
                 is Result.Failed -> {
@@ -408,7 +451,7 @@ object AiDraft {
 
     private fun Reason.toFailure(): Failure = when (this) {
         Reason.EMPTY -> Failure.EMPTY
-        Reason.NOT_JSON, Reason.INVALID -> Failure.READ
+        Reason.NOT_JSON, Reason.TRUNCATED, Reason.INVALID -> Failure.READ
         Reason.TOO_MANY -> Failure.TOO_MANY
         Reason.PROBLEMS -> Failure.PROBLEMS
     }
@@ -419,10 +462,14 @@ object AiDraft {
      * turns it on. [existing] is the number of stored rules, so the rule budget holds.
      */
     fun read(answer: String, existing: Int): Result {
+        if (answer.length > AiReply.MAX_RESPONSE_BYTES) return Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
         val candidates = candidates(answer)
-        if (candidates.isEmpty()) return Result.Failed(Reason.NOT_JSON, NOT_JSON_FEEDBACK)
-        val rules = candidates.firstNotNullOfOrNull { Backup.readDraft(it) }
-            ?: return Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
+        if (candidates.isEmpty()) {
+            return if (looksCutOff(answer)) Result.Failed(Reason.TRUNCATED, EMPTY_FEEDBACK) else Result.Failed(Reason.NOT_JSON, NOT_JSON_FEEDBACK)
+        }
+        val decoded = candidates.firstNotNullOfOrNull { Backup.readDraft(it) }
+            ?: return if (looksCutOff(answer)) Result.Failed(Reason.TRUNCATED, EMPTY_FEEDBACK) else Result.Failed(Reason.INVALID, INVALID_FEEDBACK)
+        val rules = resolveLinks(decoded)
         if (rules.isEmpty()) {
             return Result.Failed(Reason.EMPTY, "The rules array must hold at least one rule.")
         }
@@ -461,14 +508,31 @@ object AiDraft {
     /** Reviews can remove rules, so check links and numbered choices again on the final set before saving. */
     internal fun reviewIsValid(rules: List<Rule>): Boolean = structureFeedback(rules) == null && menuFeedback(rules) == null
 
+    /** Repair spelling differences only when a reference has exactly one possible target. */
+    private fun resolveLinks(rules: List<Rule>): List<Rule> {
+        val ids = rules.mapTo(HashSet()) { it.id }
+        val bySpelling = ids.groupBy { it.trim().lowercase(Locale.ROOT) }
+        fun resolve(id: String): String = if (id in ids) id else bySpelling[id.trim().lowercase(Locale.ROOT)]?.singleOrNull() ?: id
+        return rules.map { it.copy(parentId = it.parentId?.let(::resolve), goTo = it.goTo?.let(::resolve)) }
+    }
+
     private fun structureFeedback(rules: List<Rule>): String? {
         val ids = rules.mapTo(HashSet()) { it.id }
         if (ids.size != rules.size) {
             return "Every rule needs a unique id. Answer again with the complete JSON only."
         }
-        if (RuleTree.connected(rules).size != rules.size || rules.any { it.goTo != null && (it.goTo !in ids || it.goTo == it.id) }) {
+        val missing = rules.flatMap { listOfNotNull(it.parentId, it.goTo) }.filterNot { it in ids }.distinct().take(MAX_FEEDBACK_ITEMS)
+        if (missing.isNotEmpty()) {
+            return "These parentId or goTo values have no unique target: ${JsonArray(missing.map(::JsonPrimitive))}. " +
+                "Use the exact id of the intended rule from the array. Answer with the complete JSON only."
+        }
+        val parents = rules.mapNotNullTo(HashSet()) { it.parentId }
+        if (RuleTree.connected(rules).size != rules.size ||
+            rules.any { it.goTo != null && (it.goTo == it.id || it.id in parents) }
+        ) {
             return "Fix the follow-up links. Every parentId and goTo must point to another rule in the same array, " +
                 "and every parent chain must reach a top-level rule within ${Rule.MAX_DEPTH} levels without a cycle. " +
+                "A rule with its own children must omit goTo. " +
                 "Answer with the complete JSON only."
         }
         return null
@@ -482,6 +546,14 @@ object AiDraft {
     }
 
     /**
+     * An answer that started the backup object but has more opening than closing braces stopped
+     * mid-object: the model ran out of room. It gets the cut-off feedback, not the not-JSON one,
+     * so the retry asks for fewer rules instead of repeating a mistake it did not make.
+     */
+    internal fun looksCutOff(answer: String): Boolean =
+        APP_KEY.containsMatchIn(answer) && answer.count { it == '{' } > answer.count { it == '}' }
+
+    /**
      * The JSON object in a model answer, or null when there is none. Fences and chat around the
      * object are dropped; anything malformed inside it is left for [Backup.readDraft] to refuse.
      */
@@ -493,6 +565,7 @@ object AiDraft {
      * text or an example in front of the real answer does not hide it.
      */
     private fun candidates(answer: String): List<String> {
+        if (answer.length > AiReply.MAX_RESPONSE_BYTES) return emptyList()
         var text = answer.trim()
         if (text.startsWith("```")) {
             text = text.substringAfter('\n', "").trim()
@@ -503,13 +576,17 @@ object AiDraft {
         val starts = buildList {
             if (text.startsWith("{")) add(0)
             text.indexOf('{').takeIf { it >= 0 }?.let(::add)
-            APP_KEY.findAll(text).forEach { add(it.range.first) }
+            APP_KEY.findAll(text).take(Rule.MAX_RULES).forEach { add(it.range.first) }
         }
         return starts.distinct().filter { it < end }.map { text.substring(it, end + 1) }
     }
 
     /** The answer text of a provider reply, raw this time: the JSON must survive, not be cleaned like a chat reply. */
-    fun parse(body: String, endpoint: String = AiReply.DEFAULT_ENDPOINT): String? {
+    fun parse(body: String, endpoint: String = AiReply.DEFAULT_ENDPOINT): String? = completion(body, endpoint)?.text
+
+    private data class Completion(val text: String?, val truncated: Boolean)
+
+    private fun completion(body: String, endpoint: String): Completion? {
         if (!boundedRuleJson(body, AiReply.MAX_RESPONSE_BYTES)) return null
         val element = try {
             Json.parseToJsonElement(body)
@@ -518,7 +595,7 @@ object AiDraft {
         }
         val root = element as? JsonObject ?: return null
         return if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
-            (root["content"] as? JsonArray)?.mapNotNull { block ->
+            val text = (root["content"] as? JsonArray)?.mapNotNull { block ->
                 val item = block as? JsonObject ?: return@mapNotNull null
                 if ((item["type"] as? JsonPrimitive)?.contentOrNull == "text") {
                     (item["text"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
@@ -526,10 +603,12 @@ object AiDraft {
                     null
                 }
             }?.joinToString("")?.takeIf { it.isNotBlank() }
+            Completion(text, (root["stop_reason"] as? JsonPrimitive)?.contentOrNull == "max_tokens")
         } else {
             val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-            ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            val text = ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
                 ?.takeIf { it.isNotBlank() }
+            Completion(text, (first["finish_reason"] as? JsonPrimitive)?.contentOrNull == "length")
         }
     }
 }

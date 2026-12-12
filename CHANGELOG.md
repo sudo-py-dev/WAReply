@@ -4,7 +4,13 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+### Changed
+
+- AI drafts retry shortened answers when the provider runs out of room, accept trailing commas without changing reply text, and retry a server error once. Drafts with detected invented contact details, clock times or currency amounts are held back if the correction fails.
+
 ### Fixed
+
+- AI-generated menus keep working when a follow-up ID differs only in capitalization or surrounding spaces and has one possible target. Duplicate choices, ambiguous links and unreachable submenus are sent back for correction.
 
 - Pending replies honor STOP and changes to reply rules. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
 - Follow-up and pause timers start when a reply is sent. Rules set to replace waiting replies can now cancel the older reply.

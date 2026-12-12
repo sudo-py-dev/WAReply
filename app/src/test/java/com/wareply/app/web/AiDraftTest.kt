@@ -94,23 +94,32 @@ class AiDraftTest {
         Json.parseToJsonElement(AiDraft.requestBody("m", description)).jsonObject["messages"]!!.jsonArray[1]
             .jsonObject["content"]!!.jsonPrimitive.content
 
-    /** A provider that answers each request with the next of [answers] as an OpenAI chat reply, and records the bodies. */
-    private class FakeProvider(private vararg val answers: String?, private val code: Int = 200) {
+    /**
+     * A provider that answers each request with the next of [answers] as an OpenAI chat reply, and
+     * records the bodies. [codes] gives each call its own HTTP status; the last one repeats.
+     */
+    private class FakeProvider(
+        private vararg val answers: String?,
+        private val code: Int = 200,
+        private val codes: IntArray = intArrayOf(code),
+    ) {
         val bodies = mutableListOf<String>()
         fun send(body: String): WebClient.RawAnswer {
             bodies += body
-            val text = answers.getOrNull(bodies.size - 1)
+            val call = bodies.size - 1
+            val status = codes.getOrElse(call) { code }
+            val text = answers.getOrNull(call)
             val envelope = text?.let {
                 buildJsonObject {
                     put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", it) }) }) })
                 }.toString()
             } ?: """{"choices":[{"message":{"content":""}}]}"""
-            return WebClient.RawAnswer(code, if (code == 200) envelope else null)
+            return WebClient.RawAnswer(status, if (status == 200) envelope else null)
         }
     }
 
     private fun run(provider: FakeProvider, existing: Int = 0, style: AiDraft.Style = AiDraft.Style()) =
-        AiDraft.generate("m", "describe", AiReply.DEFAULT_ENDPOINT, existing, style, provider::send)
+        AiDraft.generate("m", "Hours: Mon-Fri 09:00-17:00.", AiReply.DEFAULT_ENDPOINT, existing, style, provider::send)
 
     private fun system(style: AiDraft.Style): String =
         Json.parseToJsonElement(AiDraft.requestBody("m", "d", style = style)).jsonObject["messages"]!!.jsonArray[0]
@@ -205,11 +214,81 @@ class AiDraftTest {
         assertEquals(AiDraft.Failure.PROBLEMS, (run(FakeProvider(broken, broken)) as AiDraft.Outcome.Failed).failure)
     }
 
+    @Test fun `an answer cut off mid object is asked for again shorter`() {
+        val provider = FakeProvider("""{"app":"WAReply","version":2,"rules":[{"id":"hours","name":"Opening""", menu)
+        assertTrue(run(provider) is AiDraft.Outcome.Ready)
+        assertEquals(2, provider.bodies.size)
+        val retry = Json.parseToJsonElement(provider.bodies[1]).jsonObject["messages"]!!.jsonArray.last().jsonObject
+        assertTrue(retry["content"]!!.jsonPrimitive.content.contains("cut off"))
+    }
+
+    @Test fun `Groq JSON mode retries an answer stopped for length even if its JSON parses`() {
+        val requests = mutableListOf<String>()
+        val provider = AiProvider.GROQ
+        val result = AiDraft.generate(provider.model, "Hours: Mon-Fri 09:00-17:00.", provider.endpoint, 0) { request ->
+            requests += request
+            val body = buildJsonObject {
+                put(
+                    "choices",
+                    buildJsonArray {
+                        add(
+                            buildJsonObject {
+                                put("message", buildJsonObject { put("content", menu) })
+                                put("finish_reason", if (requests.size == 1) "length" else "stop")
+                            },
+                        )
+                    },
+                )
+            }
+            WebClient.RawAnswer(200, body.toString())
+        }
+        assertTrue(result is AiDraft.Outcome.Ready)
+        assertEquals(2, requests.size)
+        val first = Json.parseToJsonElement(requests.first()).jsonObject
+        assertEquals("json_object", first["response_format"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        assertTrue("max_completion_tokens" in first)
+        assertTrue("cut off" in requests.last())
+    }
+
+    @Test fun `a cut off answer reads as truncated, not as bad json`() {
+        val noClose = failed(AiDraft.read("""{"app":"WAReply","version":2,"rules":[{"id":"a",""", 0))
+        assertEquals(AiDraft.Reason.TRUNCATED, noClose.reason)
+        assertTrue(noClose.feedback.contains("cut off"))
+        assertEquals(AiDraft.Reason.TRUNCATED, failed(AiDraft.read(menu.dropLast(1), 0)).reason)
+        val cut = """{"app":"WAReply","version":2,"rules":[{"id":"a","""
+        assertEquals(AiDraft.Failure.READ, (run(FakeProvider(cut, cut)) as AiDraft.Outcome.Failed).failure)
+    }
+
+    @Test fun `plain prose and a broken object still read as not json`() {
+        assertEquals(AiDraft.Reason.NOT_JSON, failed(AiDraft.read("{ not json", 0)).reason)
+        assertEquals(AiDraft.Reason.NOT_JSON, failed(AiDraft.read("I cannot help with that.", 0)).reason)
+    }
+
     @Test fun `an empty answer is asked for again without an empty assistant turn`() {
         val provider = FakeProvider(null, menu)
         assertTrue(run(provider) is AiDraft.Outcome.Ready)
         val retry = Json.parseToJsonElement(provider.bodies[1]).jsonObject["messages"]!!.jsonArray.map { it.jsonObject }
         assertEquals(listOf("system", "user", "user"), retry.map { it["role"]!!.jsonPrimitive.content })
+    }
+
+    @Test fun `a server error repeats the same request once`() {
+        val provider = FakeProvider(null, menu, codes = intArrayOf(500, 200))
+        assertTrue(run(provider) is AiDraft.Outcome.Ready)
+        assertEquals(2, provider.bodies.size)
+        assertEquals(provider.bodies[0], provider.bodies[1])
+    }
+
+    @Test fun `two server errors report the server`() {
+        val provider = FakeProvider(menu, menu, codes = intArrayOf(500, 500))
+        assertEquals(AiDraft.Failure.SERVER, (run(provider) as AiDraft.Outcome.Failed).failure)
+        assertEquals(AiDraft.ATTEMPTS, provider.bodies.size)
+    }
+
+    @Test fun `usable rules survive a server error on the fix`() {
+        val provider = FakeProvider(menu, null, codes = intArrayOf(200, 500))
+        val rules = (run(provider, style = AiDraft.Style(language = "he")) as AiDraft.Outcome.Ready).rules
+        assertEquals(2, provider.bodies.size)
+        assertEquals("Help menu", rules.first().name)
     }
 
     @Test fun `a transport failure stops at once`() {
@@ -264,6 +343,24 @@ class AiDraftTest {
         assertEquals(8 * 1024, echoed.length)
     }
 
+    @Test fun `a trailing comma is repaired instead of rejected`() {
+        val sloppy = """{"app":"WAReply","version":2,"rules":[{"id":"a","name":"A","trigger":"hi, hello","replies":["Hello!"],},],}"""
+        val rules = (AiDraft.read(sloppy, 0) as AiDraft.Result.Ready).rules
+        assertEquals(1, rules.size)
+        assertFalse(rules.single().enabled)
+        val provider = FakeProvider(sloppy)
+        assertEquals(1, (run(provider) as AiDraft.Outcome.Ready).rules.size)
+        assertEquals(1, provider.bodies.size)
+    }
+
+    @Test fun `repair never makes a broken rule pass the checks`() {
+        val sloppy = """{"app":"WAReply","version":2,"rules":[{"id":"a","replies":["Hello!"],},],}"""
+        val result = failed(AiDraft.read(sloppy, 0))
+        assertEquals(AiDraft.Reason.PROBLEMS, result.reason)
+        val doubleComma = menu.replace("\"version\": 2,", "\"version\": 2,,")
+        assertEquals(AiDraft.Reason.INVALID, failed(AiDraft.read(doubleComma, 0)).reason)
+    }
+
     @Test fun `a valid menu answer becomes rules, all switched off`() {
         val result = AiDraft.read(menu, existing = 0)
         val rules = (result as AiDraft.Result.Ready).rules
@@ -289,14 +386,6 @@ class AiDraftTest {
         val wrapped = "Here are your rules:\n```json\n$menu\n```\nHope this helps!"
         val rules = (AiDraft.read(wrapped, 0) as AiDraft.Result.Ready).rules
         assertEquals(3, rules.size)
-    }
-
-    @Test fun `prose without an object is not json`() {
-        assertEquals(AiDraft.Reason.NOT_JSON, failed(AiDraft.read("I cannot help with that.", 0)).reason)
-    }
-
-    @Test fun `a broken object is not json`() {
-        assertEquals(AiDraft.Reason.NOT_JSON, failed(AiDraft.read("{ not json", 0)).reason)
     }
 
     @Test fun `a backup for another app is invalid`() {
@@ -336,6 +425,37 @@ class AiDraftTest {
             assertEquals(AiDraft.Reason.PROBLEMS, result.reason)
             assertTrue(Backup.read(invalid) != null)
         }
+    }
+
+    @Test fun `nested menu links recover uniquely matching ids and reject ambiguous spelling`() {
+        val rules = listOf(
+            reply("menu", "1. Services", trigger = "help"),
+            reply("services", "1. Hours\n0. Menu", parentId = " MENU ", trigger = "1"),
+            reply("hours", "[opening hours]", parentId = "Services", trigger = "1", goTo = " SERVICES "),
+            reply("back", "1. Services", parentId = "Services", trigger = "0", goTo = "Menu"),
+        )
+        val decoded = (AiDraft.read(Backup.export(rules), 0) as AiDraft.Result.Ready).rules
+        val saved = Backup.merge(emptyList(), decoded, listOf("a", "b", "c", "d").iterator()::next)!!
+        assertEquals(listOf(null, "a", "b", "b"), saved.map { it.parentId })
+        assertEquals(listOf(null, null, "b", "a"), saved.map { it.goTo })
+        assertEquals(AiDraft.Reason.PROBLEMS, failed(AiDraft.read(Backup.export(rules + reply("MENU", "Other")), 0)).reason)
+    }
+
+    @Test fun `go to cannot shadow a submenu and numbered choices cannot repeat`() {
+        val menu = reply("menu", "1. Services", trigger = "help")
+        val submenu = reply("services", "1. Hours\n0. Menu", parentId = "menu", trigger = "1")
+        val hours = reply("hours", "[opening hours]", parentId = "services", trigger = "1")
+        val back = reply("back", "1. Services", parentId = "services", trigger = "0", goTo = "menu")
+        for (invalid in listOf(submenu.copy(goTo = "menu"), submenu.copy(replies = listOf("- 1. Hours\n- 1. Menu")))) {
+            val result = AiDraft.read(Backup.export(listOf(menu, invalid, hours, back)), 0)
+            assertEquals(AiDraft.Reason.PROBLEMS, failed(result).reason)
+        }
+    }
+
+    @Test fun `trailing comma support preserves punctuation inside reply strings`() {
+        val answer = """{"app":"WAReply","version":2,"rules":[{"id":"hi","trigger":"hi","replies":["Keep ,] and ,} exactly.",],},],}"""
+        val rules = (AiDraft.read(answer, 0) as AiDraft.Result.Ready).rules
+        assertEquals(listOf("Keep ,] and ,} exactly."), rules.single().replies)
     }
 
     @Test fun `malformed JSON and a wrong rule shape never produce a draft`() {
@@ -382,10 +502,10 @@ class AiDraftTest {
             reply("b", "Open 09:00-17:00 on 10.12.2026, from 1 000 ILS, order 12345."),
         )
         assertEquals(
-            listOf("https://shop.example/hours", "help@shop.example", "050-123-4567"),
-            AiDraft.inventedDetails(rules, "a shop menu"),
+            listOf("https://shop.example/hours", "help@shop.example", "050-123-4567", "1 000 ILS"),
+            AiDraft.inventedDetails(rules, "a shop menu, open 09:00-17:00"),
         )
-        val given = "Our number is 0501234567, mail help@shop.example, site https://shop.example/hours"
+        val given = "Our number is 0501234567, mail help@shop.example, site https://shop.example/hours, open 09:00-17:00, price 1 000 ILS"
         assertEquals(emptyList<String>(), AiDraft.inventedDetails(rules, given))
     }
 
@@ -447,6 +567,25 @@ class AiDraftTest {
         assertEquals("Hours: Mon-Fri 09:00-17:00.", rules[1].replies.single())
         val retry = Json.parseToJsonElement(provider.bodies[1]).jsonObject["messages"]!!.jsonArray.last().jsonObject
         assertTrue(retry["content"]!!.jsonPrimitive.content.contains("https://shop.example/hours"))
+    }
+
+    @Test fun `a failed correction never publishes detected invented details to review`() {
+        val invented = menu.replace("Hours: Mon-Fri 09:00-17:00.", "We're open until 19:00. Delivery costs 25 EUR.")
+        val provider = FakeProvider(invented, invented)
+        assertEquals(AiDraft.Failure.PROBLEMS, (run(provider) as AiDraft.Outcome.Failed).failure)
+        val feedback = Json.parseToJsonElement(provider.bodies.last()).jsonObject["messages"]!!.jsonArray.last().jsonObject
+        val message = feedback["content"]!!.jsonPrimitive.content
+        assertTrue("19:00" in message)
+        assertTrue("25 EUR" in message)
+        assertEquals(AiDraft.Failure.SERVER, (run(FakeProvider(invented, null, codes = intArrayOf(200, 500))) as AiDraft.Outcome.Failed).failure)
+    }
+
+    @Test fun `the instructions carry one worked example and the retry rule`() {
+        val system = Json.parseToJsonElement(AiDraft.requestBody("m", "d")).jsonObject["messages"]!!.jsonArray[0]
+            .jsonObject["content"]!!.jsonPrimitive.content
+        assertTrue(system.contains("Example."))
+        assertTrue(system.contains("\"enabled\":false"))
+        assertTrue(system.contains("fix exactly the problems"))
     }
 
     @Test fun `prompt injection in the description stays inside the user message`() {
