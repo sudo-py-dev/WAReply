@@ -2,6 +2,7 @@
 // import is size-limited and goes through the same checks as stored rules.
 package com.wareply.app.rules
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -26,6 +27,9 @@ object Backup {
         encodeDefaults = false
         prettyPrint = true
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    private val draftJson = Json { allowTrailingComma = true }
 
     /** Web headers often hold a server token, so they never leave the phone in a backup file. */
     fun export(rules: List<Rule>): String =
@@ -57,7 +61,7 @@ object Backup {
 
     /** Reads the current backup shape without repairing missing links or dropping duplicate rules. */
     internal fun readDraft(raw: String): List<Rule>? {
-        val file = decode(raw, Json) ?: return null
+        val file = decode(raw, draftJson) ?: return null
         return file.rules.takeIf { file.app == APP && file.version == VERSION && it.all(RuleStore::validIdentity) }
     }
 

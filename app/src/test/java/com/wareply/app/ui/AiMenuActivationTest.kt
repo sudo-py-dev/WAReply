@@ -22,6 +22,40 @@ import java.util.Locale
 import kotlin.random.Random
 
 class AiMenuActivationTest {
+    @Test fun `a generated nested menu routes repeated numbers after saving and returning to the root`() {
+        val answer = """
+            {"app":"WAReply","version":2,"rules":[
+              {"id":"root","trigger":"help","matchType":"EXACT","replies":["1. משלוחים\n2. איסוף"]},
+              {"id":"shipping","parentId":" ROOT ","trigger":"1","matchType":"EXACT","replies":["1. מקומי\n0. תפריט ראשי"]},
+              {"id":"pickup","parentId":"root","trigger":"2","matchType":"EXACT","replies":["[כתובת]"]},
+              {"id":"local","parentId":"Shipping","trigger":"1","matchType":"EXACT","replies":["[מחיר]"],"goTo":"SHIPPING"},
+              {"id":"return","parentId":"shipping","trigger":"0","matchType":"EXACT","replies":["1. משלוחים\n2. איסוף"],"goTo":"Root"}
+            ]}
+        """.trimIndent()
+        val draft = (AiDraft.read(answer, 0) as AiDraft.Result.Ready).rules
+        val ids = (1..draft.size).map { "saved-$it" }.iterator()
+        val merged = Backup.merge(emptyList(), draft, ids::next)!!
+        val store = RuleStore(FakePreferences())
+        val saved = store.saveRules(merged.map { it.copy(enabled = true) })!!.rules
+        val chat = Conversation(group = false, title = null, sender = "Synthetic chat", number = null)
+        val date = LocalDateTime.of(2026, 12, 10, 12, 0)
+        val history = HistoryStore(FakePreferences())
+        var now = 1_000_000L
+        fun send(text: String): String? {
+            now += 5_000
+            val rule = RuleEngine.select(saved, chat, text, date, now, history) ?: return null
+            history.record(rule.id, chat.key, now)
+            return rule.id
+        }
+        assertNull(send("1"))
+        assertEquals("saved-1", send("help"))
+        assertEquals("saved-2", send("1"))
+        assertNull(send("2"))
+        assertEquals("saved-4", send("1"))
+        assertEquals("saved-5", send("0"))
+        assertEquals("saved-3", send("2"))
+    }
+
     @Test fun `a saved AI menu answers only choices explicitly switched on in that chat and time window`() {
         val menuText = "1. מלאי\n2. איסוף\n3. משלוחים"
         val modelAnswer = Backup.export(
