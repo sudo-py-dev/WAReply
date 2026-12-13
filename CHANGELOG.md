@@ -4,6 +4,8 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.4-beta.1
+
 ### Changed
 
 - When an AI rule draft needs more detail, it can ask a short follow-up question in the chat before showing the rules for review.
