@@ -29,6 +29,17 @@ class DraftResultTest {
     }
 
     @Test
+    fun questionKeepsTheConversationOpenAndClearsTheAnswerBox() {
+        val question = "What should the reply say?"
+        val state = withDraftOutcome(describing, AiDraft.Outcome.Question(question))
+        assertEquals(listOf(Page.DRAFT), state.screens)
+        assertNull(state.pendingDraft)
+        assertEquals(DraftCall.Idle, state.draftCall)
+        assertEquals("", state.draftRequest.description)
+        assertEquals(listOf(AiDraft.Exchange(request.description, question)), state.draftRequest.history)
+    }
+
+    @Test
     fun answerAfterLeavingIsDropped() {
         val left = describing.copy(screens = emptyList())
         val state = withDraftOutcome(left, AiDraft.Outcome.Ready(listOf(Rule(id = "a"))))

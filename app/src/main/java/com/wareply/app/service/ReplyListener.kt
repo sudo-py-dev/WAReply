@@ -22,7 +22,6 @@ import androidx.core.os.BundleCompat
 import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
-import com.wareply.app.rules.ChatIdMigration
 import com.wareply.app.rules.ChatIdShape
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
@@ -82,8 +81,6 @@ class ReplyListener : NotificationListenerService() {
             handler = Handler(worker.looper)
         }
         session = ListenerSession(System.currentTimeMillis())
-        // Fix the moment chat ids came into use as early as possible, so later opt-outs are never copied by name.
-        handler?.post { prefs.idsSince() }
         connectionState.value = true
         if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "listener connected")
     }
@@ -364,19 +361,13 @@ class ReplyListener : NotificationListenerService() {
     private val movedChats = LinkedHashMap<String, Long>()
 
     /**
-     * A chat that has a stable id takes over what was saved under its old name-based key, once per chat. History (pauses,
-     * first-message marks) moves; opt-outs are copied, because two chats with one name share the old key and both must stay
-     * opted out. The user can remove the wrong one in the Opted-out chats screen. After that a rename no longer resets anything.
+     * Move pauses and first-message marks to the stable key when a chat starts providing an id.
      */
     private fun moveToStableKey(chat: Conversation) {
         if (chat.id == null || chat.key in movedChats) return
         if (BuildConfig.DEBUG) Log.i(TAG, "Chat id shape: ${ChatIdShape.of(chat.id)}")
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
-        val since = prefs.idsSince()
-        if (prefs.optOuts.contains(chat.legacyKey)) {
-            prefs.updateOptedOut { ChatIdMigration.copyOptOut(it, chat, since, System.currentTimeMillis()) }
-        }
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)

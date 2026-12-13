@@ -19,6 +19,31 @@ import kotlin.random.Random
 
 /** Opt-in contract tests. Use a local GROQ_API_KEY and send synthetic descriptions only. */
 class AiDraftGroqSmokeTest {
+    @Test fun `missing hours prompt a question and the answer produces a draft`() {
+        val key = System.getenv("GROQ_API_KEY").orEmpty()
+        assumeTrue("set WAREPLY_LIVE_GROQ=1 and GROQ_API_KEY", System.getenv("WAREPLY_LIVE_GROQ") == "1" && key.isNotBlank())
+        val endpoint = AiProvider.GROQ.endpoint
+        val statuses = mutableListOf<Int?>()
+        val description = "When someone asks for our opening hours, reply with our actual hours."
+        val answer = "Monday to Friday, 09:00-17:00."
+        val first = AiDraft.generate("openai/gpt-oss-120b", description, endpoint, 0) { body ->
+            WebClient.probeRaw(endpoint, key, body).also { statuses += it.code }
+        }
+        assertTrue("HTTP statuses $statuses; outcome ${(first as? AiDraft.Outcome.Failed)?.failure}", first is AiDraft.Outcome.Question)
+        val question = (first as AiDraft.Outcome.Question).text
+        assertTrue(question.contains("hour", ignoreCase = true) || question.contains("open", ignoreCase = true))
+
+        val history = listOf(AiDraft.Exchange(description, question))
+        val draft = AiDraft.generate("openai/gpt-oss-120b", answer, endpoint, 0, history = history) { body ->
+            WebClient.probeRaw(endpoint, key, body).also { statuses += it.code }
+        }
+        assertTrue("HTTP statuses $statuses; outcome ${(draft as? AiDraft.Outcome.Failed)?.failure}", draft is AiDraft.Outcome.Ready)
+        val rules = (draft as AiDraft.Outcome.Ready).rules
+        assertTrue(rules.none { it.enabled })
+        assertTrue(AiDraft.reviewIsValid(rules))
+        assertTrue(rules.flatMap { it.replies }.any { "09:00" in it && "17:00" in it })
+    }
+
     private fun generate(description: String, style: AiDraft.Style = AiDraft.Style()): List<Rule> {
         val key = System.getenv("GROQ_API_KEY").orEmpty()
         assumeTrue("set WAREPLY_LIVE_GROQ=1 and GROQ_API_KEY", System.getenv("WAREPLY_LIVE_GROQ") == "1" && key.isNotBlank())

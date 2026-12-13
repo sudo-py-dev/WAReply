@@ -92,8 +92,7 @@ internal fun withoutNewRule(settings: RuleSettings, id: String): RuleSettings {
 }
 
 /**
- * [state] once the AI answered: rules open on their own results page over the describe page, a failure
- * stays on the describe page. An answer that arrives after the user left the describe page is dropped.
+ * Rules open for review. Questions and failures stay on the describe page.
  */
 internal fun withDraftOutcome(state: UiState, outcome: AiDraft.Outcome): UiState = if (state.screens.lastOrNull() != Page.DRAFT) {
     state.copy(draftCall = DraftCall.Idle)
@@ -101,6 +100,12 @@ internal fun withDraftOutcome(state: UiState, outcome: AiDraft.Outcome): UiState
     when (outcome) {
         is AiDraft.Outcome.Ready ->
             state.copy(draftCall = DraftCall.Idle, pendingDraft = outcome.rules, screens = state.screens + Page.DRAFT_RESULT)
+
+        is AiDraft.Outcome.Question -> {
+            val request = state.draftRequest
+            val exchange = AiDraft.Exchange(request.description, outcome.text)
+            state.copy(draftCall = DraftCall.Idle, draftRequest = request.copy(description = "", history = request.history + exchange))
+        }
 
         is AiDraft.Outcome.Failed -> state.copy(draftCall = DraftCall.Failed(outcome.failure))
     }
@@ -138,7 +143,11 @@ sealed interface DraftCall {
 }
 
 /** What the user typed and chose on the describe page. Kept here, so it is still there after a look at the results. */
-data class DraftRequest(val description: String = "", val style: AiDraft.Style = AiDraft.Style())
+data class DraftRequest(
+    val description: String = "",
+    val style: AiDraft.Style = AiDraft.Style(),
+    val history: List<AiDraft.Exchange> = emptyList(),
+)
 
 /** One open editor: the rule being edited, as it was when opened, and the page shown. */
 data class Draft(
@@ -506,6 +515,13 @@ class AppViewModel @JvmOverloads constructor(
         if (it.draftCall == DraftCall.Running) it else it.copy(draftRequest = transform(it.draftRequest))
     }
 
+    fun editOriginalDraftDescription() = state.update {
+        val request = it.draftRequest
+        val original = request.history.firstOrNull()
+        if (it.draftCall == DraftCall.Running || original == null) return@update it
+        it.copy(draftCall = DraftCall.Idle, draftRequest = request.copy(description = original.message, history = emptyList()))
+    }
+
     /**
      * Asks the user's AI provider for rules that do what the description says, in the chosen tone and
      * language. One unusable answer is sent back for a single fix. The result opens on its own page for
@@ -513,7 +529,7 @@ class AppViewModel @JvmOverloads constructor(
      */
     fun generateDraft() {
         val current = state.value
-        val (description, style) = current.draftRequest
+        val (description, style, history) = current.draftRequest
         if (current.draftCall == DraftCall.Running || current.pendingDraft != null || description.isBlank()) return
         val prefs = AppPrefs(getApplication<Application>())
         val key = prefs.aiKey
@@ -523,7 +539,7 @@ class AppViewModel @JvmOverloads constructor(
         state.update { it.copy(draftCall = DraftCall.Running) }
         drafting = viewModelScope.launch {
             val outcome = withContext(io) {
-                AiDraft.generate(model, description, endpoint, existing, style) { body -> WebClient.probeRaw(endpoint, key, body) }
+                AiDraft.generate(model, description, endpoint, existing, style, history) { body -> WebClient.probeRaw(endpoint, key, body) }
             }
             state.update { withDraftOutcome(it, outcome) }
         }

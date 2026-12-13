@@ -41,6 +41,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -96,11 +98,13 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -167,13 +171,14 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
     val editable = call != DraftCall.Running
     // The message box's own text is the one source while the page is open: typing, an idea and dictation all
     // change it, and the page state follows. Never the other way round, so a fast typist never loses a letter.
-    val field = rememberTextFieldState(request.description)
+    val field = key(request.history) { rememberTextFieldState(request.description) }
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { text -> vm.editDraftRequest { it.copy(description = text) } } }
     val dictator = rememberDictator { spoken ->
         field.setTextAndPlaceCursorAtEnd(Dictation.append(field.text.toString(), spoken, AiDraft.MAX_DESCRIPTION))
     }
     LaunchedEffect(editable) { if (!editable) dictator.cancel() }
     val description = field.text.toString()
+    val latestMessage = remember { BringIntoViewRequester() }
     SubPage(
         title,
         vm::back,
@@ -184,6 +189,7 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
                 style = request.style,
                 editable = editable,
                 retry = call is DraftCall.Failed,
+                answering = request.history.isNotEmpty(),
                 dictator = dictator,
                 onStyle = { style -> vm.editDraftRequest { it.copy(style = style) } },
                 onSend = {
@@ -198,11 +204,20 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
         AiBubble { BubbleText(stringResource(R.string.draft_intro)) }
         // Slides open and shut, so the chat below does not jump when the box is filled or cleared.
         AnimatedVisibility(
-            visible = editable && description.isBlank() && !dictator.listening,
+            visible = request.history.isEmpty() && editable && description.isBlank() && !dictator.listening,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
             Ideas { text -> field.setTextAndPlaceCursorAtEnd(text.take(AiDraft.MAX_DESCRIPTION)) }
+        }
+        request.history.forEach { exchange ->
+            OutgoingBubble(AnnotatedString(exchange.message))
+            AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { BubbleText(exchange.question) }
+        }
+        if (request.history.isNotEmpty() && editable) {
+            TextButton(onClick = vm::editOriginalDraftDescription) {
+                Text(stringResource(R.string.draft_edit_description))
+            }
         }
         when (call) {
             DraftCall.Running -> {
@@ -240,6 +255,10 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
             }
 
             DraftCall.Idle -> Unit
+        }
+        Spacer(Modifier.height(1.dp).bringIntoViewRequester(latestMessage))
+        LaunchedEffect(call, request.history) {
+            if (call != DraftCall.Idle || request.history.isNotEmpty()) latestMessage.bringIntoView()
         }
     }
 }
@@ -441,6 +460,7 @@ private fun Composer(
     style: AiDraft.Style,
     editable: Boolean,
     retry: Boolean,
+    answering: Boolean,
     dictator: Dictator,
     onStyle: (AiDraft.Style) -> Unit,
     onSend: () -> Unit,
@@ -466,11 +486,11 @@ private fun Composer(
                     ListeningBar(dictator, Modifier.heightIn(min = BAR_HEIGHT))
                 } else {
                     // Once there is text, the microphone moves into the box, to add more by voice.
-                    MessageField(field, editable, onMic = if (dictator.available && description.isNotBlank()) listen else null)
+                    MessageField(field, editable, answering, onMic = if (dictator.available && description.isNotBlank()) listen else null)
                 }
             }
             val action = barAction(running = !editable, listening = dictator.listening, empty = description.isBlank(), canListen = dictator.available)
-            ActionButton(action, retry, enabled = action != BarAction.SEND || description.isNotBlank()) {
+            ActionButton(action, retry, answering, enabled = action != BarAction.SEND || description.isNotBlank()) {
                 when (action) {
                     BarAction.LISTEN -> listen()
                     BarAction.STOP -> dictator.stop()
@@ -507,9 +527,9 @@ internal fun barAction(running: Boolean, listening: Boolean, empty: Boolean, can
 
 /** The text inside the round message box, with a hint while empty and an optional microphone at the end. */
 @Composable
-private fun MessageField(state: TextFieldState, editable: Boolean, onMic: (() -> Unit)?) {
+private fun MessageField(state: TextFieldState, editable: Boolean, answering: Boolean, onMic: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
-    val hint = stringResource(R.string.draft_field)
+    val hint = stringResource(if (answering) R.string.draft_answer_field else R.string.draft_field)
     Row(Modifier.padding(start = Space.l), verticalAlignment = Alignment.Bottom) {
         BasicTextField(
             state = state,
@@ -544,14 +564,18 @@ private fun MessageField(state: TextFieldState, editable: Boolean, onMic: (() ->
 
 /** The round button beside the message box; its icon turns from one job to the next like a chat app's. */
 @Composable
-private fun ActionButton(action: BarAction, retry: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun ActionButton(action: BarAction, retry: Boolean, answering: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val active = enabled && action != BarAction.WAIT
-    val label = when (action) {
-        BarAction.LISTEN -> stringResource(R.string.voice_start)
-        BarAction.STOP -> stringResource(R.string.voice_stop)
-        BarAction.SEND, BarAction.WAIT -> stringResource(if (retry) R.string.draft_try_again else R.string.draft_generate)
-    }
+    val label = stringResource(
+        when {
+            action == BarAction.LISTEN -> R.string.voice_start
+            action == BarAction.STOP -> R.string.voice_stop
+            retry -> R.string.draft_try_again
+            answering -> R.string.draft_send_answer
+            else -> R.string.draft_generate
+        },
+    )
     Surface(
         onClick = onClick,
         enabled = active,

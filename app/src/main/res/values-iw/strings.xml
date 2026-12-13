@@ -566,10 +566,13 @@
     <string name="draft_title">יצירת כלל עם AI</string>
     <string name="draft_start">לתאר במילים שלכם, וה־AI כותב את הכלל</string>
     <string name="draft_start_desc">להקליד או להגיד מה צריך, ולבדוק את הכללים לפני השמירה.</string>
-    <string name="draft_intro">תארו במילים שלכם אילו תשובות אתם רוצים. ספק ה־AI שלכם הופך אותן לכללים, ואתם בודקים אותם לפני שמשהו נשמר.</string>
+    <string name="draft_intro">ספרו לי מה תרצו ש־WAReply יעשה. אם יחסר פרט, אשאל עליו ואז אציג לכם את הכללים לבדיקה.</string>
     <string name="draft_using">משתמש ב־%1$s · %2$s.</string>
-    <string name="draft_privacy">רק התיאור שלכם נשלח, ורק לספק הזה.</string>
+    <string name="draft_privacy">התיאור שלכם והתשובות לשאלות ההמשך נשלחים לספק הזה.</string>
     <string name="draft_field">מה WAReply צריך לעשות?</string>
+    <string name="draft_answer_field">כתבו את התשובה שלכם</string>
+    <string name="draft_send_answer">שליחת תשובה</string>
+    <string name="draft_edit_description">עריכת התיאור המקורי</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">יצירת כללים</string>
     <string name="draft_try_again">לנסות שוב</string>
@@ -604,7 +607,7 @@
     <string name="draft_no_key_step2">2. יוצרים מפתח באתר של הספק. מפתח עובד כמו סיסמה לאפליקציות.</string>
     <string name="draft_no_key_step3">3. מדביקים את המפתח בדף ה־AI ובוחרים מודל.</string>
     <string name="draft_no_key_open">פתיחת הגדרות AI</string>
-    <string name="draft_no_key_note">רק התיאור שלכם נשלח, לספק שבחרתם, עם המפתח שלכם. צ׳אטים ואנשי קשר לעולם לא נשלחים.</string>
+    <string name="draft_no_key_note">השיחה ליצירת הכללים נשלחת לספק שתבחרו, עם המפתח שלכם.</string>
     <string name="draft_ideas">להתחיל מרעיון</string>
     <string name="draft_idea_away">מחוץ לשעות הפעילות</string>
     <string name="draft_idea_away_text">בימי חול אחרי 18:00 ובכל סוף השבוע, לענות לכל הודעה שאנחנו סגורים ונחזור ביום העבודה הבא ב־09:00. לענות לכל צ׳אט רק פעם אחת בלילה.</string>

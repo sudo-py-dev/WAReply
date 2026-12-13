@@ -1,4 +1,4 @@
-// Chat ids per package, numbers read from ids, and the time limit on copying name-based opt-outs.
+// Chat ids per package, numbers read from ids, and picked contacts.
 package com.wareply.app.rules
 
 import org.junit.Assert.assertEquals
@@ -9,13 +9,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatIdRound3Test {
-    private val day = 24L * 60 * 60 * 1000
-    private val since = 1_000L * day
-
     private fun direct(name: String, id: String?, source: String? = "com.whatsapp", number: String? = null) =
         Conversation(group = false, title = null, sender = name, number = number, app = "WHATSAPP", id = id, source = source)
 
     // Keys
+
+    @Test fun `the same id from two apps gives separate keys and survives a rename`() {
+        val personal = direct("Sam", "123@s.whatsapp.net", source = "com.whatsapp")
+        val business = direct("Sam", "123@s.whatsapp.net", source = "com.whatsapp.w4b")
+        assertNotEquals(personal.key, business.key)
+        assertEquals(personal.key, direct("Sam Levi", "123@s.whatsapp.net").key)
+    }
+
+    @Test fun `the id shape never contains the id`() {
+        assertEquals("phone-jid", ChatIdShape.of("972501234567@s.whatsapp.net"))
+        assertEquals("lid", ChatIdShape.of("12345@lid"))
+        assertEquals("group-jid", ChatIdShape.of("1203630@g.us"))
+        assertEquals("other", ChatIdShape.of("shortcut-1"))
+        assertFalse(ChatIdShape.of("972501234567@s.whatsapp.net").contains("9725"))
+    }
 
     @Test fun `two clones with the same id are two chats`() {
         val first = Conversation(false, null, "Sam", null, "CLONE", "1@s.whatsapp.net", source = "com.whatsapp.clone.one")
@@ -79,44 +91,6 @@ class ChatIdRound3Test {
         val saved = direct("Dana", "972501234567@s.whatsapp.net")
         assertTrue(RuleEngine.isSavedContact(saved))
         assertFalse(RuleEngine.isSavedContact(direct("~Dana", "972501234567@s.whatsapp.net")))
-    }
-
-    // Opt-out copy window
-
-    @Test fun `an opt-out made before ids is copied once inside the window`() {
-        val chats = OptOuts().apply { add("d:Sam", "Sam", since - day) }
-        val chat = direct("Sam", "a")
-        assertTrue(ChatIdMigration.copyOptOut(chats, chat, since, since + day))
-        assertTrue(chat.key in chats)
-        assertTrue("d:Sam" in chats)
-        assertFalse(ChatIdMigration.copyOptOut(chats, chat, since, since + 2 * day))
-    }
-
-    @Test fun `an opt-out with an unknown date counts as older`() {
-        val chats = OptOuts(listOf("d:Sam"))
-        assertTrue(ChatIdMigration.copyOptOut(chats, direct("Sam", "a"), since, since))
-    }
-
-    @Test fun `a new chat with the same name after the window starts out not opted out`() {
-        val chats = OptOuts().apply { add("d:Sam", "Sam", since - day) }
-        val later = direct("Sam", "someone-else")
-        assertFalse(ChatIdMigration.copyOptOut(chats, later, since, since + ChatIdMigration.WINDOW_MS))
-        assertFalse(later.key in chats)
-        // The name-based entry stays for chats that never get an id.
-        assertTrue("d:Sam" in chats)
-    }
-
-    @Test fun `an opt-out made after ids came into use is never copied by name`() {
-        val chats = OptOuts().apply { add("d:Sam", "Sam", since + day) }
-        assertFalse(ChatIdMigration.copyOptOut(chats, direct("Sam", "a"), since, since + 2 * day))
-    }
-
-    @Test fun `nothing is copied without an id, without a start time, or with a clock behind it`() {
-        val chats = OptOuts().apply { add("d:Sam", "Sam", 1L) }
-        assertFalse(ChatIdMigration.copyOptOut(chats, direct("Sam", null), since, since + day))
-        assertFalse(ChatIdMigration.copyOptOut(chats, direct("Sam", "a"), 0L, since))
-        assertFalse(ChatIdMigration.copyOptOut(chats, direct("Sam", "a"), since, since - 1))
-        assertEquals(1, chats.size)
     }
 
     // Picked contacts
