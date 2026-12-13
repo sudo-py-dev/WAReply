@@ -107,14 +107,6 @@ class AppPrefs(context: Context) {
 
     fun <T> updateOptedOut(change: (OptOuts) -> T): T = optOuts.update(change)
 
-    /**
-     * When this phone first ran a version that keys chats by id, in epoch milliseconds. Set once, on first use, and never
-     * changed: opt-outs made before it may be copied to a chat's id for a short while (see ChatIdMigration).
-     */
-    fun idsSince(now: Long = System.currentTimeMillis()): Long = synchronized(OPT_OUT_LOCK) {
-        preferences.getLong(IDS_SINCE, 0L).takeIf { it > 0L } ?: now.also { preferences.edit(commit = true) { putLong(IDS_SINCE, it) } }
-    }
-
     /** The pause between replies in one chat and the most replies per minute. Always within range. */
     var loopLimits: com.wareply.app.rules.LoopLimits
         get() = com.wareply.app.rules.LoopLimits.of(
@@ -277,8 +269,6 @@ class AppPrefs(context: Context) {
         const val RULE_DEFAULTS = "rule_defaults"
         const val OPT_OUT_WORD = "opt_out_word"
         const val OPT_IN_WORD = "opt_in_word"
-        val OPT_OUT_LOCK = Any()
-        const val IDS_SINCE = "chat_ids_since"
         const val NEVER_REPLY = "never_reply"
         const val NEVER_REPLY_ENTRIES = "never_reply_entries"
         const val CHAT_SOURCES = "chat_sources"

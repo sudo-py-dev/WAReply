@@ -3,18 +3,16 @@ package com.wareply.app.rules
 
 /** A chat that opted out: its key, a short label to show the owner (may be empty) and when it opted out (0 when unknown). */
 data class OptedOutChat(val key: String, val label: String, val at: Long) {
-    /** The name to show: the saved label, else the name inside an older key, else empty when there is nothing readable. */
+    /** The name to show: the saved label, or the name in a name-based key. */
     val displayName: String
         get() = label.ifBlank { if (key.startsWith("d:") || key.startsWith("g:")) key.drop(2) else "" }
 }
 
 /** The chats that opted out. Entries stay until explicitly removed. */
-class OptOuts(initial: Collection<String> = emptyList()) {
+class OptOuts {
     private class Entry(val label: String, val at: Long)
 
     private val chats = LinkedHashMap<String, Entry>()
-
-    init { initial.forEach { add(it) } }
 
     operator fun contains(chat: String) = chat in chats
 
@@ -27,19 +25,6 @@ class OptOuts(initial: Collection<String> = emptyList()) {
 
     fun clear() = chats.clear()
 
-    /**
-     * Copies an opt-out from [old] to [new], keeping [old]. True when [old] had opted out and [new] had not.
-     * Two chats can share one name-based key, so the old entry must stay for the other chat to find.
-     * Only an opt-out made before [before] is copied (one with an unknown date counts as older).
-     */
-    fun copy(old: String, new: String, before: Long = Long.MAX_VALUE): Boolean {
-        if (old == new || new in chats) return false
-        val entry = chats[old] ?: return false
-        if (entry.at >= before) return false
-        add(new, entry.label, entry.at)
-        return true
-    }
-
     fun toList(): List<String> = chats.keys.toList()
 
     /** Every opted-out chat, the latest first. */
@@ -48,23 +33,8 @@ class OptOuts(initial: Collection<String> = emptyList()) {
     val size get() = chats.size
 
     companion object {
-        internal const val LEGACY_MAX_CHATS = 500
         const val MAX_WORD = 64
         const val MAX_KEY = 140
-        private const val LEGACY_MAX_STORED = LEGACY_MAX_CHATS * (MAX_KEY + 20 + ReplyLog.MAX_LABEL + 2)
-
-        /** Reads both the older format (one key per line) and the current one. Bad lines are skipped. */
-        fun decode(text: String): OptOuts {
-            val result = OptOuts()
-            text.take(LEGACY_MAX_STORED).split('\n').takeLast(LEGACY_MAX_CHATS).forEach { line ->
-                val parts = line.split('\t', limit = 3)
-                val key = parts[0]
-                if (key.isNotBlank() && key.length <= MAX_KEY) {
-                    result.add(key, parts.getOrNull(2).orEmpty(), parts.getOrNull(1)?.toLongOrNull() ?: 0L)
-                }
-            }
-            return result
-        }
     }
 }
 
@@ -82,24 +52,5 @@ object OptOut {
             stop.isNotEmpty() && text == stop -> OptCommand.STOP
             else -> null
         }
-    }
-}
-
-/**
- * Moving opt-outs from name-based keys to chat ids. A name-based opt-out stays in place for chats without an id, but it is
- * copied to a chat with an id only while the move is new: otherwise every future chat with that name, years later, would
- * start out opted out because of someone else.
- */
-object ChatIdMigration {
-    /** How long after chat ids came into use a name-based opt-out is still copied to a chat with an id. */
-    const val WINDOW_MS = 30L * 24 * 60 * 60 * 1000
-
-    /**
-     * Copies [chat]'s name-based opt-out to its id-based key when the opt-out was made before ids came into use at [since]
-     * and [now] is still inside [WINDOW_MS] after that. True when it copied.
-     */
-    fun copyOptOut(chats: OptOuts, chat: Conversation, since: Long, now: Long): Boolean {
-        if (chat.id == null || since <= 0L || now < since || now - since >= WINDOW_MS) return false
-        return chats.copy(chat.legacyKey, chat.key, before = since)
     }
 }

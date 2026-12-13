@@ -38,20 +38,12 @@ class OptOutTest {
         assertFalse("a" in chats)
     }
 
-    @Test fun `earlier opt outs survive adding more than the old storage limit`() {
+    @Test fun `earlier opt outs survive adding hundreds of entries`() {
         val prefs = FakePreferences()
         val store = OptOutStore(prefs)
         repeat(510) { store.stop("c$it", "", it.toLong()) }
         assertEquals(510, OptOutStore(prefs).read().size)
         assertTrue(OptOutStore(prefs).contains("c0"))
         assertTrue(OptOutStore(prefs).contains("c509"))
-    }
-
-    @Test fun `the list survives storage and bad input`() {
-        // The older format: one key per line, no labels or dates.
-        val back = OptOuts.decode("a b\n+1555")
-        assertEquals(listOf("a b", "+1555"), back.toList())
-        assertEquals(0, OptOuts.decode("").size)
-        assertEquals(0, OptOuts.decode("x".repeat(500)).size)
     }
 }

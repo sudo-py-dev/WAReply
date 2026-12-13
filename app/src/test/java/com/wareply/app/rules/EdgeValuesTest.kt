@@ -79,12 +79,6 @@ class EdgeValuesTest {
         assertFalse(NeverReply.matches(NeverReply.parse(lone), "hello"))
     }
 
-    @Test fun optedOutListIsBoundedOnRead() {
-        val stored = (1..10_000).joinToString("\n") { "chat$it" }
-        assertTrue(OptOuts.decode(stored).size <= OptOuts.LEGACY_MAX_CHATS)
-        assertEquals(0, OptOuts.decode("\n\n \n" + "x".repeat(500)).size)
-    }
-
     @Test fun matchingTextWithBrokenUnicodeNeitherThrowsNorHangs() {
         val message = (lone + "\u0301".repeat(500) + "a").repeat(3)
         assertEquals(MatchResult.NO_MATCH, RuleEngine.evaluate("zzz", message))

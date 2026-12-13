@@ -7,6 +7,7 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 ### Changed
 
 - When an AI rule draft needs more detail, it can ask a short follow-up question in the chat before showing the rules for review.
+- Opt-outs use the per-chat entries. Upgrading from an older test build skips importing its single-list opt-outs or copying name-based opt-outs to chat IDs.
 - AI drafts retry shortened answers when the provider runs out of room, accept trailing commas without changing reply text, and retry a server error once. Drafts with detected invented contact details, clock times or currency amounts are held back if the correction fails.
 
 ### Fixed
