@@ -58,6 +58,11 @@ class RuleStore internal constructor(
         revision.value == savedRevision
     }
 
+    /** Orders the final delivery attempt with app-controlled rule and automation writes. */
+    internal fun deliverIfCurrent(savedRevision: Long, send: () -> Boolean): Boolean = synchronized(LOCK) {
+        revision.value == savedRevision && send()
+    }
+
     private fun readLocked(): RuleSettings {
         val source = preferences.getString(KEY_RULES, null)
         val sealed = preferences.getString(KEY_HEADERS, null)

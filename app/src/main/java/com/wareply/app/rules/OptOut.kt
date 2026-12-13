@@ -8,7 +8,7 @@ data class OptedOutChat(val key: String, val label: String, val at: Long) {
         get() = label.ifBlank { if (key.startsWith("d:") || key.startsWith("g:")) key.drop(2) else "" }
 }
 
-/** The chats that opted out. Bounded: when full, the one that opted out longest ago is forgotten. */
+/** The chats that opted out. Entries stay until explicitly removed. */
 class OptOuts(initial: Collection<String> = emptyList()) {
     private class Entry(val label: String, val at: Long)
 
@@ -21,7 +21,6 @@ class OptOuts(initial: Collection<String> = emptyList()) {
     fun add(chat: String, label: String = "", at: Long = 0L) {
         chats.remove(chat)
         chats[chat] = Entry(ReplyLog.label(label), at)
-        while (chats.size > MAX_CHATS) chats.remove(chats.keys.first())
     }
 
     fun remove(chat: String) = chats.remove(chat) != null
@@ -46,21 +45,18 @@ class OptOuts(initial: Collection<String> = emptyList()) {
     /** Every opted-out chat, the latest first. */
     fun entries(): List<OptedOutChat> = chats.map { (key, entry) -> OptedOutChat(key, entry.label, entry.at) }.asReversed()
 
-    /** The text kept on the phone: one chat per line, as key, date and label separated by tabs. */
-    fun encoded(): String = chats.entries.joinToString("\n") { (key, entry) -> "$key\t${entry.at}\t${entry.label}" }.take(MAX_STORED)
-
     val size get() = chats.size
 
     companion object {
-        const val MAX_CHATS = 500
+        internal const val LEGACY_MAX_CHATS = 500
         const val MAX_WORD = 64
         const val MAX_KEY = 140
-        const val MAX_STORED = MAX_CHATS * (MAX_KEY + 20 + ReplyLog.MAX_LABEL + 2)
+        private const val LEGACY_MAX_STORED = LEGACY_MAX_CHATS * (MAX_KEY + 20 + ReplyLog.MAX_LABEL + 2)
 
         /** Reads both the older format (one key per line) and the current one. Bad lines are skipped. */
         fun decode(text: String): OptOuts {
             val result = OptOuts()
-            text.take(MAX_STORED).split('\n').takeLast(MAX_CHATS).forEach { line ->
+            text.take(LEGACY_MAX_STORED).split('\n').takeLast(LEGACY_MAX_CHATS).forEach { line ->
                 val parts = line.split('\t', limit = 3)
                 val key = parts[0]
                 if (key.isNotBlank() && key.length <= MAX_KEY) {

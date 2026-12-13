@@ -115,8 +115,19 @@ class ReplyListener : NotificationListenerService() {
         if (event.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         val worker = handler ?: return
         val session = session ?: return
+        session.notificationQueued()
         if (!intake.tryAcquire()) {
-            if (BuildConfig.ISOLATED_FAKE_CHAT) Log.i("WAReplyFakeChat", "busy, skipped a notification")
+            // The reply queue is bounded. Still inspect this notification for STOP or RESUME.
+            try {
+                if (event.key.length <= MAX_EVENT_KEY && hasAccess(session)) {
+                    val incoming = read(event.packageName, event.notification)
+                    if (incoming != null) applyCommands(incoming, session, System.currentTimeMillis())
+                }
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Could not inspect a notification: ${error.javaClass.simpleName}")
+            } finally {
+                session.notificationInspected()
+            }
             return
         }
         val queued = SystemClock.elapsedRealtimeNanos()
@@ -130,6 +141,7 @@ class ReplyListener : NotificationListenerService() {
                 // Only the kind of error is logged: the exception text can carry message content.
                 Log.w(TAG, "Skipped a notification: ${error.javaClass.simpleName}")
             } finally {
+                session.notificationInspected()
                 intake.release()
                 if (BuildConfig.ISOLATED_FAKE_CHAT) {
                     val done = SystemClock.elapsedRealtimeNanos()
@@ -137,27 +149,40 @@ class ReplyListener : NotificationListenerService() {
                 }
             }
         }
-        if (!posted) intake.release()
+        if (!posted) {
+            session.notificationInspected()
+            intake.release()
+        }
     }
 
-    /** Applies a stop or resume word. True when this message is the chat's last answered one. */
-    private fun applyOptOut(chat: Conversation, body: String): Boolean {
-        var lastReply = false
-        when (OptOut.command(prefs.optOutWord, prefs.optInWord, body)) {
-            OptCommand.RESUME -> prefs.updateOptedOut { it.remove(chat.key) }
-
-            OptCommand.STOP -> {
-                // This message is still answered, so a rule can send a last reply. Later ones are not.
-                lastReply = prefs.updateOptedOut { chats ->
-                    (chat.key !in chats).also { if (it) chats.add(chat.key, ReplyLog.label(chat.title ?: chat.sender), System.currentTimeMillis()) }
-                }
-                guard.cancelChat(chat.key)
-                PendingReplies.cancelChat(this, chat.key)
-            }
-
-            null -> Unit
+    /** Applies every fresh command in the bundle. Only a newly applied STOP on the latest message can get a final reply. */
+    private fun applyCommands(incoming: Incoming, session: ListenerSession, now: Long, cancel: () -> Unit = {}): Boolean {
+        val stop = prefs.optOutWord
+        val resume = prefs.optInWord
+        if (stop.isBlank() && resume.isBlank()) return false
+        val chat = incoming.chat
+        val commands = incoming.messages.mapNotNull { message ->
+            if (!session.accepts(message.timestamp, now) || !message.incomingTo(incoming.userKey)) return@mapNotNull null
+            val text = message.text?.takeIf(RuleEngine::acceptsIncomingText) ?: return@mapNotNull null
+            val command = OptOut.command(stop, resume, text.toString()) ?: return@mapNotNull null
+            ListenerSession.Command(message.timestamp, command, message === incoming.latest)
         }
-        return lastReply
+        if (commands.isEmpty()) return false
+        return session.recordCommands(chat.key, commands) { command ->
+            if (this.session !== session) return@recordCommands false
+            when (command) {
+                OptCommand.RESUME -> {
+                    prefs.optOuts.resume(chat.key)
+                    false
+                }
+
+                OptCommand.STOP -> {
+                    val added = prefs.optOuts.stop(chat.key, chat.title ?: chat.sender.orEmpty(), now)
+                    cancel()
+                    added
+                }
+            }
+        }
     }
 
     private fun appLocale(): java.util.Locale {
@@ -169,26 +194,31 @@ class ReplyListener : NotificationListenerService() {
         val notification = event.notification
         if (event.key.length > MAX_EVENT_KEY) return
         val incoming = read(event.packageName, notification) ?: return
-        val (message, chat) = incoming
+        val chat = incoming.chat
 
         moveToStableKey(chat)
         val now = System.currentTimeMillis()
+        val lastReply = applyCommands(incoming, session, now) {
+            guard.cancelChat(chat.key)
+            PendingReplies.cancelChat(this, chat.key)
+        }
+        val message = incoming.latest
+        if (!message.incomingTo(incoming.userKey)) return
         if (!session.accepts(message.timestamp, now)) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val text = message.text ?: return
         if (!RuleEngine.acceptsIncomingText(text)) return
         val body = text.toString()
-        val lastReply = applyOptOut(chat, body)
         val (settings, revision) = store.snapshot()
         if (!settings.enabled) {
             record(event.key, message.timestamp, chat, Outcome.AUTOMATION_OFF)
             return
         }
-        if (message.timestamp > (logged[event.key] ?: 0L)) stats.recordReceived()
+        if (session.recordReceived(event.key, message.timestamp)) stats.recordReceived()
         if (NeverReply.matches(prefs.neverReply, body)) {
             return record(event.key, message.timestamp, chat, Outcome.FILTERED)
         }
-        if (!lastReply && chat.key in prefs.optedOut()) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
+        if (!lastReply && prefs.optOuts.contains(chat.key)) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
 
         val local = LocalDateTime.now()
         val phone = if (settings.rules.any { it.phone.isNotEmpty() }) DeviceState.read(this) else emptySet()
@@ -229,7 +259,8 @@ class ReplyListener : NotificationListenerService() {
             !ticket.cancelled && session === this.session && fromChat(event.packageName) &&
                 !NeverReply.matches(prefs.neverReply, body) && RuleEngine.inSchedule(rule, LocalDateTime.now()) &&
                 (rule.phone.isEmpty() || DeviceState.read(this).containsAll(rule.phone)) &&
-                (lastReply || chat.key !in prefs.optedOut()) && store.isCurrent(revision) &&
+                (!prefs.optOuts.contains(chat.key) || (lastReply && session.isLastStop(chat.key, message.timestamp))) &&
+                store.isCurrent(revision) &&
                 hasAccess(session) && !ticket.cancelled
         }
         // The rule's delay counts from now, so time spent waiting on a server is not added on top of it.
@@ -246,7 +277,19 @@ class ReplyListener : NotificationListenerService() {
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
                     val gaps = RuleEngine.gaps(rule, texts.size, Random.Default)
-                    if (send(action, Reply(event.packageName, event.key, chat, chatLabel, rule), texts, 0, worker, gaps, ticket, live)) {
+                    val reply = Reply(event.packageName, event.key, chat, chatLabel, rule)
+                    var attempted = false
+                    val deliverPart: (ReplyAction, String) -> Boolean = { target, partText ->
+                        session.handOver {
+                            store.deliverIfCurrent(revision) {
+                                live() && run {
+                                    attempted = true
+                                    handOver(target, partText)
+                                }
+                            }
+                        }
+                    }
+                    if (send(action, reply, texts, 0, worker, gaps, ticket, live, deliverPart)) {
                         history.commit(hold)
                         log.add(
                             LogEntry(
@@ -258,7 +301,7 @@ class ReplyListener : NotificationListenerService() {
                         announce(chat, rule)
                         if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), chatLabel)
                     } else {
-                        val shouldRecord = live()
+                        val shouldRecord = attempted && live()
                         release()
                         if (shouldRecord) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
                     }
@@ -331,7 +374,9 @@ class ReplyListener : NotificationListenerService() {
         remember(movedChats, chat.key, 1L)
         saved.moveChat(chat.legacyKey, chat.key)
         val since = prefs.idsSince()
-        prefs.updateOptedOut { ChatIdMigration.copyOptOut(it, chat, since, System.currentTimeMillis()) }
+        if (prefs.optOuts.contains(chat.legacyKey)) {
+            prefs.updateOptedOut { ChatIdMigration.copyOptOut(it, chat, since, System.currentTimeMillis()) }
+        }
     }
 
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
@@ -348,7 +393,19 @@ class ReplyListener : NotificationListenerService() {
         else -> false
     }
 
-    private fun read(packageName: String, notification: Notification): Pair<NotificationCompat.MessagingStyle.Message, Conversation>? {
+    private class Incoming(
+        val latest: NotificationCompat.MessagingStyle.Message,
+        val messages: List<NotificationCompat.MessagingStyle.Message>,
+        val userKey: String?,
+        val chat: Conversation,
+    )
+
+    private fun NotificationCompat.MessagingStyle.Message.incomingTo(userKey: String?): Boolean {
+        val sender = person
+        return OwnMessage.isIncoming(sender != null, sender?.key, userKey)
+    }
+
+    private fun read(packageName: String, notification: Notification): Incoming? {
         return try {
             val extras = notification.extras
             if (extras == null || !extras.containsKey(Notification.EXTRA_IS_GROUP_CONVERSATION) ||
@@ -359,25 +416,24 @@ class ReplyListener : NotificationListenerService() {
                 val group = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
                 val messages = BundleCompat.getParcelableArray(extras, Notification.EXTRA_MESSAGES, Bundle::class.java)
                 if (messages == null || messages.size !in 1..MAX_NOTIFICATION_MESSAGES) return null
-                val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
-                val latest = style?.messages?.lastOrNull()
-                val sender = latest?.person
+                val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification) ?: return null
+                val latest = style.messages.lastOrNull() ?: return null
+                val sender = style.messages.lastOrNull { it.incomingTo(style.user.key) }?.person
                 val name = sender?.name
-                val user = style?.user?.name
-                val title = style?.conversationTitle
-                if (style == null || sender == null || name.exceedsNameLimit() || user.exceedsNameLimit() ||
-                    (group && title.exceedsNameLimit()) || OwnMessage.isOwn(sender.key, style.user.key)
-                ) {
+                val user = style.user.name
+                val title = style.conversationTitle
+                if (sender == null || name.exceedsNameLimit() || user.exceedsNameLimit() || (group && title.exceedsNameLimit())) {
                     null
                 } else {
                     val number = sender.uri?.takeIf { it.length <= Rule.MAX_NAME_ENTRY }?.let(Uri::parse)?.takeIf { it.scheme == "tel" }
                         ?.schemeSpecificPart?.let(RuleEngine::phoneNumber)
                     val id = (NotificationCompat.getShortcutId(notification) ?: NotificationCompat.getLocusId(notification)?.id)
                         ?.takeIf { it.isNotBlank() && it.length <= Conversation.MAX_ID }
-                    latest to Conversation(
+                    val chat = Conversation(
                         group, if (group) title?.toString() else null, name?.toString(), number, ChatPackages.kind(packageName)?.name, id,
                         source = packageName,
                     )
+                    Incoming(latest, style.messages, style.user.key, chat)
                 }
             }
         } catch (_: RuntimeException) {
@@ -452,8 +508,9 @@ class ReplyListener : NotificationListenerService() {
         gaps: List<Long>,
         ticket: ReplyGuard.Ticket,
         live: () -> Boolean,
+        deliverPart: (ReplyAction, String) -> Boolean,
     ): Boolean {
-        val used = MultiPartReply<ReplyAction>({ current, part -> handOver(current, texts[part]) }, { freshAction(reply) }, live).send(action, index)
+        val used = MultiPartReply<ReplyAction>({ current, part -> deliverPart(current, texts[part]) }, { freshAction(reply) }, live).send(action, index)
         if (used == null) {
             if (index > 0) {
                 guard.dropped(ticket)
@@ -469,7 +526,7 @@ class ReplyListener : NotificationListenerService() {
             val gap = gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS }
             StayAwake.forAtLeast(this, gap)
             worker.postDelayed({
-                send(used, reply, texts, index + 1, worker, gaps, ticket, live)
+                send(used, reply, texts, index + 1, worker, gaps, ticket, live, deliverPart)
             }, REPLY_CALLBACK, gap)
         } else {
             false
@@ -505,7 +562,9 @@ class ReplyListener : NotificationListenerService() {
     private fun freshAction(reply: Reply): ReplyAction? = try {
         val source = activeNotifications.orEmpty().singleOrNull {
             it.packageName == reply.packageName && it.key == reply.eventKey &&
-                read(it.packageName, it.notification)?.second?.let { chat -> sameReplyRecipient(reply.chat, chat) } == true
+                read(it.packageName, it.notification)?.let { incoming ->
+                    incoming.latest.incomingTo(incoming.userKey) && sameReplyRecipient(reply.chat, incoming.chat)
+                } == true
         }
         source?.let { replyAction(it.packageName, it.notification) }
     } catch (_: SecurityException) {

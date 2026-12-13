@@ -12,7 +12,9 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 - AI-generated menus keep working when a follow-up ID differs only in capitalization or surrounding spaces and has one possible target. Duplicate choices, ambiguous links and unreachable submenus are sent back for correction.
 
-- Pending replies honor STOP and changes to reply rules. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
+- Pending replies honor STOP during notification bursts and respect changes to reply rules and the automation switch. An older RESUME cannot undo a newer STOP, and adding opted-out chats preserves existing opt-outs. Cancel and reconnect no longer interfere with newer replies, and later parts only retry when the chat can be identified reliably.
+- Updating an existing chat notification no longer counts the same received message again.
+- Replacing Dialogflow credentials clears tokens from the previous key, including tokens from requests still in progress.
 - Follow-up and pause timers start when a reply is sent. Rules set to replace waiting replies can now cancel the older reply.
 - Rule saves preserve web credentials if encrypted storage is unavailable. The automation switch updates on screen when another app changes it.
 - Online replies time out while connecting, uploading, or waiting for a server response.

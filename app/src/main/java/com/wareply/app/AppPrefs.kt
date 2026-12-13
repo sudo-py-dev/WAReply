@@ -6,6 +6,8 @@ import android.content.Context
 import androidx.core.content.edit
 import com.wareply.app.automation.EventTarget
 import com.wareply.app.rules.NeverReply
+import com.wareply.app.rules.OptOutStore
+import com.wareply.app.rules.OptOuts
 import com.wareply.app.secret.KeystoreKey
 import com.wareply.app.secret.SecretBox
 import com.wareply.app.web.AiKeyBinding
@@ -99,21 +101,11 @@ class AppPrefs(context: Context) {
         get() = preferences.getString(OPT_IN_WORD, "").orEmpty()
         set(value) = preferences.edit { putString(OPT_IN_WORD, value.trim().take(com.wareply.app.rules.OptOuts.MAX_WORD)) }
 
-    /** Chats that switched replies off. Kept on this phone only. */
-    var optedOutChats: String
-        get() = preferences.getString(OPTED_OUT, "").orEmpty()
-        set(value) = preferences.edit { putString(OPTED_OUT, value.take(com.wareply.app.rules.OptOuts.MAX_STORED)) }
+    internal val optOuts = OptOutStore(preferences)
 
-    /** The opted-out chats, read fresh each time so a change made on the settings page is seen by the next notification. */
-    fun optedOut(): com.wareply.app.rules.OptOuts = com.wareply.app.rules.OptOuts.decode(optedOutChats)
+    fun optedOut(): OptOuts = optOuts.read()
 
-    /** Reads, changes and saves the opted-out chats in one step, so the listener and the settings page cannot overwrite each other. */
-    fun <T> updateOptedOut(change: (com.wareply.app.rules.OptOuts) -> T): T = synchronized(OPT_OUT_LOCK) {
-        val chats = optedOut()
-        val result = change(chats)
-        optedOutChats = chats.encoded()
-        result
-    }
+    fun <T> updateOptedOut(change: (OptOuts) -> T): T = optOuts.update(change)
 
     /**
      * When this phone first ran a version that keys chats by id, in epoch milliseconds. Set once, on first use, and never
@@ -285,7 +277,6 @@ class AppPrefs(context: Context) {
         const val RULE_DEFAULTS = "rule_defaults"
         const val OPT_OUT_WORD = "opt_out_word"
         const val OPT_IN_WORD = "opt_in_word"
-        const val OPTED_OUT = "opted_out_chats"
         val OPT_OUT_LOCK = Any()
         const val IDS_SINCE = "chat_ids_since"
         const val NEVER_REPLY = "never_reply"

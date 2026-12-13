@@ -17,6 +17,24 @@ import java.security.Signature
 import java.util.Base64
 
 class DialogflowTest {
+    @Test fun tokenCacheRejectsLateResultsAndSeparatesKeysForTheSameEmail() {
+        val cache = DialogflowTokens()
+        val old = Dialogflow.Account("account@example.test", "old fixture key", "project")
+        val replacement = Dialogflow.Account(old.email, "new fixture key", old.projectId)
+        val initial = cache.generation()
+        assertTrue(cache.save(old, initial, "old token", 1000L))
+        assertEquals("old token", cache.find(old, initial, 1L))
+        assertNull(cache.find(replacement, initial, 1L))
+
+        cache.forget()
+        val current = cache.generation()
+        assertTrue(cache.save(replacement, current, "new token", 1000L))
+        assertFalse(cache.save(old, initial, "late token", 1000L))
+        cache.reject(initial, "old token")
+        assertEquals("new token", cache.find(replacement, current, 1L))
+        assertNull(cache.find(old, current, 1L))
+    }
+
     private val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
 
     private fun pem(): String =

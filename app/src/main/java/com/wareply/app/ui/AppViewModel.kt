@@ -645,18 +645,7 @@ class AppViewModel @JvmOverloads constructor(
     fun backUp(uri: Uri) {
         val text = Backup.export(state.value.settings.rules)
         viewModelScope.launch {
-            val written = withContext(io) {
-                try {
-                    // "wt" truncates, so a shorter backup never leaves old bytes behind.
-                    resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
-                } catch (_: IOException) {
-                    false
-                } catch (_: SecurityException) {
-                    false
-                } catch (_: IllegalArgumentException) {
-                    false
-                }
-            }
+            val written = writeText(uri, text)
             state.update { it.copy(notice = if (written) Notice.BACKED_UP else Notice.BACKUP_FAILED) }
         }
     }

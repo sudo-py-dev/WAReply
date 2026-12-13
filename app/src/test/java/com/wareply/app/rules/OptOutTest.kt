@@ -38,12 +38,13 @@ class OptOutTest {
         assertFalse("a" in chats)
     }
 
-    @Test fun `the list is bounded and forgets the oldest`() {
-        val chats = OptOuts()
-        repeat(OptOuts.MAX_CHATS + 10) { chats.add("c$it") }
-        assertEquals(OptOuts.MAX_CHATS, chats.size)
-        assertFalse("c0" in chats)
-        assertTrue("c${OptOuts.MAX_CHATS + 9}" in chats)
+    @Test fun `earlier opt outs survive adding more than the old storage limit`() {
+        val prefs = FakePreferences()
+        val store = OptOutStore(prefs)
+        repeat(510) { store.stop("c$it", "", it.toLong()) }
+        assertEquals(510, OptOutStore(prefs).read().size)
+        assertTrue(OptOutStore(prefs).contains("c0"))
+        assertTrue(OptOutStore(prefs).contains("c509"))
     }
 
     @Test fun `the list survives storage and bad input`() {

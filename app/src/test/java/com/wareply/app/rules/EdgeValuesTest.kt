@@ -81,7 +81,7 @@ class EdgeValuesTest {
 
     @Test fun optedOutListIsBoundedOnRead() {
         val stored = (1..10_000).joinToString("\n") { "chat$it" }
-        assertTrue(OptOuts.decode(stored).size <= OptOuts.MAX_CHATS)
+        assertTrue(OptOuts.decode(stored).size <= OptOuts.LEGACY_MAX_CHATS)
         assertEquals(0, OptOuts.decode("\n\n \n" + "x".repeat(500)).size)
     }
 
