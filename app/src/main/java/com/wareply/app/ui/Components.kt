@@ -236,8 +236,8 @@ internal fun AddButton(
 fun StepCard(
     number: Int,
     title: String,
-    accent: Accent = Accent.ACTION,
     modifier: Modifier = Modifier,
+    accent: Accent = Accent.ACTION,
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
