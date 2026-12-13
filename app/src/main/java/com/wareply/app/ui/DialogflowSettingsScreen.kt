@@ -167,7 +167,8 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
                 val config = DialogflowConfig(saved ?: return@TextButton, language.trim())
                 test = DialogflowTest.Running
                 worker.run(DialogflowTest.Done(Dialogflow.Problem.OFFLINE), {
-                    DialogflowTest.Done(Dialogflow.problem(DialogflowClient.probe(config, "test", "hello")))
+                    val probe = DialogflowClient.probe(config, "test", "hello") { config.matches(prefs.dialogflowConfig()) }
+                    DialogflowTest.Done(Dialogflow.problem(probe))
                 }) { test = it }
             },
             enabled = canTest,

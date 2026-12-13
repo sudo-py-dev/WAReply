@@ -3,7 +3,6 @@ package com.wareply.app.rules
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class OwnMessageTest {
     @Test fun `the owner is the sender only when the person keys match`() {
@@ -19,9 +18,10 @@ class OwnMessageTest {
         assertFalse(OwnMessage.isOwn(null, "me"))
     }
 
-    @Test fun `the listener no longer compares names`() {
-        val listener = File("src/main/java/com/wareply/app/service/ReplyListener.kt").readText()
-        assertFalse(listener.contains("name?.toString() == user?.toString()"))
-        assertTrue(listener.contains("OwnMessage.isOwn(sender.key, style.user.key)"))
+    @Test fun `an absent sender and a matching owner key are both excluded from incoming messages`() {
+        assertFalse(OwnMessage.isIncoming(false, null, "me"))
+        assertFalse(OwnMessage.isIncoming(true, "me", "me"))
+        assertTrue(OwnMessage.isIncoming(true, null, "me"))
+        assertTrue(OwnMessage.isIncoming(true, "contact", "me"))
     }
 }

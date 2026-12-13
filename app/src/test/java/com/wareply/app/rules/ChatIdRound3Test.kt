@@ -36,8 +36,9 @@ class ChatIdRound3Test {
         assertEquals(chat.key, direct("Sam", "x".repeat(Conversation.MAX_ID), source = pkg).key)
         assertNotEquals(chat.key, direct("Sam", "x".repeat(Conversation.MAX_ID), source = pkg + "b").key)
         // The key survives being stored and read back.
-        val chats = OptOuts().apply { add(chat.key, "Sam", 1L) }
-        assertTrue(chat.key in OptOuts.decode(chats.encoded()))
+        val prefs = FakePreferences()
+        OptOutStore(prefs).stop(chat.key, "Sam", 1L)
+        assertTrue(OptOutStore(prefs).contains(chat.key))
     }
 
     // Numbers from ids

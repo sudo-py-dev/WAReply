@@ -23,14 +23,17 @@ class RuleStoreTest {
         ui.setEnabled(true)
         val (before, revision) = ui.snapshot()
         assertTrue(before.enabled)
+        assertTrue(ui.deliverIfCurrent(revision) { true })
 
         automation.updateEnabled { !it }
         assertFalse(ui.read().enabled)
         assertFalse(ui.isCurrent(revision))
+        assertFalse(ui.deliverIfCurrent(revision) { error("disabling must block the queued send") })
         automation.updateEnabled { !it }
 
         assertEquals(before, ui.read())
         assertFalse(ui.isCurrent(revision))
+        assertFalse(ui.deliverIfCurrent(revision) { error("re-enabling must not revive the queued send") })
         assertEquals(ui.snapshot().second, RuleStore.changes.value)
     }
 
