@@ -3,9 +3,7 @@ package com.wareply.app.ui
 
 import android.os.Build
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,15 +13,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.BatterySaver
-import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,9 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -80,15 +71,6 @@ private fun stepTitle(step: Step): Int = when (step) {
     Step.BATTERY_SAVER -> R.string.battery_step_saver_title
 }
 
-private fun stepIcon(step: Step): ImageVector = when (step) {
-    Step.UNRESTRICTED -> Icons.Outlined.BatteryChargingFull
-    Step.AUTOSTART -> Icons.Outlined.PlayCircleOutline
-    Step.LOCK_RECENTS -> Icons.Outlined.Lock
-    Step.SAMSUNG_SLEEP -> Icons.Outlined.Bedtime
-    Step.BACKGROUND_ACTIVITY -> Icons.Outlined.Sync
-    Step.BATTERY_SAVER -> Icons.Outlined.BatterySaver
-}
-
 @Composable
 fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
     val context = LocalContext.current
@@ -117,16 +99,18 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
                 Text(stringResource(R.string.battery_open))
             }
         }
-        SectionHeader(stringResource(R.string.battery_guide_row, stringResource(brandName(brand))))
-        TextButton(onClick = { changing = !changing }) {
-            Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(UiSize.iconM))
-            Spacer(Modifier.width(Space.s))
-            Text(stringResource(R.string.battery_change_phone))
-        }
-        if (changing) {
-            Column(Modifier.fillMaxWidth().selectableGroup()) {
-                Brand.entries.forEach { option ->
-                    Choice(selected = brand == option, label = stringResource(brandName(option))) { brand = option; changing = false }
+        // The brand picks which steps show; the chooser stays folded until the user asks for it.
+        SectionCard(stringResource(R.string.battery_guide_row, stringResource(brandName(brand)))) {
+            TextButton(onClick = { changing = !changing }) {
+                Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(UiSize.iconM))
+                Spacer(Modifier.width(Space.s))
+                Text(stringResource(R.string.battery_change_phone))
+            }
+            if (changing) {
+                Column(Modifier.fillMaxWidth().selectableGroup()) {
+                    Brand.entries.forEach { option ->
+                        Choice(selected = brand == option, label = stringResource(brandName(option))) { brand = option; changing = false }
+                    }
                 }
             }
         }
@@ -134,35 +118,30 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
         val todoLabel = stringResource(R.string.setup_step_todo)
         steps.forEachIndexed { index, step ->
             val isDone = BrandGuide.isDone(step, ticked, phone.unrestrictedBattery)
-            val automatic = step == Step.UNRESTRICTED
-            CardSurface(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
-                Row(
-                    Modifier
-                        .then(
-                            if (automatic) {
-                                Modifier.clickable(role = Role.Button) { openBatterySettings(context) }
-                            } else {
-                                Modifier.toggleable(value = isDone, role = Role.Checkbox) { on ->
-                                    saved = BrandGuide.formatTicked(if (on) ticked + step else ticked - step)
-                                }
-                            },
-                        )
-                        .semantics { stateDescription = if (isDone) doneLabel else todoLabel }
-                        .padding(Space.m),
-                    horizontalArrangement = Arrangement.spacedBy(Space.m),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    AccentIcon(stepIcon(step), if (isDone) Accent.ACTION else Accent.ORGANIZE)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                        Text("${index + 1}. ${stringResource(stepTitle(step))}", style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(stepText(step)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            StepCard(
+                index + 1,
+                stringResource(stepTitle(step)),
+                accent = if (isDone) Accent.ACTION else Accent.ORGANIZE,
+                modifier = Modifier
+                    .then(
+                        if (step == Step.UNRESTRICTED) {
+                            Modifier.clickable(role = Role.Button) { openBatterySettings(context) }
+                        } else {
+                            Modifier.toggleable(value = isDone, role = Role.Checkbox) { on ->
+                                saved = BrandGuide.formatTicked(if (on) ticked + step else ticked - step)
+                            }
+                        },
+                    )
+                    .semantics { stateDescription = if (isDone) doneLabel else todoLabel },
+                action = {
                     Icon(
                         if (isDone) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                         contentDescription = null,
                         tint = if (isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     )
-                }
+                },
+            ) {
+                Hint(stringResource(stepText(step)))
             }
         }
         Hint(stringResource(R.string.battery_guide_note), Modifier.padding(top = Space.s))

@@ -237,10 +237,11 @@ fun StepCard(
     number: Int,
     title: String,
     accent: Accent = Accent.ACTION,
+    modifier: Modifier = Modifier,
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CardSurface {
+    CardSurface(modifier) {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             StepHeading(number, title, accent, action)
             content()
