@@ -521,6 +521,7 @@
     <string name="battery_open">افتح إعدادات البطارية</string>
     <string name="battery_progress">تم %1$d/%2$d</string>
     <string name="battery_change_phone">ليس هاتفك؟ غيّر</string>
+    <string name="battery_choose_brand">اختر ماركة هاتفك</string>
     <string name="battery_step_autostart_title">فعّل التشغيل التلقائي</string>
     <string name="battery_step_lock_recents_title">ثبّت في التطبيقات الأخيرة</string>
     <string name="battery_step_samsung_sleep_title">أزل من التطبيقات النائمة</string>

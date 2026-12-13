@@ -236,11 +236,12 @@ internal fun AddButton(
 fun StepCard(
     number: Int,
     title: String,
+    modifier: Modifier = Modifier,
     accent: Accent = Accent.ACTION,
     action: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CardSurface {
+    CardSurface(modifier) {
         Column(Modifier.fillMaxWidth().padding(Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             StepHeading(number, title, accent, action)
             content()
