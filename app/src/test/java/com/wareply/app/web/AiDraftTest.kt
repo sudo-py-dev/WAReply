@@ -153,6 +153,28 @@ class AiDraftTest {
         assertEquals(AiDraft.Failure.PROBLEMS, (outcome as AiDraft.Outcome.Failed).failure)
     }
 
+    @Test fun `a price placeholder in a menu gets a chance to become a question`() {
+        val draft = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[
+            {"id":"menu","trigger":"menu","replies":["1. Prices"]},
+            {"id":"prices","parentId":"menu","matchType":"EXACT","trigger":"1","replies":["Our prices are [prices]."]}]}"""
+        val question = "What prices should the menu share?"
+        val provider = FakeProvider(draft, buildJsonObject { put("question", question) }.toString())
+        val outcome = AiDraft.generate("m", "Make a menu with an option for prices.", AiReply.DEFAULT_ENDPOINT, 0, send = provider::send)
+        assertEquals(question, (outcome as AiDraft.Outcome.Question).text)
+        assertEquals(2, provider.bodies.size)
+    }
+
+    @Test fun `text supplied in brackets by the user can be drafted immediately`() {
+        val draft = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[
+            {"id":"order","trigger":"order","replies":["[ORDER] We received your message."]}]}"""
+        val provider = FakeProvider(draft)
+        val outcome = AiDraft.generate(
+            "m", "Reply [ORDER] We received your message. when they ask about an order.", AiReply.DEFAULT_ENDPOINT, 0, send = provider::send,
+        )
+        assertTrue(outcome is AiDraft.Outcome.Ready)
+        assertEquals(1, provider.bodies.size)
+    }
+
     @Test fun `questions that repeat or exceed the conversation limit prompt a correction`() {
         val proposed = """{"question":"When do you open?"}"""
         val rules = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[

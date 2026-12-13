@@ -100,9 +100,9 @@ object AiDraft {
     private val FACTS =
         """
             When drafting rules, use only facts supplied by the user, copied exactly. Never invent opening hours, prices, addresses,
-            phone numbers, email addresses, links, names, products, delivery times or policies: where a reply needs one
-            the description does not give, write a short placeholder in square brackets in the reply's language,
-            such as [opening hours], for the user to fill in.
+            phone numbers, email addresses, links, names, products, delivery times or policies.
+            Use short square-bracket placeholders in the reply's language only when the user chose to proceed without those details
+            or clarification is unavailable.
             Build only what the description asks for: no greeting, thank-you or fallback rules it does not ask for.
             When enough details are available, choose the simplest rules that do what the user wants.
         """.asPromptParagraph()
@@ -348,10 +348,13 @@ object AiDraft {
     private val ASK_FOR_DETAILS =
         """
             Before drafting, check whether you have the details needed to decide when WAReply answers, who it answers,
-            and what it says. If an essential detail is missing, ask for it instead of drafting.
+            and what it says. Check every requested reply, including each menu option.
+            A topic such as "prices" or "address" tells you what to answer about but gives you no facts to send.
+            If a requested reply would need a placeholder, ask for the missing detail before drafting.
             For example, if the user wants to tell customers the actual opening hours but gives no hours,
             return {"question":"What are your opening hours?"}.
-            Ask one short, specific question, in the language of the conversation, regardless of the chosen reply language.
+            For a menu with missing opening hours, address and prices, ask what opening hours, address and prices to share.
+            Group closely related missing details in one short question, in the language of the conversation.
             Use at most $MAX_QUESTION_LENGTH characters and no Markdown. Ask only about details needed for the requested rules.
             Use earlier answers and do not ask again for a detail the user gave or chose to skip.
             If the request is clear or the user asks to proceed, draft the rules directly.
@@ -365,6 +368,16 @@ object AiDraft {
 
     // Source line breaks wrap prose without changing the text sent to providers.
     private fun String.asPromptParagraph(): String = trimIndent().replace('\n', ' ')
+
+    private val DRAFT_PLACEHOLDER = Regex("""\[[^\[\]\r\n]+]""")
+
+    private const val ASK_ABOUT_PLACEHOLDERS =
+        "This draft still contains bracketed placeholders. Ask a short question about the missing details using the question JSON. " +
+            "If the user explicitly chose to skip those details or use placeholders, return the rules JSON instead."
+
+    private fun hasUnfilledReply(rules: List<Rule>, userFacts: String): Boolean = rules.any { rule ->
+        rule.replies.any { reply -> DRAFT_PLACEHOLDER.findAll(reply).any { it.value !in userFacts } }
+    }
 
     private val GUARD =
         """
@@ -472,6 +485,7 @@ object AiDraft {
         var retry: Retry? = null
         var outcome: Outcome = Outcome.Failed(Failure.READ)
         var usable: List<Rule>? = null
+        var checkingPlaceholders = false
         for (attempt in 1..ATTEMPTS) {
             val raw = send(requestBody(model, description, endpoint, retry, style, prior))
             val completion = raw.body?.let { completion(it, endpoint) }
@@ -486,7 +500,9 @@ object AiDraft {
                 continue
             }
             val question = completion?.takeUnless { it.truncated }?.text?.let(::readQuestion)
-            if (question != null && usable == null && prior.size < MAX_QUESTIONS && prior.none { it.question.equals(question, true) }) {
+            if (question != null && (usable == null || checkingPlaceholders) &&
+                prior.size < MAX_QUESTIONS && prior.none { it.question.equals(question, true) }
+            ) {
                 return@guard Outcome.Question(question)
             }
             val result = when {
@@ -500,12 +516,14 @@ object AiDraft {
                     val content = contentFeedback(result.rules, userFacts)
                     val language = languageFeedback(result.rules, style)
                     if (content == null) {
-                        if (language == null || attempt == ATTEMPTS) return@guard Outcome.Ready(result.rules)
+                        checkingPlaceholders = attempt < ATTEMPTS && prior.size < MAX_QUESTIONS && hasUnfilledReply(result.rules, userFacts)
+                        if (attempt == ATTEMPTS || (language == null && !checkingPlaceholders)) return@guard Outcome.Ready(result.rules)
                         usable = result.rules
                     } else {
                         outcome = Outcome.Failed(Failure.PROBLEMS)
                     }
-                    retry = Retry(answer.orEmpty(), listOfNotNull(language, content).joinToString(" "))
+                    val missingDetails = ASK_ABOUT_PLACEHOLDERS.takeIf { checkingPlaceholders }
+                    retry = Retry(answer.orEmpty(), listOfNotNull(language, content, missingDetails).joinToString(" "))
                 }
 
                 is Result.Failed -> {
