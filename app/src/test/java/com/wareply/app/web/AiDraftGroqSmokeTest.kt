@@ -19,6 +19,21 @@ import kotlin.random.Random
 
 /** Opt-in contract tests. Use a local GROQ_API_KEY and send synthetic descriptions only. */
 class AiDraftGroqSmokeTest {
+    @Test fun `the menu starter asks for missing facts before drafting`() {
+        val key = System.getenv("GROQ_API_KEY").orEmpty()
+        assumeTrue("set WAREPLY_LIVE_GROQ=1 and GROQ_API_KEY", System.getenv("WAREPLY_LIVE_GROQ") == "1" && key.isNotBlank())
+        val endpoint = AiProvider.GROQ.endpoint
+        val statuses = mutableListOf<Int?>()
+        val description = "When someone writes “menu” or “info”, send a menu: 1 for opening hours, 2 for the address, 3 for prices. " +
+            "Answer each number with the details, and let them go back to the menu."
+        val outcome = AiDraft.generate("openai/gpt-oss-120b", description, endpoint, 0) { body ->
+            WebClient.probeRaw(endpoint, key, body).also { statuses += it.code }
+        }
+        assertTrue("HTTP statuses $statuses; outcome ${(outcome as? AiDraft.Outcome.Failed)?.failure}", outcome is AiDraft.Outcome.Question)
+        val question = (outcome as AiDraft.Outcome.Question).text
+        assertTrue("Question: $question", question.contains("price", ignoreCase = true))
+    }
+
     @Test fun `missing hours prompt a question and the answer produces a draft`() {
         val key = System.getenv("GROQ_API_KEY").orEmpty()
         assumeTrue("set WAREPLY_LIVE_GROQ=1 and GROQ_API_KEY", System.getenv("WAREPLY_LIVE_GROQ") == "1" && key.isNotBlank())
