@@ -608,10 +608,13 @@
     <string name="draft_title">إنشاء قاعدة بالذكاء الاصطناعي</string>
     <string name="draft_start">صِفها بكلماتك ويكتبها الذكاء الاصطناعي</string>
     <string name="draft_start_desc">اكتب أو قل ما تريد، ثم راجع القواعد قبل الحفظ.</string>
-    <string name="draft_intro">صف الردود التي تريدها بكلماتك. يحوّلها مزوّد الذكاء الاصطناعي إلى قواعد، وتراجعها قبل أن يُحفظ أي شيء.</string>
+    <string name="draft_intro">أخبرني بما تريد من WAReply أن يفعله. إذا احتجت إلى تفاصيل إضافية، سأطلبها منك ثم أعرض عليك القواعد لمراجعتها.</string>
     <string name="draft_using">يستخدم %1$s · %2$s.</string>
-    <string name="draft_privacy">يُرسَل وصفك فقط، وإلى هذا المزوّد فقط.</string>
+    <string name="draft_privacy">يُرسَل وصفك وإجاباتك عن أسئلة المتابعة إلى هذا المزوّد.</string>
     <string name="draft_field">ماذا يجب أن يفعل WAReply؟</string>
+    <string name="draft_answer_field">اكتب إجابتك</string>
+    <string name="draft_send_answer">إرسال الإجابة</string>
+    <string name="draft_edit_description">تعديل الوصف الأصلي</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">إنشاء القواعد</string>
     <string name="draft_try_again">حاول مرة أخرى</string>
@@ -655,7 +658,7 @@
     <string name="draft_no_key_step2">2. أنشئ مفتاحًا على موقع المزوّد. المفتاح يعمل ككلمة مرور للتطبيقات.</string>
     <string name="draft_no_key_step3">3. الصق المفتاح في صفحة الذكاء الاصطناعي واختر نموذجًا.</string>
     <string name="draft_no_key_open">فتح إعدادات الذكاء الاصطناعي</string>
-    <string name="draft_no_key_note">يُرسَل وصفك فقط، إلى المزوّد الذي اخترته، بمفتاحك. لا تُرسَل المحادثات وجهات الاتصال أبدًا.</string>
+    <string name="draft_no_key_note">تُرسَل محادثة إعداد القواعد إلى المزوّد الذي تختاره باستخدام مفتاحك.</string>
     <string name="draft_ideas">ابدأ من فكرة</string>
     <string name="draft_idea_away">خارج ساعات العمل</string>
     <string name="draft_idea_away_text">في أيام الأسبوع بعد 18:00 وطوال عطلة نهاية الأسبوع، أجب على كل رسالة بأننا مغلقون وسنرد في يوم العمل التالي الساعة 09:00. أجب كل محادثة مرة واحدة فقط في الليلة.</string>

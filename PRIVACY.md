@@ -34,9 +34,10 @@ connections, in every build:
 - **AI replies.** WAReply sends the incoming message and the rule's AI instructions to the
   AI endpoint you choose. It stores the API key in private app storage and sends it to that
   endpoint for authentication.
-- **Create a rule with AI.** WAReply sends only the description you type on that page, with the
-  reply style and language you pick, to the same AI endpoint, with the same key. No chats,
-  contacts, messages or existing rules are sent.
+- **Create a rule with AI.** WAReply sends your description, the follow-up questions and answers
+  from that draft, and the reply style and language you pick to the AI endpoint you selected.
+  It uses your API key for authentication. WAReply does not pull in chats, contacts, messages
+  or existing rules for this request.
 - **Speaking a description.** On the same page you can speak the description instead of typing
   it. WAReply asks for the microphone the first time and listens only while the microphone
   button is on. The audio goes to your phone's speech recognizer, never to WAReply or the AI

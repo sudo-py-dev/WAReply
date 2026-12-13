@@ -552,10 +552,13 @@
     <string name="draft_title">Create a rule with AI</string>
     <string name="draft_start">Describe it in your own words, and AI writes it</string>
     <string name="draft_start_desc">Type or say what you want, then check the rules before saving.</string>
-    <string name="draft_intro">Describe the replies you want in your own words. Your AI provider turns them into rules, and you check them before anything is saved.</string>
+    <string name="draft_intro">Tell me what you’d like WAReply to do. I’ll ask if I need more detail, then show you the rules to review.</string>
     <string name="draft_using">Using %1$s · %2$s.</string>
-    <string name="draft_privacy">Only your description is sent, and only to this provider.</string>
+    <string name="draft_privacy">Your description and any follow-up answers are sent to this provider.</string>
     <string name="draft_field">What should WAReply do?</string>
+    <string name="draft_answer_field">Type your answer</string>
+    <string name="draft_send_answer">Send answer</string>
+    <string name="draft_edit_description">Edit original description</string>
     <string name="draft_count">%1$d / %2$d</string>
     <string name="draft_generate">Create rules</string>
     <string name="draft_try_again">Try again</string>
@@ -587,7 +590,7 @@
     <string name="draft_no_key_step2">2. Create a key on the provider’s website. A key works like a password for apps.</string>
     <string name="draft_no_key_step3">3. Paste the key on the AI page and choose a model.</string>
     <string name="draft_no_key_open">Open AI settings</string>
-    <string name="draft_no_key_note">Only your description is sent, to the provider you chose, under your key. Chats and contacts are never sent.</string>
+    <string name="draft_no_key_note">Your drafting conversation goes to the provider you choose, using your key.</string>
     <string name="draft_ideas">Start from an idea</string>
     <string name="draft_idea_away">Away after hours</string>
     <string name="draft_idea_away_text">On weekdays after 18:00 and all weekend, answer every message that we are closed and will reply the next working day at 09:00. Answer each chat only once a night.</string>

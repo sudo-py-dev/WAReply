@@ -119,7 +119,55 @@ class AiDraftTest {
     }
 
     private fun run(provider: FakeProvider, existing: Int = 0, style: AiDraft.Style = AiDraft.Style()) =
-        AiDraft.generate("m", "Hours: Mon-Fri 09:00-17:00.", AiReply.DEFAULT_ENDPOINT, existing, style, provider::send)
+        AiDraft.generate("m", "Hours: Mon-Fri 09:00-17:00.", AiReply.DEFAULT_ENDPOINT, existing, style, send = provider::send)
+
+    @Test fun `a clarification returns immediately and the next request includes the conversation`() {
+        val description = "Reply to customers who ask about our hours. " + " ".repeat(410) + "Keep it brief."
+        val question = "What hours should I share?"
+        val asking = FakeProvider(buildJsonObject { put("question", question) }.toString())
+        val first = AiDraft.generate("m", description, AiReply.DEFAULT_ENDPOINT, 0, send = asking::send)
+        assertEquals(question, (first as AiDraft.Outcome.Question).text)
+        assertEquals(1, asking.bodies.size)
+
+        val rules = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[
+            {"id":"hours","trigger":"hours","replies":["Open 09:00-17:00."]}]}"""
+        val drafting = FakeProvider(rules)
+        val history = listOf(AiDraft.Exchange(description, question))
+        val result = AiDraft.generate("m", "We're open 09:00-17:00.", AiReply.DEFAULT_ENDPOINT, 0, history = history, send = drafting::send)
+        val reply = (result as AiDraft.Outcome.Ready).rules.single()
+        assertEquals(listOf("Open 09:00-17:00."), reply.replies)
+        assertFalse(reply.enabled)
+        val messages = Json.parseToJsonElement(drafting.bodies.single()).jsonObject.getValue("messages").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("system", "user", "assistant", "user"), messages.map { it.getValue("role").jsonPrimitive.content })
+        assertTrue(messages[1].getValue("content").jsonPrimitive.content.contains("Keep it brief."))
+        assertTrue(messages[2].getValue("content").jsonPrimitive.content.contains(question))
+        assertTrue(messages[3].getValue("content").jsonPrimitive.content.contains("09:00-17:00"))
+    }
+
+    @Test fun `provider questions cannot supply reply facts`() {
+        val rules = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[
+            {"id":"hours","trigger":"hours","replies":["Open at 09:00."]}]}"""
+        val provider = FakeProvider(rules, rules)
+        val history = listOf(AiDraft.Exchange("Tell customers when we open", "Do you open at 09:00?"))
+        val outcome = AiDraft.generate("m", "Just use a placeholder.", AiReply.DEFAULT_ENDPOINT, 0, history = history, send = provider::send)
+        assertEquals(AiDraft.Failure.PROBLEMS, (outcome as AiDraft.Outcome.Failed).failure)
+    }
+
+    @Test fun `questions that repeat or exceed the conversation limit prompt a correction`() {
+        val proposed = """{"question":"When do you open?"}"""
+        val rules = """{"app":"${Backup.APP}","version":${Backup.VERSION},"rules":[
+            {"id":"hours","trigger":"hours","replies":["We open at [opening time]."]}]}"""
+        val histories = listOf(
+            listOf(AiDraft.Exchange("Answer about hours", "When do you open?")),
+            List(3) { AiDraft.Exchange("Answer about hours", "What about day $it?") },
+        )
+        histories.forEach { history ->
+            val provider = FakeProvider(proposed, rules)
+            val outcome = AiDraft.generate("m", "I don't know.", AiReply.DEFAULT_ENDPOINT, 0, history = history, send = provider::send)
+            assertTrue(outcome is AiDraft.Outcome.Ready)
+            assertEquals(2, provider.bodies.size)
+        }
+    }
 
     private fun system(style: AiDraft.Style): String =
         Json.parseToJsonElement(AiDraft.requestBody("m", "d", style = style)).jsonObject["messages"]!!.jsonArray[0]
