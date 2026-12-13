@@ -482,6 +482,7 @@
     <string name="battery_open">פתחו הגדרות סוללה</string>
     <string name="battery_progress">הושלמו %1$d/%2$d</string>
     <string name="battery_change_phone">זה לא הטלפון שלכם? שינוי</string>
+    <string name="battery_choose_brand">בחרו את מותג הטלפון</string>
     <string name="battery_step_autostart_title">הפעילו הפעלה אוטומטית</string>
     <string name="battery_step_lock_recents_title">נעלו באפליקציות האחרונות</string>
     <string name="battery_step_samsung_sleep_title">הסירו מאפליקציות במצב שינה</string>

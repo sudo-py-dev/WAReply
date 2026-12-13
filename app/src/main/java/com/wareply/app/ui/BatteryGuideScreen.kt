@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -99,20 +101,31 @@ fun BatteryGuideScreen(phone: PhoneStatus, vm: AppViewModel) {
                 Text(stringResource(R.string.battery_open))
             }
         }
-        // The brand picks which steps show; the chooser stays folded until the user asks for it.
+        // The brand picks which steps show; the chooser opens in the same dialog as language selection in Settings.
         SectionCard(stringResource(R.string.battery_guide_row, stringResource(brandName(brand)))) {
-            TextButton(onClick = { changing = !changing }) {
+            TextButton(onClick = { changing = true }) {
                 Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(UiSize.iconM))
                 Spacer(Modifier.width(Space.s))
                 Text(stringResource(R.string.battery_change_phone))
             }
-            if (changing) {
-                Column(Modifier.fillMaxWidth().selectableGroup()) {
-                    Brand.entries.forEach { option ->
-                        Choice(selected = brand == option, label = stringResource(brandName(option))) { brand = option; changing = false }
+        }
+        if (changing) {
+            ChatDialog(
+                onDismissRequest = { changing = false },
+                icon = { Icon(Icons.Outlined.PhoneAndroid, contentDescription = null) },
+                title = { Text(stringResource(R.string.battery_choose_brand)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+                        Brand.entries.forEach { option ->
+                            Choice(selected = brand == option, label = stringResource(brandName(option))) {
+                                changing = false
+                                brand = option
+                            }
+                        }
                     }
-                }
-            }
+                },
+                confirmButton = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
+            )
         }
         val doneLabel = stringResource(R.string.setup_step_done)
         val todoLabel = stringResource(R.string.setup_step_todo)

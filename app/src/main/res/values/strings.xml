@@ -469,6 +469,7 @@
     <string name="battery_open">Open battery settings</string>
     <string name="battery_progress">Done %1$d/%2$d</string>
     <string name="battery_change_phone">Not your phone? Change</string>
+    <string name="battery_choose_brand">Choose your phone brand</string>
     <string name="battery_step_autostart_title">Turn on autostart</string>
     <string name="battery_step_lock_recents_title">Lock in recent apps</string>
     <string name="battery_step_samsung_sleep_title">Remove from sleeping apps</string>
