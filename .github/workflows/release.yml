@@ -63,7 +63,7 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
 
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       # The github flavor is what the in-app updater installs. The fdroid flavor is published too,
       # signed with the same key: F-Droid rebuilds it from source, checks that its build matches
