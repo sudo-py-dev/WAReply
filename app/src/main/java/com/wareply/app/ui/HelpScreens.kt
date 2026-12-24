@@ -63,6 +63,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.ui.theme.BubbleShape
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.Dispatchers
@@ -163,8 +164,8 @@ private fun DayChip(text: String) {
     }
 }
 
-private val IncomingShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
-private val OutgoingShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
+/** How much of the line a bubble may fill, so both sides read apart. */
+private const val BUBBLE_WIDTH = 0.82f
 
 /**
  * One message as a small conversation: the message that arrived on the start side, and what WAReply did about it on the end side.
@@ -180,8 +181,8 @@ private fun LogThread(entry: LogEntry, why: () -> Unit) {
         (entry.outcome == Outcome.REPLIED && entry.fallback) || entry.stale
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         Surface(
-            shape = IncomingShape, color = colors.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth(0.82f).align(Alignment.Start),
+            shape = BubbleShape.received, color = colors.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(BUBBLE_WIDTH).align(Alignment.Start),
         ) {
             Column(Modifier.padding(horizontal = Space.m, vertical = Space.s).semantics(mergeDescendants = true) {}) {
                 Text(
@@ -194,9 +195,9 @@ private fun LogThread(entry: LogEntry, why: () -> Unit) {
             }
         }
         Surface(
-            shape = OutgoingShape,
+            shape = BubbleShape.sent,
             color = if (sent) colors.primaryContainer else colors.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth(0.82f).align(Alignment.End),
+            modifier = Modifier.fillMaxWidth(BUBBLE_WIDTH).align(Alignment.End),
         ) {
             Column(Modifier.padding(horizontal = Space.m, vertical = Space.s).semantics(mergeDescendants = true) {}) {
                 Text(
@@ -211,7 +212,7 @@ private fun LogThread(entry: LogEntry, why: () -> Unit) {
                 if (entry.stale) Hint(stringResource(R.string.log_stale))
                 Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    if (sent) Icon(Icons.Outlined.DoneAll, contentDescription = null, Modifier.size(16.dp), tint = colors.primary)
+                    if (sent) Icon(Icons.Outlined.DoneAll, contentDescription = null, Modifier.size(UiSize.iconXs), tint = colors.primary)
                 }
             }
         }

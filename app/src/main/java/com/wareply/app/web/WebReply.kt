@@ -39,15 +39,7 @@ object WebReply {
 
     /** What the user's address receives. Contains the message and who sent it, nothing else. */
     fun payload(message: String, sender: String?, group: String?, number: String?, timeMillis: Long, rule: String = ""): String =
-        buildJsonObject {
-            put("message", message.take(Rule.MAX_MESSAGE))
-            put("sender", sender.orEmpty().take(Rule.MAX_NAME_ENTRY))
-            put("group", group.orEmpty().take(Rule.MAX_NAME_ENTRY))
-            put("isGroup", group != null)
-            put("number", number.orEmpty().take(Rule.MAX_NAME_ENTRY))
-            put("rule", rule.take(Rule.MAX_NAME))
-            put("time", timeMillis)
-        }.toString()
+        chatJson(message, null, sender, group, number, rule, timeMillis)
 
     /** One line of the reply log the user's own address receives after a reply was sent. */
     fun logPayload(
@@ -58,10 +50,12 @@ object WebReply {
         number: String?,
         rule: String,
         timeMillis: Long,
-    ): String =
+    ): String = chatJson(message, reply, sender, group, number, rule, timeMillis)
+
+    private fun chatJson(message: String, reply: String?, sender: String?, group: String?, number: String?, rule: String, timeMillis: Long): String =
         buildJsonObject {
             put("message", message.take(Rule.MAX_MESSAGE))
-            put("reply", reply.take(Rule.MAX_REPLY))
+            reply?.let { put("reply", it.take(Rule.MAX_REPLY)) }
             put("sender", sender.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("group", group.orEmpty().take(Rule.MAX_NAME_ENTRY))
             put("isGroup", group != null)

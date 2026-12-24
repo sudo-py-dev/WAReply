@@ -337,13 +337,11 @@ internal fun EditorStep(
 private fun StepBadge(number: Int, accent: Accent) {
     val colors = MaterialTheme.colorScheme.accent(accent)
     Surface(shape = CircleShape, color = colors.container, contentColor = colors.onContainer) {
-        Box(Modifier.size(STEP_BADGE), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(UiSize.avatar), contentAlignment = Alignment.Center) {
             Text(number.toString(), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
-
-private val STEP_BADGE = 32.dp
 
 /** A compact outlined choice for a step heading, like "Contains" or "Text", that opens its options. */
 @Composable
@@ -456,14 +454,7 @@ private fun TriggerStep(rule: Rule, problems: List<RuleProblem>, change: ((Rule)
         }
     }
     if (picking) {
-        OptionSheet(
-            title = stringResource(R.string.match_question),
-            options = MatchType.entries.map { type ->
-                SheetOption(type, stringResource(type.label()), stringResource(type.description()), type.icon())
-            },
-            selected = rule.matchType,
-            onDismiss = { picking = false },
-        ) { type ->
+        MatchTypeSheet(rule.matchType, onDismiss = { picking = false }) { type ->
             change { it.copy(matchType = type) }
             picking = false
         }
@@ -501,6 +492,18 @@ private fun RulePhraseList(trigger: String, onChange: (String) -> Unit) {
         )
     }
 }
+
+/** Asks how the keywords are compared with the message. */
+@Composable
+internal fun MatchTypeSheet(selected: MatchType, onDismiss: () -> Unit, onSelect: (MatchType) -> Unit) = OptionSheet(
+    title = stringResource(R.string.match_question),
+    options = MatchType.entries.map { type ->
+        SheetOption(type, stringResource(type.label()), stringResource(type.description()), type.icon())
+    },
+    selected = selected,
+    onDismiss = onDismiss,
+    onSelect = onSelect,
+)
 
 internal fun MatchType.icon(): ImageVector = when (this) {
     MatchType.EXACT -> Icons.Outlined.Adjust

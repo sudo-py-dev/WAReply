@@ -80,18 +80,9 @@ import com.wareply.app.web.WebClient
 import com.wareply.app.web.WebReply
 
 /** Online replies: pick one source, fill one field, press Test. Sources the rule already uses show first. */
-private sealed interface WebTest {
-    data object Idle : WebTest
-    data object Running : WebTest
-    data class Done(val check: WebReply.Check, val sample: String) : WebTest
-}
+private data class WebResult(val check: WebReply.Check, val sample: String = "")
 
-/** The sheet test states: like [WebTest], but a sheet answers keyword rows instead of replies. */
-private sealed interface SheetTest {
-    data object Idle : SheetTest
-    data object Running : SheetTest
-    data class Done(val check: SheetReply.SheetCheck, val rows: Int) : SheetTest
-}
+private data class SheetResult(val check: SheetReply.SheetCheck, val rows: Int = 0)
 
 /** What a rule answers with. Written replies stay as the fallback of every online kind. */
 internal enum class ReplyKind { TEXT, AI, SHEET, WEB, DIALOGFLOW, SILENT }
@@ -377,7 +368,7 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
 @Composable
 private fun SheetSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit, onInfo: () -> Unit) {
     val worker = remember { SafeWorker() }
-    var test by remember(rule.id, rule.sheetUrl) { mutableStateOf<SheetTest>(SheetTest.Idle) }
+    var test by remember(rule.id, rule.sheetUrl) { mutableStateOf<ConnectionTest<SheetResult>>(ConnectionTest.Idle) }
     val missingSheet = rule.sheetUrl.isBlank()
     val badSheet = !missingSheet && !SheetReply.validUrl(rule.sheetUrl)
     ChatTextField(
@@ -403,65 +394,36 @@ private fun SheetSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit, onIn
         },
     )
     if (rule.kind == TriggerKind.ANY) Hint(stringResource(R.string.sheet_matches_info))
-    TextButton(
-        onClick = {
-            if (!SheetReply.validUrl(rule.sheetUrl)) {
-                test = SheetTest.Done(SheetReply.SheetCheck.BAD_LINK, 0)
-            } else {
-                test = SheetTest.Running
-                val url = rule.sheetUrl
-                worker.run(SheetTest.Done(SheetReply.SheetCheck.UNREACHABLE, 0), {
-                    val answer = WebClient.downloadSheet(url)
-                    val (check, rows) = SheetReply.diagnose(answer.code, answer.body)
-                    SheetTest.Done(check, rows)
-                }) { test = it }
-            }
-        },
-        enabled = rule.sheetUrl.isNotBlank() && test != SheetTest.Running,
-        modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
-    ) {
-        Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        Text(stringResource(R.string.web_test))
+    TestButton(stringResource(R.string.web_test), enabled = rule.sheetUrl.isNotBlank() && test != ConnectionTest.Running) {
+        if (!SheetReply.validUrl(rule.sheetUrl)) {
+            test = ConnectionTest.Done(SheetResult(SheetReply.SheetCheck.BAD_LINK))
+        } else {
+            test = ConnectionTest.Running
+            val url = rule.sheetUrl
+            worker.run(SheetResult(SheetReply.SheetCheck.UNREACHABLE), {
+                val answer = WebClient.downloadSheet(url)
+                val (check, rows) = SheetReply.diagnose(answer.code, answer.body)
+                SheetResult(check, rows)
+            }) { test = ConnectionTest.Done(it) }
+        }
     }
-    when (val result = test) {
-        SheetTest.Idle -> Unit
-
-        SheetTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
-            Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
-        }
-
-        is SheetTest.Done -> {
-            val ok = result.check == SheetReply.SheetCheck.OK
-            Row(
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-            ) {
-                Icon(
-                    if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                )
-                Text(
-                    when (result.check) {
-                        SheetReply.SheetCheck.OK -> pluralStringResource(R.plurals.sheet_test_ok, result.rows, result.rows)
-                        SheetReply.SheetCheck.BAD_LINK -> stringResource(R.string.sheet_reply_bad)
-                        SheetReply.SheetCheck.UNREACHABLE -> stringResource(R.string.sheet_test_unreachable)
-                        SheetReply.SheetCheck.NO_ROWS -> stringResource(R.string.sheet_test_no_rows)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+    TestStatus(test) { (check, rows) ->
+        TestFinding(
+            ok = check == SheetReply.SheetCheck.OK,
+            text = when (check) {
+                SheetReply.SheetCheck.OK -> pluralStringResource(R.plurals.sheet_test_ok, rows, rows)
+                SheetReply.SheetCheck.BAD_LINK -> stringResource(R.string.sheet_reply_bad)
+                SheetReply.SheetCheck.UNREACHABLE -> stringResource(R.string.sheet_test_unreachable)
+                SheetReply.SheetCheck.NO_ROWS -> stringResource(R.string.sheet_test_no_rows)
+            },
+        )
     }
 }
 
 @Composable
 private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     val worker = remember { SafeWorker() }
-    var test by remember(rule.id, rule.webUrl, rule.webHeaders) { mutableStateOf<WebTest>(WebTest.Idle) }
+    var test by remember(rule.id, rule.webUrl, rule.webHeaders) { mutableStateOf<ConnectionTest<WebResult>>(ConnectionTest.Idle) }
     val badUrl = rule.webUrl.isNotBlank() && !WebReply.validUrl(rule.webUrl)
     ChatTextField(
         value = rule.webUrl,
@@ -497,65 +459,35 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         )
     }
     val sampleMessage = stringResource(R.string.web_test_message)
-    TextButton(
-        onClick = {
-            val early = WebReply.precheck(rule.webUrl, rule.webHeaders)
-            if (early != null) {
-                test = WebTest.Done(early, "")
-            } else {
-                test = WebTest.Running
-                val url = rule.webUrl
-                val headers = WebReply.headers(rule.webHeaders).orEmpty()
-                val payload = WebReply.payload(sampleMessage, null, null, null, System.currentTimeMillis(), rule.name)
-                worker.run(WebTest.Done(WebReply.Check.NO_ANSWER, ""), {
-                    val answer = WebClient.fetchAnswer(url, payload, headers)
-                    WebTest.Done(WebReply.diagnose(answer.code, answer.replies), answer.replies.firstOrNull().orEmpty())
-                }) { test = it }
-            }
-        },
-        enabled = rule.webUrl.isNotBlank() && test != WebTest.Running,
-        modifier = Modifier.fillMaxWidth().heightIn(min = UiSize.touchTarget),
-    ) {
-        Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        Text(stringResource(R.string.web_test))
-    }
-    when (val result = test) {
-        WebTest.Idle -> Unit
-
-        WebTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
-            Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
-        }
-
-        is WebTest.Done -> {
-            val ok = result.check == WebReply.Check.OK
-            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Icon(
-                        if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-                        contentDescription = null,
-                        tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    )
-                    Text(
-                        stringResource(
-                            when (result.check) {
-                                WebReply.Check.OK -> R.string.web_test_ok
-                                WebReply.Check.BAD_ADDRESS -> R.string.web_reply_bad
-                                WebReply.Check.BAD_HEADERS -> R.string.web_headers_bad
-                                WebReply.Check.NO_ANSWER -> R.string.web_test_none
-                                WebReply.Check.OFFLINE -> R.string.web_test_offline
-                                WebReply.Check.REJECTED -> R.string.web_test_rejected
-                                WebReply.Check.NOT_FOUND -> R.string.web_test_notfound
-                                WebReply.Check.LIMIT -> R.string.web_test_limit
-                                WebReply.Check.SERVER -> R.string.web_test_server
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                if (ok) Text(result.sample, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    TestButton(stringResource(R.string.web_test), enabled = rule.webUrl.isNotBlank() && test != ConnectionTest.Running) {
+        val early = WebReply.precheck(rule.webUrl, rule.webHeaders)
+        if (early != null) {
+            test = ConnectionTest.Done(WebResult(early))
+        } else {
+            test = ConnectionTest.Running
+            val url = rule.webUrl
+            val headers = WebReply.headers(rule.webHeaders).orEmpty()
+            val payload = WebReply.payload(sampleMessage, null, null, null, System.currentTimeMillis(), rule.name)
+            worker.run(WebResult(WebReply.Check.NO_ANSWER), {
+                val answer = WebClient.fetchAnswer(url, payload, headers)
+                WebResult(WebReply.diagnose(answer.code, answer.replies), answer.replies.firstOrNull().orEmpty())
+            }) { test = ConnectionTest.Done(it) }
         }
     }
+    TestStatus(test) { (check, sample) ->
+        val ok = check == WebReply.Check.OK
+        TestFinding(ok, stringResource(check.label()), sample.takeIf { ok })
+    }
+}
+
+private fun WebReply.Check.label(): Int = when (this) {
+    WebReply.Check.OK -> R.string.web_test_ok
+    WebReply.Check.BAD_ADDRESS -> R.string.web_reply_bad
+    WebReply.Check.BAD_HEADERS -> R.string.web_headers_bad
+    WebReply.Check.NO_ANSWER -> R.string.web_test_none
+    WebReply.Check.OFFLINE -> R.string.web_test_offline
+    WebReply.Check.REJECTED -> R.string.web_test_rejected
+    WebReply.Check.NOT_FOUND -> R.string.web_test_notfound
+    WebReply.Check.LIMIT -> R.string.web_test_limit
+    WebReply.Check.SERVER -> R.string.web_test_server
 }

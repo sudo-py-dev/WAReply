@@ -343,41 +343,59 @@ data class SheetOption<T>(val value: T, val title: String, val description: Stri
 /** A bottom sheet that asks one question and explains each answer. */
 @Composable
 fun <T> OptionSheet(title: String, options: List<SheetOption<T>>, selected: T?, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
+    ChoiceSheet(title, onDismiss) {
+        Column(if (selected == null) Modifier else Modifier.selectableGroup()) {
+            options.forEach { option ->
+                val choose = { onSelect(option.value) }
+                val action = if (selected == null) {
+                    Modifier.clickable(role = Role.Button, onClick = choose)
+                } else {
+                    Modifier.selectable(selected = option.value == selected, role = Role.RadioButton, onClick = choose)
+                }
+                Row(
+                    Modifier.fillMaxWidth()
+                        .heightIn(min = UiSize.touchTarget).then(action)
+                        .padding(horizontal = Space.l, vertical = Space.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.l),
+                ) {
+                    Icon(option.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
+                        Text(option.title, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            option.description, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (selected != null) RadioButton(selected = option.value == selected, onClick = null)
+                }
+            }
+        }
+    }
+}
+
+/** A bottom sheet of choices, laid out under one question. */
+@Composable
+internal fun ChoiceSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
             Text(
-                title, Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
+                title,
+                Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            Column(if (selected == null) Modifier else Modifier.selectableGroup()) {
-                options.forEach { option ->
-                    val choose = { onSelect(option.value) }
-                    val action = if (selected == null) {
-                        Modifier.clickable(role = Role.Button, onClick = choose)
-                    } else {
-                        Modifier.selectable(selected = option.value == selected, role = Role.RadioButton, onClick = choose)
-                    }
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .heightIn(min = UiSize.touchTarget).then(action)
-                            .padding(horizontal = Space.l, vertical = Space.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Space.l),
-                    ) {
-                        Icon(option.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xxs)) {
-                            Text(option.title, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                option.description, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (selected != null) RadioButton(selected = option.value == selected, onClick = null)
-                    }
-                }
-            }
+            content()
         }
+    }
+}
+
+/** A short fact beside its icon, such as one step of how something works. */
+@Composable
+internal fun InfoRow(icon: ImageVector, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconM))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -499,7 +517,7 @@ internal fun ChatTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.heightIn(min = CHAT_FIELD_MIN_HEIGHT),
+        modifier = modifier.heightIn(min = UiSize.textField),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
@@ -539,7 +557,7 @@ internal fun ChatTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.heightIn(min = CHAT_FIELD_MIN_HEIGHT),
+        modifier = modifier.heightIn(min = UiSize.textField),
         label = label,
         placeholder = placeholder,
         leadingIcon = leadingIcon,
@@ -576,10 +594,7 @@ fun ChatSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean
     )
 }
 
-/** Room for a floating label above the text, so it never sits tight against the top edge. */
-private val CHAT_FIELD_MIN_HEIGHT = 64.dp
-
-private val SLIDER_THUMB = DpSize(20.dp, 20.dp)
+private val SLIDER_THUMB = DpSize(UiSize.iconM, UiSize.iconM)
 private val SLIDER_TRACK = Space.xs
 
 /** A plain thin track with one small round thumb, no tick dots and no end markers. */

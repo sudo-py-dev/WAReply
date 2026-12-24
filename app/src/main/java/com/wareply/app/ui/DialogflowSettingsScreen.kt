@@ -63,12 +63,6 @@ private sealed interface FileState {
     data object NoVault : FileState
 }
 
-private sealed interface DialogflowTest {
-    data object Idle : DialogflowTest
-    data object Running : DialogflowTest
-    data class Done(val problem: Dialogflow.Problem?) : DialogflowTest
-}
-
 @Composable
 fun DialogflowSettingsScreen(vm: AppViewModel) {
     val context = LocalContext.current
@@ -76,7 +70,7 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
     var account by remember { mutableStateOf(prefs.dialogflowAccount) }
     var language by remember { mutableStateOf(prefs.dialogflowLanguage) }
     var fileState by remember { mutableStateOf<FileState>(FileState.Idle) }
-    var test by remember { mutableStateOf<DialogflowTest>(DialogflowTest.Idle) }
+    var test by remember { mutableStateOf<ConnectionTest<Dialogflow.Problem?>>(ConnectionTest.Idle) }
     val worker = remember { SafeWorker() }
     val paste = rememberTextFieldState()
 
@@ -90,7 +84,7 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
         prefs.dialogflowAccount = parsed
         account = prefs.dialogflowAccount
         fileState = if (account == null) FileState.NoVault else FileState.Idle
-        test = DialogflowTest.Idle
+        test = ConnectionTest.Idle
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -149,7 +143,7 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
             onValueChange = {
                 if (it.length <= MAX_LANGUAGE) {
                     language = it
-                    test = DialogflowTest.Idle
+                    test = ConnectionTest.Idle
                     // Only a usable code is saved, so a half-typed one is never sent.
                     if (Dialogflow.validLanguage(it)) prefs.dialogflowLanguage = it
                 }
@@ -161,53 +155,20 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
             isError = badLanguage,
             supportingText = { Text(stringResource(R.string.dialogflow_language_hint)) },
         )
-        val canTest = saved != null && !badLanguage && test != DialogflowTest.Running
-        TextButton(
-            onClick = {
-                val config = DialogflowConfig(saved ?: return@TextButton, language.trim())
-                test = DialogflowTest.Running
-                worker.run(DialogflowTest.Done(Dialogflow.Problem.OFFLINE), {
-                    val probe = DialogflowClient.probe(config, "test", "hello") { config.matches(prefs.dialogflowConfig()) }
-                    DialogflowTest.Done(Dialogflow.problem(probe))
-                }) { test = it }
-            },
-            enabled = canTest,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(stringResource(R.string.ai_test))
+        TestButton(stringResource(R.string.ai_test), enabled = saved != null && !badLanguage && test != ConnectionTest.Running) {
+            val config = DialogflowConfig(saved ?: return@TestButton, language.trim())
+            test = ConnectionTest.Running
+            worker.run<Dialogflow.Problem?>(Dialogflow.Problem.OFFLINE, {
+                Dialogflow.problem(DialogflowClient.probe(config, "test", "hello") { config.matches(prefs.dialogflowConfig()) })
+            }) { test = ConnectionTest.Done(it) }
         }
-        when (val result = test) {
-            DialogflowTest.Idle -> Unit
-
-            DialogflowTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
-                Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
-            }
-
-            is DialogflowTest.Done -> {
-                val ok = result.problem == null
-                Row(
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                ) {
-                    Icon(
-                        if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-                        contentDescription = null,
-                        tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    )
-                    Text(stringResource(problemText(result.problem)), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
+        TestStatus(test) { problem -> TestFinding(problem == null, stringResource(problemText(problem))) }
         if (saved != null) {
             TextButton(
                 onClick = {
                     prefs.dialogflowAccount = null
                     account = null
-                    test = DialogflowTest.Idle
+                    test = ConnectionTest.Idle
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -220,14 +181,6 @@ fun DialogflowSettingsScreen(vm: AppViewModel) {
 }
 
 private const val MAX_LANGUAGE = 16
-
-@Composable
-private fun InfoRow(icon: ImageVector, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconM))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
 
 private fun problemText(problem: Dialogflow.Problem?): Int = when (problem) {
     null -> R.string.dialogflow_test_ok

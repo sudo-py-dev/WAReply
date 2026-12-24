@@ -175,7 +175,7 @@ private fun StatSummary(day: DayCount, total: Int) {
     )
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Give each card room for localized labels and large text.
-        if (maxWidth < 328.dp * LocalDensity.current.fontScale) {
+        if (maxWidth < UiSize.statRowMinWidth * LocalDensity.current.fontScale) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 stats.forEach { (label, value) -> StatTile(label, value, Modifier.fillMaxWidth()) }
             }
@@ -233,10 +233,10 @@ private fun WeekChart(days: List<Pair<LocalDate, DayCount>>) {
                         },
                 ) {
                     val slot = size.width / days.size
-                    val bar = minOf(12.dp.toPx(), (slot - Space.s.toPx()) / 2)
+                    val bar = minOf(Space.m.toPx(), (slot - Space.s.toPx()) / 2)
                     val gap = Space.xxs.toPx()
                     val radius = Space.xs.toPx()
-                    val hairline = 1.dp.toPx()
+                    val hairline = UiSize.hairline.toPx()
                     // Gridlines at the top tick and the baseline only: the readout carries exact values.
                     drawLine(grid, Offset(0f, hairline / 2), Offset(size.width, hairline / 2), hairline)
                     drawLine(grid, Offset(0f, size.height - hairline / 2), Offset(size.width, size.height - hairline / 2), hairline)

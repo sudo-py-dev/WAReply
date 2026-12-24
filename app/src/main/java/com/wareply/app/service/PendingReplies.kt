@@ -55,34 +55,9 @@ object PendingReplies {
 
     private val entries = PendingReplyQueue<Entry>(FIRST_ID)
 
-    fun alertsAvailable(context: Context): Boolean {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        return manager.areNotificationsEnabled() &&
-            manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
-    }
+    fun alertsAvailable(context: Context): Boolean = channelAvailable(context, CHANNEL)
 
-    fun openAlertSettings(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        val channelBlocked = manager?.areNotificationsEnabled() == true &&
-            manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
-        val intent = Intent(if (channelBlocked) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        if (channelBlocked) intent.putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            try {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            } catch (_: ActivityNotFoundException) {
-                // Some Android variants hide app settings.
-            }
-        }
-    }
+    fun openAlertSettings(context: Context) = openChannelSettings(context, CHANNEL, Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Sends [send] after [delayMillis] on [handler]. While it waits, a notification can send it now

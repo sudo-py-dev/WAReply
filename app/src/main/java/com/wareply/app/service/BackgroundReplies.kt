@@ -135,10 +135,7 @@ class BackgroundReplies : Service() {
         private const val CHANNEL = "background_replies"
         private const val NOTIFICATION_ID = 42
 
-        fun alertsAvailable(context: Context): Boolean {
-            val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-            return manager.areNotificationsEnabled() && manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
-        }
+        fun alertsAvailable(context: Context): Boolean = channelAvailable(context, CHANNEL)
 
         /** Only a visible activity starts a new foreground service. Android handles sticky restarts. */
         fun startFromActivity(context: Context) {
@@ -149,23 +146,7 @@ class BackgroundReplies : Service() {
             }
         }
 
-        fun openAlertSettings(context: Context) {
-            val manager = context.getSystemService(NotificationManager::class.java)
-            val channelBlocked = manager?.areNotificationsEnabled() == true &&
-                manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
-            val intent = Intent(if (channelBlocked) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            if (channelBlocked) intent.putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                try {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.fromParts("package", context.packageName, null)))
-                } catch (_: ActivityNotFoundException) {
-                    // Some Android variants hide app settings.
-                }
-            }
-        }
+        fun openAlertSettings(context: Context) = openChannelSettings(context, CHANNEL)
     }
 }
 

@@ -453,13 +453,16 @@ class AppViewModel @JvmOverloads constructor(
             if (state.value.depth >= Rule.MAX_DEPTH) return false
         }
         val child = quickFollowUp(parent.id, existing, UUID.randomUUID().toString(), answer, reply) ?: return false
+        persistFollowUp(settings, parent, child)
+        return true
+    }
+
+    private fun persistFollowUp(settings: RuleSettings, parent: Rule, child: Rule) =
         persist(settings.copy(rules = upsert(upsert(settings.rules, parent), child))) { s ->
             // The parent is stored now, so its editor no longer counts as new or changed.
             val top = s.stack.lastOrNull()
             if (top == null || top.rule.id != parent.id) s else s.copy(stack = s.stack.dropLast(1) + top.copy(rule = parent, original = parent))
         }
-        return true
-    }
 
     /**
      * Changes a stored follow-up of the open rule with [edit], saving the open rule first like [saveFollowUp].
@@ -471,10 +474,7 @@ class AppViewModel @JvmOverloads constructor(
         val existing = settings.rules.firstOrNull { it.id == id && it.parentId == parent.id } ?: return false
         val child = RuleStore.sanitize(edit(existing))
         if (RuleEngine.problems(child).isNotEmpty()) return false
-        persist(settings.copy(rules = upsert(upsert(settings.rules, parent), child))) { s ->
-            val top = s.stack.lastOrNull()
-            if (top == null || top.rule.id != parent.id) s else s.copy(stack = s.stack.dropLast(1) + top.copy(rule = parent, original = parent))
-        }
+        persistFollowUp(settings, parent, child)
         return true
     }
 

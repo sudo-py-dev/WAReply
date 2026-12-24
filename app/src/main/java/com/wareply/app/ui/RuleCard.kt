@@ -118,7 +118,7 @@ fun RuleCard(
                 if (count > 1) {
                     Text(
                         (index + 1).toString(),
-                        Modifier.width(RULE_NUMBER_WIDTH).clearAndSetSemantics { },
+                        Modifier.width(UiSize.iconL).clearAndSetSemantics { },
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -153,7 +153,7 @@ fun RuleCard(
                         badges.forEach { badge ->
                             Icon(
                                 badge.icon(), contentDescription = stringResource(badge.label()),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(BADGE_SIZE),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(UiSize.iconXs),
                             )
                         }
                     }
@@ -232,9 +232,6 @@ fun RuleCard(
 /** The rule switch is drawn smaller than the master switch in the header; its touch area stays the same. */
 private const val RULE_SWITCH_SCALE = 0.75f
 
-internal val BADGE_SIZE = 16.dp
-private val RULE_NUMBER_WIDTH = 24.dp
-
 @Composable
 internal fun TriggerChipView(info: TriggerInfo) {
     val text = when (info.chip) {
@@ -253,7 +250,7 @@ internal fun TriggerChipView(info: TriggerInfo) {
     }
     Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Text(
-            text, modifier = Modifier.padding(horizontal = Space.s, vertical = 2.dp),
+            text, modifier = Modifier.padding(horizontal = Space.s, vertical = Space.xxs),
             style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Content),
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )

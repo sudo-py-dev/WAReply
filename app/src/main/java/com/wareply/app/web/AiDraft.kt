@@ -488,7 +488,7 @@ object AiDraft {
         var checkingPlaceholders = false
         for (attempt in 1..ATTEMPTS) {
             val raw = send(requestBody(model, description, endpoint, retry, style, prior))
-            val completion = raw.body?.let { completion(it, endpoint) }
+            val completion = raw.body?.let { AiReply.completion(it, endpoint) }
             val answer = completion?.text
             val problem = AiReply.problem(AiReply.Probe(raw.code, answer, raw.invalidKey))
             // A 200 with no readable text is a bad answer, not a broken connection: it gets the retry too.
@@ -685,33 +685,5 @@ object AiDraft {
     }
 
     /** The answer text of a provider reply, raw this time: the JSON must survive, not be cleaned like a chat reply. */
-    fun parse(body: String, endpoint: String = AiReply.DEFAULT_ENDPOINT): String? = completion(body, endpoint)?.text
-
-    private data class Completion(val text: String?, val truncated: Boolean)
-
-    private fun completion(body: String, endpoint: String): Completion? {
-        if (!boundedRuleJson(body, AiReply.MAX_RESPONSE_BYTES)) return null
-        val element = try {
-            Json.parseToJsonElement(body)
-        } catch (_: IllegalArgumentException) {
-            return null
-        }
-        val root = element as? JsonObject ?: return null
-        return if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
-            val text = (root["content"] as? JsonArray)?.mapNotNull { block ->
-                val item = block as? JsonObject ?: return@mapNotNull null
-                if ((item["type"] as? JsonPrimitive)?.contentOrNull == "text") {
-                    (item["text"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-                } else {
-                    null
-                }
-            }?.joinToString("")?.takeIf { it.isNotBlank() }
-            Completion(text, (root["stop_reason"] as? JsonPrimitive)?.contentOrNull == "max_tokens")
-        } else {
-            val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-            val text = ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-                ?.takeIf { it.isNotBlank() }
-            Completion(text, (first["finish_reason"] as? JsonPrimitive)?.contentOrNull == "length")
-        }
-    }
+    fun parse(body: String, endpoint: String = AiReply.DEFAULT_ENDPOINT): String? = AiReply.completion(body, endpoint)?.text
 }

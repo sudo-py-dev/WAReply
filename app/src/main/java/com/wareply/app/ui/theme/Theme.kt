@@ -53,8 +53,26 @@ object UiSize {
 
     /** Line width of the small spinners that sit inside rows. */
     val progressStroke = 2.dp
-    val emptyStateIcon = 64.dp
+
+    /** Room for a floating label above the text, so it never sits tight against the top edge. */
+    val textField = 64.dp
+
+    /** The free space on the far side of a chat bubble, so incoming and outgoing bubbles read apart. */
+    val bubbleInset = 48.dp
+
+    /** Between the dots of the "typing" bubble. */
+    val typingGap = 5.dp
+    val hairline = 1.dp
+
+    /** Below this width the statistics cards stack, so localized labels fit. */
+    val statRowMinWidth = 328.dp
     val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+}
+
+/** Chat bubble corners: the corner nearest the sender is sharp, as in a chat app. Start and end follow the layout direction. */
+object BubbleShape {
+    val received = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
+    val sent = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
 }
 
 /** Spacing scale used across screens. */

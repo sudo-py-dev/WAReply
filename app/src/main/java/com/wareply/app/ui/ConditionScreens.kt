@@ -418,7 +418,7 @@ private fun DayToggles(window: Schedule, size: Dp, onChange: (Schedule) -> Unit)
             shape = CircleShape,
             color = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
             contentColor = if (on) colors.onPrimaryContainer else colors.onSurfaceVariant,
-            border = if (on) null else BorderStroke(1.dp, colors.outline),
+            border = if (on) null else BorderStroke(UiSize.hairline, colors.outline),
             modifier = Modifier.size(size)
                 .selectable(selected = on, role = Role.Checkbox) {
                     onChange(window.copy(days = if (on) window.days - day.value else window.days + day.value))

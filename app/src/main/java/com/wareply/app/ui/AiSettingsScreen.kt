@@ -81,12 +81,6 @@ private sealed interface ModelLookup {
     data class Done(val models: List<String>) : ModelLookup
 }
 
-private sealed interface AiTest {
-    data object Idle : AiTest
-    data object Running : AiTest
-    data class Done(val problem: AiReply.Problem?) : AiTest
-}
-
 @Composable
 fun AiSettingsScreen(vm: AppViewModel) {
     val prefs = AppPrefs(LocalContext.current)
@@ -104,7 +98,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
     // The key field reaches preferences through snapshotFlow, so it can be one edit ahead.
     val showSaved = hasSavedEdit && keySaved && keyState.text.toString() == key && !badEndpoint && !badLog
     var info by remember { mutableStateOf<InfoTopic?>(null) }
-    var test by remember { mutableStateOf<AiTest>(AiTest.Idle) }
+    var test by remember { mutableStateOf<ConnectionTest<AiReply.Problem?>>(ConnectionTest.Idle) }
     val worker = remember { SafeWorker() }
     var lookup by remember { mutableStateOf<ModelLookup>(ModelLookup.Idle) }
     // Once a key and address are in place, ask the provider which models the key can use. A
@@ -146,7 +140,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 key = text
                 keySaved = prefs.saveAiKey(text)
                 if (keySaved) hasSavedEdit = true
-                test = AiTest.Idle
+                test = ConnectionTest.Idle
             }
         }
     }
@@ -179,7 +173,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
         }
         ProviderPicker(provider) { choice ->
             provider = choice
-            test = AiTest.Idle
+            test = ConnectionTest.Idle
             if (choice == AiProvider.CUSTOM) {
                 // Other opens the address field; it does not save a provider by itself.
                 hasSavedEdit = false
@@ -223,7 +217,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 model = it
                 prefs.aiModel = it
                 hasSavedEdit = true
-                test = AiTest.Idle
+                test = ConnectionTest.Idle
             }
         }
         ModelField(
@@ -239,7 +233,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 onValueChange = {
                     if (it.length <= WebReply.MAX_URL) {
                         endpoint = it
-                        test = AiTest.Idle
+                        test = ConnectionTest.Idle
                         if (WebReply.validUrl(it)) {
                             prefs.aiEndpoint = it
                             key = prefs.aiKey.also { keyState.setTextAndPlaceCursorAtEnd(it) }
@@ -257,49 +251,17 @@ fun AiSettingsScreen(vm: AppViewModel) {
                 supportingText = { Text(stringResource(if (badEndpoint) R.string.web_reply_bad else R.string.ai_endpoint_hint)) },
             )
         }
-        val canTest = key.isNotBlank() && model.isNotBlank() && WebReply.validUrl(endpoint) && test != AiTest.Running
-        TextButton(
-            onClick = {
-                test = AiTest.Running
-                val address = endpoint
-                val secret = key
-                val body = AiReply.requestBody(model, "Answer with the word OK.", "ping", address)
-                worker.run(AiTest.Done(AiReply.Problem.OFFLINE), { AiTest.Done(AiReply.problem(WebClient.probe(address, secret, body))) }) {
-                    test =
-                        it
-                }
-            },
-            enabled = canTest,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(stringResource(R.string.ai_test))
-        }
-        when (val result = test) {
-            AiTest.Idle -> Unit
-
-            AiTest.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                CircularProgressIndicator(Modifier.size(UiSize.iconM), strokeWidth = UiSize.progressStroke)
-                Text(stringResource(R.string.ai_testing), style = MaterialTheme.typography.bodyMedium)
-            }
-
-            is AiTest.Done -> {
-                val ok = result.problem == null
-                Row(
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                ) {
-                    Icon(
-                        if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
-                        contentDescription = null,
-                        tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    )
-                    Text(stringResource(problemText(result.problem)), style = MaterialTheme.typography.bodyMedium)
-                }
+        val canTest = key.isNotBlank() && model.isNotBlank() && WebReply.validUrl(endpoint) && test != ConnectionTest.Running
+        TestButton(stringResource(R.string.ai_test), canTest) {
+            test = ConnectionTest.Running
+            val address = endpoint
+            val secret = key
+            val body = AiReply.requestBody(model, "Answer with the word OK.", "ping", address)
+            worker.run<AiReply.Problem?>(AiReply.Problem.OFFLINE, { AiReply.problem(WebClient.probe(address, secret, body)) }) {
+                test = ConnectionTest.Done(it)
             }
         }
+        TestStatus(test) { problem -> TestFinding(problem == null, stringResource(problemText(problem))) }
 
         SectionHeader(stringResource(R.string.log_webhook_title))
         Hint(stringResource(R.string.log_webhook_info))
@@ -452,14 +414,6 @@ private fun ModelField(
 }
 
 private const val LOOKUP_DELAY_MS = 800L
-
-@Composable
-private fun InfoRow(icon: ImageVector, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconM))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
 
 private fun problemText(problem: AiReply.Problem?): Int = when (problem) {
     null -> R.string.ai_test_ok

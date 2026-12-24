@@ -281,14 +281,7 @@ private fun FollowUpEditor(
         }
     }
     if (picking) {
-        OptionSheet(
-            title = stringResource(R.string.match_question),
-            options = MatchType.entries.map { type ->
-                SheetOption(type, stringResource(type.label()), stringResource(type.description()), type.icon())
-            },
-            selected = match,
-            onDismiss = { picking = false },
-        ) { type ->
+        MatchTypeSheet(match, onDismiss = { picking = false }) { type ->
             match = type
             picking = false
         }

@@ -144,6 +144,7 @@ import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.TriggerKind
+import com.wareply.app.ui.theme.BubbleShape
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.AiDraft
@@ -256,7 +257,7 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
 
             DraftCall.Idle -> Unit
         }
-        Spacer(Modifier.height(1.dp).bringIntoViewRequester(latestMessage))
+        Spacer(Modifier.height(UiSize.hairline).bringIntoViewRequester(latestMessage))
         LaunchedEffect(call, request.history) {
             if (call != DraftCall.Idle || request.history.isNotEmpty()) latestMessage.bringIntoView()
         }
@@ -354,8 +355,8 @@ private fun PrivacyNote(provider: String, model: String) {
 /** A sent message, the user's description or a reply a rule would send, on the end side with free space before it. */
 @Composable
 internal fun OutgoingBubble(text: AnnotatedString) {
-    Row(Modifier.fillMaxWidth().padding(start = BUBBLE_INSET), horizontalArrangement = Arrangement.End) {
-        Surface(shape = outgoingShape, color = MaterialTheme.colorScheme.primaryContainer) {
+    Row(Modifier.fillMaxWidth().padding(start = UiSize.bubbleInset), horizontalArrangement = Arrangement.End) {
+        Surface(shape = BubbleShape.sent, color = MaterialTheme.colorScheme.primaryContainer) {
             Text(
                 text,
                 Modifier.padding(horizontal = Space.m, vertical = Space.s),
@@ -385,7 +386,7 @@ internal fun BottomStrip(content: @Composable ColumnScope.() -> Unit) {
 /** A message from the AI: its avatar and a bubble on the start side. */
 @Composable
 private fun AiBubble(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Row(modifier.fillMaxWidth().padding(end = BUBBLE_INSET), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.Top) {
+    Row(modifier.fillMaxWidth().padding(end = UiSize.bubbleInset), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.Top) {
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(UiSize.avatar)) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -396,7 +397,7 @@ private fun AiBubble(modifier: Modifier = Modifier, content: @Composable ColumnS
                 )
             }
         }
-        Surface(shape = incomingShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = BubbleShape.received, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.padding(horizontal = Space.m, vertical = Space.s), content = content)
         }
     }
@@ -411,17 +412,17 @@ private fun TypingDots() {
         animationSpec = infiniteRepeatable(tween(TYPING_CYCLE_MILLIS, easing = LinearEasing)),
         label = "typing cycle",
     )
-    val lift = with(LocalDensity.current) { TYPING_LIFT.toPx() }
+    val lift = with(LocalDensity.current) { Space.xs.toPx() }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        Modifier.height(TYPING_HEIGHT).padding(horizontal = Space.xxs),
-        horizontalArrangement = Arrangement.spacedBy(TYPING_GAP),
+        Modifier.height(UiSize.iconL).padding(horizontal = Space.xxs),
+        horizontalArrangement = Arrangement.spacedBy(UiSize.typingGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(TYPING_DOTS) { index ->
             val bounce = typingBounce(time, index)
             Box(
-                Modifier.size(TYPING_DOT)
+                Modifier.size(Space.s)
                     .graphicsLayer {
                         translationY = -lift * bounce
                         alpha = TYPING_REST_ALPHA + (1f - TYPING_REST_ALPHA) * bounce
@@ -443,10 +444,6 @@ private const val TYPING_CYCLE_MILLIS = 1200
 private const val TYPING_STAGGER = 0.15f
 private const val TYPING_RISE = 0.5f
 private const val TYPING_REST_ALPHA = 0.4f
-private val TYPING_DOT = 8.dp
-private val TYPING_GAP = 5.dp
-private val TYPING_LIFT = 4.dp
-private val TYPING_HEIGHT = 24.dp
 
 @Composable
 private fun BubbleText(text: String) {
@@ -478,12 +475,12 @@ private fun Composer(
         // A round box for the message and one round button beside it, both on the bottom line as the box grows.
         Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.Bottom) {
             Surface(
-                shape = RoundedCornerShape(BAR_HEIGHT / 2),
+                shape = RoundedCornerShape(UiSize.touchTarget / 2),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.weight(1f).heightIn(min = BAR_HEIGHT),
+                modifier = Modifier.weight(1f).heightIn(min = UiSize.touchTarget),
             ) {
                 if (dictator.listening) {
-                    ListeningBar(dictator, Modifier.heightIn(min = BAR_HEIGHT))
+                    ListeningBar(dictator, Modifier.heightIn(min = UiSize.touchTarget))
                 } else {
                     // Once there is text, the microphone moves into the box, to add more by voice.
                     MessageField(field, editable, answering, onMic = if (dictator.available && description.isNotBlank()) listen else null)
@@ -582,7 +579,7 @@ private fun ActionButton(action: BarAction, retry: Boolean, answering: Boolean, 
         shape = CircleShape,
         color = if (active) colors.primary else colors.surfaceContainerHighest,
         contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
-        modifier = Modifier.size(BAR_HEIGHT).semantics { contentDescription = label },
+        modifier = Modifier.size(UiSize.touchTarget).semantics { contentDescription = label },
     ) {
         // While the AI writes, the typing bubble shows the wait, so the button only dims its send icon.
         val icon = when (action) {
@@ -660,23 +657,6 @@ private fun StyleChip(heading: String, label: String, icon: ImageVector, enabled
         leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
         trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
     )
-}
-
-/** A bottom sheet of choices, laid out like the app's other option sheets. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ChoiceSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Space.l)) {
-            Text(
-                title,
-                Modifier.padding(horizontal = Space.xl, vertical = Space.s).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            content()
-        }
-    }
 }
 
 @Composable
@@ -862,8 +842,8 @@ private fun DraftCard(draft: List<Rule>, rule: Rule, depth: Int, vm: AppViewMode
 /** What the person sends, as an incoming bubble: the keywords or pattern, or which messages for the other triggers. */
 @Composable
 private fun Incoming(rule: Rule) {
-    Row(Modifier.fillMaxWidth().padding(end = BUBBLE_INSET)) {
-        Surface(shape = incomingShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+    Row(Modifier.fillMaxWidth().padding(end = UiSize.bubbleInset)) {
+        Surface(shape = BubbleShape.received, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Box(Modifier.padding(horizontal = Space.m, vertical = Space.s)) {
                 when {
                     rule.kind == TriggerKind.FIRST_MESSAGE -> BubbleText(stringResource(R.string.trigger_first))
@@ -947,30 +927,15 @@ private fun DraftDetail(icon: ImageVector, text: String) {
 private fun SetupSteps(vm: AppViewModel) {
     SectionCard(stringResource(R.string.draft_no_key_title)) {
         Text(stringResource(R.string.draft_no_key_intro), style = MaterialTheme.typography.bodyMedium)
-        SetupStep(Icons.Outlined.Language, stringResource(R.string.draft_no_key_step1))
-        SetupStep(Icons.Outlined.Key, stringResource(R.string.draft_no_key_step2))
-        SetupStep(Icons.Outlined.Memory, stringResource(R.string.draft_no_key_step3))
+        InfoRow(Icons.Outlined.Language, stringResource(R.string.draft_no_key_step1))
+        InfoRow(Icons.Outlined.Key, stringResource(R.string.draft_no_key_step2))
+        InfoRow(Icons.Outlined.Memory, stringResource(R.string.draft_no_key_step3))
         Button(onClick = { vm.openScreen(Page.AI) }, modifier = Modifier.fillMaxWidth().padding(top = Space.s)) {
             Text(stringResource(R.string.draft_no_key_open))
         }
     }
     Hint(stringResource(R.string.draft_no_key_note))
 }
-
-@Composable
-private fun SetupStep(icon: ImageVector, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(UiSize.iconM))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** Chat bubble corners: the corner nearest the sender is sharp, as in a chat app. Start and end follow the layout direction. */
-private val incomingShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
-private val outgoingShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 16.dp)
-
-/** The free space on the far side of a bubble, so incoming and outgoing bubbles read apart. */
-private val BUBBLE_INSET = 48.dp
 
 /** Keywords shown on a review card before the rest are counted. */
 private const val MAX_PILLS = 12
@@ -983,6 +948,3 @@ private const val COUNT_FROM = 80
 
 /** The first [AiDraft.LANGUAGES] are the app's own (English, Hebrew, Arabic), listed apart from the rest. */
 private const val APP_LANGUAGES = 3
-
-/** The message box and its round button: one line of text, as in a chat app. */
-private val BAR_HEIGHT = 48.dp

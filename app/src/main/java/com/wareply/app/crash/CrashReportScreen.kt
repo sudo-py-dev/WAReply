@@ -112,14 +112,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     modifier = actionSize,
                     contentPadding = UiSize.buttonPadding,
                 ) { Text(stringResource(R.string.check_again), textAlign = TextAlign.Center) }
-                TextButton(
-                    onClick = { confirmClear = true },
-                    modifier = actionSize,
-                    enabled = !clearing,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
-                }
+                ClearButton(actionSize, enabled = !clearing) { confirmClear = true }
             }
 
             is ReportState.Saved -> {
@@ -146,14 +139,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                             textAlign = TextAlign.Center,
                         )
                     }
-                    TextButton(
-                        onClick = { confirmClear = true },
-                        modifier = actionSize,
-                        enabled = !clearing,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
-                    }
+                    ClearButton(actionSize, enabled = !clearing) { confirmClear = true }
                 }
             }
         }
@@ -211,6 +197,13 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                 TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+@Composable
+private fun ClearButton(modifier: Modifier, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick, modifier, enabled, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+        Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
     }
 }
 
