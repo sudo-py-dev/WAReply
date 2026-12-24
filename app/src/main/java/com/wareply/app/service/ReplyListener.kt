@@ -39,7 +39,6 @@ import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
-import com.wareply.app.rules.Verdict
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.DialogflowClient
@@ -207,37 +206,24 @@ class ReplyListener : NotificationListenerService() {
         if (!RuleEngine.acceptsIncomingText(text)) return
         val body = text.toString()
         val (settings, revision) = store.snapshot()
-        if (!settings.enabled) {
-            record(event.key, message.timestamp, chat, Outcome.AUTOMATION_OFF)
-            return
-        }
+        if (!settings.enabled) return
         if (session.recordReceived(event.key, message.timestamp)) stats.recordReceived()
-        if (NeverReply.matches(prefs.neverReply, body)) {
-            return record(event.key, message.timestamp, chat, Outcome.FILTERED)
-        }
-        if (!lastReply && prefs.optOuts.contains(chat.key)) return record(event.key, message.timestamp, chat, Outcome.OPTED_OUT)
+        if (NeverReply.matches(prefs.neverReply, body)) return
+        if (!lastReply && prefs.optOuts.contains(chat.key)) return
 
         val local = LocalDateTime.now()
         val phone = if (settings.rules.any { it.phone.isNotEmpty() }) DeviceState.read(this) else emptySet()
         val waiting = guard.hasWaiting(chat.key)
-        val (rule, verdict) = RuleEngine.decide(settings.rules, chat, body, local, now, if (waiting) saved else history, phone, Random.Default)
-        if (rule == null || (waiting && !rule.cancelPending)) {
-            record(event.key, message.timestamp, chat, Outcome.NO_RULE, verdict = verdict)
-            return
-        }
-        when (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits, replace = rule.cancelPending)) {
-            ReplyGuard.Result.COOLDOWN -> return record(event.key, message.timestamp, chat, Outcome.COOLDOWN)
-            ReplyGuard.Result.RATE_LIMIT -> return record(event.key, message.timestamp, chat, Outcome.RATE_LIMIT)
-            ReplyGuard.Result.OK -> Unit
-        }
+        val rule = RuleEngine.decide(settings.rules, chat, body, local, now, if (waiting) saved else history, phone, Random.Default).first
+        if (rule == null || (waiting && !rule.cancelPending)) return
+        if (guard.check(chat.key, SystemClock.elapsedRealtime(), prefs.loopLimits, replace = rule.cancelPending) != ReplyGuard.Result.OK) return
         if (rule.silent) {
-            record(event.key, message.timestamp, chat, Outcome.EXCEPTION, rule = rule)
             if (rule.notify) RuleAlerts.show(this, ruleLabel(rule), ReplyLog.label(chat.title ?: chat.sender))
             return
         }
         val action = replyAction(event.packageName, notification)
         if (action == null) {
-            record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
+            noteNoReplyButton(event.key, message.timestamp)
             return
         }
         val locale = appLocale()
@@ -300,7 +286,7 @@ class ReplyListener : NotificationListenerService() {
                     } else {
                         val shouldRecord = attempted && live()
                         release()
-                        if (shouldRecord) record(event.key, message.timestamp, chat, Outcome.NO_REPLY_BUTTON, rule = rule)
+                        if (shouldRecord) noteNoReplyButton(event.key, message.timestamp)
                     }
                 }
             }
@@ -378,11 +364,8 @@ class ReplyListener : NotificationListenerService() {
      * WhatsApp chats, or in debug builds the built-in fake chat. While "fake chat only" is on, a
      * debug build ignores real WhatsApp messages so testing never answers a real person.
      */
-    private fun fromChat(packageName: String): Boolean = when {
-        BuildConfig.FAKE_CHAT && packageName == this.packageName -> true
-        ChatPackages.isChat(packageName) -> !prefs.fakeChatOnly && ChatPackages.isAllowed(packageName, prefs.chatSources)
-        else -> false
-    }
+    private fun fromChat(packageName: String): Boolean =
+        ChatPackages.isAnswered(packageName, this.packageName.takeIf { BuildConfig.FAKE_CHAT }, prefs.fakeChatOnly, prefs.chatSources)
 
     private class Incoming(
         val latest: NotificationCompat.MessagingStyle.Message,
@@ -481,9 +464,7 @@ class ReplyListener : NotificationListenerService() {
      * The log holds only replies that were sent. A message that got none leaves no entry; only a missing Reply button is noted
      * (its time, once per message), so the Doesn't work? check can still tell the user.
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun record(key: String, timestamp: Long, chat: Conversation, outcome: Outcome, rule: Rule? = null, verdict: Verdict? = null) {
-        if (outcome != Outcome.NO_REPLY_BUTTON) return
+    private fun noteNoReplyButton(key: String, timestamp: Long) {
         if (timestamp <= (logged[key] ?: 0L)) return
         remember(logged, key, timestamp)
         log.noteNoReplyButton(System.currentTimeMillis())

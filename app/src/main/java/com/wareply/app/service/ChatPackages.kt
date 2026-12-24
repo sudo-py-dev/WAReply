@@ -36,9 +36,6 @@ object ChatPackages {
         }
     }
 
-    /** True when [packageName] is WhatsApp, WhatsApp Business, or a renamed clone of either. */
-    fun isChat(packageName: String): Boolean = kind(packageName) != null
-
     /** The kind of [packageName], or null when it is not a chat app. */
     fun kind(packageName: String): Kind? = when {
         packageName == WHATSAPP -> Kind.WHATSAPP
@@ -50,4 +47,8 @@ object ChatPackages {
     /** True when [packageName] is a chat app the user allowed in [sources]. */
     fun isAllowed(packageName: String, sources: Sources): Boolean =
         kind(packageName)?.let(sources::allows) ?: false
+
+    /** True when a message from [packageName] may be answered. [fakeChat] is the debug fake chat's package, null in release builds. */
+    fun isAnswered(packageName: String, fakeChat: String?, fakeOnly: Boolean, sources: Sources): Boolean =
+        packageName == fakeChat || (!fakeOnly && isAllowed(packageName, sources))
 }

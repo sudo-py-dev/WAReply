@@ -1,5 +1,6 @@
 package com.wareply.app
 
+import com.wareply.app.automation.Automation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -49,5 +50,11 @@ class ManifestTest {
         val exported = Regex("<(activity|service|receiver|provider) android:name=\"([^\"]+)\"[^>]*android:exported=\"true\"")
             .findAll(manifest).map { it.groupValues[2] }.toSet()
         assertEquals(setOf(".MainActivity", ".automation.AutomationReceiver"), exported)
+    }
+
+    @Test fun `the automation receiver listens for exactly the documented actions`() {
+        val receiver = manifest.substringAfter("automation.AutomationReceiver").substringBefore("</receiver>")
+        val declared = Regex("<action android:name=\"([^\"]+)\"").findAll(receiver).map { it.groupValues[1] }.toSet()
+        assertEquals(setOf(Automation.ACTION_ENABLE, Automation.ACTION_DISABLE, Automation.ACTION_TOGGLE), declared)
     }
 }
