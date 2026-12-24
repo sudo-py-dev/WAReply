@@ -98,10 +98,10 @@ fun FollowUpsScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewMode
                                     },
                                     onCancel = { open = null },
                                     onMore = { open = null; vm.edit(child.id) },
-                                    onDelete = { open = null; vm.delete(child.id) },
+                                    onDelete = { open = null; vm.list.delete(child.id) },
                                 )
                             } else {
-                                FollowUpRow(child, onToggle = { vm.setRuleEnabled(child.id, it) }) { open = child.id }
+                                FollowUpRow(child, onToggle = { vm.list.setRuleEnabled(child.id, it) }) { open = child.id }
                             }
                         }
                     }

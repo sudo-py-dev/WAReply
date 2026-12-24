@@ -26,8 +26,8 @@ import com.wareply.app.check.PhoneFacts
 import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.RuleEngine
+import com.wareply.app.service.ListenerConnection
 import com.wareply.app.service.PendingReplies
-import com.wareply.app.service.ReplyListener
 import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.UiState
@@ -48,14 +48,14 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
     val context = LocalContext.current
     var round by rememberSaveable { mutableIntStateOf(0) }
     var recent by remember { mutableStateOf(emptyList<LogEntry>()) }
-    val connected by ReplyListener.connection.collectAsStateWithLifecycle()
+    val connected by ListenerConnection.connection.collectAsStateWithLifecycle()
     val prefs = remember(context) { ReplyPrefs(context) }
     LaunchedEffect(round, phone, connected) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).readForCheckup() } }
     val rules = state.settings.rules
     val findings = remember(round, recent, phone, connected, state.settings) {
         Checkup.diagnose(
             PhoneFacts(
-                access = ReplyListener.accessGranted(context),
+                access = ListenerConnection.accessGranted(context),
                 listenerConnected = connected,
                 automationOn = state.settings.enabled,
                 activeRules = rules.count { it.enabled && RuleEngine.problems(it).isEmpty() },
@@ -84,7 +84,7 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
 
                                 Finding.LISTENER_DISCONNECTED -> (
                                     {
-                                        ReplyListener.reconnect(context)
+                                        ListenerConnection.reconnect(context)
                                         round += 1
                                     }
                                     )

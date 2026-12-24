@@ -65,7 +65,7 @@ fun DraftResultScreen(state: UiState, vm: AppViewModel) {
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.draft_change), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Button(onClick = vm::saveDraft, enabled = draft.isNotEmpty(), modifier = Modifier.weight(1f).then(height)) {
+                    Button(onClick = vm.drafts::save, enabled = draft.isNotEmpty(), modifier = Modifier.weight(1f).then(height)) {
                         Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(pluralStringResource(R.plurals.draft_add, draft.size, draft.size), maxLines = 1, overflow = TextOverflow.Ellipsis)

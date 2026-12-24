@@ -44,10 +44,10 @@ internal fun HomeMenu(state: UiState, vm: AppViewModel) {
     var open by remember { mutableStateOf(false) }
     // The system picker chooses where the file goes, so an existing file is never overwritten silently.
     val backUp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_TYPE)) { uri ->
-        uri?.let(vm::backUp)
+        uri?.let(vm.backup::backUp)
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let(vm::readBackup)
+        uri?.let(vm.backup::readBackup)
     }
     Box {
         IconButton(onClick = { open = true }, enabled = state.loaded) {
@@ -86,7 +86,7 @@ internal fun HomeMenu(state: UiState, vm: AppViewModel) {
 private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
     val canAdd = current + count <= Rule.MAX_RULES
     ChatDialog(
-        onDismissRequest = vm::cancelRestore,
+        onDismissRequest = vm.backup::cancelRestore,
         icon = { Icon(Icons.Outlined.Download, contentDescription = null) },
         title = { Text(pluralStringResource(R.plurals.restore_title, count, count)) },
         text = {
@@ -101,14 +101,14 @@ private fun RestoreDialog(count: Int, current: Int, vm: AppViewModel) {
         confirmButton = {
             Row {
                 if (current > 0 && canAdd) {
-                    TextButton(onClick = { vm.restore(replace = false) }) { Text(stringResource(R.string.restore_add)) }
+                    TextButton(onClick = { vm.backup.restore(replace = false) }) { Text(stringResource(R.string.restore_add)) }
                 }
-                TextButton(onClick = { vm.restore(replace = true) }) {
+                TextButton(onClick = { vm.backup.restore(replace = true) }) {
                     Text(stringResource(if (current == 0) R.string.restore else R.string.restore_replace))
                 }
             }
         },
-        dismissButton = { TextButton(onClick = vm::cancelRestore) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = vm.backup::cancelRestore) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

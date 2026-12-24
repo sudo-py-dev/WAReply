@@ -81,7 +81,7 @@ fun StatsScreen(state: UiState, vm: AppViewModel, snackbar: SnackbarHostState) {
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     // The system picker chooses where the file goes, so an existing file is never overwritten silently.
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        uri?.let(vm::exportStats)
+        uri?.let(vm.backup::exportStats)
     }
     Scaffold(
         snackbarHost = { ToastHost(snackbar) },

@@ -73,7 +73,7 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
     // The message box's own text is the one source while the page is open: typing, an idea and dictation all
     // change it, and the page state follows. Never the other way round, so a fast typist never loses a letter.
     val field = key(request.history) { rememberTextFieldState(request.description) }
-    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { text -> vm.editDraftRequest { it.copy(description = text) } } }
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { text -> vm.drafts.editRequest { it.copy(description = text) } } }
     val dictator = rememberDictator { spoken ->
         field.setTextAndPlaceCursorAtEnd(Dictation.append(field.text.toString(), spoken, AiDraft.MAX_DESCRIPTION))
     }
@@ -92,11 +92,11 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
                 retry = call is DraftCall.Failed,
                 answering = request.history.isNotEmpty(),
                 dictator = dictator,
-                onStyle = { style -> vm.editDraftRequest { it.copy(style = style) } },
+                onStyle = { style -> vm.drafts.editRequest { it.copy(style = style) } },
                 onSend = {
                     // The page state follows the box a frame later; a tap right after typing sends what is in the box.
-                    vm.editDraftRequest { it.copy(description = field.text.toString()) }
-                    vm.generateDraft()
+                    vm.drafts.editRequest { it.copy(description = field.text.toString()) }
+                    vm.drafts.generate()
                 },
             )
         },
@@ -116,7 +116,7 @@ fun DraftScreen(state: UiState, vm: AppViewModel) {
             AiBubble(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { BubbleText(exchange.question) }
         }
         if (request.history.isNotEmpty() && editable) {
-            TextButton(onClick = vm::editOriginalDraftDescription) {
+            TextButton(onClick = vm.drafts::editOriginalDescription) {
                 Text(stringResource(R.string.draft_edit_description))
             }
         }

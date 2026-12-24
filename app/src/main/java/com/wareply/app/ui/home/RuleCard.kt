@@ -104,8 +104,8 @@ fun RuleCard(
             ).semantics {
                 // TalkBack users can move a rule from the row itself, without opening the menu.
                 customActions = buildList {
-                    if (index > 0) add(CustomAccessibilityAction(moveUp) { vm.move(rule.id, -1); true })
-                    if (index < count - 1) add(CustomAccessibilityAction(moveDown) { vm.move(rule.id, 1); true })
+                    if (index > 0) add(CustomAccessibilityAction(moveUp) { vm.list.move(rule.id, -1); true })
+                    if (index < count - 1) add(CustomAccessibilityAction(moveDown) { vm.list.move(rule.id, 1); true })
                 }
             },
         ) {
@@ -167,7 +167,7 @@ fun RuleCard(
                 }
                 ChatSwitch(
                     checked = rule.enabled,
-                    onChange = { vm.setRuleEnabled(rule.id, it) },
+                    onChange = { vm.list.setRuleEnabled(rule.id, it) },
                     modifier = Modifier.padding(start = Space.s).scale(RULE_SWITCH_SCALE).semantics {
                         contentDescription = switchLabel
                         stateDescription = if (rule.enabled) on else off
@@ -183,42 +183,42 @@ fun RuleCard(
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.move_up)) },
                     leadingIcon = { Icon(Icons.Outlined.ArrowUpward, contentDescription = null) },
-                    onClick = { menu = false; vm.move(rule.id, -1) },
+                    onClick = { menu = false; vm.list.move(rule.id, -1) },
                 )
             }
             if (index < count - 1) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.move_down)) },
                     leadingIcon = { Icon(Icons.Outlined.ArrowDownward, contentDescription = null) },
-                    onClick = { menu = false; vm.move(rule.id, 1) },
+                    onClick = { menu = false; vm.list.move(rule.id, 1) },
                 )
             }
             if (canDuplicate && !rule.isFollowUp) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.duplicate)) },
                     leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                    onClick = { menu = false; vm.duplicate(rule.id) },
+                    onClick = { menu = false; vm.list.duplicate(rule.id) },
                 )
             }
             if (RuleTimes.snoozed(rule, System.currentTimeMillis())) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.resume_rule)) },
                     leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
-                    onClick = { menu = false; vm.snooze(rule.id, 0) },
+                    onClick = { menu = false; vm.list.snooze(rule.id, 0) },
                 )
             } else {
                 listOf(R.string.pause_hour to 60L, R.string.pause_day to 24 * 60L, R.string.pause_week to 7 * 24 * 60L).forEach { (label, minutes) ->
                     DropdownMenuItem(
                         text = { Text(stringResource(label)) },
                         leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
-                        onClick = { menu = false; vm.snooze(rule.id, minutes * 60_000L) },
+                        onClick = { menu = false; vm.list.snooze(rule.id, minutes * 60_000L) },
                     )
                 }
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.delete_rule)) },
                 leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
-                onClick = { menu = false; vm.delete(rule.id) },
+                onClick = { menu = false; vm.list.delete(rule.id) },
             )
         }
     }

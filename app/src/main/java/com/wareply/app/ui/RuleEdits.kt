@@ -83,3 +83,7 @@ internal fun sheetProblems(rule: Rule): List<RuleProblem> =
 
 /** All problems that keep [rule] from being saved. */
 internal fun ruleProblems(rule: Rule): List<RuleProblem> = RuleEngine.problems(rule) + sheetProblems(rule)
+
+/** [rules] with [rule] in place of its older version, or added at the end. */
+internal fun upsert(rules: List<Rule>, rule: Rule): List<Rule> =
+    if (rules.any { it.id == rule.id }) rules.map { if (it.id == rule.id) rule else it } else rules + rule

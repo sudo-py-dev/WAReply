@@ -46,7 +46,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.wareply.app.R
 import com.wareply.app.rules.LogEntry
 import com.wareply.app.rules.ReplyLogStore
-import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.ListenerConnection
 import com.wareply.app.ui.AppViewModel
 import com.wareply.app.ui.UiState
 import com.wareply.app.ui.components.ChatSwitch
@@ -64,7 +64,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel, openAccessSettings: () -> Unit) {
     val context = LocalContext.current
-    val connected by ReplyListener.connection.collectAsStateWithLifecycle()
+    val connected by ListenerConnection.connection.collectAsStateWithLifecycle()
     var last by remember { mutableStateOf<LogEntry?>(null) }
     LaunchedEffect(connected, state.statsCache, state.settings.enabled) {
         last = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).read().firstOrNull() }
@@ -101,7 +101,7 @@ internal fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel
             DateUtils.getRelativeTimeSpanString(it.at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
         )
     } ?: stringResource(R.string.home_status_none)
-    val reconnect = { ReplyListener.reconnect(context) }
+    val reconnect = { ListenerConnection.reconnect(context) }
     val fix: (() -> Unit)? = when (status) {
         HomeStatus.NO_ACCESS -> openAccessSettings
         HomeStatus.DISCONNECTED -> reconnect
@@ -135,7 +135,7 @@ internal fun StatusCard(state: UiState, accessGranted: Boolean, vm: AppViewModel
             }
             Box(
                 Modifier.clip(MaterialTheme.shapes.extraLarge)
-                    .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.setEnabled(it) }
+                    .toggleable(value = on, role = Role.Switch) { if (it && !accessGranted) openAccessSettings() else vm.list.setEnabled(it) }
                     .semantics { contentDescription = name }
                     .heightIn(min = UiSize.touchTarget).padding(horizontal = Space.s),
                 contentAlignment = Alignment.Center,

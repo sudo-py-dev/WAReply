@@ -86,7 +86,7 @@ internal fun DraftCard(draft: List<Rule>, rule: Rule, depth: Int, vm: AppViewMod
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    IconButton(onClick = { vm.removeDraftRule(rule.id) }) {
+                    IconButton(onClick = { vm.drafts.remove(rule.id) }) {
                         Icon(
                             Icons.Outlined.DeleteOutline,
                             contentDescription = stringResource(R.string.draft_remove_rule, title),

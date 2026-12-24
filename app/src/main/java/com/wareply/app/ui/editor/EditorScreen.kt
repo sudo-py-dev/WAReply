@@ -128,7 +128,7 @@ fun EditorScreen(state: UiState, snackbar: SnackbarHostState, vm: AppViewModel, 
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.delete_rule)) },
                                     leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
-                                    onClick = { menu = false; vm.delete(rule.id) },
+                                    onClick = { menu = false; vm.list.delete(rule.id) },
                                 )
                             }
                         }

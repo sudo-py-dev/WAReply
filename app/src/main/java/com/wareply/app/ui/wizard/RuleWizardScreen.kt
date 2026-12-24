@@ -115,7 +115,7 @@ fun RuleWizardScreen(vm: AppViewModel, startGoal: WizardGoal?) {
                     Button(
                         onClick = {
                             if (last) {
-                                rule?.let { vm.addRule(it, RuleWizard.followUps(answers, it.id) { UUID.randomUUID().toString() }) }
+                                rule?.let { vm.list.addRule(it, RuleWizard.followUps(answers, it.id) { UUID.randomUUID().toString() }) }
                             } else {
                                 RuleWizard.next(answers.goal, step)?.let { step = it }
                             }

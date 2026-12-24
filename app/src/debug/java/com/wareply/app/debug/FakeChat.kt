@@ -22,7 +22,7 @@ import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.rules.ChatMatcher
 import com.wareply.app.rules.Rule
-import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.ChatNotifications
 
 object FakeChat {
     private const val CHANNEL = "fake_chat"
@@ -105,7 +105,7 @@ object FakeChat {
             .setSmallIcon(R.drawable.ic_wareply)
             .setStyle(style)
             .addAction(action)
-            .addExtras(Bundle().apply { putBoolean(ReplyListener.FAKE_CHAT_EXTRA, true) })
+            .addExtras(Bundle().apply { putBoolean(ChatNotifications.FAKE_CHAT_EXTRA, true) })
             .build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }

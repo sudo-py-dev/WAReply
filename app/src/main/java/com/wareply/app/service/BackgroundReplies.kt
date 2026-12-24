@@ -49,7 +49,7 @@ class BackgroundReplies : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!ReplyListener.accessGranted(this) || !alertsAvailable(this)) {
+        if (!ListenerConnection.accessGranted(this) || !alertsAvailable(this)) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -74,12 +74,12 @@ class BackgroundReplies : Service() {
             }
             ContextCompat.registerReceiver(this, notificationSettings, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
             scope.launch {
-                ReplyListener.connection.collectLatest { connected ->
+                ListenerConnection.connection.collectLatest { connected ->
                     if (!connected) {
                         checkStillAllowed()
                         // Let Android recover a transient disconnect first. A connection cancels the retry.
                         delay(1_500)
-                        ReplyListener.requestConnection(this@BackgroundReplies)
+                        ListenerConnection.requestConnection(this@BackgroundReplies)
                     }
                 }
             }
@@ -94,7 +94,7 @@ class BackgroundReplies : Service() {
         eligibilityCheck?.cancel()
         eligibilityCheck = scope.launch {
             val enabled = withContext(Dispatchers.IO) { store.read().enabled }
-            if (!keepRepliesInForeground(enabled, ReplyListener.accessGranted(this@BackgroundReplies), alertsAvailable(this@BackgroundReplies))) {
+            if (!keepRepliesInForeground(enabled, ListenerConnection.accessGranted(this@BackgroundReplies), alertsAvailable(this@BackgroundReplies))) {
                 stopSelf()
             }
         }
@@ -151,7 +151,7 @@ class BackgroundReplies : Service() {
 class ReplyListenerRecovery : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            ReplyListener.requestConnection(context)
+            ListenerConnection.requestConnection(context)
         }
     }
 }
