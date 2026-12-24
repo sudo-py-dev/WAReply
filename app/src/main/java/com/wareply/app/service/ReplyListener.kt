@@ -23,6 +23,7 @@ import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
 import com.wareply.app.automation.AutomationPrefs
 import com.wareply.app.rules.ChatIdShape
+import com.wareply.app.rules.ChatMatcher
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.LogEntry
@@ -33,12 +34,15 @@ import com.wareply.app.rules.OptOut
 import com.wareply.app.rules.Outcome
 import com.wareply.app.rules.OwnMessage
 import com.wareply.app.rules.PendingHistory
+import com.wareply.app.rules.ReplyBuilder
 import com.wareply.app.rules.ReplyGuard
 import com.wareply.app.rules.ReplyLog
 import com.wareply.app.rules.ReplyLogStore
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
+import com.wareply.app.rules.RuleTimes
+import com.wareply.app.rules.TextMatcher
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.AiReply
@@ -164,7 +168,7 @@ class ReplyListener : NotificationListenerService() {
         val chat = incoming.chat
         val commands = incoming.messages.mapNotNull { message ->
             if (!session.accepts(message.timestamp, now) || !message.incomingTo(incoming.userKey)) return@mapNotNull null
-            val text = message.text?.takeIf(RuleEngine::acceptsIncomingText) ?: return@mapNotNull null
+            val text = message.text?.takeIf(TextMatcher::acceptsIncomingText) ?: return@mapNotNull null
             val command = OptOut.command(stop, resume, text.toString()) ?: return@mapNotNull null
             ListenerSession.Command(message.timestamp, command, message === incoming.latest)
         }
@@ -208,7 +212,7 @@ class ReplyListener : NotificationListenerService() {
         if (!session.accepts(message.timestamp, now)) return
         if (message.timestamp <= (answered[event.key] ?: 0L)) return
         val text = message.text ?: return
-        if (!RuleEngine.acceptsIncomingText(text)) return
+        if (!TextMatcher.acceptsIncomingText(text)) return
         val body = text.toString()
         val (settings, revision) = store.snapshot()
         if (!settings.enabled) return
@@ -232,7 +236,7 @@ class ReplyListener : NotificationListenerService() {
             return
         }
         val locale = appLocale()
-        val plan = RuleEngine.plan(rule, chat, body, LocalDateTime.now(), locale, Random.Default)
+        val plan = ReplyBuilder.plan(rule, chat, body, LocalDateTime.now(), locale, Random.Default)
         if (plan.texts.isEmpty()) return
 
         remember(answered, event.key, message.timestamp)
@@ -245,7 +249,7 @@ class ReplyListener : NotificationListenerService() {
         val chatLabel = ReplyLog.label(chat.title ?: chat.sender)
         val live = {
             !ticket.cancelled && session === this.session && fromChat(event.packageName) &&
-                !NeverReply.matches(prefs.neverReply, body) && RuleEngine.inSchedule(rule, LocalDateTime.now()) &&
+                !NeverReply.matches(prefs.neverReply, body) && RuleTimes.inSchedule(rule, LocalDateTime.now()) &&
                 (rule.phone.isEmpty() || DeviceState.read(this).containsAll(rule.phone)) &&
                 (!prefs.optOuts.contains(chat.key) || (lastReply && session.isLastStop(chat.key, message.timestamp))) &&
                 store.isCurrent(revision) &&
@@ -258,13 +262,13 @@ class ReplyListener : NotificationListenerService() {
             if (texts.isEmpty() || !live()) {
                 release()
             } else {
-                val delay = RuleEngine.remainingDelay(plan.delaySeconds * 1000L, SystemClock.elapsedRealtime() - asked)
+                val delay = ReplyBuilder.remainingDelay(plan.delaySeconds * 1000L, SystemClock.elapsedRealtime() - asked)
                 PendingReplies.schedule(
                     this, worker, REPLY_CALLBACK, chat.key, chatLabel, texts.first(), delay,
                     onDrop = { release() },
                 ) {
                     // Counted as answered only when the reply was really handed to WhatsApp.
-                    val gaps = RuleEngine.gaps(rule, texts.size, Random.Default)
+                    val gaps = ReplyBuilder.gaps(rule, texts.size, Random.Default)
                     val reply = Reply(event.packageName, event.key, chat, chatLabel, rule)
                     var attempted = false
                     val deliverPart: (ReplyAction, String) -> Boolean = { target, partText ->
@@ -335,7 +339,7 @@ class ReplyListener : NotificationListenerService() {
                 // A sheet that could not be read answers from its older rows, and the log says so.
                 val stale = sheets.failing(sheetUrl)
                 SheetReply.find(rows, body)
-                    ?.let { Answer(listOf(RuleEngine.fill(it, chat, body, LocalDateTime.now(), locale)), stale = stale) }
+                    ?.let { Answer(listOf(ReplyBuilder.fill(it, chat, body, LocalDateTime.now(), locale)), stale = stale) }
                     ?: Answer(plan.texts, stale = stale)
             }, deliver)
         } else {
@@ -405,7 +409,7 @@ class ReplyListener : NotificationListenerService() {
                     null
                 } else {
                     val number = sender.uri?.takeIf { it.length <= Rule.MAX_NAME_ENTRY }?.let(Uri::parse)?.takeIf { it.scheme == "tel" }
-                        ?.schemeSpecificPart?.let(RuleEngine::phoneNumber)
+                        ?.schemeSpecificPart?.let(ChatMatcher::phoneNumber)
                     val id = (NotificationCompat.getShortcutId(notification) ?: NotificationCompat.getLocusId(notification)?.id)
                         ?.takeIf { it.isNotBlank() && it.length <= Conversation.MAX_ID }
                     val chat = Conversation(
@@ -463,7 +467,7 @@ class ReplyListener : NotificationListenerService() {
 
     /** The name shown in the log: the rule's own name, or its first keyword. */
     private fun ruleLabel(rule: Rule): String =
-        rule.name.ifBlank { RuleEngine.keywords(rule.trigger).firstOrNull().orEmpty() }
+        rule.name.ifBlank { TextMatcher.keywords(rule.trigger).firstOrNull().orEmpty() }
 
     /**
      * The log holds only replies that were sent. A message that got none leaves no entry; only a missing Reply button is noted
@@ -500,7 +504,7 @@ class ReplyListener : NotificationListenerService() {
         // One answer counts once, however many messages it sends.
         if (index == 0) stats.recordReplied(reply.rule.id)
         val hasMore = if (index + 1 < texts.size) {
-            val gap = gaps.getOrElse(index) { RuleEngine.BETWEEN_REPLIES_MS }
+            val gap = gaps.getOrElse(index) { ReplyBuilder.BETWEEN_REPLIES_MS }
             StayAwake.forAtLeast(this, gap)
             worker.postDelayed({
                 send(used, reply, texts, index + 1, worker, gaps, ticket, live, deliverPart)

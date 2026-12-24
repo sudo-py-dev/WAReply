@@ -1,7 +1,6 @@
 // The user's Dialogflow account, sealed, and the language it is asked in.
 package com.wareply.app.web
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

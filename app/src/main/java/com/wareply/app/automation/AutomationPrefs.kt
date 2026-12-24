@@ -1,7 +1,6 @@
 // Whether other apps may switch replies on or off, their secret code, and who hears about sent replies.
 package com.wareply.app.automation
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

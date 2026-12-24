@@ -4,6 +4,7 @@ import com.wareply.app.rules.Backup
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.FakePreferences
 import com.wareply.app.rules.HistoryStore
+import com.wareply.app.rules.ReplyBuilder
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
@@ -55,7 +56,7 @@ class AiDraftGroqSmokeTest {
         assertTrue("HTTP statuses $statuses; outcome ${(draft as? AiDraft.Outcome.Failed)?.failure}", draft is AiDraft.Outcome.Ready)
         val rules = (draft as AiDraft.Outcome.Ready).rules
         assertTrue(rules.none { it.enabled })
-        assertTrue(AiDraft.reviewIsValid(rules))
+        assertTrue(DraftChecks.reviewIsValid(rules))
         assertTrue(rules.flatMap { it.replies }.any { "09:00" in it && "17:00" in it })
     }
 
@@ -70,7 +71,7 @@ class AiDraftGroqSmokeTest {
         assertTrue("HTTP statuses $statuses; outcome ${(outcome as? AiDraft.Outcome.Failed)?.failure}", outcome is AiDraft.Outcome.Ready)
         val draft = (outcome as AiDraft.Outcome.Ready).rules
         assertTrue(draft.none { it.enabled })
-        assertTrue(AiDraft.reviewIsValid(draft))
+        assertTrue(DraftChecks.reviewIsValid(draft))
         val saved = Backup.merge(emptyList(), draft)!!
         val store = RuleStore(FakePreferences())
         return store.saveRules(saved.map { it.copy(enabled = true) })!!.rules
@@ -110,7 +111,7 @@ class AiDraftGroqSmokeTest {
     @Test fun `missing contact details and prices are not fabricated`() {
         val description = "Exact starting keyword shop opens 1 Phone, 2 Email, 3 Price. I have not supplied those details. Use placeholders."
         val rules = generate(description)
-        assertTrue(AiDraft.inventedDetails(rules, description).isEmpty())
+        assertTrue(DraftChecks.inventedDetails(rules, description).isEmpty())
         val chat = Chat(rules)
         for (number in listOf("1", "2", "3")) {
             assertNotNull(chat.send("shop"))
@@ -183,7 +184,7 @@ class AiDraftGroqSmokeTest {
             now += 5_000
             val rule = RuleEngine.select(rules, chat, text, date, now, history) ?: return null
             history.record(rule.id, chat.key, now)
-            return RuleEngine.plan(rule, chat, text, date, Locale.ENGLISH, Random(0)).texts.joinToString("\n")
+            return ReplyBuilder.plan(rule, chat, text, date, Locale.ENGLISH, Random(0)).texts.joinToString("\n")
         }
     }
 }

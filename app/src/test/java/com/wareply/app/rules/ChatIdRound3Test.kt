@@ -76,11 +76,11 @@ class ChatIdRound3Test {
     @Test fun `a picked contact matches by the number in the chat id even after a rename`() {
         val entry = ChatEntry.compose("Dana Levi", "+972501234567")!!
         val renamed = direct("Dana (work)", "972501234567@s.whatsapp.net")
-        assertTrue(RuleEngine.listed(listOf(entry), renamed))
-        assertTrue(RuleEngine.listed(listOf("+972501234567"), renamed))
-        assertTrue(RuleEngine.listed(listOf("+972*"), renamed))
-        assertFalse(RuleEngine.listed(listOf("+972501234568"), renamed))
-        assertFalse(RuleEngine.listed(listOf("+972501234567"), direct("Dana (work)", "12345@lid")))
+        assertTrue(ChatMatcher.listed(listOf(entry), renamed))
+        assertTrue(ChatMatcher.listed(listOf("+972501234567"), renamed))
+        assertTrue(ChatMatcher.listed(listOf("+972*"), renamed))
+        assertFalse(ChatMatcher.listed(listOf("+972501234568"), renamed))
+        assertFalse(ChatMatcher.listed(listOf("+972501234567"), direct("Dana (work)", "12345@lid")))
     }
 
     @Test fun `the number from the id does not change the name-based key`() {
@@ -89,8 +89,8 @@ class ChatIdRound3Test {
 
     @Test fun `the sender setting still tells saved contacts by their name`() {
         val saved = direct("Dana", "972501234567@s.whatsapp.net")
-        assertTrue(RuleEngine.isSavedContact(saved))
-        assertFalse(RuleEngine.isSavedContact(direct("~Dana", "972501234567@s.whatsapp.net")))
+        assertTrue(ChatMatcher.isSavedContact(saved))
+        assertFalse(ChatMatcher.isSavedContact(direct("~Dana", "972501234567@s.whatsapp.net")))
     }
 
     // Picked contacts

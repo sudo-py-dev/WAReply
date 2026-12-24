@@ -3,8 +3,6 @@
 // over the text, so it is cheap in a list.
 package com.wareply.app.ui.components
 
-import com.wareply.app.rules.Rule
-
 /** [format] applies to [start] until [end] (end exclusive) of [Marked.text]. */
 data class MarkSpan(val start: Int, val end: Int, val format: Format)
 

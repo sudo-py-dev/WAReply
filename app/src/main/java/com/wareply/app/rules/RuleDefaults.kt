@@ -11,7 +11,7 @@ object RuleDefaults {
     /** Keeps only the fields a default can set, so nothing else can ride along. */
     fun clean(value: Rule): Rule {
         val base = Rule(id = "defaults")
-        return RuleStore.sanitize(
+        return RuleCleaner.sanitize(
             base.copy(
                 chats = value.chats,
                 contacts = if (value.chats == ChatScope.GROUPS) ContactFilter.EVERYONE else value.contacts,

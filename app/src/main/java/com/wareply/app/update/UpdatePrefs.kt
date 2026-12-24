@@ -1,7 +1,6 @@
 // What the user chose about updates, and what the updater already did.
 package com.wareply.app.update
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

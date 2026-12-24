@@ -2,28 +2,9 @@
 package com.wareply.app.ui.help
 
 import android.content.pm.PackageManager
-import android.text.format.DateUtils
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,32 +15,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.check.Checkup
 import com.wareply.app.check.Finding
 import com.wareply.app.check.PhoneFacts
-import com.wareply.app.rules.AppFilter
-import com.wareply.app.rules.AppFilters
-import com.wareply.app.rules.Conversation
-import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.LogEntry
-import com.wareply.app.rules.Outcome
 import com.wareply.app.rules.ReplyLogStore
-import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
-import com.wareply.app.rules.Verdict
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
 import com.wareply.app.service.ReplyPrefs
@@ -72,14 +38,9 @@ import com.wareply.app.ui.components.SettingRow
 import com.wareply.app.ui.components.SubPage
 import com.wareply.app.ui.settings.PhoneStatus
 import com.wareply.app.ui.settings.openBatterySettings
-import com.wareply.app.ui.theme.BubbleShape
-import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /** What to fix when replies are not sent, and a way to test a message against the rules. */
 @Composable

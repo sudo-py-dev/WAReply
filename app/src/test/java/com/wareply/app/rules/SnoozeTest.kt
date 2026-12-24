@@ -10,15 +10,15 @@ class SnoozeTest {
 
     @Test fun `a rule is quiet until its time and active after`() {
         val paused = rule.copy(snoozedUntil = 10_000L)
-        assertTrue(RuleEngine.snoozed(paused, 9_999L))
-        assertFalse(RuleEngine.snoozed(paused, 10_000L))
-        assertFalse(RuleEngine.snoozed(rule, 0L))
+        assertTrue(RuleTimes.snoozed(paused, 9_999L))
+        assertFalse(RuleTimes.snoozed(paused, 10_000L))
+        assertFalse(RuleTimes.snoozed(rule, 0L))
     }
 
     @Test fun `a time further away than the longest pause is ignored`() {
         val far = rule.copy(snoozedUntil = Rule.MAX_SNOOZE_MS + 2_000L)
-        assertFalse(RuleEngine.snoozed(far, 1_000L))
-        assertTrue(RuleEngine.snoozed(rule.copy(snoozedUntil = Rule.MAX_SNOOZE_MS + 1_000L), 1_000L))
+        assertFalse(RuleTimes.snoozed(far, 1_000L))
+        assertTrue(RuleTimes.snoozed(rule.copy(snoozedUntil = Rule.MAX_SNOOZE_MS + 1_000L), 1_000L))
     }
 
     @Test fun `a paused rule is reported as paused and does not answer`() {
@@ -36,8 +36,8 @@ class SnoozeTest {
     }
 
     @Test fun `the pause survives storage and a negative value is cleared`() {
-        val back = RuleStore.decode(RuleStore.encode(listOf(rule.copy(snoozedUntil = 12_345L)))).single()
+        val back = RuleJson.decode(RuleJson.encode(listOf(rule.copy(snoozedUntil = 12_345L)))).single()
         assertEquals(12_345L, back.snoozedUntil)
-        assertEquals(0L, RuleStore.sanitize(rule.copy(snoozedUntil = -5L)).snoozedUntil)
+        assertEquals(0L, RuleCleaner.sanitize(rule.copy(snoozedUntil = -5L)).snoozedUntil)
     }
 }

@@ -13,7 +13,7 @@ object RuleSearch {
     /** Text folded for comparison, with the index in the original text each folded char came from. */
     private class Folded(val text: String, val origin: IntArray)
 
-    /** Same folding as [RuleEngine.normalize], but it keeps track of where each char came from. */
+    /** Same folding as [TextMatcher.normalize], but it keeps track of where each char came from. */
     private fun fold(text: String): Folded {
         val out = StringBuilder()
         val origin = ArrayList<Int>()
@@ -45,7 +45,7 @@ object RuleSearch {
      * spaces don't matter. Empty when the query is blank or absent.
      */
     fun highlights(text: String, query: String): List<IntRange> {
-        val needle = RuleEngine.normalize(query)
+        val needle = TextMatcher.normalize(query)
         if (needle.isEmpty() || text.isEmpty()) return emptyList()
         val folded = fold(text)
         val ranges = mutableListOf<IntRange>()
@@ -67,7 +67,7 @@ object RuleSearch {
 
     /** True when the rule's own name, label, keywords or any reply contains [query]. A blank query matches. */
     fun matches(rule: Rule, query: String): Boolean {
-        if (RuleEngine.normalize(query).isEmpty()) return true
+        if (TextMatcher.normalize(query).isEmpty()) return true
         return (listOf(rule.name, rule.label, rule.trigger) + rule.replies).any { highlights(it, query).isNotEmpty() }
     }
 

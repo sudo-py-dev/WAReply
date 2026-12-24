@@ -12,33 +12,33 @@ class SenderListTest {
         Rule(id = "r", trigger = "hi", replies = listOf("yes"), contacts = contacts, only = only)
 
     @Test fun `a saved name is a saved contact`() {
-        assertTrue(RuleEngine.isSavedContact(direct("Dana Levi")))
-        assertTrue(RuleEngine.isSavedContact(direct("  Dana  ")))
+        assertTrue(ChatMatcher.isSavedContact(direct("Dana Levi")))
+        assertTrue(ChatMatcher.isSavedContact(direct("  Dana  ")))
     }
 
     @Test fun `a number is not a saved contact`() {
-        assertFalse(RuleEngine.isSavedContact(direct("+972 54-123-4567")))
-        assertFalse(RuleEngine.isSavedContact(direct("")))
-        assertFalse(RuleEngine.isSavedContact(direct(null)))
+        assertFalse(ChatMatcher.isSavedContact(direct("+972 54-123-4567")))
+        assertFalse(ChatMatcher.isSavedContact(direct("")))
+        assertFalse(ChatMatcher.isSavedContact(direct(null)))
     }
 
     @Test fun `a name with a leading tilde is not a saved contact`() {
-        assertFalse(RuleEngine.isSavedContact(direct("~Dana")))
-        assertFalse(RuleEngine.isSavedContact(direct("  ~ Dana")))
-        assertFalse(RuleEngine.isSavedContact(direct("~+972 54-123-4567")))
+        assertFalse(ChatMatcher.isSavedContact(direct("~Dana")))
+        assertFalse(ChatMatcher.isSavedContact(direct("  ~ Dana")))
+        assertFalse(ChatMatcher.isSavedContact(direct("~+972 54-123-4567")))
     }
 
     @Test fun `the saved filter skips a tilde sender and the unknown filter takes it`() {
         val chat = direct("~Dana")
-        assertFalse(RuleEngine.appliesTo(rule(ContactFilter.SAVED), chat))
-        assertTrue(RuleEngine.appliesTo(rule(ContactFilter.UNKNOWN), chat))
+        assertFalse(ChatMatcher.appliesTo(rule(ContactFilter.SAVED), chat))
+        assertTrue(ChatMatcher.appliesTo(rule(ContactFilter.UNKNOWN), chat))
     }
 
     @Test fun `with a list the sender setting is not used`() {
         val chat = direct(null, number = "+972541234567")
-        assertFalse(RuleEngine.isSavedContact(chat))
-        assertTrue(RuleEngine.appliesTo(rule(ContactFilter.SAVED, only = listOf("+972 54-123-4567")), chat))
-        assertFalse(RuleEngine.appliesTo(rule(ContactFilter.SAVED, only = listOf("Someone")), chat))
+        assertFalse(ChatMatcher.isSavedContact(chat))
+        assertTrue(ChatMatcher.appliesTo(rule(ContactFilter.SAVED, only = listOf("+972 54-123-4567")), chat))
+        assertFalse(ChatMatcher.appliesTo(rule(ContactFilter.SAVED, only = listOf("Someone")), chat))
     }
 
     @Test fun `the editor warns only when a list and a sender setting both exist`() {

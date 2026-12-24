@@ -48,14 +48,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import com.wareply.app.R
-import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.ReplyBuilder
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 
 private class Placeholder(val token: String, val label: Int, val icon: ImageVector)
 private class PlaceholderGroup(val title: Int, val items: List<Placeholder>)
 
-// Same order as RuleEngine.PLACEHOLDERS; InsertSheetTest keeps the two in step.
+// Same order as ReplyBuilder.PLACEHOLDERS; InsertSheetTest keeps the two in step.
 private val GROUPS = listOf(
     PlaceholderGroup(
         R.string.insert_section_sender,
@@ -100,7 +100,7 @@ fun InsertSheet(captures: Boolean, onDismiss: () -> Unit, onInsert: (String) -> 
         GROUPS.map { group -> stringResource(group.title) to group.items.map { Triple(it.token, stringResource(it.label), it.icon) } } +
             if (captures) {
                 listOf(
-                    stringResource(R.string.insert_section_captures) to RuleEngine.CAPTURE_PLACEHOLDERS.mapIndexed { index, token ->
+                    stringResource(R.string.insert_section_captures) to ReplyBuilder.CAPTURE_PLACEHOLDERS.mapIndexed { index, token ->
                         Triple(token, stringResource(R.string.ph_capture, index + 1), Icons.Outlined.Tag)
                     },
                 )

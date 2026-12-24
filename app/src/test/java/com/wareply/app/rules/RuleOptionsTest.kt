@@ -48,13 +48,13 @@ class RuleOptionsTest {
 
     @Test fun pauseUntilATimeEndsAtTheNextSuchTime() {
         // Replied at 20:00, quiet until 9:00 the next morning.
-        assertTrue(RuleEngine.pausedUntilTime(9 * 60, 13 * HOUR, LocalDateTime.of(2026, 12, 1, 8, 59)))
-        assertFalse(RuleEngine.pausedUntilTime(9 * 60, 13 * HOUR, LocalDateTime.of(2026, 12, 1, 9, 0)))
+        assertTrue(RuleTimes.pausedUntilTime(9 * 60, 13 * HOUR, LocalDateTime.of(2026, 12, 1, 8, 59)))
+        assertFalse(RuleTimes.pausedUntilTime(9 * 60, 13 * HOUR, LocalDateTime.of(2026, 12, 1, 9, 0)))
         // Replied at 7:00, quiet until 9:00 the same day.
-        assertTrue(RuleEngine.pausedUntilTime(9 * 60, 1 * HOUR, LocalDateTime.of(2026, 12, 1, 8, 0)))
-        assertFalse(RuleEngine.pausedUntilTime(9 * 60, 2 * HOUR, LocalDateTime.of(2026, 12, 1, 9, 0)))
+        assertTrue(RuleTimes.pausedUntilTime(9 * 60, 1 * HOUR, LocalDateTime.of(2026, 12, 1, 8, 0)))
+        assertFalse(RuleTimes.pausedUntilTime(9 * 60, 2 * HOUR, LocalDateTime.of(2026, 12, 1, 9, 0)))
         // A reply in the future (clock changed) never pauses.
-        assertFalse(RuleEngine.pausedUntilTime(9 * 60, -HOUR, monday10))
+        assertFalse(RuleTimes.pausedUntilTime(9 * 60, -HOUR, monday10))
     }
 
     @Test fun pauseUntilATimeAppliesPerChat() {
@@ -119,7 +119,7 @@ class RuleOptionsTest {
                 schedule = Schedule(), moreTimes = List(12) { Schedule(days = setOf(9, 1), start = -5, end = 9_999) },
             )
         }
-        val clean = RuleStore.sanitize(messy)
+        val clean = RuleCleaner.sanitize(messy)
         assertEquals(Rule.MIN_CHANCE, clean.chance)
         assertEquals(-1, clean.pauseUntil)
         assertEquals(Rule.MAX_LABEL, clean.label.length)
@@ -134,7 +134,7 @@ class RuleOptionsTest {
         val menu = rule("menu")
         val back = rule("back") { copy(goTo = "menu") }
         val orphan = rule("orphan") { copy(goTo = "missing") }
-        val stored = RuleStore.decode(RuleStore.encode(listOf(menu, back, orphan)))
+        val stored = RuleJson.decode(RuleJson.encode(listOf(menu, back, orphan)))
         assertEquals("menu", stored.first { it.id == "back" }.goTo)
         assertNull(stored.first { it.id == "orphan" }.goTo)
 

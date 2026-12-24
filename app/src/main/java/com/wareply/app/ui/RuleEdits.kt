@@ -1,42 +1,14 @@
 // Changes to the rule list and what the user is told about them. Pure logic, so it can be tested.
 package com.wareply.app.ui
 
-import android.app.Application
-import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.wareply.app.rules.Backup
 import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleDefaults
+import com.wareply.app.rules.RuleCleaner
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
-import com.wareply.app.rules.RuleStore
-import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.RuleWizard
-import com.wareply.app.rules.WizardGoal
-import com.wareply.app.service.ReplyPrefs
-import com.wareply.app.stats.Stats
-import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiDraft
-import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.SheetReply
-import com.wareply.app.web.WebClient
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.util.UUID
 
 /** The notice after the wizard saved a rule: with automation off it points at the switch instead of offering undo. */
 fun createdNotice(automationOn: Boolean): Notice = if (automationOn) Notice.CREATED else Notice.CREATED_OFF
@@ -93,7 +65,7 @@ internal fun quickFollowUp(parentId: String, existing: Rule?, newId: String, ans
     val child = if (existing == null) {
         RuleWizard.followUp(parentId, newId, answer, reply)
     } else {
-        RuleStore.sanitize(existing.copy(trigger = answer.trim(), replies = listOf(reply) + existing.replies.drop(1)))
+        RuleCleaner.sanitize(existing.copy(trigger = answer.trim(), replies = listOf(reply) + existing.replies.drop(1)))
     }
     return child.takeIf { RuleEngine.problems(it).isEmpty() }
 }

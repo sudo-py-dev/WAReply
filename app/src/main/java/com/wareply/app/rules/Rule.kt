@@ -236,12 +236,12 @@ data class Conversation(
         get() {
             val chatId = id ?: return null
             if (group || ChatIdShape.of(chatId) != ChatIdShape.PHONE) return null
-            return RuleEngine.phoneNumber("+" + chatId.substringBefore('@'))
+            return ChatMatcher.phoneNumber("+" + chatId.substringBefore('@'))
         }
 
     /** Every number known for the sender: from the notification, from the chat id, or a sender shown as a number. */
     val numbers: List<String>
-        get() = listOfNotNull(number, idNumber, sender?.let(RuleEngine::phoneNumber)).distinct()
+        get() = listOfNotNull(number, idNumber, sender?.let(ChatMatcher::phoneNumber)).distinct()
 
     companion object {
         /** Longest chat id kept; a longer one is ignored so a stored key stays within the opt-out list limit. */

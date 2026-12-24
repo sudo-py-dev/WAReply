@@ -116,11 +116,11 @@ class BackupHostileTest {
         val bombs = listOf("((a{1000}){1000}){1000}", "(((a{100}){100}){100}){100}")
         for (pattern in bombs) {
             val rule = readOne("""{"id":"a","matchType":"REGEX","trigger":"$pattern","replies":["x"]}""")
-            assertEquals(MatchResult.INVALID, RuleEngine.evaluate(rule.trigger, "aaaa"))
-            assertTrue(RuleEngine.captures(rule, "aaaa").isEmpty())
+            assertEquals(MatchResult.INVALID, TextMatcher.evaluate(rule.trigger, "aaaa"))
+            assertTrue(TextMatcher.captures(rule, "aaaa").isEmpty())
         }
         val slow = readOne("""{"id":"a","matchType":"REGEX","trigger":"^(a+)+$","replies":["x"]}""")
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(slow, "a".repeat(Rule.MAX_MESSAGE - 1) + "!"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(slow, "a".repeat(Rule.MAX_MESSAGE - 1) + "!"))
     }
 
     @Test fun `importing next to existing rules never reuses an id`() {

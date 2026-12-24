@@ -1,7 +1,6 @@
 // The user's AI provider: address, model and the sealed key.
 package com.wareply.app.web
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

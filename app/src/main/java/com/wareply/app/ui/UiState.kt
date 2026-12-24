@@ -1,42 +1,13 @@
 // What the screens show: the open pages, the rule being edited and the notices.
 package com.wareply.app.ui
 
-import android.app.Application
-import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.wareply.app.rules.Backup
 import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleDefaults
-import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
-import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
-import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.WizardGoal
-import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.stats.Stats
-import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiDraft
-import com.wareply.app.web.AiPrefs
-import com.wareply.app.web.SheetReply
-import com.wareply.app.web.WebClient
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.util.UUID
 
 enum class Page {
     HOME,

@@ -5,6 +5,7 @@ import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.FakePreferences
 import com.wareply.app.rules.HistoryStore
 import com.wareply.app.rules.MatchType
+import com.wareply.app.rules.ReplyBuilder
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleSettings
@@ -12,6 +13,8 @@ import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.rules.Verdict
 import com.wareply.app.web.AiDraft
+import com.wareply.app.web.DraftAnswer
+import com.wareply.app.web.DraftChecks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,7 +35,7 @@ class AiMenuActivationTest {
               {"id":"return","parentId":"shipping","trigger":"0","matchType":"EXACT","replies":["1. משלוחים\n2. איסוף"],"goTo":"Root"}
             ]}
         """.trimIndent()
-        val draft = (AiDraft.read(answer, 0) as AiDraft.Result.Ready).rules
+        val draft = (DraftAnswer.read(answer, 0) as AiDraft.Result.Ready).rules
         val ids = (1..draft.size).map { "saved-$it" }.iterator()
         val merged = Backup.merge(emptyList(), draft, ids::next)!!
         val store = RuleStore(FakePreferences())
@@ -68,8 +71,8 @@ class AiMenuActivationTest {
                 menuChoice("back", "0", menuText),
             ),
         )
-        val draft = (AiDraft.read(modelAnswer, 0) as AiDraft.Result.Ready).rules
-        assertTrue(AiDraft.badMenuOptions(draft).isEmpty())
+        val draft = (DraftAnswer.read(modelAnswer, 0) as AiDraft.Result.Ready).rules
+        assertTrue(DraftChecks.badMenuOptions(draft).isEmpty())
         val replacements = listOf("new-away", "new-menu", "new-hours", "new-location", "new-contact", "new-back").iterator()
         val saved = RuleSettings(Backup.merge(emptyList(), draft, replacements::next)!!)
         assertTrue(saved.rules.none { it.enabled })
@@ -90,7 +93,7 @@ class AiMenuActivationTest {
         assertNull(select(menuOn, "help", who = other))
         val menu = select(menuOn, "help", now)!!
         assertEquals("new-menu", menu.id)
-        assertEquals(listOf(menuText), RuleEngine.plan(menu, chat, "help", date, Locale.ENGLISH, Random(0)).texts)
+        assertEquals(listOf(menuText), ReplyBuilder.plan(menu, chat, "help", date, Locale.ENGLISH, Random(0)).texts)
         history.record(menu.id, chat.key, now)
         assertNull(select(menuOn, "1"))
         assertEquals(
@@ -109,13 +112,13 @@ class AiMenuActivationTest {
         assertNull(select(hoursOn, "1", at = now + 10 * 60_000L))
         val hours = select(hoursOn, " 1 ")!!
         assertEquals("new-hours", hours.id)
-        assertEquals(listOf("Open [opening hours]."), RuleEngine.plan(hours, chat, "1", date, Locale.ENGLISH, Random(0)).texts)
+        assertEquals(listOf("Open [opening hours]."), ReplyBuilder.plan(hours, chat, "1", date, Locale.ENGLISH, Random(0)).texts)
         history.record(hours.id, chat.key, now + 5_000)
 
         val backOn = store.saveRules(withRuleEnabled(hoursOn, "new-back", true).rules)!!
         val back = select(backOn, "0", now + 10_000)!!
         assertEquals("new-back", back.id)
-        assertEquals(listOf(menuText), RuleEngine.plan(back, chat, "0", date, Locale.ENGLISH, Random(0)).texts)
+        assertEquals(listOf(menuText), ReplyBuilder.plan(back, chat, "0", date, Locale.ENGLISH, Random(0)).texts)
         history.record(back.id, chat.key, now + 10_000)
         assertNull(select(backOn, "מלאי", now + 15_000))
         assertEquals(hours.id, select(backOn, "1", now + 15_000)?.id)

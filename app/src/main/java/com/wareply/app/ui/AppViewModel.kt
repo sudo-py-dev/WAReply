@@ -8,13 +8,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wareply.app.rules.Backup
 import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleCleaner
 import com.wareply.app.rules.RuleDefaults
 import com.wareply.app.rules.RuleEngine
-import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
-import com.wareply.app.rules.RuleWizard
+import com.wareply.app.rules.TextMatcher
 import com.wareply.app.rules.WizardGoal
 import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.stats.Stats
@@ -22,7 +22,7 @@ import com.wareply.app.stats.StatsStore
 import com.wareply.app.ui.home.withRuleEnabled
 import com.wareply.app.web.AiDraft
 import com.wareply.app.web.AiPrefs
-import com.wareply.app.web.SheetReply
+import com.wareply.app.web.DraftChecks
 import com.wareply.app.web.WebClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -232,7 +232,7 @@ class AppViewModel @JvmOverloads constructor(
     /** Checks the open rule. Returns it ready to store, or null after showing what to fix. */
     private fun validated(): Rule? {
         val draft = state.value.stack.lastOrNull() ?: return null
-        val rule = RuleStore.sanitize(draft.rule)
+        val rule = RuleCleaner.sanitize(draft.rule)
         val problems = ruleProblems(rule)
         if (problems.isNotEmpty()) {
             updateTop { it.copy(problems = problems, page = Page.EDITOR) }
@@ -282,7 +282,7 @@ class AppViewModel @JvmOverloads constructor(
         val parent = validated() ?: return false
         val settings = state.value.settings
         val existing = settings.rules.firstOrNull { it.id == id && it.parentId == parent.id } ?: return false
-        val child = RuleStore.sanitize(edit(existing))
+        val child = RuleCleaner.sanitize(edit(existing))
         if (RuleEngine.problems(child).isNotEmpty()) return false
         persistFollowUp(settings, parent, child)
         return true
@@ -302,8 +302,8 @@ class AppViewModel @JvmOverloads constructor(
      * Every rule is checked like any saved rule.
      */
     fun addRule(rule: Rule, followUps: List<Rule> = emptyList()) {
-        val clean = RuleStore.sanitize(rule)
-        val children = followUps.map(RuleStore::sanitize)
+        val clean = RuleCleaner.sanitize(rule)
+        val children = followUps.map(RuleCleaner::sanitize)
         if ((listOf(clean) + children).any { RuleEngine.problems(it).isNotEmpty() }) return
         val settings = state.value.settings
         val updated = withNewRule(settings, clean, children) ?: return
@@ -360,7 +360,7 @@ class AppViewModel @JvmOverloads constructor(
         val draft = s.pendingDraft ?: return@update s
         val gone = RuleTree.family(draft, id)
         // Check the draft with the links it will actually have after saving.
-        val left = RuleStore.linked(draft.filterNot { it.id in gone })
+        val left = RuleCleaner.linked(draft.filterNot { it.id in gone })
         if (left.isEmpty()) withoutDraftResult(s) else s.copy(pendingDraft = left, draftCall = DraftCall.Idle)
     }
 
@@ -371,7 +371,7 @@ class AppViewModel @JvmOverloads constructor(
      */
     fun saveDraft() {
         val draft = state.value.pendingDraft ?: return
-        if (!AiDraft.reviewIsValid(draft)) {
+        if (!DraftChecks.reviewIsValid(draft)) {
             state.update { it.copy(draftCall = DraftCall.Failed(AiDraft.Failure.INCOMPLETE_MENU)) }
             return
         }
@@ -446,7 +446,7 @@ class AppViewModel @JvmOverloads constructor(
 
     /** Writes the statistics as CSV to a file the user picked, with rule names instead of ids. */
     fun exportStats(uri: Uri) {
-        val names = state.value.settings.rules.associate { it.id to (it.name.ifBlank { RuleEngine.keywords(it.trigger).firstOrNull() }) }
+        val names = state.value.settings.rules.associate { it.id to (it.name.ifBlank { TextMatcher.keywords(it.trigger).firstOrNull() }) }
         viewModelScope.launch {
             val text = withContext(io) { statsStore.read().toCsv { names[it] } }
             val written = writeText(uri, text)

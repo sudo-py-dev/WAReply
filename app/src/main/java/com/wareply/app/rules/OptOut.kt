@@ -43,10 +43,10 @@ enum class OptCommand { STOP, RESUME }
 object OptOut {
     /** The word a message says, if any. The whole message must be the word, ignoring case, accents and spacing. */
     fun command(stopWord: String, resumeWord: String, message: String): OptCommand? {
-        val text = RuleEngine.normalize(message)
+        val text = TextMatcher.normalize(message)
         if (text.isEmpty()) return null
-        val stop = RuleEngine.normalize(stopWord).take(OptOuts.MAX_WORD)
-        val resume = RuleEngine.normalize(resumeWord).take(OptOuts.MAX_WORD)
+        val stop = TextMatcher.normalize(stopWord).take(OptOuts.MAX_WORD)
+        val resume = TextMatcher.normalize(resumeWord).take(OptOuts.MAX_WORD)
         return when {
             resume.isNotEmpty() && text == resume -> OptCommand.RESUME
             stop.isNotEmpty() && text == stop -> OptCommand.STOP

@@ -1,7 +1,6 @@
 // App-wide reply settings the listener follows: which chats, how often, opt-outs and alerts.
 package com.wareply.app.service
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

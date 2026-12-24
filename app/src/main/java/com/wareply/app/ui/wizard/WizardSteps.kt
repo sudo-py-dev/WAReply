@@ -1,8 +1,6 @@
 // The questions of the step-by-step rule setup, one for each screen.
 package com.wareply.app.ui.wizard
 
-import android.content.res.Resources
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,43 +21,27 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.wareply.app.R
-import com.wareply.app.rules.CLOSED_HOURS
-import com.wareply.app.rules.ContactFilter
 import com.wareply.app.rules.MenuOption
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleWizard
-import com.wareply.app.rules.Schedule
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.rules.WizardAnswers
 import com.wareply.app.rules.WizardGoal
-import com.wareply.app.rules.WizardStep
 import com.wareply.app.ui.components.AddButton
 import com.wareply.app.ui.components.CardSurface
 import com.wareply.app.ui.components.ChatSwitch
@@ -79,7 +61,6 @@ import com.wareply.app.ui.editor.ScheduleOptions
 import com.wareply.app.ui.editor.SenderChoices
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
-import java.util.UUID
 
 /** The kinds of rule to start from, then rows to describe one for the AI or start blank. The one list of starters, used by Home and the wizard. */
 @Composable

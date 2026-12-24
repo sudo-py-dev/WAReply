@@ -33,7 +33,7 @@ object Backup {
 
     /** Web headers often hold a server token, so they never leave the phone in a backup file. */
     fun export(rules: List<Rule>): String =
-        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map { RuleStore.sanitize(it).copy(webHeaders = "") }))
+        json.encodeToString(BackupFile.serializer(), BackupFile(APP, VERSION, rules.map { RuleCleaner.sanitize(it).copy(webHeaders = "") }))
 
     /**
      * The rules in a backup file's bytes, or null. Anything over [MAX_BYTES] or not valid UTF-8 is
@@ -52,8 +52,8 @@ object Backup {
     /** The rules in a backup, cleaned and connected, or null when it is not a WAReply backup. */
     fun read(raw: String): List<Rule>? {
         val file = decode(raw, json) ?: return null
-        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleStore.validIdentity(it) }) return null
-        val rules = RuleStore.linked(
+        if (file.app != APP || file.version !in 1..VERSION || file.rules.any { !RuleCleaner.validIdentity(it) }) return null
+        val rules = RuleCleaner.linked(
             RuleTree.connected(file.rules.take(Rule.MAX_RULES).distinctBy { it.id }.map(::clean)),
         )
         return if (file.version < 2) WhoReview.mark(rules) else rules
@@ -62,10 +62,10 @@ object Backup {
     /** Reads the current backup shape without repairing missing links or dropping duplicate rules. */
     internal fun readDraft(raw: String): List<Rule>? {
         val file = decode(raw, draftJson) ?: return null
-        return file.rules.takeIf { file.app == APP && file.version == VERSION && it.all(RuleStore::validIdentity) }
+        return file.rules.takeIf { file.app == APP && file.version == VERSION && it.all(RuleCleaner::validIdentity) }
     }
 
-    internal fun clean(rule: Rule): Rule = withoutNetwork(RuleStore.sanitize(rule))
+    internal fun clean(rule: Rule): Rule = withoutNetwork(RuleCleaner.sanitize(rule))
 
     private fun decode(raw: String, format: Json): BackupFile? {
         // Some editors put a byte order mark in front of a file they save.

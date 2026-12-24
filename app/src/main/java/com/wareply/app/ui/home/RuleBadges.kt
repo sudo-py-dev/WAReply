@@ -5,7 +5,7 @@ import com.wareply.app.rules.ChatScope
 import com.wareply.app.rules.ContactFilter
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleEngine
+import com.wareply.app.rules.TextMatcher
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.ui.editor.ReplyKind
 import com.wareply.app.ui.editor.replyKind
@@ -23,7 +23,7 @@ internal fun triggerInfo(rule: Rule): TriggerInfo = when {
     rule.matchType == MatchType.REGEX -> TriggerInfo(TriggerChip.PATTERN)
 
     else -> {
-        val words = RuleEngine.keywords(rule.trigger)
+        val words = TextMatcher.keywords(rule.trigger)
         TriggerInfo(TriggerChip.KEYWORD, words.firstOrNull().orEmpty(), (words.size - 1).coerceAtLeast(0))
     }
 }

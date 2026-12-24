@@ -1,7 +1,6 @@
 // How the app looks: theme, language and background. Other settings live beside the feature they belong to.
 package com.wareply.app
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit

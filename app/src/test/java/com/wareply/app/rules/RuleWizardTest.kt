@@ -133,8 +133,8 @@ class RuleWizardTest {
         WizardGoal.entries.forEach { goal ->
             val rule = RuleWizard.build(ready(goal), "id-$goal", "Name")
             assertNotNull(goal.name, rule)
-            assertEquals(goal.name, rule, RuleStore.sanitize(rule!!))
-            assertEquals(goal.name, listOf(rule), RuleStore.decode(RuleStore.encode(listOf(rule))))
+            assertEquals(goal.name, rule, RuleCleaner.sanitize(rule!!))
+            assertEquals(goal.name, listOf(rule), RuleJson.decode(RuleJson.encode(listOf(rule))))
             assertTrue(goal.name, RuleEngine.problems(rule).isEmpty())
         }
     }

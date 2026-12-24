@@ -28,6 +28,6 @@ class GreetingTest {
     @Test fun `the placeholder fills in a reply`() {
         val chat = Conversation(group = false, title = null, sender = "Dana", number = null)
         val at = java.time.LocalDateTime.of(2026, 1, 5, 9, 30)
-        assertEquals("Good morning Dana", RuleEngine.fill("{greeting} {name}", chat, "hi", at, Locale.ENGLISH))
+        assertEquals("Good morning Dana", ReplyBuilder.fill("{greeting} {name}", chat, "hi", at, Locale.ENGLISH))
     }
 }

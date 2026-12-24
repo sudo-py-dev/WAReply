@@ -45,7 +45,7 @@ class BackupTest {
     @Test fun boundsNestedAndWideJsonBeforeDecoding() {
         val nested = "[".repeat(100) + "0" + "]".repeat(100)
         assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$nested}"""))
-        assertTrue(RuleStore.decode("""[{"id":"a","unknown":$nested}]""").isEmpty())
+        assertTrue(RuleJson.decode("""[{"id":"a","unknown":$nested}]""").isEmpty())
         val wide = List(10_000) { "0" }.joinToString(",", "[", "]")
         assertNull(Backup.read("""{"app":"WAReply","version":1,"unknown":$wide}"""))
     }
