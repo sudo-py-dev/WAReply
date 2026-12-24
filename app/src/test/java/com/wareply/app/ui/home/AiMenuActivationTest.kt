@@ -12,6 +12,7 @@ import com.wareply.app.rules.RuleSettings
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.TriggerKind
 import com.wareply.app.rules.Verdict
+import com.wareply.app.rules.select
 import com.wareply.app.web.AiDraft
 import com.wareply.app.web.DraftAnswer
 import com.wareply.app.web.DraftChecks

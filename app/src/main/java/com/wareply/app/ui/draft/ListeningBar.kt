@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
@@ -80,7 +79,7 @@ fun ListeningBar(dictator: Dictator, modifier: Modifier = Modifier) {
             Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.cancel), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box(Modifier.size(UiSize.iconL), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(RECORDING_DOT).scale(grow).alpha(beat).background(MaterialTheme.colorScheme.error, CircleShape))
+            Box(Modifier.size(UiSize.recordingDot).scale(grow).alpha(beat).background(MaterialTheme.colorScheme.error, CircleShape))
         }
         Text(
             "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60),
@@ -137,7 +136,6 @@ fun DictationProblem(dictator: Dictator) {
 
 private const val SECOND_MILLIS = 1_000L
 private const val BEAT_MILLIS = 600
-private val RECORDING_DOT = 10.dp
 
 private fun DictationError.message(): Int = when (this) {
     DictationError.NOTHING_HEARD -> R.string.voice_error_nothing

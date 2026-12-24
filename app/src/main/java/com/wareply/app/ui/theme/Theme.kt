@@ -63,6 +63,12 @@ object UiSize {
     /** Between the dots of the "typing" bubble. */
     val typingGap = 5.dp
     val hairline = 1.dp
+    val mainButton = 60.dp
+    val mainButtonShape = RoundedCornerShape(20.dp)
+    val recordingDot = 10.dp
+
+    /** Release notes scroll past this height, so the buttons under them stay on screen. */
+    val notesMaxHeight = 240.dp
 
     /** Below this width the statistics cards stack, so localized labels fit. */
     val statRowMinWidth = 328.dp

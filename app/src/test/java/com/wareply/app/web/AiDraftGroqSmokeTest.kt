@@ -8,6 +8,7 @@ import com.wareply.app.rules.ReplyBuilder
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
+import com.wareply.app.rules.select
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

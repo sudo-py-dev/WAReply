@@ -4,10 +4,18 @@ Instructions for coding agents. Read DEVELOPMENT.md for the layout and build set
 
 ## Tests
 
-- Test behaviour through pure functions: `rules/`, `stats/`, `update/`, `web/` and pure helpers in `ui/` such as `HomeStatus.kt` and `TabSwipe.kt`. When UI logic needs a test, move the decision into a small pure function first and test that.
+- Test behaviour through pure functions: `rules/`, `stats/`, `update/`, `web/` and pure helpers in `ui/` such as `home/HomeStatus.kt` and `TabSwipe.kt`. When UI logic needs a test, move the decision into a small pure function first and test that.
 - Do not write tests that read a source file and assert it contains, or lacks, some text. They pin the implementation, break on every refactor and prove nothing about behaviour. The only text checks allowed are guards that protect something outside the code itself: the manifest and permissions, release build settings, translations, docs that must match the code, right-to-left start/end layout, and merge markers.
 - Never add a test whose only job is to show that deleted code stays deleted.
 - Storage tests use `FakePreferences` with the constructors that take `SharedPreferences` (`RuleStore`, `HistoryStore`).
+
+## Structure
+
+- One job for each file, under 200 lines when possible and never over 300.
+- A screen goes in the `ui/` folder of its feature. A part used by two features goes in `ui/components`, which never imports a feature folder.
+- Sizes, colors and shapes come from `ui/theme`, not from numbers in a screen.
+- `rules/` never imports `web/`, `service/` or `ui/`.
+- Classes named in the manifest, such as `service/ReplyListener`, keep their name and package: a move would drop the notification access users gave.
 
 ## Changes
 

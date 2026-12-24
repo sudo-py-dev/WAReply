@@ -96,20 +96,8 @@ object RuleEngine {
 
     /**
      * The rule that answers this message right now: an active follow-up first, otherwise the first
-     * top-level rule in the user's order.
+     * top-level rule in the user's order. When none does, the second value is the furthest check a rule reached.
      */
-    fun select(
-        rules: List<Rule>,
-        chat: Conversation,
-        body: String,
-        now: LocalDateTime,
-        nowMillis: Long,
-        history: ReplyHistory,
-        phone: Set<PhoneState> = emptySet(),
-        random: Random = Random.Default,
-    ): Rule? = decide(rules, chat, body, now, nowMillis, history, phone, random).first
-
-    /** Selects a rule and, when nothing matches, keeps the furthest check reached in one pass. */
     internal fun decide(
         rules: List<Rule>,
         chat: Conversation,
@@ -163,7 +151,7 @@ object RuleEngine {
         else -> Verdict.MATCH
     }
 
-    /** Every rule [select] would consider, in its order, with its verdict. Used to explain a missing reply. */
+    /** Every rule [decide] would consider, in its order, with its verdict. Used to explain a missing reply. */
     fun explain(
         rules: List<Rule>,
         chat: Conversation,

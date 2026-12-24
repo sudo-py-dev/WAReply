@@ -27,8 +27,6 @@ internal class OnlineAnswers(private val aiPrefs: AiPrefs, private val agent: Di
     private val network = SafeWorker()
     private val sheets = SheetCache(SystemClock::elapsedRealtime, WebClient::download)
 
-    private fun sheetRows(url: String): List<SheetReply.Row> = sheets.rows(url)
-
     /**
      * Asks the online source of [rule] and gives the result to [deliver] on another thread. [ownTexts] stand in when it
      * fails. False when the rule has no online source ready, and then nothing is asked. [live] says whether the reply is still wanted.
@@ -75,7 +73,7 @@ internal class OnlineAnswers(private val aiPrefs: AiPrefs, private val agent: Di
             network.run(failed, {
                 if (!live()) return@run written
                 // No rows means the sheet could not be read. A sheet without a matching row is a normal "no answer".
-                val rows = sheetRows(sheetUrl)
+                val rows = sheets.rows(sheetUrl)
                 if (rows.isEmpty()) return@run failed
                 // A sheet that could not be read answers from its older rows, and the log says so.
                 val stale = sheets.failing(sheetUrl)

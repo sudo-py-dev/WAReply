@@ -37,6 +37,7 @@ import com.wareply.app.R
 import com.wareply.app.ui.components.ChatDialog
 import com.wareply.app.ui.components.ltr
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.ReleaseNote
 import com.wareply.app.update.UpdatePrefs
 import com.wareply.app.update.Updates
@@ -95,7 +96,7 @@ private fun WhatsNew(notes: List<ReleaseNote>) {
         )
         Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(rememberScrollState()).padding(Space.m),
+                Modifier.fillMaxWidth().heightIn(max = UiSize.notesMaxHeight).verticalScroll(rememberScrollState()).padding(Space.m),
                 verticalArrangement = Arrangement.spacedBy(Space.s),
             ) {
                 notes.forEachIndexed { index, note ->
