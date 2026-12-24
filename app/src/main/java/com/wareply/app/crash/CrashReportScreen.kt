@@ -45,11 +45,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.core.net.toUri
 import com.wareply.app.R
-import com.wareply.app.ui.CardSurface
-import com.wareply.app.ui.EmptyNote
-import com.wareply.app.ui.Hint
-import com.wareply.app.ui.SectionCard
-import com.wareply.app.ui.SubPage
+import com.wareply.app.ui.components.CardSurface
+import com.wareply.app.ui.components.EmptyNote
+import com.wareply.app.ui.components.Hint
+import com.wareply.app.ui.components.SectionCard
+import com.wareply.app.ui.components.SubPage
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates

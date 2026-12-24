@@ -3,6 +3,8 @@ package com.wareply.app.ui
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.TriggerKind
+import com.wareply.app.ui.editor.ReplyKind
+import com.wareply.app.ui.editor.withKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

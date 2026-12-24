@@ -15,7 +15,6 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleProblem
 import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.TriggerKind
-import com.wareply.app.rules.boundedRuleJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

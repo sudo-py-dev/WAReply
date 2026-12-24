@@ -1,6 +1,6 @@
 package com.wareply.app.rules
 
-import com.wareply.app.ui.ListOverridesSenders
+import com.wareply.app.ui.editor.ListOverridesSenders
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
