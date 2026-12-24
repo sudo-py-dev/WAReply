@@ -60,11 +60,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
+import com.wareply.app.rules.Rule
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.AiModels
+import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.AiProvider
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.SafeWorker
@@ -83,14 +85,15 @@ private sealed interface ModelLookup {
 
 @Composable
 fun AiSettingsScreen(vm: AppViewModel) {
-    val prefs = AppPrefs(LocalContext.current)
+    val prefs = AiPrefs(LocalContext.current)
+    val replyPrefs = ReplyPrefs(LocalContext.current)
     var key by remember { mutableStateOf(prefs.aiKey) }
     val keyState = rememberTextFieldState(key)
     var model by remember { mutableStateOf(prefs.aiModel) }
     var endpoint by remember { mutableStateOf(prefs.aiEndpoint) }
     var provider by remember { mutableStateOf(AiProvider.detect(prefs.aiEndpoint)) }
     var showKey by remember { mutableStateOf(false) }
-    var logUrl by remember { mutableStateOf(prefs.logUrl) }
+    var logUrl by remember { mutableStateOf(replyPrefs.logUrl) }
     var hasSavedEdit by remember { mutableStateOf(false) }
     var keySaved by remember { mutableStateOf(true) }
     val badEndpoint = provider == AiProvider.CUSTOM && !WebReply.validUrl(endpoint)
@@ -231,7 +234,7 @@ fun AiSettingsScreen(vm: AppViewModel) {
             ChatTextField(
                 value = endpoint,
                 onValueChange = {
-                    if (it.length <= WebReply.MAX_URL) {
+                    if (it.length <= Rule.MAX_URL) {
                         endpoint = it
                         test = ConnectionTest.Idle
                         if (WebReply.validUrl(it)) {
@@ -268,11 +271,11 @@ fun AiSettingsScreen(vm: AppViewModel) {
         ChatTextField(
             value = logUrl,
             onValueChange = { text ->
-                if (text.length <= WebReply.MAX_URL) {
+                if (text.length <= Rule.MAX_URL) {
                     logUrl = text
                     // Save only a usable address, or clear it, so a half-typed one is never used.
                     if (text.isBlank() || WebReply.validUrl(text)) {
-                        prefs.logUrl = text
+                        replyPrefs.logUrl = text
                         hasSavedEdit = true
                     }
                 }

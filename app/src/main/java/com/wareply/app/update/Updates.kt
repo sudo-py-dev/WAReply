@@ -14,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
-import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import kotlinx.coroutines.CancellationException
 import java.io.File
@@ -56,7 +55,7 @@ internal object Updates {
     }
 
     /** Called only while the activity is resumed. No background installer launches. */
-    suspend fun onForeground(context: Context, prefs: AppPrefs, lifecycle: Lifecycle) {
+    suspend fun onForeground(context: Context, prefs: UpdatePrefs, lifecycle: Lifecycle) {
         if (!canInstall) return
         if (returningFromInstallSettings) {
             returningFromInstallSettings = false
@@ -85,7 +84,7 @@ internal object Updates {
     }
 
     /** Asks GitHub for a newer version. Returns false when the check failed. */
-    suspend fun check(prefs: AppPrefs): Boolean {
+    suspend fun check(prefs: UpdatePrefs): Boolean {
         val version = installed
         if (!enabled || version == null || busy) return false
         val previous = status
@@ -117,7 +116,7 @@ internal object Updates {
     }
 
     /** A manual tap downloads if needed, then opens Android's confirmation when still in front. */
-    suspend fun downloadAndInstall(context: Context, lifecycle: Lifecycle, prefs: AppPrefs) {
+    suspend fun downloadAndInstall(context: Context, lifecycle: Lifecycle, prefs: UpdatePrefs) {
         if (!canInstall || busy) return
         if (apk?.isFile != true) download(context)
         if (status == Status.READY || status == Status.INSTALL_FAILED) {

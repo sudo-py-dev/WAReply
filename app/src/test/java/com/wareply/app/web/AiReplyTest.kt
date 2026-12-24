@@ -48,11 +48,11 @@ class AiReplyTest {
 
     @Test fun `request cuts long instructions and messages`() {
         val root = Json.parseToJsonElement(
-            AiReply.requestBody("m", "p".repeat(AiReply.MAX_PROMPT + 50), "x".repeat(Rule.MAX_MESSAGE + 50)),
+            AiReply.requestBody("m", "p".repeat(Rule.MAX_AI_PROMPT + 50), "x".repeat(Rule.MAX_MESSAGE + 50)),
         ).jsonObject
         val messages = root["messages"]!!.jsonArray.map { it.jsonObject["content"]!!.jsonPrimitive.content }
-        assertTrue(messages[0].endsWith("p".repeat(AiReply.MAX_PROMPT)))
-        assertFalse(messages[0].endsWith("p".repeat(AiReply.MAX_PROMPT + 1)))
+        assertTrue(messages[0].endsWith("p".repeat(Rule.MAX_AI_PROMPT)))
+        assertFalse(messages[0].endsWith("p".repeat(Rule.MAX_AI_PROMPT + 1)))
         assertEquals(Rule.MAX_MESSAGE, messages[1].length)
     }
 

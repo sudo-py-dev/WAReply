@@ -173,6 +173,9 @@ data class Rule(
         const val MIN_CHANCE = 1
         const val MAX_CHANCE = 100
         const val MAX_LABEL = 30
+        const val MAX_URL = 512
+        const val MAX_WEB_HEADERS = 1024
+        const val MAX_AI_PROMPT = 500
 
         /** The chat apps a rule can be limited to: WhatsApp, WhatsApp Business, and their clones. */
         val APP_KINDS = setOf("WHATSAPP", "BUSINESS", "CLONE")

@@ -18,16 +18,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.LoopLimits
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Space
 import kotlin.math.roundToInt
 
 @Composable
 internal fun LoopLimitsOptions() {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     var limits by remember { mutableStateOf(prefs.loopLimits) }
     fun change(next: LoopLimits) {
         prefs.loopLimits = next

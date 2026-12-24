@@ -13,7 +13,6 @@ import android.os.Handler
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 
 /** The notification receiver and timer compete for the same entry. Only the first claim wins. */
@@ -93,7 +92,7 @@ object PendingReplies {
             return
         }
         StayAwake.forAtLeast(app, delayMillis)
-        if (AppPrefs(app).pendingNotifications) {
+        if (ReplyPrefs(app).pendingNotifications) {
             show(app, id, chatLabel, preview, delayMillis)
             // A cancel or clear that ran before the notification was published could not remove it.
             if (entries.peek(id) == null) dismiss(app, id)

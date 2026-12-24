@@ -45,7 +45,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
 import com.wareply.app.check.Checkup
@@ -63,6 +62,7 @@ import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.Verdict
 import com.wareply.app.service.PendingReplies
 import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.BubbleShape
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
@@ -231,7 +231,7 @@ fun CheckupScreen(state: UiState, phone: PhoneStatus, vm: AppViewModel, openAcce
     var round by rememberSaveable { mutableIntStateOf(0) }
     var recent by remember { mutableStateOf(emptyList<LogEntry>()) }
     val connected by ReplyListener.connection.collectAsStateWithLifecycle()
-    val prefs = remember(context) { AppPrefs(context) }
+    val prefs = remember(context) { ReplyPrefs(context) }
     LaunchedEffect(round, phone, connected) { recent = withContext(Dispatchers.IO) { ReplyLogStore(context.applicationContext).readForCheckup() } }
     val rules = state.settings.rules
     val findings = remember(round, recent, phone, connected, state.settings) {
@@ -376,7 +376,7 @@ private fun MessageTester(state: UiState) {
             },
             style = MaterialTheme.typography.titleMedium,
         )
-        val appPrefs = remember { AppPrefs(context.applicationContext) }
+        val appPrefs = remember { ReplyPrefs(context.applicationContext) }
         AppFilters.check(appPrefs.neverReply, appPrefs.optOutWord, appPrefs.optInWord, message)?.let { filter ->
             Hint(
                 stringResource(

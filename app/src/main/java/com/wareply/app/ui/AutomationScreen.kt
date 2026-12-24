@@ -41,9 +41,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.automation.Automation
+import com.wareply.app.automation.AutomationPrefs
 import com.wareply.app.automation.EventTarget
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
@@ -51,7 +51,7 @@ import com.wareply.app.ui.theme.UiSize
 @Composable
 fun AutomationScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { AutomationPrefs(context.applicationContext) }
     var on by remember { mutableStateOf(prefs.automationOn) }
     SubPage(stringResource(R.string.automation_title), vm::back, spacing = Space.m) {
         CardSurface {
@@ -93,7 +93,7 @@ private enum class Guide { TASKER, MACRODROID }
 @Composable
 fun AutomationControlScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { AutomationPrefs(context.applicationContext) }
     var token by remember { mutableStateOf(prefs.automationToken) }
     var replacing by rememberSaveable { mutableStateOf(false) }
     var guide by rememberSaveable { mutableStateOf(Guide.TASKER) }
@@ -149,7 +149,7 @@ fun AutomationControlScreen(vm: AppViewModel) {
 @Composable
 fun AutomationEventsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { AutomationPrefs(context.applicationContext) }
     var events by remember { mutableStateOf(prefs.automationEvents) }
     var guide by rememberSaveable { mutableStateOf(Guide.TASKER) }
     SubPage(stringResource(R.string.automation_events_page), vm::back, spacing = Space.m) {

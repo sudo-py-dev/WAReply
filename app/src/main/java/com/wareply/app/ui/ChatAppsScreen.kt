@@ -37,9 +37,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.core.graphics.drawable.toBitmap
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.service.ChatPackages
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +75,7 @@ private fun PackageManager.installedChatApps(): List<InstalledChatApp> {
 @Composable
 fun ChatAppsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     val installed by produceState(emptyList<InstalledChatApp>(), context.packageManager) {
         value = withContext(Dispatchers.IO) { context.packageManager.installedChatApps() }
     }

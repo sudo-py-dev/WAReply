@@ -47,13 +47,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.Dialogflow
 import com.wareply.app.web.DialogflowClient
 import com.wareply.app.web.DialogflowConfig
+import com.wareply.app.web.DialogflowPrefs
 import com.wareply.app.web.HttpCore
 import com.wareply.app.web.SafeWorker
 
@@ -66,7 +66,7 @@ private sealed interface FileState {
 @Composable
 fun DialogflowSettingsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = AppPrefs(context)
+    val prefs = DialogflowPrefs(context)
     var account by remember { mutableStateOf(prefs.dialogflowAccount) }
     var language by remember { mutableStateOf(prefs.dialogflowLanguage) }
     var fileState by remember { mutableStateOf<FileState>(FileState.Idle) }

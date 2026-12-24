@@ -19,9 +19,9 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.os.BundleCompat
-import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
 import com.wareply.app.automation.Automation
+import com.wareply.app.automation.AutomationPrefs
 import com.wareply.app.rules.ChatIdShape
 import com.wareply.app.rules.Conversation
 import com.wareply.app.rules.HistoryStore
@@ -40,8 +40,10 @@ import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleEngine
 import com.wareply.app.rules.RuleStore
 import com.wareply.app.stats.StatsStore
+import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.AiReply
 import com.wareply.app.web.DialogflowClient
+import com.wareply.app.web.DialogflowPrefs
 import com.wareply.app.web.SafeWorker
 import com.wareply.app.web.SheetCache
 import com.wareply.app.web.SheetReply
@@ -62,7 +64,10 @@ class ReplyListener : NotificationListenerService() {
     }
     private val stats by lazy { StatsStore(applicationContext) }
     private val log by lazy { ReplyLogStore(applicationContext) }
-    private val prefs by lazy { AppPrefs(applicationContext) }
+    private val prefs by lazy { ReplyPrefs(applicationContext) }
+    private val aiPrefs by lazy { AiPrefs(applicationContext) }
+    private val agent by lazy { DialogflowPrefs(applicationContext) }
+    private val automation by lazy { AutomationPrefs(applicationContext) }
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
     private val network = SafeWorker()
@@ -305,19 +310,19 @@ class ReplyListener : NotificationListenerService() {
             }, deliver)
             return
         }
-        val dialogflow = if (rule.dialogflow) prefs.dialogflowConfig() else null
+        val dialogflow = if (rule.dialogflow) agent.dialogflowConfig() else null
         if (dialogflow != null) {
             network.run(failed, {
-                DialogflowClient.ask(dialogflow, chat.key, body) { live() && dialogflow.matches(prefs.dialogflowConfig()) }
+                DialogflowClient.ask(dialogflow, chat.key, body) { live() && dialogflow.matches(agent.dialogflowConfig()) }
                     ?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
             return
         }
-        val ai = if (rule.aiPrompt.isNotBlank()) prefs.aiConfig() else null
+        val ai = if (rule.aiPrompt.isNotBlank()) aiPrefs.aiConfig() else null
         if (ai != null && AiReply.ready(ai.key, ai.endpoint, ai.model, rule.aiPrompt)) {
             val request = AiReply.requestBody(ai.model, rule.aiPrompt, body, ai.endpoint)
             network.run(failed, {
-                WebClient.ask(ai.endpoint, ai.key, request) { live() && prefs.aiConfig() == ai }
+                WebClient.ask(ai.endpoint, ai.key, request) { live() && aiPrefs.aiConfig() == ai }
                     ?.let { Answer(listOf(it)) } ?: failed
             }, deliver)
         } else if (SheetReply.validUrl(rule.sheetUrl)) {
@@ -444,7 +449,7 @@ class ReplyListener : NotificationListenerService() {
 
     /** Tells the app the user chose, if any, that a reply went out. Never carries names or text. */
     private fun announce(chat: Conversation, rule: Rule) {
-        val spec = Automation.replied(prefs.automationEvents, ruleLabel(rule), chat.group, System.currentTimeMillis()) ?: return
+        val spec = Automation.replied(automation.automationEvents, ruleLabel(rule), chat.group, System.currentTimeMillis()) ?: return
         try {
             val intent = Intent(spec.action).setPackage(spec.packageName)
             intent.putExtra(Automation.EXTRA_RULE, spec.rule)

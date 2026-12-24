@@ -20,10 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.NeverReply
 import com.wareply.app.rules.OptOuts
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Space
 import kotlinx.coroutines.launch
 
@@ -41,7 +41,7 @@ fun ReplySafeguardsScreen(vm: AppViewModel) {
 @Composable
 private fun NeverReplyOptions(snackbar: SnackbarHostState) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     var entries by remember { mutableStateOf(prefs.neverReply) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -95,7 +95,7 @@ private fun NeverReplyOptions(snackbar: SnackbarHostState) {
 @Composable
 private fun OptOutOptions(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     var stop by remember { mutableStateOf(prefs.optOutWord) }
     var resume by remember { mutableStateOf(prefs.optInWord) }
     Hint(stringResource(R.string.opt_out_info))

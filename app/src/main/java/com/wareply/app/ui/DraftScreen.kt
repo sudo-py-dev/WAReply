@@ -136,7 +136,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 import com.wareply.app.rules.MatchType
 import com.wareply.app.rules.ReplyMode
@@ -148,6 +147,7 @@ import com.wareply.app.ui.theme.BubbleShape
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.web.AiDraft
+import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.AiProvider
 import java.util.Locale
 import kotlin.math.PI
@@ -157,7 +157,7 @@ import kotlin.math.sin
 @Composable
 fun DraftScreen(state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember(context) { AppPrefs(context) }
+    val prefs = remember(context) { AiPrefs(context) }
     val title = stringResource(R.string.draft_title)
     // Read on every visit: the setup steps send the user to the AI page and back.
     val endpoint = prefs.aiEndpoint

@@ -349,7 +349,7 @@ private fun OnlineSourceFields(rule: Rule, source: WebReply.Source, change: ((Ru
 
         WebReply.Source.AI -> ChatTextField(
             value = rule.aiPrompt,
-            onValueChange = { text -> if (text.length <= AiReply.MAX_PROMPT) change { it.copy(aiPrompt = text) } },
+            onValueChange = { text -> if (text.length <= Rule.MAX_AI_PROMPT) change { it.copy(aiPrompt = text) } },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.ai_reply_label)) },
             trailingIcon = { InfoButton { info = InfoTopic.AI_PROMPT } },
@@ -373,7 +373,7 @@ private fun SheetSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit, onIn
     val badSheet = !missingSheet && !SheetReply.validUrl(rule.sheetUrl)
     ChatTextField(
         value = rule.sheetUrl,
-        onValueChange = { text -> if (text.length <= WebReply.MAX_URL) change { it.copy(sheetUrl = text) } },
+        onValueChange = { text -> if (text.length <= Rule.MAX_URL) change { it.copy(sheetUrl = text) } },
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.sheet_reply_label)) },
         leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
@@ -428,7 +428,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
     ChatTextField(
         value = rule.webUrl,
         onValueChange = { text ->
-            if (text.length <= WebReply.MAX_URL) {
+            if (text.length <= Rule.MAX_URL) {
                 change { it.copy(webUrl = text) }
             }
         },
@@ -445,7 +445,7 @@ private fun WebSourceFields(rule: Rule, change: ((Rule) -> Rule) -> Unit) {
         ChatTextField(
             value = rule.webHeaders,
             onValueChange = { text ->
-                if (text.length <= WebReply.MAX_HEADERS_TEXT) {
+                if (text.length <= Rule.MAX_WEB_HEADERS) {
                     change { it.copy(webHeaders = text) }
                 }
             },

@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Space
 
 private fun formatDay(context: Context, at: Long): String =
@@ -38,7 +38,7 @@ private fun formatDay(context: Context, at: Long): String =
 @Composable
 fun OptedOutScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     var chats by remember { mutableStateOf(prefs.optedOut().entries()) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     SubPage(stringResource(R.string.opted_out_title), vm::back, spacing = Space.m) {

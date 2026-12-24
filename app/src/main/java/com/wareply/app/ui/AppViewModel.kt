@@ -6,7 +6,6 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.wareply.app.AppPrefs
 import com.wareply.app.rules.Backup
 import com.wareply.app.rules.Rule
 import com.wareply.app.rules.RuleDefaults
@@ -17,9 +16,11 @@ import com.wareply.app.rules.RuleStore
 import com.wareply.app.rules.RuleTree
 import com.wareply.app.rules.RuleWizard
 import com.wareply.app.rules.WizardGoal
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.stats.Stats
 import com.wareply.app.stats.StatsStore
 import com.wareply.app.web.AiDraft
+import com.wareply.app.web.AiPrefs
 import com.wareply.app.web.SheetReply
 import com.wareply.app.web.WebClient
 import kotlinx.coroutines.CoroutineDispatcher
@@ -372,7 +373,7 @@ class AppViewModel @JvmOverloads constructor(
         if (state.value.settings.rules.size >= Rule.MAX_RULES) return
         state.update {
             val rule = Rule(id = UUID.randomUUID().toString())
-            val draft = Draft(RuleDefaults.apply(rule, AppPrefs(getApplication<Application>()).ruleDefaults), null)
+            val draft = Draft(RuleDefaults.apply(rule, ReplyPrefs(getApplication<Application>()).ruleDefaults), null)
             // From the wizard's "blank rule" link the wizard closes, so leaving the editor returns to the list.
             it.copy(stack = listOf(draft), screens = it.screens.filterNot { page -> page == Page.WIZARD }, notice = null)
         }
@@ -531,7 +532,7 @@ class AppViewModel @JvmOverloads constructor(
         val current = state.value
         val (description, style, history) = current.draftRequest
         if (current.draftCall == DraftCall.Running || current.pendingDraft != null || description.isBlank()) return
-        val prefs = AppPrefs(getApplication<Application>())
+        val prefs = AiPrefs(getApplication<Application>())
         val key = prefs.aiKey
         val endpoint = prefs.aiEndpoint
         val model = prefs.aiModel

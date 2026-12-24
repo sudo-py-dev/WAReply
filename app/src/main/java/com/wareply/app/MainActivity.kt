@@ -101,6 +101,7 @@ import com.wareply.app.ui.rememberTabPager
 import com.wareply.app.ui.shownTab
 import com.wareply.app.ui.theme.AppTheme
 import com.wareply.app.ui.theme.Space
+import com.wareply.app.update.UpdatePrefs
 import com.wareply.app.update.Updates
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -327,7 +328,7 @@ class MainActivity : ComponentActivity() {
         // Each time WAReply comes to the front, not only when it starts; the schedule limits it to once an hour.
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(lifecycle) {
-            val prefs = AppPrefs(applicationContext)
+            val prefs = UpdatePrefs(applicationContext)
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { Updates.onForeground(this@MainActivity, prefs, lifecycle) }
         }
         LaunchedEffect(lifecycle, vm) {

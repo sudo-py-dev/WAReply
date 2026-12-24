@@ -187,13 +187,13 @@ class RuleStore internal constructor(
 
         /** The web headers of [rules] by rule id, as they are sealed. Rules without headers are left out. */
         internal fun headersOf(rules: List<Rule>): Map<String, String> =
-            rules.associate { it.id to text(it.webHeaders, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true) }
+            rules.associate { it.id to text(it.webHeaders, Rule.MAX_WEB_HEADERS, keepBreaks = true) }
                 .filterValues { it.isNotBlank() }
 
         /** [rules] with their opened headers back. A rule whose own text still holds headers (an older version's) keeps them. */
         internal fun withHeaders(rules: List<Rule>, headers: Map<String, String>): List<Rule> =
             rules.map { rule ->
-                headers[rule.id]?.let { rule.copy(webHeaders = text(it, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true)) } ?: rule
+                headers[rule.id]?.let { rule.copy(webHeaders = text(it, Rule.MAX_WEB_HEADERS, keepBreaks = true)) } ?: rule
             }
 
         private fun decodeHeaders(opened: String): Map<String, String>? =
@@ -269,10 +269,10 @@ class RuleStore internal constructor(
                 delayMax = rule.delayMax.coerceIn(rule.delayMin.coerceIn(0, Rule.MAX_DELAY), Rule.MAX_DELAY),
                 pauseMinutes = rule.pauseMinutes.coerceIn(0, Rule.MAX_PAUSE),
                 followUpMinutes = rule.followUpMinutes.coerceIn(1, Rule.MAX_PAUSE),
-                webUrl = text(rule.webUrl.trim(), com.wareply.app.web.WebReply.MAX_URL),
-                webHeaders = text(rule.webHeaders, com.wareply.app.web.WebReply.MAX_HEADERS_TEXT, keepBreaks = true),
-                sheetUrl = text(rule.sheetUrl.trim(), com.wareply.app.web.WebReply.MAX_URL),
-                aiPrompt = text(rule.aiPrompt.trim(), com.wareply.app.web.AiReply.MAX_PROMPT, keepBreaks = true),
+                webUrl = text(rule.webUrl.trim(), Rule.MAX_URL),
+                webHeaders = text(rule.webHeaders, Rule.MAX_WEB_HEADERS, keepBreaks = true),
+                sheetUrl = text(rule.sheetUrl.trim(), Rule.MAX_URL),
+                aiPrompt = text(rule.aiPrompt.trim(), Rule.MAX_AI_PROMPT, keepBreaks = true),
                 parentId = rule.parentId?.takeIf { it != rule.id },
                 schedule = rule.schedule?.let(::window),
                 moreTimes = rule.moreTimes.take(Rule.MAX_TIMES - 1).map(::window),

@@ -16,7 +16,6 @@ import kotlinx.serialization.json.put
 object AiReply {
     const val DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions"
     const val DEFAULT_MODEL = "gpt-6-luna"
-    const val MAX_PROMPT = 500
     const val MAX_KEY = 256
     const val MAX_MODEL = 64
     const val MAX_TOKENS = 800
@@ -36,7 +35,7 @@ object AiReply {
             key.trim().let { it.isNotEmpty() && it.all { char -> char in '!'..'~' } }
 
     fun requestBody(model: String, prompt: String, message: String, endpoint: String = DEFAULT_ENDPOINT): String {
-        val system = GUARD + prompt.trim().take(MAX_PROMPT)
+        val system = GUARD + prompt.trim().take(Rule.MAX_AI_PROMPT)
         val text = message.take(Rule.MAX_MESSAGE)
         val body = if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
             buildJsonObject {

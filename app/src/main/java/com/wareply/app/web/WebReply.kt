@@ -16,7 +16,6 @@ import java.net.URI
 import java.net.URISyntaxException
 
 object WebReply {
-    const val MAX_URL = 512
     const val MAX_RESPONSE_BYTES = 16 * 1024
 
     internal fun cleanReply(text: String): String? {
@@ -27,7 +26,7 @@ object WebReply {
     /** Only https addresses with a host and no embedded password are accepted. */
     fun validUrl(value: String): Boolean {
         val text = value.trim()
-        if (text.isEmpty() || text.length > MAX_URL || text.any { it.isWhitespace() || it.isISOControl() }) return false
+        if (text.isEmpty() || text.length > Rule.MAX_URL || text.any { it.isWhitespace() || it.isISOControl() }) return false
         return try {
             val uri = URI(text)
             uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() &&
@@ -64,7 +63,6 @@ object WebReply {
             put("time", timeMillis)
         }.toString()
 
-    const val MAX_HEADERS_TEXT = 1024
     private const val MAX_HEADERS = 10
     private const val MAX_HEADER_VALUE = 512
     private val HEADER_NAME = Regex("[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}")
@@ -77,7 +75,7 @@ object WebReply {
      * server. Null when any line is malformed, so a typo never sends half the headers.
      */
     fun headers(text: String): List<Pair<String, String>>? {
-        if (text.length > MAX_HEADERS_TEXT) return null
+        if (text.length > Rule.MAX_WEB_HEADERS) return null
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.size > MAX_HEADERS) return null
         return lines.map { line ->

@@ -106,10 +106,12 @@ import com.wareply.app.battery.BrandGuide
 import com.wareply.app.debug.DeveloperSection
 import com.wareply.app.service.ChatPackages
 import com.wareply.app.service.PendingReplies
+import com.wareply.app.service.ReplyPrefs
 import com.wareply.app.ui.theme.Accent
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.ReleaseNote
+import com.wareply.app.update.UpdatePrefs
 import com.wareply.app.update.Updates
 import kotlinx.coroutines.launch
 
@@ -262,7 +264,7 @@ fun Chevron() {
 @Composable
 private fun PendingNotificationsRow() {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     fun granted() = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     var on by remember { mutableStateOf(prefs.pendingNotifications) }
@@ -394,7 +396,7 @@ private fun PhoneSetupRows(
 @Composable
 private fun ReplyRows(status: PhoneStatus, vm: AppViewModel) {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     RowGroup(
         buildList<@Composable () -> Unit> {
             add { PendingNotificationsRow() }
@@ -583,7 +585,7 @@ private val ThemeMode.icon: ImageVector
 @Composable
 private fun UpdateRows() {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { UpdatePrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var autoCheck by remember { mutableStateOf(prefs.autoUpdate) }
     var autoDownload by remember { mutableStateOf(prefs.autoDownloadUpdates) }
@@ -661,7 +663,7 @@ fun UpdateDialog() {
     if (!Updates.promptVisible) return
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { UpdatePrefs(context.applicationContext) }
     val scope = rememberCoroutineScope()
     val ready = Updates.status == Updates.Status.READY || Updates.status == Updates.Status.INSTALL_FAILED
     ChatDialog(

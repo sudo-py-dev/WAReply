@@ -55,7 +55,7 @@ class WebReplyTest {
         assertFalse(WebReply.validUrl("https://exa mple.com"))
         assertFalse(WebReply.validUrl("example.com"))
         assertFalse(WebReply.validUrl("https://example.com/\u0000"))
-        assertFalse(WebReply.validUrl("https://example.com/" + "a".repeat(WebReply.MAX_URL)))
+        assertFalse(WebReply.validUrl("https://example.com/" + "a".repeat(Rule.MAX_URL)))
     }
 
     @Test fun `answers in the message-object form are read too`() {
