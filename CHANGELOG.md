@@ -4,6 +4,13 @@ All notable changes to WAReply. Versions follow [SemVer](https://semver.org).
 
 ## Unreleased
 
+## 0.1.4-beta.2
+
+### Changed
+
+- Battery Setup uses the same card style as the rest of the app.
+- The app's code was reorganized. Rules, opt-outs, settings and replies are meant to work exactly as before; please report anything that does not.
+
 ## 0.1.4-beta.1
 
 ### Changed
