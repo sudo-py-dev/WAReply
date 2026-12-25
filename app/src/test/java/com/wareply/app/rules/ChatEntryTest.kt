@@ -34,14 +34,14 @@ class ChatEntryTest {
         assertNull(ChatEntry.number("Dana"))
         assertEquals("+972501234567", ChatEntry.number("+972501234567"))
         assertEquals(listOf("Dana | not a number"), ChatEntry.parts("Dana | not a number"))
-        assertTrue(RuleEngine.listed(listOf("Dana"), direct("Dana")))
-        assertTrue(RuleEngine.listed(listOf("+972501234567"), direct("Someone", "+972501234567")))
+        assertTrue(ChatMatcher.listed(listOf("Dana"), direct("Dana")))
+        assertTrue(ChatMatcher.listed(listOf("+972501234567"), direct("Someone", "+972501234567")))
     }
 
     @Test fun `a combined entry matches by the name or by the number`() {
         val entries = listOf("Dana | +972501234567")
-        assertTrue(RuleEngine.listed(entries, direct("Dana")))
-        assertTrue(RuleEngine.listed(entries, direct("+972 50-123-4567", "+972501234567")))
-        assertFalse(RuleEngine.listed(entries, direct("Noa", "+972509999999")))
+        assertTrue(ChatMatcher.listed(entries, direct("Dana")))
+        assertTrue(ChatMatcher.listed(entries, direct("+972 50-123-4567", "+972501234567")))
+        assertFalse(ChatMatcher.listed(entries, direct("Noa", "+972509999999")))
     }
 }

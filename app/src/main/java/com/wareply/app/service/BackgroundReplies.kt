@@ -6,16 +6,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
-import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -52,7 +49,7 @@ class BackgroundReplies : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!ReplyListener.accessGranted(this) || !alertsAvailable(this)) {
+        if (!ListenerConnection.accessGranted(this) || !alertsAvailable(this)) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -77,12 +74,12 @@ class BackgroundReplies : Service() {
             }
             ContextCompat.registerReceiver(this, notificationSettings, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
             scope.launch {
-                ReplyListener.connection.collectLatest { connected ->
+                ListenerConnection.connection.collectLatest { connected ->
                     if (!connected) {
                         checkStillAllowed()
                         // Let Android recover a transient disconnect first. A connection cancels the retry.
                         delay(1_500)
-                        ReplyListener.requestConnection(this@BackgroundReplies)
+                        ListenerConnection.requestConnection(this@BackgroundReplies)
                     }
                 }
             }
@@ -97,7 +94,7 @@ class BackgroundReplies : Service() {
         eligibilityCheck?.cancel()
         eligibilityCheck = scope.launch {
             val enabled = withContext(Dispatchers.IO) { store.read().enabled }
-            if (!keepRepliesInForeground(enabled, ReplyListener.accessGranted(this@BackgroundReplies), alertsAvailable(this@BackgroundReplies))) {
+            if (!keepRepliesInForeground(enabled, ListenerConnection.accessGranted(this@BackgroundReplies), alertsAvailable(this@BackgroundReplies))) {
                 stopSelf()
             }
         }
@@ -135,10 +132,7 @@ class BackgroundReplies : Service() {
         private const val CHANNEL = "background_replies"
         private const val NOTIFICATION_ID = 42
 
-        fun alertsAvailable(context: Context): Boolean {
-            val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-            return manager.areNotificationsEnabled() && manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
-        }
+        fun alertsAvailable(context: Context): Boolean = channelAvailable(context, CHANNEL)
 
         /** Only a visible activity starts a new foreground service. Android handles sticky restarts. */
         fun startFromActivity(context: Context) {
@@ -149,23 +143,7 @@ class BackgroundReplies : Service() {
             }
         }
 
-        fun openAlertSettings(context: Context) {
-            val manager = context.getSystemService(NotificationManager::class.java)
-            val channelBlocked = manager?.areNotificationsEnabled() == true &&
-                manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
-            val intent = Intent(if (channelBlocked) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            if (channelBlocked) intent.putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                try {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.fromParts("package", context.packageName, null)))
-                } catch (_: ActivityNotFoundException) {
-                    // Some Android variants hide app settings.
-                }
-            }
-        }
+        fun openAlertSettings(context: Context) = openChannelSettings(context, CHANNEL)
     }
 }
 
@@ -173,7 +151,7 @@ class BackgroundReplies : Service() {
 class ReplyListenerRecovery : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            ReplyListener.requestConnection(context)
+            ListenerConnection.requestConnection(context)
         }
     }
 }

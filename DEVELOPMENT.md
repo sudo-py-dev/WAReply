@@ -16,11 +16,25 @@ untracked `keystore.password` file and `release.keystore` exist; never commit ei
 Push a tag `v<versionName>` to run the release workflow, which publishes
 `WAReply-<version>.apk` with its `.sha256` file, the names the updater looks for.
 
-The code lives in five packages: `rules` (model, matching engine, storage and backup
-files; no UI), `stats` (daily and per-rule counts), `service` (the notification listener
-that sends replies), `update` (GitHub release checks; pure version logic in `Releases.kt`)
-and `ui` (Compose screens, theme and the view model). Backup files
-are untrusted input: they are size-limited and cleaned like stored rules. `TranslationsTest` fails when a language is missing a key,
+The code is in `app/src/main/java/com/wareply/app`:
+
+| Folder | What is in it |
+| --- | --- |
+| `rules` | The rule model, matching, times, reply texts, storage and backup files. No screens and no network code. |
+| `service` | The notification listener (`ReplyListener`) and its parts: reading a notification, stop words, online answers, sending, waiting replies and alerts. |
+| `web` | Online replies: web address, AI, Dialogflow and sheets, and the AI that drafts rules. |
+| `stats` | Daily counts and counts for each rule. |
+| `update` | Release checks and downloads from GitHub. Pure version logic is in `Releases.kt`. |
+| `automation` | Broadcasts to and from apps like Tasker. |
+| `secret` | Encrypts keys with the Android Keystore. |
+| `crash`, `check`, `battery` | The crash report, the "Doesn't work?" check and battery steps for each phone brand. |
+| `ui` | The view model, page state and main tabs, with one folder for each area: `home`, `editor`, `wizard`, `draft`, `settings`, `stats` and `help`. |
+| `ui/components`, `ui/theme` | Parts and sizes that every screen shares. They never use a feature folder. |
+
+Settings classes sit beside their feature (`ReplyPrefs`, `AiPrefs`, `DialogflowPrefs`, `UpdatePrefs`, `AutomationPrefs`, and
+`AppPrefs` for the look) and share one preference file. `SavedSettingsTest` guards the saved keys.
+
+Backup files are untrusted input: they are size-limited and cleaned like stored rules. `TranslationsTest` fails when a language is missing a key,
 has an empty string or uses different placeholders than English.
 
 ## Testing with fake messages

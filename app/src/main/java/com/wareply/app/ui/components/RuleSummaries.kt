@@ -1,0 +1,146 @@
+// Short, localized descriptions of a rule, shared by the list and the editor.
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.wareply.app.ui.components
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.wareply.app.R
+import com.wareply.app.rules.ChatScope
+import com.wareply.app.rules.ContactFilter
+import com.wareply.app.rules.PhoneState
+import com.wareply.app.rules.Rule
+import com.wareply.app.rules.RuleTimes
+import com.wareply.app.rules.Schedule
+import com.wareply.app.rules.TextMatcher
+import com.wareply.app.rules.TriggerKind
+import java.time.DayOfWeek
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun locale(): Locale = LocalLocale.current.platformLocale
+
+@Composable
+fun ruleTitle(rule: Rule): String = rule.name.ifBlank {
+    when (rule.kind) {
+        TriggerKind.ANY -> stringResource(R.string.trigger_any)
+        TriggerKind.FIRST_MESSAGE -> stringResource(R.string.trigger_first)
+        TriggerKind.TEXT -> TextMatcher.keywords(rule.trigger).joinToString(", ").ifBlank { rule.trigger }
+    }
+}
+
+@Composable
+fun whoSummary(rule: Rule): String {
+    val base = when (rule.chats) {
+        ChatScope.DIRECT -> when (rule.contacts) {
+            ContactFilter.EVERYONE -> stringResource(R.string.who_individuals)
+            ContactFilter.SAVED -> stringResource(R.string.who_saved)
+            ContactFilter.UNKNOWN -> stringResource(R.string.who_unknown)
+        }
+
+        ChatScope.GROUPS -> stringResource(R.string.who_groups)
+
+        ChatScope.ALL -> stringResource(
+            when (rule.contacts) {
+                ContactFilter.EVERYONE -> R.string.who_both
+                ContactFilter.SAVED -> R.string.who_groups_and_saved
+                ContactFilter.UNKNOWN -> R.string.who_groups_and_unknown
+            },
+        )
+    }
+    val parts = mutableListOf(base)
+    if (rule.only.isNotEmpty()) parts += pluralStringResource(R.plurals.only_count, rule.only.size, rule.only.size)
+    if (rule.ignore.isNotEmpty()) parts += pluralStringResource(R.plurals.ignored_count, rule.ignore.size, rule.ignore.size)
+    return parts.joinToString(", ")
+}
+
+@Composable
+fun whenSummary(schedule: Schedule?): String {
+    if (schedule == null) return stringResource(R.string.when_always)
+    if (schedule.days.isEmpty()) return stringResource(R.string.days_required)
+    val locale = locale()
+    val days = when (schedule.days.size) {
+        7 -> stringResource(R.string.every_day)
+
+        else -> orderedDays(locale).filter { it.value in schedule.days }
+            .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
+    }
+    if (schedule.start == schedule.end) return stringResource(R.string.days_all_day, days)
+    return stringResource(R.string.days_hours, days, formatMinute(schedule.start, locale), formatMinute(schedule.end, locale))
+}
+
+/** The rule's times, with a count for extra windows, and the phone states it needs. */
+@Composable
+fun ruleWhenSummary(rule: Rule): String {
+    val windows = RuleTimes.times(rule)
+    val time = if (windows.size > 1) stringResource(R.string.when_more, whenSummary(rule.schedule), windows.size - 1) else whenSummary(rule.schedule)
+    val states = rule.phone.sortedBy { it.ordinal }.map { stringResource(it.label()) }
+    return (listOf(time) + states).joinToString(", ")
+}
+
+fun PhoneState.label(): Int = when (this) {
+    PhoneState.LOCKED -> R.string.phone_locked
+    PhoneState.CHARGING -> R.string.phone_charging
+    PhoneState.SILENT -> R.string.phone_silent
+    PhoneState.DO_NOT_DISTURB -> R.string.phone_dnd
+    PhoneState.CAR_MODE -> R.string.phone_car
+}
+
+/** The "More options" row: what is set, or the kinds of options inside. */
+@Composable
+fun moreSummary(rule: Rule): String {
+    val parts = buildList {
+        if (rule.chance < Rule.MAX_CHANCE) add(stringResource(R.string.chance_value, rule.chance))
+        if (rule.notify) add(stringResource(R.string.alert_title))
+        if (rule.label.isNotBlank()) add(rule.label)
+        if (rule.apps.isNotEmpty()) add(appsSummary(rule.apps))
+    }
+    return parts.joinToString(", ").ifEmpty { stringResource(R.string.more_summary_none) }
+}
+
+@Composable
+fun appsSummary(apps: Set<String>): String = listOf(
+    "WHATSAPP" to R.string.chat_apps_whatsapp,
+    "BUSINESS" to R.string.chat_apps_business,
+    "CLONE" to R.string.chat_apps_clones,
+).filter { it.first in apps }.map { stringResource(it.second) }.joinToString(", ")
+
+@Composable
+fun delaySummary(rule: Rule): String = when {
+    rule.delayMax <= 0 -> stringResource(R.string.off)
+    rule.delayMin == rule.delayMax -> pluralStringResource(R.plurals.seconds, rule.delayMax, rule.delayMax)
+    else -> stringResource(R.string.seconds_range, rule.delayMin, rule.delayMax)
+}
+
+@Composable
+fun rulePauseSummary(rule: Rule): String = when {
+    rule.once -> stringResource(R.string.pause_once)
+    rule.pauseUntil >= 0 -> stringResource(R.string.pause_until_value, formatMinute(rule.pauseUntil, locale()))
+    else -> pauseSummary(rule.pauseMinutes)
+}
+
+@Composable
+fun pauseSummary(minutes: Int): String = when {
+    minutes <= 0 -> stringResource(R.string.off)
+    minutes % (24 * 60) == 0 -> pluralStringResource(R.plurals.days, minutes / (24 * 60), minutes / (24 * 60))
+    minutes % 60 == 0 -> pluralStringResource(R.plurals.hours, minutes / 60, minutes / 60)
+    else -> pluralStringResource(R.plurals.minutes, minutes, minutes)
+}
+
+/** Week days starting from the locale's first day of the week. */
+fun orderedDays(locale: Locale): List<DayOfWeek> {
+    val first = java.time.temporal.WeekFields.of(locale).firstDayOfWeek
+    return (0L until 7L).map { first.plus(it) }
+}
+
+fun formatMinute(minute: Int, locale: Locale): String =
+    LocalTime.of(minute / 60, minute % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))

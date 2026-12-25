@@ -86,7 +86,7 @@ object RuleWizard {
     }
 
     /** A follow-up reply of [parentId]: it answers when the next message is exactly [answer]. */
-    fun followUp(parentId: String, id: String, answer: String, reply: String): Rule = RuleStore.sanitize(
+    fun followUp(parentId: String, id: String, answer: String, reply: String): Rule = RuleCleaner.sanitize(
         Rule(
             id = id, parentId = parentId, kind = TriggerKind.TEXT, matchType = MatchType.EXACT,
             trigger = answer.trim(), replies = listOf(reply),
@@ -120,7 +120,7 @@ object RuleWizard {
             WizardGoal.CUSTOM -> if (answers.anyTime) null else answers.hours
             else -> base.schedule
         }
-        return RuleStore.sanitize(
+        return RuleCleaner.sanitize(
             base.copy(
                 schedule = schedule,
                 contacts = answers.contacts,

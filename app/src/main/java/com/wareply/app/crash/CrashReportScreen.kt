@@ -45,11 +45,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.core.net.toUri
 import com.wareply.app.R
-import com.wareply.app.ui.CardSurface
-import com.wareply.app.ui.EmptyNote
-import com.wareply.app.ui.Hint
-import com.wareply.app.ui.SectionCard
-import com.wareply.app.ui.SubPage
+import com.wareply.app.ui.components.CardSurface
+import com.wareply.app.ui.components.EmptyNote
+import com.wareply.app.ui.components.Hint
+import com.wareply.app.ui.components.SectionCard
+import com.wareply.app.ui.components.SubPage
 import com.wareply.app.ui.theme.Space
 import com.wareply.app.ui.theme.UiSize
 import com.wareply.app.update.GitHubUpdates
@@ -112,14 +112,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                     modifier = actionSize,
                     contentPadding = UiSize.buttonPadding,
                 ) { Text(stringResource(R.string.check_again), textAlign = TextAlign.Center) }
-                TextButton(
-                    onClick = { confirmClear = true },
-                    modifier = actionSize,
-                    enabled = !clearing,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
-                }
+                ClearButton(actionSize, enabled = !clearing) { confirmClear = true }
             }
 
             is ReportState.Saved -> {
@@ -146,14 +139,7 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                             textAlign = TextAlign.Center,
                         )
                     }
-                    TextButton(
-                        onClick = { confirmClear = true },
-                        modifier = actionSize,
-                        enabled = !clearing,
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
-                    }
+                    ClearButton(actionSize, enabled = !clearing) { confirmClear = true }
                 }
             }
         }
@@ -211,6 +197,13 @@ internal fun CrashReportScreen(onBack: () -> Unit, onContinue: (() -> Unit)? = n
                 TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+@Composable
+private fun ClearButton(modifier: Modifier, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick, modifier, enabled, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+        Text(stringResource(R.string.crash_clear), textAlign = TextAlign.Center)
     }
 }
 

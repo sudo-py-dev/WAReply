@@ -26,18 +26,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.wareply.app.AppPrefs
 import com.wareply.app.BuildConfig
-import com.wareply.app.ui.RowGroup
-import com.wareply.app.ui.SectionHeader
-import com.wareply.app.ui.SettingRow
-import com.wareply.app.ui.SwitchRow
+import com.wareply.app.service.ReplyPrefs
+import com.wareply.app.ui.components.RowGroup
+import com.wareply.app.ui.components.SectionHeader
+import com.wareply.app.ui.components.SettingRow
+import com.wareply.app.ui.components.SwitchRow
 import com.wareply.app.ui.theme.Space
 
 @Composable
 fun DeveloperSection() {
     val context = LocalContext.current
-    val prefs = remember { AppPrefs(context.applicationContext) }
+    val prefs = remember { ReplyPrefs(context.applicationContext) }
     var fakeOnly by remember { mutableStateOf(prefs.fakeChatOnly) }
     var composing by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

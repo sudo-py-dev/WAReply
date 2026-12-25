@@ -34,8 +34,8 @@ class CrashHotSpotTest {
     fun runawayPatternsStopQuicklyAndCountAsNoMatch() {
         val message = "a".repeat(Rule.MAX_MESSAGE - 1) + "!"
         for (pattern in listOf("(a+)+$", "^(a|a)*$", "(a|aa)+$", "(.*a){12}$", "^(([a-z])+.)+[A-Z]([a-z])+$")) {
-            assertEquals(pattern, MatchResult.NO_MATCH, within(5) { RuleEngine.evaluate(pattern, message) })
-            assertEquals(pattern, emptyList<String>(), within(5) { RuleEngine.captures(regexRule(pattern), message) })
+            assertEquals(pattern, MatchResult.NO_MATCH, within(5) { TextMatcher.evaluate(pattern, message) })
+            assertEquals(pattern, emptyList<String>(), within(5) { TextMatcher.captures(regexRule(pattern), message) })
         }
     }
 
@@ -43,7 +43,7 @@ class CrashHotSpotTest {
     fun aStackOverflowInTheRegexEngineIsCaught() {
         // A tiny stack makes the regex engine's recursion overflow on a message it would handle normally.
         var result: Result<MatchResult>? = null
-        val small = Thread(null, { result = runCatching { RuleEngine.evaluate("(a|b)*c", "ab".repeat(1000)) } }, "small", 32 * 1024)
+        val small = Thread(null, { result = runCatching { TextMatcher.evaluate("(a|b)*c", "ab".repeat(1000)) } }, "small", 32 * 1024)
         small.start()
         small.join(10_000)
         assertEquals(MatchResult.NO_MATCH, result!!.getOrThrow())
@@ -52,18 +52,18 @@ class CrashHotSpotTest {
     @Test
     fun realPatternsStayWithinTheBudget() {
         val longText = "x".repeat(Rule.MAX_MESSAGE - 8) + " code 42"
-        assertEquals(MatchResult.MATCH, RuleEngine.evaluate("(?i)code (\\d+)", longText))
-        assertEquals(listOf("42"), RuleEngine.captures(regexRule("(?i)code (\\d+)"), longText))
+        assertEquals(MatchResult.MATCH, TextMatcher.evaluate("(?i)code (\\d+)", longText))
+        assertEquals(listOf("42"), TextMatcher.captures(regexRule("(?i)code (\\d+)"), longText))
         // The slowest everyday pattern: a leading .* that fails at every start position.
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.evaluate(".*zzz", "y".repeat(Rule.MAX_MESSAGE)))
-        assertEquals(MatchResult.MATCH, RuleEngine.evaluate(".*end$", "y".repeat(Rule.MAX_MESSAGE - 3) + "end"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.evaluate(".*zzz", "y".repeat(Rule.MAX_MESSAGE)))
+        assertEquals(MatchResult.MATCH, TextMatcher.evaluate(".*end$", "y".repeat(Rule.MAX_MESSAGE - 3) + "end"))
     }
 
     @Test
     fun invalidPatternsNeverThrow() {
         for (pattern in listOf("(", "[", "*", "a{2,1}", "\\", "(?<n>a)\\k<m>", "x".repeat(Rule.MAX_TRIGGER + 1))) {
-            assertEquals(pattern, MatchResult.INVALID, RuleEngine.evaluate(pattern, "abc"))
-            assertEquals(emptyList<String>(), RuleEngine.captures(regexRule(pattern), "abc"))
+            assertEquals(pattern, MatchResult.INVALID, TextMatcher.evaluate(pattern, "abc"))
+            assertEquals(emptyList<String>(), TextMatcher.captures(regexRule(pattern), "abc"))
         }
     }
 
@@ -91,7 +91,7 @@ class CrashHotSpotTest {
             val body = junk(120)
             val who = Conversation(random.nextBoolean(), junk(10).ifEmpty { null }, junk(10).ifEmpty { null }, junk(6).ifEmpty { null })
             val (picked, _) = RuleEngine.decide(listOf(rule), who, body, now, 0L, NoHistory)
-            if (picked != null) RuleEngine.plan(picked, who, body, now, Locale.ROOT, random)
+            if (picked != null) ReplyBuilder.plan(picked, who, body, now, Locale.ROOT, random)
             RuleEngine.problems(rule)
         }
     }
@@ -99,7 +99,7 @@ class CrashHotSpotTest {
     @Test
     fun aReplyPlanSurvivesBrokenNumbers() {
         val rule = Rule(id = "r", trigger = "hi", replies = listOf("", " ", "ok"), delayMin = 400, delayMax = -3)
-        val plan = RuleEngine.plan(rule, chat, "hi", now, Locale.ROOT, Random(1))
+        val plan = ReplyBuilder.plan(rule, chat, "hi", now, Locale.ROOT, Random(1))
         assertEquals(listOf("ok"), plan.texts)
         assertTrue(plan.delaySeconds in 0..Rule.MAX_DELAY)
     }
@@ -113,7 +113,7 @@ class CrashHotSpotTest {
             )
         }
         val backup = Backup.export(rules)
-        val stored = RuleStore.encode(rules)
+        val stored = RuleJson.encode(rules)
         assertEquals(Rule.MAX_RULES, Backup.read(backup)?.size)
         val random = Random(7)
         val noise = "{}[]\",:\\0123456789-truefalsenul ابגד🍕\u0000\uD800"
@@ -130,15 +130,15 @@ class CrashHotSpotTest {
                     }
                 }.toString()
                 Backup.read(broken)
-                RuleStore.decode(broken)
+                RuleJson.decode(broken)
             }
         }
         for (hostile in listOf("", "null", "[]", "{}", "[".repeat(100_000), "{\"a\":".repeat(50_000), "\"" + "x".repeat(2_000_000))) {
             Backup.read(hostile)
-            assertEquals(emptyList<Rule>(), RuleStore.decode(hostile))
+            assertEquals(emptyList<Rule>(), RuleJson.decode(hostile))
         }
         // A rule that is its own parent is repaired into a top-level rule; a parent loop is dropped.
-        assertEquals(listOf<String?>(null), RuleStore.decode("[{\"id\":\"a\",\"parentId\":\"a\"}]").map { it.parentId })
-        assertEquals(emptyList<Rule>(), RuleStore.decode("[{\"id\":\"a\",\"parentId\":\"b\"},{\"id\":\"b\",\"parentId\":\"a\"}]"))
+        assertEquals(listOf<String?>(null), RuleJson.decode("[{\"id\":\"a\",\"parentId\":\"a\"}]").map { it.parentId })
+        assertEquals(emptyList<Rule>(), RuleJson.decode("[{\"id\":\"a\",\"parentId\":\"b\"},{\"id\":\"b\",\"parentId\":\"a\"}]"))
     }
 }

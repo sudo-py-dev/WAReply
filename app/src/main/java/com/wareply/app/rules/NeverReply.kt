@@ -16,7 +16,7 @@ object NeverReply {
             .distinct()
             .take(MAX_ENTRIES)
 
-    fun matchingKey(entry: String): String = RuleEngine.normalize(entry).take(MAX_ENTRY)
+    fun matchingKey(entry: String): String = TextMatcher.normalize(entry).take(MAX_ENTRY)
 
     fun encode(entries: List<String>): String = Json.encodeToString(clean(entries))
 
@@ -40,7 +40,7 @@ object NeverReply {
     /** An entry fits the whole message, where * stands for any text. Case, accents and spacing are ignored. */
     fun matches(entries: List<String>, message: String): Boolean {
         if (entries.isEmpty()) return false
-        val text = RuleEngine.normalize(message)
-        return entries.any { RuleEngine.wildcard(matchingKey(it), text) }
+        val text = TextMatcher.normalize(message)
+        return entries.any { TextMatcher.wildcard(matchingKey(it), text) }
     }
 }

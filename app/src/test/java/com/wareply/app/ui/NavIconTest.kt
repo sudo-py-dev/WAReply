@@ -1,6 +1,9 @@
 // A tab shows a filled icon while it is the current one and an outlined icon otherwise.
 package com.wareply.app.ui
 
+import com.wareply.app.ui.components.icon
+import com.wareply.app.ui.editor.icon
+import com.wareply.app.ui.home.icon
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Test

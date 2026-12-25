@@ -30,8 +30,8 @@ class RuleTemplatesTest {
     @Test fun everyTemplateSurvivesTheStoreUnchanged() {
         RuleTemplate.entries.forEach {
             val rule = build(it)
-            assertEquals(it.name, rule, RuleStore.sanitize(rule))
-            assertEquals(it.name, listOf(rule), RuleStore.decode(RuleStore.encode(listOf(rule))))
+            assertEquals(it.name, rule, RuleCleaner.sanitize(rule))
+            assertEquals(it.name, listOf(rule), RuleJson.decode(RuleJson.encode(listOf(rule))))
             assertTrue(it.name, rule.replies.single().isNotBlank())
             assertTrue(it.name, rule.delayMax <= Rule.MAX_DELAY)
         }

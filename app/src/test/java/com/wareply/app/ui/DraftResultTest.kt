@@ -2,6 +2,7 @@
 package com.wareply.app.ui
 
 import com.wareply.app.rules.Rule
+import com.wareply.app.ui.components.description
 import com.wareply.app.web.AiDraft
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

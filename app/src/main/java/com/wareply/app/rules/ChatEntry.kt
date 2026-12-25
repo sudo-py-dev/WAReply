@@ -7,7 +7,7 @@ object ChatEntry {
 
     /** A name and an international number as one entry; either one alone is kept as it is. Null when neither is usable. */
     fun compose(name: String?, number: String?): String? {
-        val phone = number?.let(RuleEngine::phoneNumber)
+        val phone = number?.let(ChatMatcher::phoneNumber)
         val label = name?.trim()?.takeIf { it.isNotEmpty() && it.length <= Rule.MAX_NAME_ENTRY }
         return when {
             label != null && phone != null ->
@@ -24,15 +24,15 @@ object ChatEntry {
      * local number such as 050-123-4567). Null when none of them is a valid international number.
      */
     fun bestNumber(normalized: String?, raw: String?, toInternational: (String) -> String?): String? =
-        normalized?.let(RuleEngine::phoneNumber)
-            ?: raw?.let(RuleEngine::phoneNumber)
-            ?: raw?.takeIf { it.isNotBlank() && it.length <= Rule.MAX_NAME_ENTRY }?.let(toInternational)?.let(RuleEngine::phoneNumber)
+        normalized?.let(ChatMatcher::phoneNumber)
+            ?: raw?.let(ChatMatcher::phoneNumber)
+            ?: raw?.takeIf { it.isNotBlank() && it.length <= Rule.MAX_NAME_ENTRY }?.let(toInternational)?.let(ChatMatcher::phoneNumber)
 
     /** The name part: the text before the number of a combined entry, or the entry itself. */
     fun name(entry: String): String = split(entry).first
 
     /** The number part of a combined entry, or of an entry that is only a number; null for a name. */
-    fun number(entry: String): String? = split(entry).second ?: RuleEngine.phoneNumber(entry)
+    fun number(entry: String): String? = split(entry).second ?: ChatMatcher.phoneNumber(entry)
 
     /** What to compare a chat with: the name and the number of a combined entry, or the entry itself. */
     fun parts(entry: String): List<String> = split(entry).let { (name, number) -> if (number == null) listOf(entry) else listOf(name, number) }
@@ -41,7 +41,7 @@ object ChatEntry {
         val at = entry.lastIndexOf(SEPARATOR)
         if (at <= 0) return entry to null
         val tail = entry.substring(at + SEPARATOR.length).trim()
-        val phone = tail.takeIf { it.startsWith('+') }?.let(RuleEngine::phoneNumber) ?: return entry to null
+        val phone = tail.takeIf { it.startsWith('+') }?.let(ChatMatcher::phoneNumber) ?: return entry to null
         return entry.substring(0, at).trim() to phone
     }
 }

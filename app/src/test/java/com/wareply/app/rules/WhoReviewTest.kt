@@ -29,7 +29,7 @@ class WhoReviewTest {
 
     @Test fun `the stored rules are reviewed once on first read`() {
         val preferences = FakePreferences()
-        preferences.edit().putString(RULES_KEY, RuleStore.encode(listOf(both, listOnly))).putBoolean("enabled", true).commit()
+        preferences.edit().putString(RULES_KEY, RuleJson.encode(listOf(both, listOnly))).putBoolean("enabled", true).commit()
         val rules = RuleStore(preferences).read().rules
         assertEquals(listOf(both.copy(enabled = false, reviewWho = true), listOnly), rules)
         // Read again by a new store, as after a restart: the stored rules were rewritten once.
@@ -46,7 +46,7 @@ class WhoReviewTest {
 
     @Test fun `stored rules that did not all load are not rewritten`() {
         val preferences = FakePreferences()
-        val stored = "[" + RuleStore.encode(listOf(both)).removePrefix("[").removeSuffix("]") + ""","not a rule"]"""
+        val stored = "[" + RuleJson.encode(listOf(both)).removePrefix("[").removeSuffix("]") + ""","not a rule"]"""
         preferences.edit().putString(RULES_KEY, stored).commit()
         val rules = RuleStore(preferences).read().rules
         assertEquals(listOf(both), rules)

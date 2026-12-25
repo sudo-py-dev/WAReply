@@ -20,9 +20,9 @@ import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.wareply.app.BuildConfig
 import com.wareply.app.R
+import com.wareply.app.rules.ChatMatcher
 import com.wareply.app.rules.Rule
-import com.wareply.app.rules.RuleEngine
-import com.wareply.app.service.ReplyListener
+import com.wareply.app.service.ChatNotifications
 
 object FakeChat {
     private const val CHANNEL = "fake_chat"
@@ -41,7 +41,7 @@ object FakeChat {
     fun receive(context: Context, sender: String, text: String, group: String? = null, number: String? = null) {
         val name = sender.take(Rule.MAX_NAME_ENTRY)
         val title = group?.take(Rule.MAX_NAME_ENTRY)
-        val phone = number?.let(RuleEngine::phoneNumber)
+        val phone = number?.let(ChatMatcher::phoneNumber)
         val key = title?.let { "g:$it" } ?: "d:${phone ?: name}"
         // Keep one extra character so the real listener can reject an oversized notification.
         val body = text.take(Rule.MAX_MESSAGE + 1)
@@ -105,7 +105,7 @@ object FakeChat {
             .setSmallIcon(R.drawable.ic_wareply)
             .setStyle(style)
             .addAction(action)
-            .addExtras(Bundle().apply { putBoolean(ReplyListener.FAKE_CHAT_EXTRA, true) })
+            .addExtras(Bundle().apply { putBoolean(ChatNotifications.FAKE_CHAT_EXTRA, true) })
             .build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }

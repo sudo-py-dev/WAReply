@@ -16,7 +16,6 @@ import kotlinx.serialization.json.put
 object AiReply {
     const val DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions"
     const val DEFAULT_MODEL = "gpt-6-luna"
-    const val MAX_PROMPT = 500
     const val MAX_KEY = 256
     const val MAX_MODEL = 64
     const val MAX_TOKENS = 800
@@ -36,7 +35,7 @@ object AiReply {
             key.trim().let { it.isNotEmpty() && it.all { char -> char in '!'..'~' } }
 
     fun requestBody(model: String, prompt: String, message: String, endpoint: String = DEFAULT_ENDPOINT): String {
-        val system = GUARD + prompt.trim().take(MAX_PROMPT)
+        val system = GUARD + prompt.trim().take(Rule.MAX_AI_PROMPT)
         val text = message.take(Rule.MAX_MESSAGE)
         val body = if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
             buildJsonObject {
@@ -72,7 +71,12 @@ object AiReply {
     private const val ANTHROPIC_VERSION = "2023-06-01"
 
     /** The answer text of a reply from [endpoint]. Blank, missing or odd answers give null. */
-    fun parse(body: String, endpoint: String = DEFAULT_ENDPOINT): String? {
+    fun parse(body: String, endpoint: String = DEFAULT_ENDPOINT): String? = completion(body, endpoint)?.text?.let(WebReply::cleanReply)
+
+    /** The raw answer text, and whether the provider ran out of room and cut it. */
+    internal data class Completion(val text: String?, val truncated: Boolean)
+
+    internal fun completion(body: String, endpoint: String): Completion? {
         if (!boundedRuleJson(body, MAX_RESPONSE_BYTES)) return null
         val element = try {
             Json.parseToJsonElement(body)
@@ -80,20 +84,22 @@ object AiReply {
             return null
         }
         val root = element as? JsonObject ?: return null
-        val content: String? = if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
-            (root["content"] as? JsonArray)?.mapNotNull { block ->
+        return if (AiProvider.protocolOf(endpoint) == AiProtocol.ANTHROPIC) {
+            val text = (root["content"] as? JsonArray)?.mapNotNull { block ->
                 val item = block as? JsonObject ?: return@mapNotNull null
                 if ((item["type"] as? JsonPrimitive)?.contentOrNull == "text") {
                     (item["text"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
                 } else {
                     null
                 }
-            }?.joinToString("")
+            }?.joinToString("")?.takeIf { it.isNotBlank() }
+            Completion(text, (root["stop_reason"] as? JsonPrimitive)?.contentOrNull == "max_tokens")
         } else {
             val first = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-            ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            val text = ((first["message"] as? JsonObject)?.get("content") as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+                ?.takeIf { it.isNotBlank() }
+            Completion(text, (first["finish_reason"] as? JsonPrimitive)?.contentOrNull == "length")
         }
-        return content?.let(WebReply::cleanReply)
     }
 
     /** What a call returned: the HTTP status (null when there was no answer at all) and the parsed text. */

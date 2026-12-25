@@ -5,15 +5,12 @@ package com.wareply.app.service
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
-import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.wareply.app.AppPrefs
 import com.wareply.app.R
 
 /** The notification receiver and timer compete for the same entry. Only the first claim wins. */
@@ -55,34 +52,9 @@ object PendingReplies {
 
     private val entries = PendingReplyQueue<Entry>(FIRST_ID)
 
-    fun alertsAvailable(context: Context): Boolean {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        return manager.areNotificationsEnabled() &&
-            manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
-    }
+    fun alertsAvailable(context: Context): Boolean = channelAvailable(context, CHANNEL)
 
-    fun openAlertSettings(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        val channelBlocked = manager?.areNotificationsEnabled() == true &&
-            manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
-        val intent = Intent(if (channelBlocked) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        if (channelBlocked) intent.putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            try {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            } catch (_: ActivityNotFoundException) {
-                // Some Android variants hide app settings.
-            }
-        }
-    }
+    fun openAlertSettings(context: Context) = openChannelSettings(context, CHANNEL, Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Sends [send] after [delayMillis] on [handler]. While it waits, a notification can send it now
@@ -118,7 +90,7 @@ object PendingReplies {
             return
         }
         StayAwake.forAtLeast(app, delayMillis)
-        if (AppPrefs(app).pendingNotifications) {
+        if (ReplyPrefs(app).pendingNotifications) {
             show(app, id, chatLabel, preview, delayMillis)
             // A cancel or clear that ran before the notification was published could not remove it.
             if (entries.peek(id) == null) dismiss(app, id)

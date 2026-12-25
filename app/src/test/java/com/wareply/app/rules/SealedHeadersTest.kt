@@ -29,7 +29,7 @@ class SealedHeadersTest {
 
     @Test fun `headers saved by an older version are sealed once on first read`() {
         val preferences = FakePreferences()
-        preferences.edit().putString(RULES_KEY, RuleStore.encode(listOf(web, plain))).putBoolean("enabled", true).commit()
+        preferences.edit().putString(RULES_KEY, RuleJson.encode(listOf(web, plain))).putBoolean("enabled", true).commit()
         assertEquals(listOf(web, plain), RuleStore(preferences, secrets).read().rules)
         assertFalse(stored(preferences).contains("s3cret"))
         // Read again by a new store, as after a restart.
@@ -42,7 +42,7 @@ class SealedHeadersTest {
             override fun open(sealed: String): String? = null
         }
         val preferences = FakePreferences()
-        preferences.edit().putString(RULES_KEY, RuleStore.encode(listOf(web))).commit()
+        preferences.edit().putString(RULES_KEY, RuleJson.encode(listOf(web))).commit()
         val store = RuleStore(preferences, broken)
         assertEquals(listOf(web), store.read().rules)
         assertNull(store.saveRules(listOf(web, plain)))
@@ -90,8 +90,8 @@ class SealedHeadersTest {
     }
 
     @Test fun `only rules with headers are sealed, keyed by rule`() {
-        assertEquals(mapOf("web" to token), RuleStore.headersOf(listOf(web, plain)))
-        val back = RuleStore.withHeaders(listOf(web.copy(webHeaders = ""), plain), mapOf("web" to token, "gone" to "X: 1"))
+        assertEquals(mapOf("web" to token), RuleJson.headersOf(listOf(web, plain)))
+        val back = RuleJson.withHeaders(listOf(web.copy(webHeaders = ""), plain), mapOf("web" to token, "gone" to "X: 1"))
         assertEquals(listOf(web, plain), back)
     }
 

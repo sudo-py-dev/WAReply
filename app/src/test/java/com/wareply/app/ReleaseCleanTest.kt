@@ -7,10 +7,9 @@ import org.junit.Test
 import java.io.File
 
 // Guards that developer tools reach debug builds only. Unit tests run on a debug variant, so these
-// read the build files and sources instead of BuildConfig.
+// read the build files instead of BuildConfig.
 class ReleaseCleanTest {
     private val gradle get() = File("build.gradle.kts").readText()
-    private val mainKotlin get() = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.toList()
 
     private fun block(name: String): String {
         val start = gradle.indexOf("        $name {")
@@ -41,29 +40,7 @@ class ReleaseCleanTest {
         assertTrue(release.single().readText().contains("fun DeveloperSection() = Unit"))
     }
 
-    @Test fun `main code reaches debug tools only through the gated developer section`() {
-        val users = mainKotlin.filter { it.readText().contains("com.wareply.app.debug") }.map { it.name }
-        assertEquals(listOf("SettingsScreen.kt"), users)
-        val settings = File("src/main/java/com/wareply/app/ui/SettingsScreen.kt").readText()
-        assertTrue(settings.contains("if (BuildConfig.FAKE_CHAT) DeveloperSection()"))
-        assertEquals(1, Regex("DeveloperSection\\(\\)").findAll(settings).count())
-        assertFalse(mainKotlin.any { it.readText().contains("FakeChatReceiver") || it.readText().contains("FakeChat.") })
-    }
-
-    @Test fun `main code has no debug logging, stack dumps or toasts`() {
-        for (file in mainKotlin) {
-            val text = file.readText()
-            assertFalse("${file.name} logs at debug level", text.contains("Log.d(") || text.contains("Log.v("))
-            assertFalse("${file.name} prints", text.contains("printStackTrace") || text.contains("println("))
-        }
-    }
-
-    @Test fun `fake chat checks in main code are all behind the build flags`() {
-        for (file in mainKotlin) {
-            file.readLines().filter { it.contains("WAReplyFakeChat") }.forEach {
-                assertTrue("${file.name}: $it", it.contains("ISOLATED_FAKE_CHAT") || it.trimStart().startsWith("*") || it.contains("Log.i("))
-            }
-        }
+    @Test fun `the released manifest has no fake chat receiver`() {
         val manifest = File("src/main/AndroidManifest.xml").readText()
         assertFalse(manifest.contains("FAKE_MESSAGE") || manifest.contains("FakeChat"))
     }

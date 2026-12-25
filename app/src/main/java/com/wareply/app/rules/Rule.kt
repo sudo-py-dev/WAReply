@@ -173,6 +173,9 @@ data class Rule(
         const val MIN_CHANCE = 1
         const val MAX_CHANCE = 100
         const val MAX_LABEL = 30
+        const val MAX_URL = 512
+        const val MAX_WEB_HEADERS = 1024
+        const val MAX_AI_PROMPT = 500
 
         /** The chat apps a rule can be limited to: WhatsApp, WhatsApp Business, and their clones. */
         val APP_KINDS = setOf("WHATSAPP", "BUSINESS", "CLONE")
@@ -233,12 +236,12 @@ data class Conversation(
         get() {
             val chatId = id ?: return null
             if (group || ChatIdShape.of(chatId) != ChatIdShape.PHONE) return null
-            return RuleEngine.phoneNumber("+" + chatId.substringBefore('@'))
+            return ChatMatcher.phoneNumber("+" + chatId.substringBefore('@'))
         }
 
     /** Every number known for the sender: from the notification, from the chat id, or a sender shown as a number. */
     val numbers: List<String>
-        get() = listOfNotNull(number, idNumber, sender?.let(RuleEngine::phoneNumber)).distinct()
+        get() = listOfNotNull(number, idNumber, sender?.let(ChatMatcher::phoneNumber)).distinct()
 
     companion object {
         /** Longest chat id kept; a longer one is ignored so a stored key stays within the opt-out list limit. */

@@ -12,10 +12,10 @@ import kotlin.random.Random
 
 class RuleEngineTest {
     @Test fun incomingTextMustBeNonblankAndWithinLimit() {
-        assertFalse(RuleEngine.acceptsIncomingText(""))
-        assertFalse(RuleEngine.acceptsIncomingText("   "))
-        assertTrue(RuleEngine.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE)))
-        assertFalse(RuleEngine.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE + 1)))
+        assertFalse(TextMatcher.acceptsIncomingText(""))
+        assertFalse(TextMatcher.acceptsIncomingText("   "))
+        assertTrue(TextMatcher.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE)))
+        assertFalse(TextMatcher.acceptsIncomingText("x".repeat(Rule.MAX_MESSAGE + 1)))
     }
 
     private val direct = Conversation(group = false, title = null, sender = "Dana Levi", number = "+12025550100")
@@ -41,31 +41,31 @@ class RuleEngineTest {
 
     @Test fun keywordMatchingIgnoresCaseAccentsAndSpacing() {
         val contains = rule("price, cost")
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(contains, "What's the PRICE?"))
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(contains, "cost please"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(contains, "hello"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(contains, "What's the PRICE?"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(contains, "cost please"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(contains, "hello"))
 
         val exact = rule("Café  open").copy(matchType = MatchType.EXACT)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(exact, "  cafe open "))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(exact, "is the cafe open"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(exact, "  cafe open "))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(exact, "is the cafe open"))
 
         val starts = rule("hi").copy(matchType = MatchType.STARTS_WITH)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(starts, "Hi there"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(starts, "oh hi"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(starts, "Hi there"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(starts, "oh hi"))
     }
 
     @Test fun hebrewAndArabicMarksDoNotMatter() {
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(rule("שלום"), "שָׁלוֹם לכולם"))
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(rule("مرحبا"), "مَرْحَبًا"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(rule("שלום"), "שָׁלוֹם לכולם"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(rule("مرحبا"), "مَرْحَبًا"))
     }
 
     @Test fun regexUsesLinearTimeEngineAndRejectsBadPatterns() {
         val regex = rule("(?i)\\bhours\\b").copy(matchType = MatchType.REGEX)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(regex, "What are your HOURS?"))
-        assertEquals(MatchResult.INVALID, RuleEngine.evaluate("[", "x"))
-        assertEquals(MatchResult.INVALID, RuleEngine.evaluate("(?<=a)b", "ab"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.evaluate("^(a+)+$", "a".repeat(2047) + "!"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(regex, "hours".repeat(500)))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(regex, "What are your HOURS?"))
+        assertEquals(MatchResult.INVALID, TextMatcher.evaluate("[", "x"))
+        assertEquals(MatchResult.INVALID, TextMatcher.evaluate("(?<=a)b", "ab"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.evaluate("^(a+)+$", "a".repeat(2047) + "!"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(regex, "hours".repeat(500)))
     }
 
     @Test fun reportsProblemsBeforeSaving() {
@@ -110,16 +110,16 @@ class RuleEngineTest {
 
     @Test fun scheduleIncludingOvernightWindows() {
         val office = Schedule(days = setOf(1, 2, 3, 4, 5), start = 9 * 60, end = 17 * 60)
-        assertTrue(RuleEngine.inSchedule(office, monday))
-        assertFalse(RuleEngine.inSchedule(office, monday.withHour(18)))
-        assertFalse(RuleEngine.inSchedule(office, monday.plusDays(5)))
+        assertTrue(RuleTimes.inSchedule(office, monday))
+        assertFalse(RuleTimes.inSchedule(office, monday.withHour(18)))
+        assertFalse(RuleTimes.inSchedule(office, monday.plusDays(5)))
 
         val night = Schedule(days = setOf(1), start = 22 * 60, end = 6 * 60)
-        assertTrue(RuleEngine.inSchedule(night, monday.withHour(23)))
-        assertTrue(RuleEngine.inSchedule(night, monday.plusDays(1).withHour(5)))
-        assertFalse(RuleEngine.inSchedule(night, monday.withHour(5)))
+        assertTrue(RuleTimes.inSchedule(night, monday.withHour(23)))
+        assertTrue(RuleTimes.inSchedule(night, monday.plusDays(1).withHour(5)))
+        assertFalse(RuleTimes.inSchedule(night, monday.withHour(5)))
 
-        assertTrue(RuleEngine.inSchedule(Schedule(days = setOf(1), start = 0, end = 0), monday))
+        assertTrue(RuleTimes.inSchedule(Schedule(days = setOf(1), start = 0, end = 0), monday))
     }
 
     @Test fun pauseAndFirstMessage() {
@@ -135,78 +135,78 @@ class RuleEngineTest {
     }
 
     @Test fun placeholdersFillOnceAndRepliesFollowMode() {
-        val text = RuleEngine.fill("Hi {first_name}, got \"{message}\" on {day}", direct, " {name} ", monday, Locale.US)
+        val text = ReplyBuilder.fill("Hi {first_name}, got \"{message}\" on {day}", direct, " {name} ", monday, Locale.US)
         assertEquals("Hi Dana, got \"{name}\" on Monday", text)
-        assertEquals("Team", RuleEngine.fill("{group}", team, "", monday, Locale.US))
+        assertEquals("Team", ReplyBuilder.fill("{group}", team, "", monday, Locale.US))
 
         val many = rule("hours", "A", " ", "B").copy(delayMin = 5, delayMax = 5)
-        val all = RuleEngine.plan(many, direct, "hours", monday, Locale.US, Random(1))
+        val all = ReplyBuilder.plan(many, direct, "hours", monday, Locale.US, Random(1))
         assertEquals(listOf("A", "B"), all.texts)
         assertEquals(5, all.delaySeconds)
-        val one = RuleEngine.plan(many.copy(replyMode = ReplyMode.RANDOM), direct, "hours", monday, Locale.US, Random(1))
+        val one = ReplyBuilder.plan(many.copy(replyMode = ReplyMode.RANDOM), direct, "hours", monday, Locale.US, Random(1))
         assertEquals(1, one.texts.size)
     }
 
     @Test fun endsWithAndWildcardMatchTheWholeMessage() {
         val ends = rule("please").copy(matchType = MatchType.ENDS_WITH)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(ends, "Send the menu PLEASE"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(ends, "please send"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(ends, "Send the menu PLEASE"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(ends, "please send"))
 
         val wild = rule("price*today, *order*").copy(matchType = MatchType.WILDCARD)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(wild, "Price for today"))
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(wild, "where is my order?"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(wild, "price tomorrow"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(wild, "the price today"))
-        assertTrue(RuleEngine.wildcard("*", ""))
-        assertTrue(RuleEngine.wildcard("a*a", "aa"))
-        assertFalse(RuleEngine.wildcard("ab*ba", "aba"))
-        assertTrue(RuleEngine.wildcard("a**b", "ab"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(wild, "Price for today"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(wild, "where is my order?"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(wild, "price tomorrow"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(wild, "the price today"))
+        assertTrue(TextMatcher.wildcard("*", ""))
+        assertTrue(TextMatcher.wildcard("a*a", "aa"))
+        assertFalse(TextMatcher.wildcard("ab*ba", "aba"))
+        assertTrue(TextMatcher.wildcard("a**b", "ab"))
     }
 
     @Test fun similarMatchingAllowsTyposUpToTheThreshold() {
-        assertEquals(100, RuleEngine.similarity("hello", "hello"))
-        assertEquals(80, RuleEngine.similarity("hello", "helo"))
-        assertEquals(0, RuleEngine.similarity("", "abc"))
-        assertTrue(RuleEngine.similarity("hi", "a very long message") < Rule.MIN_SIMILARITY)
+        assertEquals(100, TextMatcher.similarity("hello", "hello"))
+        assertEquals(80, TextMatcher.similarity("hello", "helo"))
+        assertEquals(0, TextMatcher.similarity("", "abc"))
+        assertTrue(TextMatcher.similarity("hi", "a very long message") < Rule.MIN_SIMILARITY)
 
         val similar = rule("opening hours").copy(matchType = MatchType.SIMILAR)
-        assertEquals(MatchResult.MATCH, RuleEngine.matchesText(similar, "Openin hours"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar, "closing time"))
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar.copy(similarity = 100), "Openin hours"))
+        assertEquals(MatchResult.MATCH, TextMatcher.matchesText(similar, "Openin hours"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(similar, "closing time"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(similar.copy(similarity = 100), "Openin hours"))
         // Out-of-range values from an old or edited file are clamped, never "match everything".
-        assertEquals(MatchResult.NO_MATCH, RuleEngine.matchesText(similar.copy(similarity = 0), "xyz"))
+        assertEquals(MatchResult.NO_MATCH, TextMatcher.matchesText(similar.copy(similarity = 0), "xyz"))
     }
 
     @Test fun theShownSimilarityAgreesWithTheMatch() {
         val similar = rule("opening hours, מחיר").copy(matchType = MatchType.SIMILAR, similarity = 80)
         // The nearest keyword counts, after accents, niqqud and capitals are set aside.
-        assertEquals(92, RuleEngine.closestSimilarity(similar, "Openin hours"))
-        assertEquals(100, RuleEngine.closestSimilarity(similar, "מְחִיר"))
+        assertEquals(92, TextMatcher.closestSimilarity(similar, "Openin hours"))
+        assertEquals(100, TextMatcher.closestSimilarity(similar, "מְחִיר"))
         for (message in listOf("Openin hours", "opning hurs", "מחירר", "closing time", "x")) {
-            val score = RuleEngine.closestSimilarity(similar, message)!!
-            assertEquals(message, score >= 80, RuleEngine.matchesText(similar, message) == MatchResult.MATCH)
+            val score = TextMatcher.closestSimilarity(similar, message)!!
+            assertEquals(message, score >= 80, TextMatcher.matchesText(similar, message) == MatchResult.MATCH)
         }
-        assertEquals(null, RuleEngine.closestSimilarity(rule("opening hours"), "Openin hours"))
-        assertEquals(null, RuleEngine.closestSimilarity(similar, "x".repeat(Rule.MAX_MESSAGE + 1)))
+        assertEquals(null, TextMatcher.closestSimilarity(rule("opening hours"), "Openin hours"))
+        assertEquals(null, TextMatcher.closestSimilarity(similar, "x".repeat(Rule.MAX_MESSAGE + 1)))
     }
 
     @Test fun patternCapturesFillTheReply() {
         val order = rule("order (\\d+) for (\\w+)", "Order {capture_1} for {capture_2} is ready{capture_3}")
             .copy(matchType = MatchType.REGEX)
-        assertEquals(listOf("42", "Dana"), RuleEngine.captures(order, "order 42 for Dana"))
-        assertEquals(emptyList<String>(), RuleEngine.captures(order, "Order 42 for Dana"))
-        val planned = RuleEngine.plan(order, direct, "order 42 for Dana", monday, Locale.US, Random(1))
+        assertEquals(listOf("42", "Dana"), TextMatcher.captures(order, "order 42 for Dana"))
+        assertEquals(emptyList<String>(), TextMatcher.captures(order, "Order 42 for Dana"))
+        val planned = ReplyBuilder.plan(order, direct, "order 42 for Dana", monday, Locale.US, Random(1))
         assertEquals(listOf("Order 42 for Dana is ready"), planned.texts)
-        assertEquals(emptyList<String>(), RuleEngine.captures(rule("order"), "order 42"))
-        assertEquals(emptyList<String>(), RuleEngine.captures(order.copy(trigger = "("), "x"))
+        assertEquals(emptyList<String>(), TextMatcher.captures(rule("order"), "order 42"))
+        assertEquals(emptyList<String>(), TextMatcher.captures(order.copy(trigger = "("), "x"))
     }
 
     @Test fun datePartsAndLastNameFill() {
         val evening = LocalDateTime.of(2026, 3, 5, 18, 7)
-        assertEquals("18:07 5 March 2026", RuleEngine.fill("{hour}:{minute} {day_of_month} {month} {year}", direct, "", evening, Locale.US))
-        assertEquals("Levi", RuleEngine.fill("{last_name}", direct, "", evening, Locale.US))
-        assertEquals("", RuleEngine.fill("{last_name}", team, "", evening, Locale.US))
-        assertEquals("Cohen", RuleEngine.fill("{last_name}", direct.copy(sender = "Dana Ruth Cohen"), "", evening, Locale.US))
+        assertEquals("18:07 5 March 2026", ReplyBuilder.fill("{hour}:{minute} {day_of_month} {month} {year}", direct, "", evening, Locale.US))
+        assertEquals("Levi", ReplyBuilder.fill("{last_name}", direct, "", evening, Locale.US))
+        assertEquals("", ReplyBuilder.fill("{last_name}", team, "", evening, Locale.US))
+        assertEquals("Cohen", ReplyBuilder.fill("{last_name}", direct.copy(sender = "Dana Ruth Cohen"), "", evening, Locale.US))
     }
 
     @Test fun dontReplyRulesNeedNoTextAndWinTheirTurn() {
@@ -226,14 +226,14 @@ class RuleEngineTest {
     }
 
     @Test fun nameListsAcceptWildcards() {
-        assertTrue(RuleEngine.listed(listOf("dana*"), direct))
-        assertFalse(RuleEngine.listed(listOf("tim*"), direct))
-        assertTrue(RuleEngine.listed(listOf("+1 202*"), direct))
-        assertTrue(RuleEngine.listed(listOf("+1202555*"), unknown))
-        assertFalse(RuleEngine.listed(listOf("+44*"), direct))
-        assertTrue(RuleEngine.listed(listOf("te*"), team))
+        assertTrue(ChatMatcher.listed(listOf("dana*"), direct))
+        assertFalse(ChatMatcher.listed(listOf("tim*"), direct))
+        assertTrue(ChatMatcher.listed(listOf("+1 202*"), direct))
+        assertTrue(ChatMatcher.listed(listOf("+1202555*"), unknown))
+        assertFalse(ChatMatcher.listed(listOf("+44*"), direct))
+        assertTrue(ChatMatcher.listed(listOf("te*"), team))
         // A lone * would silently match everyone, so it names nobody.
-        assertFalse(RuleEngine.listed(listOf("*"), direct))
+        assertFalse(ChatMatcher.listed(listOf("*"), direct))
         assertEquals(emptyList<RuleProblem>(), RuleEngine.problems(rule().copy(ignore = listOf("+972*"))))
         assertEquals(listOf(RuleProblem.NAME_INVALID), RuleEngine.problems(rule().copy(ignore = listOf("+0123"))))
     }
@@ -278,23 +278,23 @@ class RuleEngineTest {
     }
 
     @Test fun acceptsOnlyInternationalPhoneNumbers() {
-        assertEquals("+12025550100", RuleEngine.phoneNumber("+1 (202) 555-0100"))
-        assertEquals("+12025550100", RuleEngine.phoneNumber("\u202A+1\u00A0202\u200E 555\u200F-0100\u202C"))
-        assertEquals("+12025550100", RuleEngine.phoneNumber("+١ (٢٠٢) ٥٥٥-٠١٠٠"))
-        assertNull(RuleEngine.phoneNumber("2025550100"))
-        assertNull(RuleEngine.phoneNumber("+02025550100"))
-        assertNull(RuleEngine.phoneNumber("+12025550100;ext=1"))
+        assertEquals("+12025550100", ChatMatcher.phoneNumber("+1 (202) 555-0100"))
+        assertEquals("+12025550100", ChatMatcher.phoneNumber("\u202A+1\u00A0202\u200E 555\u200F-0100\u202C"))
+        assertEquals("+12025550100", ChatMatcher.phoneNumber("+١ (٢٠٢) ٥٥٥-٠١٠٠"))
+        assertNull(ChatMatcher.phoneNumber("2025550100"))
+        assertNull(ChatMatcher.phoneNumber("+02025550100"))
+        assertNull(ChatMatcher.phoneNumber("+12025550100;ext=1"))
     }
 
     @Test fun storeDropsMalformedDataAndClampsValues() {
-        assertTrue(RuleStore.decode("not json").isEmpty())
-        val decoded = RuleStore.decode("""[{"id":"a","delayMin":900,"delayMax":1,"replies":[],"extra":1},{"id":"a"}]""")
+        assertTrue(RuleJson.decode("not json").isEmpty())
+        val decoded = RuleJson.decode("""[{"id":"a","delayMin":900,"delayMax":1,"replies":[],"extra":1},{"id":"a"}]""")
         assertEquals(1, decoded.size)
         assertEquals(Rule.MAX_DELAY, decoded[0].delayMin)
         assertEquals(Rule.MAX_DELAY, decoded[0].delayMax)
         assertEquals(listOf(""), decoded[0].replies)
         val rules = listOf(rule().copy(schedule = Schedule(days = setOf(1, 9))))
-        assertEquals(setOf(1), RuleStore.decode(RuleStore.encode(rules))[0].schedule?.days)
+        assertEquals(setOf(1), RuleJson.decode(RuleJson.encode(rules))[0].schedule?.days)
     }
 }
 
@@ -302,12 +302,12 @@ class ReplyGapsTest {
     private val rule = Rule(id = "r", replies = listOf("a", "b", "c"))
 
     @Test fun `without a delay replies go out close together`() {
-        assertEquals(listOf(1_500L, 1_500L), RuleEngine.gaps(rule, 2, kotlin.random.Random(1)))
+        assertEquals(listOf(1_500L, 1_500L), ReplyBuilder.gaps(rule, 2, kotlin.random.Random(1)))
     }
 
     @Test fun `with a delay each reply waits its own time inside the range`() {
         val d = rule.copy(delayMin = 10, delayMax = 20)
-        val gaps = RuleEngine.gaps(d, 5, kotlin.random.Random(7))
+        val gaps = ReplyBuilder.gaps(d, 5, kotlin.random.Random(7))
         assertEquals(5, gaps.size)
         assertTrue(gaps.all { it in 10_000L..20_000L })
         assertTrue("gaps differ", gaps.toSet().size > 1)
@@ -315,13 +315,13 @@ class ReplyGapsTest {
 
     @Test fun `a one second delay never goes below the pause between messages`() {
         val d = rule.copy(delayMin = 1, delayMax = 1)
-        assertEquals(listOf(1_500L), RuleEngine.gaps(d, 1, kotlin.random.Random(1)))
+        assertEquals(listOf(1_500L), ReplyBuilder.gaps(d, 1, kotlin.random.Random(1)))
     }
 
     @Test fun `the count is limited and odd delays are clamped`() {
-        assertEquals(Rule.MAX_REPLIES, RuleEngine.gaps(rule, 99, kotlin.random.Random(1)).size)
-        assertEquals(0, RuleEngine.gaps(rule, -3, kotlin.random.Random(1)).size)
+        assertEquals(Rule.MAX_REPLIES, ReplyBuilder.gaps(rule, 99, kotlin.random.Random(1)).size)
+        assertEquals(0, ReplyBuilder.gaps(rule, -3, kotlin.random.Random(1)).size)
         val wild = rule.copy(delayMin = 9999, delayMax = 99999)
-        assertTrue(RuleEngine.gaps(wild, 3, kotlin.random.Random(1)).all { it == Rule.MAX_DELAY * 1000L })
+        assertTrue(ReplyBuilder.gaps(wild, 3, kotlin.random.Random(1)).all { it == Rule.MAX_DELAY * 1000L })
     }
 }
